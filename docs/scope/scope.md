@@ -900,7 +900,7 @@ Store title, subtitle, keywords, and description in English, Spanish, Brazilian 
 - [ ] Build it: `/develop store listing copy and app icon`
   - [x] Copy thread in English: typed `StoreListing`, limits and rules test, `store:metadata` and `store:push` with the URL guard, `metadataPath`, privacy `#contact` anchor, satisfies AC-1, AC-2, AC-3, AC-4, AC-5, AC-10
   - [x] Icon thread: layered `mark.svg` and `mark-small.svg`, gradient tile, generated `app.icon` bundle, `ios.icon` and `ios.image`, regenerated outputs and tests, satisfies AC-7, AC-8, AC-9
-  - [ ] Five more locales: native `es`, `pt`, `fr`, `ja`, `zh` rewrites, second model review of `ja` and `zh`, satisfies AC-1, AC-2, AC-3, AC-4, AC-6
+  - [ ] Five more locales: native `es`, `pt`, `fr`, `ja`, `zh` rewrites, second model review of `ja` and `zh`, satisfies AC-1, AC-2, AC-3, AC-4, AC-6 (rewrites landed in 1803665 and pass the listing test; the second model review of `ja` and `zh` is still owed)
   - [ ] Live rollout: EAS iOS and Android device builds, `store:push`, Play paste, native skim, satisfies AC-5, AC-8, AC-9
 - [ ] Verify it: `/check verify store listing copy and app icon`
 - [ ] Test it: `/test store listing copy and app icon`
