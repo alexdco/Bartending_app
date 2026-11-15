@@ -3,12 +3,12 @@
 // apps/web/messages/zh.json. Spec 0057.
 import type { StoreListing } from "./types";
 
-const ageLine = "仅限达到法定饮酒年龄的成年人使用。请理性饮酒。";
+const ageLine = "未成年人请勿饮酒。过量饮酒有害健康，请理性饮酒。";
 
 const description = `用现有的酒，调出今晚这一杯。告诉 Cocktailist 你的酒柜里有什么，它会列出你现在就能调的所有鸡尾酒，以及只差一瓶就能调的那些。
 
 原料柜优先
-只需添加一次你的酒、调和饮料和新鲜原料。Cocktailist 会把它们与每个配方逐一比对，不用再翻看今晚调不了的饮品。
+只需添加一次你的酒、软饮和新鲜原料。Cocktailist 会把它们与每个配方逐一比对，不用再翻看今晚调不了的饮品。
 
 根据原料柜的 AI 调酒灵感
 配方库里没有合适的？请求调酒灵感，获得只用你手头原料调制的原创配方。
@@ -50,6 +50,10 @@ export const zh: StoreListing = {
       "莫吉托",
       "玛格丽特",
       "家庭酒吧",
+      "酒谱",
+      "微醺",
+      "白兰地",
+      "马天尼",
     ],
     promotionalText:
       "告诉 Cocktailist 你的酒柜里有什么，马上看到现在能调的鸡尾酒。缺了材料？让 AI 根据你的原料柜给出调酒灵感。",
