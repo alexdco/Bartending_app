@@ -1,0 +1,19 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "categories": ["FOOD_AND_DRINK", "LIFESTYLE"],
+    "info": {
+      "en-US": {
+        "title": "App name",
+        "subtitle": "Subtitle",
+        "keywords": ["keyword"],
+        "promoText": "Promotional text",
+        "description": "Description",
+        "releaseNotes": "What's New",
+        "supportUrl": "https://site.test/en/privacy#contact",
+        "privacyPolicyUrl": "https://site.test/en/privacy",
+        "marketingUrl": "https://site.test/en"
+      }
+    }
+  }
+}

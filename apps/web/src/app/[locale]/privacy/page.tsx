@@ -75,7 +75,7 @@ export default async function PrivacyPage() {
         <Text variant="body">{t("deletingYourDataBody")}</Text>
       </Card>
 
-      <Card className="flex flex-col gap-two">
+      <Card id="contact" className="flex flex-col gap-two scroll-mt-four">
         <Text variant="subheading">{t("contact")}</Text>
         <Text variant="body">
           {t.rich("contactBody", {

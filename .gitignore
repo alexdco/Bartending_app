@@ -20,3 +20,6 @@ packages/shared/scripts/tagging/
 
 # Catalog lock backfill candidates (spec 0056): reviewed locally, never committed
 packages/import-job/lock-candidates.json
+
+# Generated store listing files (spec 0057): built from apps/mobile/store/listing/ with URLs from the env
+apps/mobile/store/.generated/
