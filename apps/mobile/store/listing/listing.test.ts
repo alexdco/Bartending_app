@@ -11,8 +11,8 @@ import {
 } from "./rules";
 import { STORE_LIMITS, type StoreListing } from "./types";
 
-// Grows to all six listing locales as each native rewrite lands (spec 0057, task 3).
-const EXPECTED_LOCALES = ["en"];
+// Exactly the six listing locales (spec 0057, AC-1).
+const EXPECTED_LOCALES = ["en", "es", "pt", "fr", "ja", "zh"];
 
 const issuesFor = (listing: StoreListing) =>
   findListingIssues(listing, BANNED_RANKING_WORDS[listing.locale]).map(formatIssue);
