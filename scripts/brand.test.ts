@@ -54,10 +54,11 @@ describe("mobile app.json", () => {
     });
   });
 
-  it("keeps no template blue and no Icon Composer override", () => {
+  it("keeps no template blue and points iOS at the generated Icon Composer bundle", () => {
     const config = JSON.stringify(expo).toUpperCase();
     expect(config).not.toContain("#208AEF");
     expect(config).not.toContain("#E6F4FE");
-    expect(expo.ios.icon).toBeUndefined();
+    // Spec 0057 (AC-8): the layered `.icon` bundle `pnpm icons` writes.
+    expect(expo.ios.icon).toBe("./assets/app.icon");
   });
 });
