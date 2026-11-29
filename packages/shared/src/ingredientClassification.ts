@@ -9,18 +9,24 @@
 // current name (AC-9), so a call only classifies new or renamed ingredients,
 // bounding ongoing AI cost regardless of how often it runs. Mirrors
 // catalogTranslation.ts's hash gated batching/retry pattern (spec 0020).
+//
+// Spec 0066 adds wine_beer, takes the category list from ingredientCategory.ts,
+// and lets reviewed overrides (catalogOverrides.json ingredientCategories)
+// win over Haiku whatever the hash says.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod/v4";
 import { createHash } from "node:crypto";
 import type { Database } from "./database.types";
-import type { IngredientCategory } from "./batch";
+import {
+  INGREDIENT_CATEGORIES,
+  isNormalizedNameKey,
+  type IngredientCategory,
+} from "./ingredientCategory";
 
 const BATCH_SIZE = 10;
 const MAX_RETRIES = 3;
-
-const INGREDIENT_CATEGORIES = ["spirit", "liqueur", "citrus", "other"] as const;
 
 function sourceNameHash(name: string): string {
   return createHash("sha256").update(name).digest("hex");
@@ -35,9 +41,108 @@ const ClassificationBatchSchema = z.object({
   ),
 });
 
+/** The classifier instructions (spec 0066 AC-7); the items follow them. */
+export const CLASSIFICATION_INSTRUCTIONS =
+  "Classify each cocktail ingredient below into exactly one category:\n" +
+  '- "spirit": a base spirit like vodka, gin, rum, whiskey, tequila, mezcal, brandy.\n' +
+  '- "liqueur": a flavored, typically lower proof modifier like triple sec, amaretto, ' +
+  "cordials; also every fortified or aromatized wine (vermouth, sherry, port, Lillet, " +
+  "Madeira, Marsala) and every bitters.\n" +
+  '- "wine_beer": unfortified still or sparkling wine (red wine, white wine, rosé, ' +
+  "champagne, prosecco, cava), beer of any style (lager, ale, stout, porter, and branded " +
+  "beers like Corona or Guinness), hard cider, sake, and mead.\n" +
+  '- "citrus": a citrus fruit or its juice, e.g. lime, lemon, orange, grapefruit.\n' +
+  '- "other": anything else: mixers, syrups, garnishes, non citrus fruit, dairy, etc.\n' +
+  "When a name could be alcoholic, choose an alcoholic category (spirit, liqueur, or " +
+  'wine_beer): a bare "Cider" or "Apple Cider" is "wine_beer". Only a name that is ' +
+  'clearly a soft drink stays "other": ginger beer, ginger ale, root beer, and anything ' +
+  "marked alcohol free, non alcoholic, or 0.0%.\n" +
+  "Classify from the ingredient name alone. Return one item per input, in the same " +
+  "order, referencing each by its id.";
+
+/** Reviewed category fixes keyed by `ingredients.normalized_name` (AC-8). */
+export type CategoryOverrides = Readonly<Record<string, IngredientCategory>>;
+
+const CategoryOverridesSchema = z.record(
+  z.string().refine(isNormalizedNameKey, {
+    message: "keys must be in normalized_name form (lowercase, trimmed, single spaces)",
+  }),
+  z.enum(INGREDIENT_CATEGORIES),
+);
+
+/**
+ * Validates an `ingredientCategories` map read from catalogOverrides.json
+ * (undefined gives an empty map). The import job validates the same key rule
+ * and enum in its own zod schema; this is for the shared classify script.
+ */
+export function parseCategoryOverrides(
+  raw: unknown,
+): { ok: true; overrides: CategoryOverrides } | { ok: false; error: string } {
+  if (raw === undefined) {
+    return { ok: true, overrides: {} };
+  }
+  const result = CategoryOverridesSchema.safeParse(raw);
+  if (!result.success) {
+    // A bad record key nests its own message one level down in zod v4.
+    const issues = result.error.issues
+      .flatMap((issue) =>
+        "issues" in issue && Array.isArray(issue.issues) && issue.issues.length > 0
+          ? issue.issues.map((inner) => ({ path: issue.path, message: inner.message }))
+          : [{ path: issue.path, message: issue.message }],
+      )
+      .map((issue) => `  ingredientCategories.${issue.path.join(".")}: ${issue.message}`)
+      .join("\n");
+    return { ok: false, error: issues };
+  }
+  return { ok: true, overrides: result.data };
+}
+
 interface IngredientInput {
   id: string;
   name: string;
+}
+
+export interface IngredientRow {
+  readonly id: string;
+  readonly name: string;
+  /** Nullable in the generated types; a null never matches an override. */
+  readonly normalized_name: string | null;
+  readonly category: string | null;
+  readonly category_source_name_hash: string | null;
+}
+
+export interface CategoryOverridePlan {
+  /** Rows to set to their override category, with the hash of their current name. */
+  readonly updates: ReadonlyArray<{ id: string; category: IngredientCategory; hash: string }>;
+  /** Every row with an override, changed or not; never sent to Haiku. */
+  readonly overriddenIds: ReadonlySet<string>;
+  /** Override keys that match no ingredient's normalized_name. */
+  readonly unmatchedKeys: readonly string[];
+}
+
+/**
+ * Pure: which rows an override sets (AC-8). A row with an entry is updated
+ * whenever its category differs from the entry, whatever its hash says, and
+ * is left out of the Haiku batches either way.
+ */
+export function applyCategoryOverrides(
+  rows: readonly IngredientRow[],
+  overrides: CategoryOverrides,
+): CategoryOverridePlan {
+  const overridden = rows.flatMap((row) => {
+    const key = row.normalized_name;
+    return key !== null && Object.prototype.hasOwnProperty.call(overrides, key)
+      ? [{ row, key, category: overrides[key]! }]
+      : [];
+  });
+  const matched = new Set(overridden.map(({ key }) => key));
+  return {
+    updates: overridden
+      .filter(({ row, category }) => row.category !== category)
+      .map(({ row, category }) => ({ id: row.id, category, hash: sourceNameHash(row.name) })),
+    overriddenIds: new Set(overridden.map(({ row }) => row.id)),
+    unmatchedKeys: Object.keys(overrides).filter((key) => !matched.has(key)),
+  };
 }
 
 function chunk<T>(items: T[], size: number): T[][] {
@@ -73,15 +178,7 @@ async function classifyBatch(anthropic: Anthropic, batch: IngredientInput[]) {
     messages: [
       {
         role: "user",
-        content:
-          "Classify each cocktail ingredient below into exactly one category: " +
-          '"spirit" (a base spirit like vodka, gin, rum, whiskey, tequila, mezcal, brandy), ' +
-          '"liqueur" (a flavored, typically lower proof modifier like triple sec, amaretto, ' +
-          "vermouth, bitters, cordials), " +
-          '"citrus" (a citrus fruit or its juice, e.g. lime, lemon, orange, grapefruit), or ' +
-          '"other" (anything else: mixers, syrups, garnishes, non citrus fruit, dairy, etc). ' +
-          "Classify from the ingredient name alone. Return one item per input, in the same " +
-          `order, referencing each by its id.\n\n${itemsText}`,
+        content: `${CLASSIFICATION_INSTRUCTIONS}\n\n${itemsText}`,
       },
     ],
     output_config: {
@@ -96,29 +193,79 @@ async function classifyBatch(anthropic: Anthropic, batch: IngredientInput[]) {
   return parsed.items;
 }
 
-export interface ClassifyIngredientsOptions {
-  reprocessAll?: boolean;
+async function updateCategory(
+  supabase: SupabaseClient<Database>,
+  row: { id: string; category: IngredientCategory; hash: string },
+): Promise<boolean> {
+  const { error } = await supabase
+    .from("ingredients")
+    .update({ category: row.category, category_source_name_hash: row.hash })
+    .eq("id", row.id);
+  if (error) {
+    console.error(`Failed to update ingredient ${row.id}'s category:`, error);
+    return false;
+  }
+  return true;
 }
 
-// Classifies every ingredient whose source_name_hash no longer matches its
-// current name (or every row, with reprocessAll) into spirit/liqueur/
-// citrus/other. Safe to call after every catalog import: unchanged rows are
-// skipped via the hash check, so cost is bounded to genuinely new or renamed
-// ingredients regardless of how often it runs (AC-9).
+/** Prints how many ingredients are still null (AC-10); a read failure is logged, never thrown. */
+async function reportUnclassified(supabase: SupabaseClient<Database>): Promise<void> {
+  const { count, error } = await supabase
+    .from("ingredients")
+    .select("id", { count: "exact", head: true })
+    .is("category", null);
+  if (error || count === null) {
+    console.error("Could not count unclassified ingredients:", error ?? "no count returned");
+    return;
+  }
+  console.log(
+    `${count} ingredients are still unclassified; they count as alcohol until classified.`,
+  );
+}
+
+export interface ClassifyIngredientsOptions {
+  reprocessAll?: boolean;
+  /** Reviewed fixes that always win over Haiku (spec 0066 AC-8). */
+  categoryOverrides?: CategoryOverrides;
+}
+
+// Sets every overridden row first, then classifies every other ingredient
+// whose source_name_hash no longer matches its current name (or every other
+// row, with reprocessAll). Safe to call after every catalog import: unchanged
+// rows are skipped via the hash check, so cost is bounded to genuinely new or
+// renamed ingredients regardless of how often it runs (AC-9). Ends by
+// printing the unclassified count (spec 0066 AC-10).
 export async function classifyIngredients(
   supabase: SupabaseClient<Database>,
   anthropic: Anthropic,
-  { reprocessAll = false }: ClassifyIngredientsOptions = {},
+  { reprocessAll = false, categoryOverrides = {} }: ClassifyIngredientsOptions = {},
 ): Promise<void> {
   const { data: ingredients, error } = await supabase
     .from("ingredients")
-    .select("id, name, category_source_name_hash");
+    .select("id, name, normalized_name, category, category_source_name_hash");
 
   if (error) {
     throw new Error(`Failed to read ingredients: ${error.message}`);
   }
 
-  const inputs: (IngredientInput & { hash: string })[] = (ingredients ?? [])
+  const rows = ingredients ?? [];
+  const plan = applyCategoryOverrides(rows, categoryOverrides);
+  plan.unmatchedKeys.forEach((key) =>
+    console.warn(`ingredientCategories: "${key}" matches no ingredient's normalized_name.`),
+  );
+
+  let overridden = 0;
+  for (const update of plan.updates) {
+    if (await updateCategory(supabase, update)) {
+      overridden += 1;
+    }
+  }
+  if (plan.updates.length > 0) {
+    console.log(`Set ${overridden} of ${plan.updates.length} ingredients from overrides.`);
+  }
+
+  const inputs: (IngredientInput & { hash: string })[] = rows
+    .filter((i) => !plan.overriddenIds.has(i.id))
     .map((i) => ({
       id: i.id,
       name: i.name,
@@ -145,33 +292,25 @@ export async function classifyIngredients(
     }
 
     const byId = new Map(batch.map((i) => [i.id, i]));
-    const rows = result
+    const updates = result
       .filter((r) => byId.has(r.id))
-      .map((r) => ({
-        id: r.id,
-        category: r.category as IngredientCategory,
-        hash: byId.get(r.id)!.hash,
-      }));
+      .map((r) => ({ id: r.id, category: r.category, hash: byId.get(r.id)!.hash }));
 
-    for (const row of rows) {
-      const { error: updateError } = await supabase
-        .from("ingredients")
-        .update({ category: row.category, category_source_name_hash: row.hash })
-        .eq("id", row.id);
-
-      if (updateError) {
-        console.error(`Failed to update ingredient ${row.id}'s category:`, updateError);
-        skipped += 1;
-      } else {
+    for (const update of updates) {
+      if (await updateCategory(supabase, update)) {
         classified += 1;
+      } else {
+        skipped += 1;
       }
     }
 
-    console.log(`Classified batch of ${rows.length} ingredients (${classified} so far).`);
+    console.log(`Classified batch of ${updates.length} ingredients (${classified} so far).`);
   }
 
   console.log(
     `Ingredient classification done. ${classified} classified, ${skipped} skipped after retries.` +
       (skipped > 0 ? " Rerun to retry skipped ingredients." : ""),
   );
+
+  await reportUnclassified(supabase);
 }

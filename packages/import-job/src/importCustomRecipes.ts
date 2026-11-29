@@ -8,6 +8,7 @@ import { parseMeasure } from "@bartendingapp/shared/units";
 import { translateCatalog } from "@bartendingapp/shared/catalog-translation";
 import { classifyIngredients } from "@bartendingapp/shared/ingredient-classification";
 import { parseCustomRecipes } from "./customRecipesSchema";
+import { parseCatalogOverrides } from "./catalogOverridesSchema";
 import { FAME_TAIL_LIMIT, scoreUnscoredRecipes } from "@bartendingapp/shared/fame-scoring";
 import { formatFameReport, formatFreshnessReport, parseImportReport } from "./freshnessReport";
 import { sourceHash } from "./sourceHash";
@@ -21,6 +22,7 @@ function requireEnv(name: string): string {
 }
 
 const CUSTOM_RECIPES_PATH = fileURLToPath(new URL("./customRecipes.json", import.meta.url));
+const OVERRIDES_PATH = fileURLToPath(new URL("./catalogOverrides.json", import.meta.url));
 
 async function main(): Promise<void> {
   const supabaseUrl = requireEnv("SUPABASE_URL");
@@ -32,6 +34,8 @@ async function main(): Promise<void> {
 
   const raw: unknown = JSON.parse(readFileSync(CUSTOM_RECIPES_PATH, "utf-8"));
   const recipes = parseCustomRecipes(raw);
+  // Spec 0066 AC-8: read up front so a bad file fails before any write.
+  const overrides = parseCatalogOverrides(JSON.parse(readFileSync(OVERRIDES_PATH, "utf-8")));
 
   const payload = recipes.map((recipe) => {
     const fields = {
@@ -104,7 +108,9 @@ async function main(): Promise<void> {
   // Same non fatal handling as the translation step above (spec 0022, AC-9):
   // a failure here must never block or roll back the custom recipe import.
   try {
-    await classifyIngredients(supabase, anthropic);
+    await classifyIngredients(supabase, anthropic, {
+      categoryOverrides: overrides.ingredientCategories ?? {},
+    });
   } catch (classificationError) {
     console.error(
       "Ingredient classification step failed; will retry on the next import run:",

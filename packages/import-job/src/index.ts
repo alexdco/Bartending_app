@@ -430,7 +430,9 @@ async function main(): Promise<void> {
   // Same non fatal handling as the translation step above (spec 0022, AC-9):
   // a failure here must never block or roll back the catalog import.
   try {
-    await classifyIngredients(supabase, anthropic);
+    await classifyIngredients(supabase, anthropic, {
+      categoryOverrides: overrides.ingredientCategories ?? {},
+    });
   } catch (classificationError) {
     console.error(
       "Ingredient classification step failed; will retry on the next import run:",

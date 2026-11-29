@@ -217,6 +217,36 @@ describe("parseCatalogOverrides", () => {
       }),
     ).toThrow(/lowercased/);
   });
+
+  it("accepts ingredientCategories on normalized keys (spec 0066 AC-8)", () => {
+    const parsed = parseCatalogOverrides({
+      hide: {},
+      recipes: {},
+      unlistedIngredientSynonyms: {},
+      staples: [],
+      ingredientCategories: { "red wine": "wine_beer", "apple cider, warmed": "other" },
+    });
+    expect(parsed.ingredientCategories).toEqual({
+      "red wine": "wine_beer",
+      "apple cider, warmed": "other",
+    });
+  });
+
+  it.each([
+    [{ "red wine": "wine" }, /Invalid enum value|expected one of/i],
+    [{ "Red Wine": "wine_beer" }, /normalized_name/],
+    [{ "red  wine": "wine_beer" }, /normalized_name/],
+  ])("rejects ingredientCategories %j", (ingredientCategories, message) => {
+    expect(() =>
+      parseCatalogOverrides({
+        hide: {},
+        recipes: {},
+        unlistedIngredientSynonyms: {},
+        staples: [],
+        ingredientCategories,
+      }),
+    ).toThrow(message);
+  });
 });
 
 describe("findUnknownStaples", () => {

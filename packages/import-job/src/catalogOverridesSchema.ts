@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  INGREDIENT_CATEGORIES,
+  isNormalizedNameKey,
+} from "@bartendingapp/shared/ingredient-category";
 
 // Spec 0036: the shape of catalogOverrides.json. Cross entry rules (unknown
 // ids, hidden targets, cycles) live in validateOverrides in overrides.ts,
@@ -41,6 +45,17 @@ export const catalogOverridesSchema = z
       z.string().min(1),
     ),
     staples: z.array(z.string().trim().min(1)),
+    // Spec 0066 AC-8: reviewed category fixes keyed by normalized_name; the
+    // classifier sets these with no Haiku call, whatever the hash says.
+    ingredientCategories: z
+      .record(
+        z.string().refine(isNormalizedNameKey, {
+          message:
+            "ingredientCategories keys must be in normalized_name form (lowercase, trimmed, single spaces)",
+        }),
+        z.enum(INGREDIENT_CATEGORIES),
+      )
+      .optional(),
   })
   .strict();
 
