@@ -94,6 +94,37 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 81 | Drink idea names and garnish | Hardening | in-progress |
 | 82 | Store screenshots and preview video | Hardening | in-progress |
 | 83 | Mobile hardcoded strings sweep | Hardening | planned |
+| 84 | Wine, beer, and sake ingredient category | Hardening | in-progress |
+| 85 | Private comment photo storage | Hardening | in-progress |
+| 86 | Display name screening | Hardening | in-progress |
+| 87 | Web security headers | Hardening | planned |
+| 88 | Submission edits and the daily cap | Hardening | planned |
+| 89 | Mobile tab icons and glass placeholder | Hardening | planned |
+| 90 | One shared Claude model constant | Hardening | planned |
+| 91 | End to end smoke tests | Hardening | planned |
+| 92 | Launch verify backlog | Hardening | planned |
+| 93 | Buy one bottle, unlock more drinks | Slice 40 | planned |
+| 94 | Share and print a recipe | Slice 40 | planned |
+| 95 | Party planner | Slice 40 | planned |
+| 96 | Named collections | Slice 40 | planned |
+| 97 | Drink strength estimate | Slice 40 | planned |
+| 98 | Make it a mocktail | Slice 40 | planned |
+| 99 | Home bar starter kit | Slice 40 | planned |
+| 100 | Snap your bottles | Slice 40 | planned |
+| 101 | Personal recipe notes and made it log | Slice 40 | planned |
+| 102 | Save my version of a recipe | Slice 40 | planned |
+| 103 | Guided make it mode | Slice 40 | planned |
+| 104 | Filter by glassware and tools | Slice 40 | planned |
+| 105 | Homemade syrup tracker | Slice 40 | planned |
+| 106 | Taste based discovery | Slice 40 | planned |
+| 107 | Drink of the day and seasonal picks | Slice 40 | planned |
+| 108 | Technique glossary links | Slice 40 | planned |
+| 109 | Food pairing suggestions | Slice 40 | planned |
+| 110 | Offline web app | Slice 40 | planned |
+| 111 | Weekly drink idea digest | Slice 40 | planned |
+| 112 | Pour cost and menu pricing | Slice 40 | planned |
+| 113 | Guest menu with QR code | Slice 40 | planned |
+| 114 | Community creator pages | Slice 40 | planned |
 
 ## Foundations
 
@@ -398,6 +429,7 @@ Spec [0019](../specs/0019-mobile-friendly-collapsible-nav/index.md) · code in `
 ### 20. Sentry error monitoring · needs a decision
 Real Sentry install across web, mobile, and Supabase Edge Functions (the observability layer named in `AGENTS.md` but never built as its own feature). Spec 0007 left `SENTRY_DSN` as an optional secret an engineer still has to set; spec 0016 left recently viewed and homepage error paths logging via `console.error` with a `TODO` marker, waiting on this.
 **Done when:** errors on web, mobile, and Edge Functions reach Sentry with useful context, the deferred `console.error` TODOs are swapped to `Sentry.captureException`, and `SENTRY_DSN` is a real configured secret rather than optional/unset.
+Nov 28 review (F-07): web and mobile still only `console.error`, so production client errors are invisible. TODOs to swap sit in `apps/web/src/comments/moderation-warning.ts`, `apps/web/src/homepage/recently-viewed-carousel.tsx`, and their mobile twins. Recommended: send client events only after analytics consent (same gating as PostHog), attach release and locale, and set it up with the `sentry-get-started` skill. Feature 21's cron monitors build on this.
 - [ ] Design it (spec): `/architect sentry error monitoring`
 
 ## Slice 16: Cron job run monitoring
@@ -405,6 +437,7 @@ Real Sentry install across web, mobile, and Supabase Edge Functions (the observa
 ### 21. Cron job run monitoring · needs a decision
 Alert if the idle anonymous account cleanup job (feature 16, spec 0017) silently stops firing, whether from a bad Vault secret or an unreachable function. Spec 0017 flagged this as a real gap but not required for its initial build, since per run Sentry reporting already covers the more likely failure mode of individual delete failures within a run that does fire.
 **Done when:** a run that never fires in the expected window (not just a run that fires and fails) is flagged, whether via a periodic check or a Sentry cron monitor.
+Nov 28 review (I-05): the gap is wider now. Anonymous cleanup, the orphan photo and image sweeps, submission cleanup, and photo and submission screening all run on pg_cron, and any of them can stop silently (a bad Vault secret, an undeployed function). Cover every job, not just feature 16's; a good check is that disabling one job's secret raises an alert within a day.
 - [ ] Design it (spec): `/architect cron job run monitoring`
 
 ## Slice 17: Multi language support
@@ -675,6 +708,7 @@ Any visitor, including an anonymous session, can insert their own `user_preferen
 `/privacy` and `/en/privacy` return 500 (reproduced locally 2026-10-09). Likely cause: `t.rich("contactBody", { email: () => ... })` against a message that uses `{email}` as a plain argument. The page also lists `privacy@bartendingapp.example.com`, which can't receive mail.
 **Done when:** the privacy page renders in both locales, and it lists a contact address that really works (you supply it).
 - [x] Build it: `/develop privacy page crash fix` (crash fixed 2026-10-10: `contactBody` now uses an `<email></email>` rich tag; still owed: a real contact address to replace `privacy@bartendingapp.example.com`)
+- [ ] Real contact address: `/develop privacy contact address` (you supply the address; keep it in one shared constant in `packages/shared` used by the web page and any mobile privacy screen, shown as a `mailto:` link in every locale). Still open on `main` at `282c896` per the Nov 28 review (F-01); App Store and Play review check this.
 - code in `apps/web/messages/en.json`, `apps/web/messages/es.json`, `apps/web/src/app/[locale]/privacy/page.tsx`
 
 ### 37. Production site URL, canonicals, and crawl rules
@@ -795,6 +829,7 @@ Each recipe request fetches the recipe three times (`generateMetadata`, other lo
 ### 48. Repo hygiene · in-progress
 Debug captures are committed at the repo root (`.home.html`, `.search.html`, `.negroni.html`, `.noimg.html`, `.noimg2.html`, `.popular.html`, `.404.html`, `.sitemap.xml`). Skills are duplicated in `.agents/skills/` and `.claude/skills/` and will drift. CI is still missing (tracked under feature 2).
 **Done when:** the captures are deleted and ignored, skills live in one place, and feature 2's CI workflow exists.
+Nov 28 review (F-02): all three gaps are still on `main` at `282c896`, and `feat/repo-hygiene` is now hundreds of commits behind. Recommended: don't merge that branch; redo the build on a fresh branch from `main`, with `ci.yml` running `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, and `pnpm test` on every push and pull request, then update `AGENTS.md` (it still says CI is "not yet installed") and delete the stale branch.
 - [x] Design it (spec): `/architect repo hygiene`
 - [ ] Build it: `/develop repo hygiene`
   - [ ] Base branch and CI: `main` created at `7200f44` and made the GitHub default (manual), clean checkout dry run, `.nvmrc` 24, and a green `ci.yml` that goes red on failure, satisfies AC-6, AC-7, AC-8, AC-9
@@ -948,8 +983,92 @@ Spec [0060](../specs/0060-store-screenshots/index.md) · code in `apps/mobile/.m
 
 ### 83. Mobile hardcoded strings sweep · planned
 The mobile drink ideas, pantry, search, recipe detail, batch panel, and learn screens (and likely others) still render English literals ("You can make now", "Find a recipe", "Batch this recipe", "Learn", empty and loading states). Wrap them in `t()` across all nine app locales. Gates feature 82's localized captures (from spec 0060).
-**Done when:** no user visible English literal remains on mobile screens, at minimum every string visible in spec 0060's six shots, and each reads correctly in all nine locales.
+**Done when:** no user visible English literal remains on mobile screens, at minimum every string visible in spec 0060's six shots, and each reads correctly in all nine locales, and a test fails when a JSX text node isn't wrapped in `t()` (mirroring the web i18n review test, from the Nov 28 review, I-06).
 - [ ] Design it (spec): `/architect mobile hardcoded strings sweep` (skippable if you already know the build: `/develop` directly)
+
+## Hardening: code review fixes (Nov 28, 2026)
+
+Findings from the Cocktailist Fix List (code review of `main` at `282c896`, 2026-11-28; nothing was run in a browser). Items that extend an existing feature are noted there instead: F-01 on 36, F-02 on 48, F-07 on 20, I-03 on 77, I-04 on 64, I-05 on 21, I-06 on 83. Recommended order: 84, 85, 86 first (safety and trust), then the rest. The review's biggest point is verification, not code: 55 features have an unticked `Verify it` box, which is why 91 and 92 are here.
+
+### 84. Wine, beer, and sake ingredient category · in-progress · GA
+The ingredient classifier prompt never names wine, sparkling wine, beer, cider, sake, sherry, or port, so they most likely land in `other`. Three features then treat them as alcohol free: mocktails only mode (a mislabeled `non_alcoholic` recipe with champagne passes `mocktail_safe_recipes`), substitutes (an alcohol free recipe can be offered wine as a swap), and the batch calculator's "alcohol only" scope (F-03). Start with a read only SQL check of `other` rows whose names match wine, champagne, beer, cider, sake, sherry, port, vermouth, or bitters, and the mocktail safe recipes that use them. Decide the category name (for example `wine_beer`), then keep one alcoholic category list in `packages/shared` and one SQL helper (for example `public.is_alcoholic_category(text)`) in place of the five hard coded copies, and reclassify the rows.
+**Done when:** the read only check returns no rows; `substitutes.test.ts` shows a wine or beer swap is never offered in an alcohol free recipe; `batch.test.ts` shows champagne counts as alcohol; and `supabase/tests/mocktails_only_check.sql` has a mislabeled champagne recipe case.
+- [x] Design it (spec): [0066](../specs/0066-wine-beer-sake-category/index.md)
+- [x] Build it: `/develop wine beer and sake category`
+  - [x] Shared rule: `ingredientCategory.ts` with its truth table, `batch.ts` and `substitutes.ts` wired to it (separate shooter share set), champagne, beer count, and wine swap tests, satisfies AC-2, AC-3, AC-5, AC-6
+  - [x] Ship the code first: web deploy and an EAS Update on the current runtime, confirmed live, satisfies AC-11
+  - [x] Database thread: constraint, `is_alcoholic_category`, both mocktail views, `fetch_bar_service_data`, tracer Champagne row, `alcoholic_category_check.sql`, mocktail check files on the helper, satisfies AC-1 through AC-5
+  - [x] Classifier and reclassification: new prompt, `ingredientCategories` overrides, null count, reviewed fix migration keyed by id, classifier run on the nulls, satisfies AC-7 through AC-10
+- [ ] Verify it: `/check verify wine beer and sake category`
+- [ ] Test it: `/test wine beer and sake category`
+- [ ] Review it (fresh model): `/check review wine beer and sake category`
+- [ ] Document it: `/document wine beer and sake category`
+Spec [0066](../specs/0066-wine-beer-sake-category/index.md) · code in `packages/shared/src`, `packages/shared/scripts`, `packages/import-job/src`, `supabase/migrations`, `supabase/tests`
+
+### 85. Private comment photo storage · in-progress · GA
+Row level security hides `pending` and `flagged` photo rows, but the `comment-photos` bucket is public, so anyone with the URL can open the file whatever its moderation state, until the row is deleted and the daily sweep runs (F-04). Decide between a private pending bucket that the screening function copies to the public bucket on approval, or a fully private bucket served through short lived signed URLs from a security definer function. Either way, remove the stored file when an admin removes a photo.
+**Done when:** an unauthenticated `curl` of a pending or flagged photo's object URL returns 400 or 404, and approved photos still render on web and mobile.
+- [x] Design it (spec): [0067](../specs/0067-private-comment-photo-storage.md)
+- [ ] Build it: `/develop private comment photo storage`
+  - [ ] Thin thread: signing function and single select policy migration (bucket still public), seeded fixtures and the live `createSignedUrls` batch check, shared signing on the recipe page fetch, web thumbnails on signed URLs, and the SQL check file, satisfies AC-2, AC-3, AC-4, AC-4a, AC-5
+  - [ ] Every surface on web and mobile: all comment producers signed, 50 minute stale time, edit drafts, viewer, admin lists, page re-sign and the "Photo unavailable" tile in every locale, satisfies AC-2, AC-4, AC-4a, AC-5, AC-6
+  - [ ] Cleanup and cutover: remove `getCommentPhotoUrl` with a guard test, admin removal tests, pre flip signed fetch checks, then the bucket flip migration (run in the SQL editor), the `curl` checks, and the fixture teardown, satisfies AC-1, AC-3, AC-7, AC-8, AC-9
+- [ ] Verify it: `/check verify private comment photo storage`
+- [ ] Test it: `/test private comment photo storage`
+- [ ] Review it (fresh model): `/check review private comment photo storage`
+- [ ] Document it: `/document private comment photo storage`
+Spec [0067](../specs/0067-private-comment-photo-storage.md) · code in `supabase/migrations`, `supabase/tests`, `packages/shared/src`, `apps/web/src/comments`, `apps/web/src/admin`, `apps/web/next.config.ts`, `apps/mobile/src/comments`
+
+### 86. Display name screening · in-progress
+Display names show publicly on comments and as the "submitted by" credit on approved community recipes, but are only length checked, and a rename after approval changes the credit (F-05). Screen a name whenever it changes (reusing the Haiku pattern from `screen-recipe-submission`), show a neutral fallback ("Community member") while pending or flagged, add names to the admin review queue, and limit renames (for example one per day).
+**Done when:** an offensive name shows the fallback publicly and lands in the admin queue, and a normal rename appears after screening.
+- [x] Design it (spec): `/architect display name screening`
+- [ ] Build it: `/develop display name screening`
+  - [ ] Screening thread: moderation side table, `set_display_name`, `get_display_names` replacing the broken view, the `screen-display-name` Edge Function with trigger and cron, and the shared client, satisfies AC-1, AC-2, AC-7, AC-8, AC-9, AC-10, AC-14
+  - [ ] Owner and admin surfaces: web account page status lines, the Names group in Needs review with Approve and Reset, satisfies AC-3, AC-4, AC-10, AC-11, AC-12
+  - [ ] Rename limits and mobile: the 24 hour rename rule, the flag and candidate windows, and the mobile account screen and submit form, satisfies AC-5, AC-6, AC-11
+  - [ ] Copy and backfill: "Community member" in all 9 locales, then screen the existing names once, satisfies AC-12, AC-13
+- [ ] Verify it: `/check verify display name screening`
+- [ ] Test it: `/test display name screening`
+Spec [0068](../specs/0068-display-name-screening/index.md)
+
+### 87. Web security headers · needs a decision
+`apps/web/next.config.ts` only sets font caching headers. There is no clickjacking protection, HSTS, referrer policy, `nosniff`, permissions policy, or Content Security Policy, on a site with sign in and account deletion (F-06). Start the CSP in report only mode, allowing Supabase, PostHog, Vercel, and the inline age gate and theme scripts by hash or nonce; enforce it once reports are clean.
+**Done when:** `curl -I` of any page shows the headers, and the site still works with the CSP in report only mode.
+- [ ] Design it (spec): `/architect web security headers`
+
+### 88. Submission edits and the daily cap · needs a decision
+Every save in `save_recipe_submission`, including a typo fix on a pending submission, counts toward `recipe_submission_usage`, so ten edits in a day block new submissions (F-08, feature 68). Decide whether that is intended, since each edit triggers a new screening call; if not, count only new submissions and add a separate per submission edit limit.
+**Done when:** a test in the submissions checks shows an edit no longer blocks a new submission under the cap (or the spec records why it should).
+- [ ] Design it (spec): `/architect submission edits and daily cap`
+
+### 89. Mobile tab icons and glass placeholder
+Search, pantry, shopping list, drink ideas, popular, learn, and service tabs reuse `home.png` or `explore.png` (7 TODOs in `apps/mobile/src/components/app-tabs.tsx`), and `recipe-image.tsx` has no real glass placeholder. Store screenshots (feature 82) would show this (F-09).
+**Done when:** every tab has a distinct icon, ideally from the web nav's icon set, a real glass placeholder ships, and no `missing asset` TODOs remain.
+- [ ] Design it (spec): `/architect mobile tab icons` (skippable if you already know the icon set: `/develop` directly)
+
+### 90. One shared Claude model constant
+`packages/shared/src/ingredientClassification.ts` pins `claude-haiku-4-5-20251001` while the Edge Functions use `claude-haiku-5-5`, so classification behaves differently from the rest of the pipeline (F-10). Move the model ID into one shared constant used by every script and function, then rerun classification for the rows feature 84 changes.
+**Done when:** `grep -rn "claude-haiku"` shows a single source of truth.
+- [ ] Build it: `/develop shared claude model constant`
+
+### 91. End to end smoke tests · needs a decision
+No browser or component tests exist on `main` (no Playwright config, no `*.test.tsx`). Add Playwright tests for the core paths in `en` and one other locale: home loads, search finds "Negroni", the recipe page renders with the batch panel, pantry add and remove, shopping list add and buy, the privacy page, and the age gate, run in CI against `next build && next start` (I-01). Shares its Playwright setup with feature 61 and needs feature 48's CI first.
+**Done when:** the suite runs in CI and fails if any core page throws.
+- [ ] Design it (spec): `/architect end to end smoke tests`
+
+### 92. Launch verify backlog
+Only 7 features have a ticked `Verify it` box. Work through the GA and launch critical ones first (I-02), ticking each feature's own box with its run date.
+**Done when:** every launch critical feature below has a dated PASS line.
+- [ ] `/check verify admin privilege escalation fix` (35, GA)
+- [ ] `/check verify ai quota abuse via anonymous sessions` (40, GA)
+- [ ] `/check verify user submitted recipes` (68, GA)
+- [ ] `/check verify recipe search and detail` (5)
+- [ ] `/check verify guest pantry` (6)
+- [ ] `/check verify sign in and cross device sync` (9)
+- [ ] `/check verify privacy policy and cookie consent` (13)
+- [ ] `/check verify brand, metadata, and launch readiness` (45)
+- [ ] `/check verify empty states, ux polish, and accessibility` (46)
 
 ## Slice 32: Search sort control
 
@@ -987,6 +1106,7 @@ Spec [0062](../specs/0062-comment-safety/index.md) · code in `supabase/migratio
 ### 64. Translate Learn and quizzes · needs a decision
 Learn articles and quizzes are English only in every locale (from spec 0045, features 28, 29, 54). The spec should also decide whether article bodies move from SQL migrations to markdown files in the repo plus a sync script (from spec 0033).
 **Done when:** Learn articles, summaries, and quizzes read in `es` and `pt` where a translation exists, fall back to English where it does not, and editing an article no longer means hand writing SQL in three languages.
+Nov 28 review (I-04): all nine locales now have a translated UI except Learn and quizzes. Recommended: translate only after feature 39's fact check pass, so errors aren't copied into eight languages.
 - [ ] Design it (spec): `/architect translate learn and quizzes`
 
 ## Slice 35: Ingredient substitution suggestions
@@ -1145,6 +1265,7 @@ A separate `pt-PT` locale beside today's Brazilian `pt`, which needs region awar
 ### 77. Accent insensitive search · needs a decision
 Search ignores accents only for French translated recipe names (spec 0046). Ingredient search, the trigram tier, English base names, and Spanish and Portuguese stay accent sensitive, so "peche" may miss "pêche" and "limon" may miss "limón" (from spec 0046, feature 69). Spec 0050 added a CJK only contains tier on translated names with an immutable `search_fold` helper; a trigram tier on translated names here should reuse or extend `search_fold` rather than add a second normalizer.
 **Done when:** recipe and ingredient search match with or without accents in every locale, with a before and after snapshot showing no other result changes, and trigram search stays fast.
+Nov 28 review (I-03): with nine locales this now affects most non English users. Suggested direction: extend `search_fold` with `unaccent` for Latin scripts, use it in recipe and ingredient search including the trigram tier, and index the folded names.
 - [ ] Design it (spec): `/architect accent insensitive search`
 
 ### 78. Korean initial consonant search · needs a decision
@@ -1161,6 +1282,128 @@ On `/zh`, a query typed in Traditional characters (瑪格麗特) finds only name
 A separate Traditional Chinese locale beside `zh`. It would be the first hyphenated code (`zh-hant`), would claim the language tags that `isTraditionalChineseTag` skips today (`zh-TW`, `zh-HK`, `zh-MO`, `zh-Hant`), and needs its own fonts under `:lang(zh-Hant)`, its own terms (Taiwan wording), and a decision on fallback between the two Chinese locales (from spec 0052, feature 74).
 **Done when:** Traditional Chinese visitors land on Traditional pages, Simplified visitors still land on `/zh`, and both are listed distinctly in the switcher and hreflang.
 - [ ] Design it (spec): `/architect traditional chinese locale`
+
+## Slice 40: Features from the Nov 2026 review
+
+New feature ideas from the Nov 28 review (N-01 to N-22). Each reuses something already built (pantry matching, the shopping list, the batch calculator, substitutes, flavor tags, ratings, the web manifest, per recipe glass data). Recommended to start each with `/architect`, after the hardening phase above. 93 to 98 are the review's strongest picks; 99 to 114 are grouped by who they serve.
+
+### 93. Buy one bottle, unlock more drinks · needs a decision
+On the pantry page, rank missing ingredients by how many recipes each would complete ("Add Campari to make 7 more drinks"), with one tap add to the shopping list. Builds on `pantryMatching.ts`'s `missingIngredientIds`; respects mocktails only mode (N-01).
+**Done when:** the pantry page lists the missing ingredients that each complete at least one recipe, ranked by count, and adding one puts it on the shopping list.
+- [ ] Design it (spec): `/architect buy one bottle unlock more drinks`
+
+### 94. Share and print a recipe · needs a decision
+A share button on the recipe page (Web Share API on phones, copy link on desktop, the native share sheet on mobile), a print stylesheet for a clean recipe card, and a generated Open Graph image per recipe so shared links show the drink (N-02).
+**Done when:** a recipe can be shared from web and mobile, prints without nav or comments, and its shared link previews with the drink's image.
+- [ ] Design it (spec): `/architect share and print a recipe`
+
+### 95. Party planner · needs a decision
+Pick 2 to 5 drinks and a guest count, then get one combined batch sheet and a single merged shopping list with quantities rounded to bottles, saved per signed in user (N-03, builds on features 25, 33, 57).
+**Done when:** a user can plan a party, see the merged batch sheet, and send the merged list to the shopping list.
+- [ ] Design it (spec): `/architect party planner`
+
+### 96. Named collections · needs a decision
+Lists beyond one favorites list ("Summer", "Tiki night", "To try"), with an option to share a list by link. Decide whether favorites becomes a default collection (N-04, builds on feature 15).
+**Done when:** a user can create, rename, and delete collections, add recipes to them, and share one by link that others can read.
+- [ ] Design it (spec): `/architect named collections`
+
+### 97. Drink strength estimate · needs a decision
+An approximate ABV and standard drinks per serving on the recipe page, from ingredient ABV and volume after dilution, clearly labeled as an estimate. Fits the age gate and mocktails mode posture. Needs feature 84 first so wine and beer count (N-05).
+**Done when:** recipe pages show a labeled strength estimate from reviewed ingredient ABV data, and alcohol free recipes show none.
+- [ ] Design it (spec): `/architect drink strength estimate`
+
+### 98. Make it a mocktail · needs a decision
+On an alcoholic recipe, show a non alcoholic version that swaps each spirit and liqueur for a non alcoholic substitute where one exists, and says plainly when there's no good swap. Builds on `pickSubstitutes` with `alcoholFree: true`, more non alcoholic swap seed data, and the Quick Build banner pattern (N-06, features 65, 67).
+**Done when:** an alcoholic recipe offers a mocktail version where good swaps exist, and states which lines have no swap.
+- [ ] Design it (spec): `/architect make it a mocktail`
+
+**For home bartenders (99 to 106)**
+
+### 99. Home bar starter kit · needs a decision
+"Which 6 bottles unlock the most drinks?" A greedy set cover over the catalog, optionally seeded with the user's pantry and a budget tier, showing the drink count after each bottle. A pure function beside `pantryMatching.ts` (N-07).
+**Done when:** a user gets an ordered bottle list with the running drink count, and it changes when their pantry does.
+- [ ] Design it (spec): `/architect home bar starter kit`
+
+### 100. Snap your bottles · needs a decision
+Photograph a shelf, Haiku identifies the bottles and proposes pantry entries for the user to confirm, never adding without confirmation. Reuses the screening function's image pipeline and the AI quota from spec 0034 (features 40, 63) so it can't be abused (N-08).
+**Done when:** a shelf photo yields proposed pantry entries the user confirms or rejects, and each call counts against the AI quota.
+- [ ] Design it (spec): `/architect snap your bottles`
+
+### 101. Personal recipe notes and made it log · needs a decision
+Private notes per recipe ("less syrup next time") and a dated log of drinks made, owner only RLS, separate from public comments. Can feed recommendations later (N-09).
+**Done when:** a signed in user can add a private note and log a drink on any recipe, and no one else can read either.
+- [ ] Design it (spec): `/architect personal recipe notes and made it log`
+
+### 102. Save my version of a recipe · needs a decision
+Fork a catalog recipe into a private copy with adjusted amounts, keeping the original's id for credit, with an option to submit the variant through the submissions flow (N-10, features 32, 68).
+**Done when:** a user can save, edit, and open their version beside the original, and optionally submit it for review.
+- [ ] Design it (spec): `/architect save my version of a recipe`
+
+### 103. Guided make it mode · needs a decision
+Step by step instructions in large type, ingredient checkboxes, a shake and stir timer, and keep screen awake, offered from any recipe page as a home version of Quick Build (N-11, feature 26).
+**Done when:** any recipe opens a guided mode on web and mobile with steps, checkboxes, a timer, and the screen kept awake.
+- [ ] Design it (spec): `/architect guided make it mode`
+
+### 104. Filter by glassware and tools · needs a decision
+Users mark what they own (shaker, mixing glass, coupe, highball); search and drink ideas then hide drinks they can't make properly, or show "needs a shaker." Normalize the catalog's free text glass names first ("Highball glass" vs "Highball Glass") (N-12).
+**Done when:** glass names are normalized, and a user's owned tools filter or label results in search and drink ideas.
+- [ ] Design it (spec): `/architect filter by glassware and tools`
+
+### 105. Homemade syrup tracker · needs a decision
+When a user adds simple syrup, grenadine, or orgeat to the pantry, record the date made and remind them when it's past a safe window. Follows up the Learn article that once claimed syrup keeps indefinitely (N-13, feature 39).
+**Done when:** a homemade syrup in the pantry shows its age and a clear past safe window reminder.
+- [ ] Design it (spec): `/architect homemade syrup tracker`
+
+### 106. Taste based discovery · needs a decision
+A short taste quiz (sweet, sour, bitter, strong, fruity) stored as preferences, used to rank search, recommendations, and drink ideas with the existing `TASTE_TAGS`, plus "more like this" on recipe pages (N-14, feature 10).
+**Done when:** quiz answers change result ranking in search, recommendations, and drink ideas, and recipe pages show similar drinks.
+- [ ] Design it (spec): `/architect taste based discovery`
+
+**For everyone (107 to 111)**
+
+### 107. Drink of the day and seasonal picks · needs a decision
+A daily featured drink and seasonal or holiday collections (summer spritzes, winter warm drinks, holiday punches) chosen by tag and date, giving returning users something new and search engines fresh pages (N-15, feature 17).
+**Done when:** the homepage shows a drink that changes daily and the seasonal collection that fits the date.
+- [ ] Design it (spec): `/architect drink of the day and seasonal picks`
+
+### 108. Technique glossary links · needs a decision
+Auto link terms in instructions (muddle, dry shake, double strain, express) to short Learn entries or tooltips, with a term list per locale (N-16, feature 28).
+**Done when:** known technique terms in recipe instructions link to an explanation in every locale that has a term list.
+- [ ] Design it (spec): `/architect technique glossary links`
+
+### 109. Food pairing suggestions · needs a decision
+Two or three food pairings per recipe from its flavor tags, generated once by a reviewed script and stored like recipe notes (N-17, feature 52).
+**Done when:** recipe pages show reviewed pairings, and recipes without any show nothing.
+- [ ] Design it (spec): `/architect food pairing suggestions`
+
+### 110. Offline web app · needs a decision
+The site has a web manifest but no service worker. Add one that caches favorites, the pantry, and recently viewed recipes, so the web app works behind a bar with bad signal, matching the mobile offline cache (N-18).
+**Done when:** with the network off, a returning visitor can open their favorites, pantry, and recently viewed recipes on web.
+- [ ] Design it (spec): `/architect offline web app`
+
+### 111. Weekly drink idea digest · needs a decision
+An opt in weekly email or push listing new drinks the user can make from their pantry. Needs explicit consent, an unsubscribe, and feature 21's cron monitoring (N-19).
+**Done when:** opted in users get a weekly digest, unsubscribing stops it, and a missed run is flagged.
+- [ ] Design it (spec): `/architect weekly drink idea digest`
+
+**For working bartenders (112 to 113)**
+
+### 112. Pour cost and menu pricing · needs a decision
+Bar owners enter bottle cost and size, and the app computes cost per drink and a suggested price at a target pour cost percentage. Owner only data scoped to the bar (N-20, feature 26).
+**Done when:** a bar owner sees cost per drink and a suggested price for each menu drink, and no one outside the bar can read the costs.
+- [ ] Design it (spec): `/architect pour cost and menu pricing`
+
+### 113. Guest menu with QR code · needs a decision
+Publish the bar's current menu as a public, read only page with a printable QR code, honoring 86'd items so guests never order something out of stock (N-21, feature 26).
+**Done when:** scanning the QR code opens the bar's live menu, and 86'd drinks are hidden or marked.
+- [ ] Design it (spec): `/architect guest menu with qr code`
+
+**For the community (114)**
+
+### 114. Community creator pages · needs a decision
+A public page per contributor listing their approved recipes, ratings, and comment count, with a privacy option to hide the page. Needs feature 86 first so display names are screened (N-22, feature 68).
+**Done when:** each contributor with an approved recipe has a public page they can hide, showing only screened names.
+- [ ] Design it (spec): `/architect community creator pages`
 
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
