@@ -2328,6 +2328,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      is_alcoholic_category: { Args: { category: string }; Returns: boolean };
       is_bar_creator: { Args: { p_bar_id: string }; Returns: boolean };
       is_bar_member: {
         Args: { p_bar_id: string; p_required_role?: string };
