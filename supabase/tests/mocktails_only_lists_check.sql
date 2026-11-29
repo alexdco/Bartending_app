@@ -11,6 +11,8 @@
 -- User scoped functions run as the users with the most pantry, favorite, and
 -- shopping list rows, through the request.jwt.claims setting.
 -- Spec: docs/specs/0063-mocktails-only-mode/index.md
+-- Spec 0066 moved the alcohol test in check 5 onto public.is_alcoholic_category
+-- (20261128120000_alcoholic_category.sql must be applied first).
 
 begin;
 
@@ -676,7 +678,7 @@ begin
   ) p
   left join public.ingredients i on i.id = p.id
   where p.id not in (select v.id from public.mocktail_visible_ingredients v)
-     or i.category in ('spirit', 'liqueur');
+     or public.is_alcoholic_category(i.category);
   v_report := v_report || format(E'\n%s flagged ingredient search returns only visible ingredients AC-7',
     case when v_ok then 'PASS' else 'FAIL' end);
 

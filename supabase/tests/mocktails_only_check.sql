@@ -10,6 +10,11 @@
 -- 20261118120000_search_sort_order.sql and 20261114130000_batch_ranges.sql),
 -- so default calls can be compared with them (AC-17).
 -- Spec: docs/specs/0063-mocktails-only-mode/index.md
+--
+-- Spec 0066 (20261128120000_alcoholic_category.sql) added check 5b and moved
+-- check 8 onto public.is_alcoholic_category, so after that migration this
+-- file needs the helper to exist.
+-- Spec: docs/specs/0066-wine-beer-sake-category/index.md
 
 begin;
 
@@ -316,6 +321,10 @@ declare
   v_unknown uuid;
   v_optional uuid;
   v_clean uuid;
+  v_bubbly uuid;
+  v_unsorted uuid;
+  v_na_bubbly uuid;
+  v_na_null uuid;
   v_query text;
   v_locale text;
   v_sort text;
@@ -398,6 +407,29 @@ begin
   v_report := v_report || format(E'\n%s spirit, unknown, and optional recipes are never mocktail safe AC-4',
     case when v_ok then 'PASS' else 'FAIL' end);
 
+  -- 5b. Spec 0066 AC-4: a recipe labeled non_alcoholic that uses champagne
+  -- (wine_beer), or an unclassified (null) ingredient, is not mocktail safe,
+  -- and fetch_recipe_detail.mocktail_safe agrees. Seeded, rolled back below.
+  insert into public.ingredients (name, category) values ('Chk0066 Champagne', 'wine_beer')
+    returning id into v_bubbly;
+  insert into public.ingredients (name) values ('Chk0066 Unsorted') returning id into v_unsorted;
+  insert into public.recipes (name, instructions, source_id, alcoholic_status)
+  values ('Chk0066 Mislabeled Champagne', 'x', 'chk0066-m1', 'non_alcoholic') returning id into v_na_bubbly;
+  insert into public.recipes (name, instructions, source_id, alcoholic_status)
+  values ('Chk0066 Unsorted Ingredient', 'x', 'chk0066-m2', 'non_alcoholic') returning id into v_na_null;
+  insert into public.recipe_ingredients (recipe_id, ingredient_id, sort_order) values
+    (v_na_bubbly, v_bubbly, 1),
+    (v_na_null, v_unsorted, 1);
+
+  select count(*) = 0 into v_ok
+  from public.mocktail_safe_recipes ms
+  where ms.id in (v_na_bubbly, v_na_null);
+  v_ok := v_ok
+    and (select d.mocktail_safe from public.fetch_recipe_detail(v_na_bubbly, 'en') d) = false
+    and (select d.mocktail_safe from public.fetch_recipe_detail(v_na_null, 'en') d) = false;
+  v_report := v_report || format(E'\n%s mislabeled champagne and null ingredient recipes are not mocktail safe (spec 0066) AC-4',
+    case when v_ok then 'PASS' else 'FAIL' end);
+
   -- 6. Paging (AC-5): flagged pages hold only safe recipes, fill to the
   -- page size, and together list every safe recipe exactly once.
   select count(*) into v_safe from public.mocktail_safe_recipes;
@@ -433,14 +465,15 @@ begin
   v_report := v_report || format(E'\n%s flagged search never returns an unsafe recipe AC-5',
     case when v_ok then 'PASS' else 'FAIL' end);
 
-  -- 8. Staples (AC-7): no visible ingredient is a spirit or liqueur.
+  -- 8. Staples (AC-7): no visible ingredient is alcoholic under the helper
+  -- (spec 0066 AC-3).
   select count(*) = 0 into v_ok
   from public.mocktail_visible_ingredients v
   join public.ingredients i on i.id = v.id
-  where i.category in ('spirit', 'liqueur');
+  where public.is_alcoholic_category(i.category);
   v_ok := v_ok and exists (select 1 from public.mocktail_visible_ingredients v where v.id = v_ice)
     and not exists (select 1 from public.mocktail_visible_ingredients v where v.id = v_vodka);
-  v_report := v_report || format(E'\n%s visible ingredients hold staples and no spirit or liqueur AC-7',
+  v_report := v_report || format(E'\n%s visible ingredients hold staples and nothing alcoholic AC-7',
     case when v_ok then 'PASS' else 'FAIL' end);
 
   -- 9. Grants: anon reads both views and calls both functions.
