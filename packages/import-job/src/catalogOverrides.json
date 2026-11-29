@@ -465,5 +465,21 @@
     "soda": "Soda Water",
     "simple syrup": "Sugar Syrup"
   },
-  "staples": ["Ice", "Water"]
+  "staples": ["Ice", "Water"],
+  "ingredientCategories": {
+    "champagne": "wine_beer",
+    "prosecco": "wine_beer",
+    "sparkling wine (suggested amount to top)": "wine_beer",
+    "guinness stout": "wine_beer",
+    "white wine": "wine_beer",
+    "red wine": "wine_beer",
+    "wine": "wine_beer",
+    "rose": "wine_beer",
+    "beer": "wine_beer",
+    "lager": "wine_beer",
+    "corona": "wine_beer",
+    "cider": "wine_beer",
+    "apple cider, warmed": "wine_beer",
+    "zima": "wine_beer"
+  }
 }
