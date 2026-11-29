@@ -5,6 +5,7 @@ import {
   mapCommentRpcError,
   normalizeCommentPhotoAltText,
   removeCommentPhotoFiles,
+  withSignedCommentPhotoUrls,
   type CommentPhoto,
   type CommentRpcError,
   type NewCommentPhoto,
@@ -90,6 +91,8 @@ function mapPhotoRow(row: CommentPhotoRow): CommentPhoto {
     height: row.height,
     altText: row.alt_text,
     moderationStatus: parseModerationStatus(row.moderation_status),
+    // Filled by withSignedCommentPhotoUrls (spec 0067).
+    signedUrl: null,
   };
 }
 
@@ -289,10 +292,13 @@ export async function fetchRecipeComments(
     page.map((row) => row.user_id),
   );
 
-  return {
-    comments: page.map((row) => mapRow(row, displayNames.get(row.user_id) ?? null)),
-    hasMore,
-  };
+  // One sign request for the whole page (spec 0067 AC-5).
+  const comments = await withSignedCommentPhotoUrls(
+    client,
+    page.map((row) => mapRow(row, displayNames.get(row.user_id) ?? null)),
+  );
+
+  return { comments, hasMore };
 }
 
 function toPhotoInput(photo: NewCommentPhoto): Json {

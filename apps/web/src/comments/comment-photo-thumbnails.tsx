@@ -54,7 +54,10 @@ export function CommentPhotoThumbnails({
                 style={{ width, height: THUMBNAIL_HEIGHT }}
               >
                 <Image
-                  src={getCommentPhotoUrl(supabase, photo.storagePath)}
+                  // Spec 0067 phase 1: producers not yet signing (post, edit,
+                  // optimistic) still pass null; the public fallback goes with
+                  // getCommentPhotoUrl before the bucket flips private.
+                  src={photo.signedUrl ?? getCommentPhotoUrl(supabase, photo.storagePath)}
                   alt={commentPhotoLabel(photo, photos.length, displayName)}
                   width={width}
                   height={THUMBNAIL_HEIGHT}

@@ -28,6 +28,13 @@ const nextConfig: NextConfig = {
         pathname: "/storage/v1/object/public/comment-photos/**",
       },
       {
+        // Signed comment photo addresses (spec 0067). `search` stays unset so
+        // the token query string is allowed.
+        protocol: "https",
+        hostname: "ctuzjhhpnkkhooneporu.supabase.co",
+        pathname: "/storage/v1/object/sign/comment-photos/**",
+      },
+      {
         // Self hosted recipe images (spec 0041). Heroes go through the
         // optimizer; cards are already 400px and render unoptimized.
         protocol: "https",
