@@ -924,6 +924,7 @@
   },
   "mocktails": {
     "badge": "목테일 전용",
+    "toggle": "목테일 전용",
     "unavailableTitle": "목테일 전용 모드에서는 이용할 수 없습니다",
     "unavailableBody": "이 페이지는 법적 음주 연령 이상인 분만 이용할 수 있습니다. 대신 목테일을 둘러보세요.",
     "browseLink": "목테일 둘러보기"

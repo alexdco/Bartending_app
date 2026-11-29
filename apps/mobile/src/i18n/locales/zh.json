@@ -240,6 +240,7 @@
   },
   "mocktails": {
     "badge": "仅限无酒精饮品",
+    "toggle": "仅限无酒精饮品",
     "unavailableTitle": "仅限无酒精饮品模式下不可用",
     "unavailableBody": "此页面仅供达到法定饮酒年龄的人士浏览。请改为浏览无酒精饮品。",
     "browseLink": "浏览无酒精饮品"

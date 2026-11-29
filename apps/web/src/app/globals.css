@@ -241,6 +241,10 @@ html[data-age="denied"] body {
    their own display utilities in the mode. Unlayered, like the gate rules,
    so they win over Tailwind utilities. */
 html[data-age="mocktails"] [data-mocktails="hide"],
-html:not([data-age="mocktails"]) [data-mocktails="notice"] {
+html:not([data-age="mocktails"]) [data-mocktails="notice"],
+/* Adult "Mocktails only" toggle: the head script sets html[data-drinks] from
+   localStorage, so server rendered full lists never flash before the
+   filtered client list replaces them. */
+html[data-drinks="mocktails"] [data-drink-list="full"] {
   display: none !important;
 }

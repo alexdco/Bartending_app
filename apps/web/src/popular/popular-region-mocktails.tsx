@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
 import { fetchPopularByRegion, listPopularRegions, type Locale } from "@bartendingapp/shared";
-import { useMocktailsOnly } from "@/age-gate/age-gate-store";
+import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
 import { EmptyState } from "@/components/empty-state";
 import { LinkButton } from "@/components/link-button";
 import { Spinner } from "@/components/spinner";
@@ -25,7 +25,7 @@ export function popularByRegionMocktailsQueryKey(region: string, locale: Locale)
 // recipes, both filtered in SQL. Renders nothing for everyone else, and
 // fetches nothing until the mode is known on (AC-19).
 export function PopularRegionMocktails({ region }: { region: string }) {
-  const mocktailsOnly = useMocktailsOnly();
+  const { mocktailsOnly } = useMocktailsQuery();
   return mocktailsOnly ? <PopularRegionMocktailsList region={region} /> : null;
 }
 

@@ -924,6 +924,7 @@
   },
   "mocktails": {
     "badge": "Mocktails only",
+    "toggle": "Mocktails only",
     "unavailableTitle": "Not available in mocktails only mode",
     "unavailableBody": "This page is only for people of legal drinking age. Browse mocktails instead.",
     "browseLink": "Browse mocktails"

@@ -924,6 +924,7 @@
   },
   "mocktails": {
     "badge": "モクテルのみ",
+    "toggle": "モクテルのみ",
     "unavailableTitle": "モクテルのみモードでは利用できません",
     "unavailableBody": "このページは法定飲酒年齢に達した方専用です。代わりにモクテルをご覧ください。",
     "browseLink": "モクテルを見る"

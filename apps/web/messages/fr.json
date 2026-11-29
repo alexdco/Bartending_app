@@ -924,6 +924,7 @@
   },
   "mocktails": {
     "badge": "Mocktails uniquement",
+    "toggle": "Mocktails uniquement",
     "unavailableTitle": "Indisponible en mode mocktails uniquement",
     "unavailableBody": "Cette page est réservée aux personnes ayant l’âge légal pour boire de l’alcool. Découvrez plutôt les mocktails.",
     "browseLink": "Découvrir les mocktails"

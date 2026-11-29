@@ -13,6 +13,7 @@ import { RecommendationsCarousel } from "@/homepage/recommendations-carousel";
 import { PopularByRegionCarousel } from "@/homepage/popular-by-region-carousel";
 import { useHomePopularRegions } from "@/homepage/use-homepage-data";
 import { MocktailsBadge } from "@/mocktails/mocktails-badge";
+import { DrinkFilterToggle } from "@/mocktails/drink-filter-toggle";
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -30,6 +31,8 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.list}>
         {/* Spec 0063 AC-15: plain text pill, only in mocktails only mode. */}
         <MocktailsBadge />
+        {/* Adults: switch every list between all drinks and mocktails only. */}
+        <DrinkFilterToggle />
 
         {showBanner && (
           <View

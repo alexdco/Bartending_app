@@ -22,6 +22,7 @@ import {
 } from "@bartendingapp/shared";
 import { track } from "@/analytics/posthog-client";
 import { useMocktailsState } from "@/age-gate/age-gate-store";
+import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
 import { alcoholicStatusKey } from "./format";
 import { RecipeCard } from "./recipe-card";
 import {
@@ -56,14 +57,17 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
   const [inputValue, setInputValue] = useState(initialQuery);
   const [debouncedQuery, setDebouncedQuery] = useState(initialQuery);
   const [chosenStatusFilter, setStatusFilter] = useState<AlcoholicStatusFilter | null>(null);
-  // Spec 0063 AC-5, AC-19: in mocktails only mode the status chips are gone
-  // and any chosen status is ignored; nothing fetches until the mode is known.
+  // Spec 0063 AC-5, AC-19: in mocktails only mode, or with the adult
+  // "Mocktails only" toggle on, the status chips are gone and any chosen
+  // status is ignored; nothing fetches until both are known.
   const mocktailsState = useMocktailsState();
-  const mocktailsOnly = mocktailsState === true;
+  const { mocktailsOnly, ready: mocktailsReady } = useMocktailsQuery();
   const statusFilter = mocktailsOnly ? null : chosenStatusFilter;
-  // Until the mode is known on, the server rendered list may be the full
-  // catalog, so it is marked for the CSS to hide in the mode (AC-14).
+  // Until the filter is known on, the server rendered list may be the full
+  // catalog, so it is marked for the CSS to hide in the mode (AC-14) and
+  // under the adult toggle (html[data-drinks="mocktails"]).
   const hideInMocktails = mocktailsOnly ? undefined : "hide";
+  const fullDrinkList = mocktailsOnly ? undefined : "full";
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedQuery(inputValue.trim()), DEBOUNCE_MS);
@@ -117,7 +121,7 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
       statusFilter,
       sort,
       mocktailsOnly,
-      enabled: mocktailsState !== "unknown",
+      enabled: mocktailsReady,
       // The server list is never the mocktails list (AC-14).
       initialData: isDefaultQuery && !mocktailsOnly ? initialResults : undefined,
     });
@@ -187,6 +191,7 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
           role="group"
           aria-label={t("filterByStatus")}
           data-mocktails="hide"
+          data-drink-list="full"
         >
           {STATUS_FILTERS.map((filter) => (
             <Chip
@@ -209,7 +214,11 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
         onValueChange={handleSortChange}
       />
 
-      <div className="flex flex-col gap-four" data-mocktails={hideInMocktails}>
+      <div
+        className="flex flex-col gap-four"
+        data-mocktails={hideInMocktails}
+        data-drink-list={fullDrinkList}
+      >
         {error ? (
           <EmptyState
             title={t("errorTitle")}

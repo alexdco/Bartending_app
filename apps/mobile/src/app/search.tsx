@@ -23,7 +23,7 @@ import { track } from "@/analytics/posthog-client";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { useSearchSort } from "@/recipes/search-sort-context";
 import { useRecipeSearch } from "@/recipes/use-recipe-search";
-import { useMocktailsOnly } from "@/mocktails/mocktails-context";
+import { useMocktailsOnly, useMocktailsQuery } from "@/mocktails/mocktails-context";
 import { SubmitRecipePrompt } from "@/submissions/submission-prompts";
 
 const STATUS_FILTERS: { value: AlcoholicStatusFilter; label: string }[] = [
@@ -43,9 +43,11 @@ export default function SearchScreen() {
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<AlcoholicStatusFilter | null>(null);
-  // Spec 0063 AC-5: no status chips in mocktails only mode; useRecipeSearch
+  // Spec 0063 AC-5: no status chips in mocktails only mode or with the adult
+  // "Mocktails only" toggle on; useRecipeSearch
   // also ignores any status left in state.
-  const mocktailsOnly = useMocktailsOnly();
+  const { mocktailsOnly } = useMocktailsQuery();
+  const mocktailsMode = useMocktailsOnly();
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedQuery(inputValue.trim()), DEBOUNCE_MS);
@@ -169,7 +171,7 @@ export default function SearchScreen() {
               <View style={styles.centered}>
                 <Spinner label="Loading more recipes" />
               </View>
-            ) : !hasNextPage && !mocktailsOnly ? (
+            ) : !hasNextPage && !mocktailsMode ? (
               // Spec 0064 AC-21: ends the results and follows the empty state;
               // hidden in mocktails only mode (AC-20).
               <SubmitRecipePrompt />

@@ -94,11 +94,11 @@ export default async function PopularRegionPage({
       </Text>
 
       {/* Spec 0063 AC-14: the full region list and recipes are hidden by CSS
-          before paint in mocktails only mode; PopularRegionMocktails shows
+          before paint in mocktails only mode and under the adult toggle; PopularRegionMocktails shows
           the filtered ones instead (AC-5). */}
       <PopularRegionMocktails region={region} />
 
-      <div data-mocktails="hide">
+      <div data-mocktails="hide" data-drink-list="full">
         <PopularRegionPicker regions={regions} selectedRegion={region} />
       </div>
 
@@ -114,7 +114,7 @@ export default async function PopularRegionPage({
         </Link>
       )}
 
-      <div data-mocktails="hide" className="flex flex-col gap-four">
+      <div data-mocktails="hide" data-drink-list="full" className="flex flex-col gap-four">
         {recipes.length === 0 ? (
           <EmptyState
             title={t("regionEmptyTitle")}

@@ -9,13 +9,13 @@ import {
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 import { track } from "@/analytics/posthog-client";
-import { useMocktailsOnly } from "@/age-gate/age-gate-store";
+import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
 
 export function useGenerateDrinkIdea() {
   const locale = useLocale() as Locale;
   // Spec 0063 AC-8. The mode is never sent to analytics: track() below is a
   // no op without PostHog, which never starts in the mode (AC-13).
-  const mocktailsOnly = useMocktailsOnly();
+  const { mocktailsOnly } = useMocktailsQuery();
 
   return useMutation({
     mutationFn: () => generateDrinkIdea(supabase, locale, { mocktailsOnly }),

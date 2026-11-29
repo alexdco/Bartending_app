@@ -15,6 +15,7 @@ import {
   AGE_DENIED_KEY,
   AGE_GATE_VERSION,
   AGE_MOCKTAILS_KEY,
+  DRINK_FILTER_KEY,
   BRAND_NAME,
   colors,
   isLaunchedLocale,
@@ -173,6 +174,19 @@ const ageGateInitScript = `
 })();
 `;
 
+// Mirrors the adult "Mocktails only" toggle onto html[data-drinks] before
+// paint, so globals.css hides server rendered full lists marked
+// data-drink-list="full" with no flash. Falls back to "all" when storage throws.
+const drinkFilterInitScript = `
+(function () {
+  var filter = "all";
+  try {
+    if (localStorage.getItem(${JSON.stringify(DRINK_FILTER_KEY)}) === "mocktails") filter = "mocktails";
+  } catch (e) {}
+  document.documentElement.setAttribute("data-drinks", filter);
+})();
+`;
+
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;
 
@@ -194,6 +208,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: ageGateInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: drinkFilterInitScript }} />
         {scriptFontStylesheet && (
           // A static, self hosted font stylesheet linked for its locale only,
           // so no other locale downloads its CJK @font-face rules (spec 0050

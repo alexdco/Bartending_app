@@ -18,6 +18,7 @@ import { useSession } from "@/auth/use-session";
 import { useProfile, useUpdateLocale, useUpdateBartenderModeEnabled } from "@/auth/use-preferences";
 import { useSignOut } from "@/auth/use-auth-mutations";
 import { useMocktailsOnly } from "@/age-gate/age-gate-store";
+import { DrinkFilterToggle } from "@/mocktails/drink-filter-toggle";
 import { useTheme, type ThemePreference } from "@/theme/use-theme";
 
 function PersonIcon() {
@@ -910,6 +911,9 @@ function MobileNavDrawer({
             })}
           </div>
           <div className="my-three h-px bg-border" />
+          <div className="flex px-three">
+            <DrinkFilterToggle />
+          </div>
           <DrawerLanguageSection />
           <div className="my-three h-px bg-border" />
           <DrawerAccountSection onNavigate={() => onOpenChange(false)} />
@@ -945,6 +949,9 @@ export function SiteNav() {
       <div className="flex items-center gap-five">
         <SiteLogo />
         <MocktailsBadge />
+        <div className="hidden md:flex">
+          <DrinkFilterToggle />
+        </div>
         <div className="hidden md:flex items-center gap-four">
           {links.map(({ href, key }) => {
             const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
