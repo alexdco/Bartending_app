@@ -26,7 +26,7 @@
     "tag-regions": "tsx scripts/tag-regions.ts",
     "apply-regions": "tsx scripts/apply-regions.ts",
     "translate-catalog": "tsx scripts/translate-catalog.ts",
-    "classify-ingredients": "tsx scripts/classify-ingredients.ts",
+    "classify-ingredients": "tsx --env-file-if-exists=.env scripts/classify-ingredients.ts",
     "classify-recipes": "tsx scripts/classify-recipes.ts",
     "classify-method-and-aliases": "tsx scripts/classify-method-and-aliases.ts",
     "generate-learn-article": "tsx scripts/generate-learn-article.ts",
