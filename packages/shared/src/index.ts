@@ -40,6 +40,7 @@ export * from "./chineseScript";
 export * from "./pluralForms";
 export * from "./numberFormat";
 export * from "./units";
+export * from "./ingredientCategory";
 export * from "./batch";
 export * from "./bar";
 export * from "./bartenderRecentlyViewed";

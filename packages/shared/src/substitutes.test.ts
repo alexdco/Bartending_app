@@ -362,3 +362,45 @@ describe("buildSubstituteBanner", () => {
     expect(houseRecipeHasSubstitute(recipe, { stock86: [], substitutes: [rumOut] })).toBe(false);
   });
 });
+
+describe("wine and beer swaps (spec 0066 AC-5)", () => {
+  const syrup: BarIngredientSubstitutes = {
+    ingredientId: "syrup",
+    reviewed: true,
+    allergens: [],
+    items: [
+      item({ substituteIngredientId: "red-wine", rank: 1, category: "wine_beer" }),
+      item({ substituteIngredientId: "agave", rank: 2, category: "other" }),
+      item({ substituteIngredientId: "beer", rank: 3, category: "wine_beer" }),
+    ],
+  };
+
+  it("never offers a wine or beer swap in an alcohol free recipe", () => {
+    const result = pickSubstitutes(
+      input({ ingredientId: "syrup", substitutes: [syrup], alcoholFree: true }),
+    );
+    expect(result.items.map((picked) => picked.substituteIngredientId)).toEqual(["agave"]);
+  });
+
+  it("still offers them in a recipe with alcohol", () => {
+    const result = pickSubstitutes(
+      input({ ingredientId: "syrup", substitutes: [syrup], alcoholFree: false }),
+    );
+    expect(result.items.map((picked) => picked.substituteIngredientId)).toEqual([
+      "red-wine",
+      "agave",
+      "beer",
+    ]);
+  });
+
+  it("fails closed on an unknown category string", () => {
+    const unknown = {
+      ...syrup,
+      items: [item({ substituteIngredientId: "x", rank: 1, category: "unknown_x" })],
+    };
+    expect(
+      pickSubstitutes(input({ ingredientId: "syrup", substitutes: [unknown], alcoholFree: true }))
+        .outcome,
+    ).toBe("none_known");
+  });
+});

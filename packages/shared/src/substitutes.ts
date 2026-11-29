@@ -7,6 +7,7 @@
 // Spec: docs/specs/0065-ingredient-substitution-suggestions/index.md
 
 import { toAllergenList, type Allergen } from "./allergens";
+import { isAlcoholicCategory } from "./ingredientCategory";
 import type { Locale } from "./locale";
 import { formatNumber } from "./numberFormat";
 import { formatParts } from "./parts";
@@ -85,13 +86,6 @@ export interface PickSubstitutesInput {
 
 export const SUBSTITUTE_DISPLAY_LIMIT = 3;
 
-/** Categories never offered in an alcohol free recipe; null (unclassified) counts too (AC-6). */
-const ALCOHOLIC_CATEGORIES: readonly string[] = ["spirit", "liqueur"];
-
-function isAlcoholicOrUnknown(item: BarSubstituteItem): boolean {
-  return item.category === null || ALCOHOLIC_CATEGORIES.includes(item.category);
-}
-
 function localizedName(item: BarSubstituteItem, locale: Locale): string {
   return item.nameTranslations[locale] ?? item.name;
 }
@@ -143,7 +137,9 @@ export function pickSubstitutes(input: PickSubstitutesInput): PickedSubstitutes 
   }
 
   const ranked = [...entry.items].sort((a, b) => a.rank - b.rank);
-  const allowed = input.alcoholFree ? ranked.filter((item) => !isAlcoholicOrUnknown(item)) : ranked;
+  const allowed = input.alcoholFree
+    ? ranked.filter((item) => !isAlcoholicCategory(item.category))
+    : ranked;
 
   if (allowed.length === 0) {
     return { outcome: "none_known", items: [] };

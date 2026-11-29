@@ -13,6 +13,7 @@
     "./ingredient-classification": "./src/ingredientClassification.ts",
     "./recipe-classification": "./src/recipeClassification.ts",
     "./method-and-alias-classification": "./src/methodAndAliasClassification.ts",
+    "./ingredient-category": "./src/ingredientCategory.ts",
     "./units": "./src/units.ts",
     "./catalog-names": "./src/catalogNames.ts",
     "./recipe-images": "./src/recipeImages.ts",

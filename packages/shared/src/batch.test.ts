@@ -980,3 +980,71 @@ describe("locale aware part size and dilution inputs (spec 0055 AC-6, AC-7)", ()
     expect(partSizeInputForUnit("0,75", "oz", "ml", "fr")).toBe("22");
   });
 });
+
+describe("wine and beer lines (spec 0066 AC-6)", () => {
+  const champagne = ingredient({
+    ingredientId: "champagne",
+    name: "Champagne",
+    measure: "2 oz",
+    amountValue: 2,
+    amountUnit: "oz",
+    category: "wine_beer",
+  });
+  const lime = ingredient({ ingredientId: "lime", name: "Lime", category: "citrus" });
+
+  it("counts champagne as alcohol in the Alcohol only scope", () => {
+    const result = computeBatch([champagne, lime], {
+      servings: 10,
+      scope: "alcohol_only",
+      unit: "oz",
+      dilutionLevel: "none",
+      locale: "en",
+    });
+    expect(result.lines[0]).toMatchObject({ state: "normal", displayAmount: "20 oz" });
+    expect(result.lines[1].state).toBe("excluded");
+    expect(result.totalDisplayAmount).toBe("20 oz");
+  });
+
+  it("keeps champagne under Except citrus", () => {
+    const result = computeBatch([champagne, lime], {
+      servings: 10,
+      scope: "except_citrus",
+      unit: "oz",
+      dilutionLevel: "none",
+      locale: "en",
+    });
+    expect(result.lines.map((l) => l.state)).toEqual(["normal", "excluded"]);
+  });
+
+  it("scales a plain beer count with servings: 1 Corona for 10 gives 10", () => {
+    const corona = ingredient({
+      ingredientId: "corona",
+      name: "Corona",
+      measure: "1",
+      amountValue: 1,
+      amountUnit: "each",
+      category: "wine_beer",
+    });
+    const baileys = ingredient({
+      ingredientId: "baileys",
+      measure: "1/3",
+      amountValue: 1 / 3,
+      amountUnit: "each",
+      category: "liqueur",
+    });
+    const result = computeBatch([corona, baileys], {
+      servings: 10,
+      scope: "alcohol_only",
+      unit: "oz",
+      dilutionLevel: "none",
+      locale: "en",
+    });
+    expect(result.lines[0]).toMatchObject({
+      state: "counted",
+      count: { value: 10, maxValue: null, unit: "each" },
+    });
+    expect(result.lines[1]).toMatchObject({ state: "unscaled", measure: "1/3", count: null });
+    expect(isBatchableIngredient(corona)).toBe(true);
+    expect(isBatchableIngredient(baileys)).toBe(false);
+  });
+});

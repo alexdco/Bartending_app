@@ -9,6 +9,7 @@
 // docs/specs/0035-batch-calculator-correctness/index.md,
 // docs/specs/0054-batch-calculator-v2/index.md
 
+import { isAlcoholicCategory, type IngredientCategory } from "./ingredientCategory";
 import { DEFAULT_LOCALE, type Locale } from "./locale";
 import { formatNumber, parseDecimalInput } from "./numberFormat";
 import type { RecipeMethod } from "./recipes";
@@ -52,8 +53,14 @@ export const PART_SIZE_RANGE: Readonly<Record<PartSizeUnit, { min: number; max: 
 
 const ML_PER_OZ = 29.5735;
 
-export type IngredientCategory = "spirit" | "liqueur" | "citrus" | "other";
-const ALCOHOL_CATEGORIES: ReadonlySet<IngredientCategory> = new Set(["spirit", "liqueur"]);
+export type { IngredientCategory };
+
+/**
+ * Categories whose plain count is a share of a layered shot glass (spec 0054
+ * AC-4), plus null. Not the alcohol rule: a `wine_beer` count is a real item
+ * (1 Corona per serving), so it scales (spec 0066 AC-6).
+ */
+const SHOOTER_SHARE_CATEGORIES: ReadonlySet<IngredientCategory> = new Set(["spirit", "liqueur"]);
 
 export interface BatchIngredientInput {
   ingredientId: string;
@@ -245,7 +252,7 @@ function isIncludedByScope(
     case "everything":
       return true;
     case "alcohol_only":
-      return ingredient.category === null || ALCOHOL_CATEGORIES.has(ingredient.category);
+      return isAlcoholicCategory(ingredient.category);
     case "except_citrus":
       return ingredient.category !== "citrus";
     case "custom":
@@ -364,7 +371,7 @@ function isShooterShare(
 ): boolean {
   return (
     ingredient.amountUnit === "each" &&
-    (ingredient.category === null || ALCOHOL_CATEGORIES.has(ingredient.category))
+    (ingredient.category === null || SHOOTER_SHARE_CATEGORIES.has(ingredient.category))
   );
 }
 

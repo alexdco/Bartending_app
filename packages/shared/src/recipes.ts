@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from "./locale";
 import { toRecognizedUnit, validAmountMax, type RecognizedUnit } from "./units";
-import type { IngredientCategory } from "./batch";
+import type { IngredientCategory } from "./ingredientCategory";
 import { toAllergenList, type Allergen } from "./allergens";
 import { isDrinkStyle, type DrinkStyle } from "./drinkStyle";
 import { toRecipeCredit, type RecipeCredit } from "./submissions/credit";
