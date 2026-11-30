@@ -105,7 +105,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 92 | Launch verify backlog | Hardening | planned |
 | 93 | Buy one bottle, unlock more drinks | Slice 40 | in-progress |
 | 94 | Share and print a recipe | Slice 40 | in-progress |
-| 95 | Party planner | Slice 40 | planned |
+| 95 | Party planner | Slice 40 | in-progress |
 | 96 | Named collections | Slice 40 | planned |
 | 97 | Drink strength estimate | Slice 40 | planned |
 | 98 | Make it a mocktail | Slice 40 | planned |
@@ -1316,10 +1316,18 @@ A share button on the recipe page (Web Share API on phones, copy link on desktop
 - [x] Test it: `/test share and print a recipe` — 31 new vitest tests: `apps/web/src/recipes/recipe-share-actions.test.ts` (first jsdom + Testing Library component test: sheet, copy, 3 second notice, manual field, dismiss, print, analytics calls; AC-1 to AC-4, AC-6, AC-12, AC-13), `recipe-card-photo.test.ts` extended (no redirects, 3 second timeout, declared and streamed 5 MB cap, content types; Key invariants, AC-9), `recipeShare.test.ts` edges, `{name}` placeholder checks in every web and mobile locale (AC-13). Root `vitest.config.ts` now resolves each app's `@/` alias. Mobile share button not covered (no React Native renderer)
 Spec [0071](../specs/0071-share-print-recipe/index.md) · code in `packages/shared`, `apps/web/src/recipes`, `apps/web/src/app/[locale]/recipes/[slug]`, `apps/mobile/src/recipes`
 
-### 95. Party planner · needs a decision
-Pick 2 to 5 drinks and a guest count, then get one combined batch sheet and a single merged shopping list with quantities rounded to bottles, saved per signed in user (N-03, builds on features 25, 33, 57).
+### 95. Party planner · in-progress
+Pick 1 to 5 drinks and a guest count, then get one combined batch sheet and a single merged shopping list with alcohol rounded to 750 ml bottles, saved per user, guests included (N-03, builds on features 25, 33, 57).
 **Done when:** a user can plan a party, see the merged batch sheet, and send the merged list to the shopping list.
-- [ ] Design it (spec): `/architect party planner`
+- [x] Design it (spec): [0072](../specs/0072-party-planner/index.md)
+- [ ] Build it: `/develop party planner`
+  - [x] Schema and shared maths: `party_plans`, `party_plan_drinks`, shopping list quantity columns, `send_party_list`, the recreated `fetch_shopping_list_items`, RLS and limit triggers, `partyPlan.ts` split and merge with tests, satisfies AC-5, AC-8, AC-10, AC-15, AC-16
+  - [ ] Web thread: `/party` list and plan pages, autosave, in plan search, drink cards, merged list with ticks and pantry tags, send, shopping list quantities, recipe page "Add to party", edge states, print, satisfies AC-1 to AC-14, AC-17
+  - [ ] Mobile: shopping list header entry, plan stack screens, recipe chooser, shopping list quantities, satisfies AC-1 to AC-14
+  - [ ] Analytics, strings in all nine locales, and RLS and limit tests, satisfies AC-15, AC-16, AC-18, AC-19
+- [ ] Verify it: `/check verify party planner`
+- [ ] Test it: `/test party planner`
+Spec [0072](../specs/0072-party-planner/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/party`, `apps/mobile/src/party`, `apps/web/src/shopping-list`, `apps/mobile/src/shopping-list`
 
 ### 96. Named collections · needs a decision
 Lists beyond one favorites list ("Summer", "Tiki night", "To try"), with an option to share a list by link. Decide whether favorites becomes a default collection (N-04, builds on feature 15).
@@ -1441,6 +1449,9 @@ Spec [0069](../specs/0069-admin-learn-articles/index.md) · code in `supabase/mi
 
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
+- **Party plan sharing with a co-host**: read only link, reusing the pattern named collections (feature 96) settles (feature 95) · needs a decision · from spec 0072
+- **Per ingredient bottle sizes**: a `bottle_size_ml` on `ingredients` with the category fallback, if users report wrong bottle counts (feature 95) · from spec 0072
+- **Citrus as a fruit count and mobile plan print**: "about 24 limes" from a juice per fruit table, and a print or share image path on mobile (feature 95) · from spec 0072
 - **AI drink idea name variety**: the same pantry gives the same name on every request; a temperature or per request style hint would change every idea (feature 81) · needs a decision · from spec 0059
 - **Store keyword tuning**: revisit listing keywords with App Store and Play search analytics about a month after launch (feature 60) · from spec 0057
 - **Korean, Hindi, and Russian store listings**: they see the English listing until those markets show installs (feature 60) · from spec 0057
