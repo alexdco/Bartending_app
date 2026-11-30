@@ -16,6 +16,11 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "batch.dash": ["value"],
   "batch.drop": ["value"],
   "batch.splash": ["value"],
+  // The unlock ranking's counts (spec 0070 AC-4, AC-5, AC-7): `count` picks the
+  // plural form, `value` is the same number preformatted for the locale.
+  "pantry.unlockCount": ["value"],
+  "pantry.unlockMoreDrinks": ["value"],
+  "pantry.unlockedDrinks": ["value"],
   // Copied from web's reviewed batch.partSizeError; ru keeps the unit as a
   // label in parentheses, and min and max arrive preformatted (spec 0055 AC-12).
   "batch.partSizeError": ["max", "min", "unit"],

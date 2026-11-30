@@ -368,5 +368,22 @@
       "triple": "लगभग मात्रा का तिगुना",
       "quadruple": "लगभग मात्रा का 4 गुना"
     }
+  },
+  "pantry": {
+    "unlockTitle": "बस एक और सामग्री",
+    "unlockCount_one": "{{value}} और ड्रिंक बनाएं",
+    "unlockCount_other": "{{value}} और ड्रिंक बनाएं",
+    "unlockLoading": "सामग्री के सुझाव लोड हो रहे हैं",
+    "unlockLoadError": "सामग्री के सुझाव लोड नहीं हो सके। अपना कनेक्शन जांचें और फिर से कोशिश करें।",
+    "unlockAddToList": "शॉपिंग लिस्ट में जोड़ें",
+    "unlockOnList": "आपकी लिस्ट में है",
+    "unlockHaveIt": "मेरे पास है",
+    "unlockMoreDrinks_one": "और {{value}} अन्य",
+    "unlockMoreDrinks_other": "और {{value}} अन्य",
+    "unlockShowMore": "और दिखाएं",
+    "unlockAddFailed": "आपकी शॉपिंग लिस्ट में नहीं जोड़ा जा सका। फिर से कोशिश करें।",
+    "unlockOwnedFailed": "आपकी पैंट्री में नहीं जोड़ा जा सका। फिर से कोशिश करें।",
+    "unlockedDrinks_one": "{{value}} ड्रिंक अनलॉक हुई",
+    "unlockedDrinks_other": "{{value}} ड्रिंक अनलॉक हुईं"
   }
 }

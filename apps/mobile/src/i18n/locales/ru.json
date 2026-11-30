@@ -378,5 +378,28 @@
       "triple": "Примерно втрое больше",
       "quadruple": "Примерно в 4 раза больше"
     }
+  },
+  "pantry": {
+    "unlockTitle": "Ещё один ингредиент",
+    "unlockCount_one": "Ещё {{value}} напиток",
+    "unlockCount_few": "Ещё {{value}} напитка",
+    "unlockCount_many": "Ещё {{value}} напитков",
+    "unlockCount_other": "Ещё {{value}} напитка",
+    "unlockLoading": "Загружаем подсказки ингредиентов",
+    "unlockLoadError": "Не удалось загрузить подсказки ингредиентов. Проверьте подключение и попробуйте снова.",
+    "unlockAddToList": "В список покупок",
+    "unlockOnList": "В вашем списке",
+    "unlockHaveIt": "У меня есть",
+    "unlockMoreDrinks_one": "и ещё {{value}}",
+    "unlockMoreDrinks_few": "и ещё {{value}}",
+    "unlockMoreDrinks_many": "и ещё {{value}}",
+    "unlockMoreDrinks_other": "и ещё {{value}}",
+    "unlockShowMore": "Показать ещё",
+    "unlockAddFailed": "Не удалось добавить в список покупок. Попробуйте снова.",
+    "unlockOwnedFailed": "Не удалось добавить в ваш бар. Попробуйте снова.",
+    "unlockedDrinks_one": "Открыт {{value}} напиток",
+    "unlockedDrinks_few": "Открыто {{value}} напитка",
+    "unlockedDrinks_many": "Открыто {{value}} напитков",
+    "unlockedDrinks_other": "Открыто {{value}} напитка"
   }
 }

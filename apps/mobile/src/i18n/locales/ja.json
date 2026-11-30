@@ -363,5 +363,19 @@
       "triple": "分量の約3倍",
       "quadruple": "分量の約4倍"
     }
+  },
+  "pantry": {
+    "unlockTitle": "あと一つの材料",
+    "unlockCount_other": "あと{{value}}杯作れます",
+    "unlockLoading": "おすすめの材料を読み込み中",
+    "unlockLoadError": "おすすめの材料を読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "unlockAddToList": "買い物リストに追加",
+    "unlockOnList": "リストに追加済み",
+    "unlockHaveIt": "持っている",
+    "unlockMoreDrinks_other": "ほか{{value}}杯",
+    "unlockShowMore": "もっと見る",
+    "unlockAddFailed": "買い物リストに追加できませんでした。もう一度お試しください。",
+    "unlockOwnedFailed": "パントリーに追加できませんでした。もう一度お試しください。",
+    "unlockedDrinks_other": "{{value}}杯のドリンクが作れるようになりました"
   }
 }

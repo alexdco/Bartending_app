@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { FlatList, SafeAreaView, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, FlatList, SafeAreaView, StyleSheet, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { formatNumber } from "@bartendingapp/shared";
 
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
@@ -12,6 +14,8 @@ import { useTheme } from "@/hooks/use-theme";
 import { useIngredientSearch } from "@/pantry/use-ingredient-search";
 import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem, useRemovePantryItem } from "@/pantry/use-pantry-mutations";
+import { UnlockIngredientsSection } from "@/pantry/unlock-ingredients-section";
+import { useActiveLocale } from "@/i18n";
 
 const DEBOUNCE_MS = 300;
 
@@ -19,6 +23,10 @@ export default function PantryScreen() {
   const theme = useTheme();
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  // Spec 0070 AC-7: lives outside the section so it survives the last row leaving.
+  const [unlockedCount, setUnlockedCount] = useState<number | null>(null);
+  const { t } = useTranslation();
+  const locale = useActiveLocale();
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedQuery(inputValue.trim()), DEBOUNCE_MS);
@@ -29,6 +37,16 @@ export default function PantryScreen() {
   const ingredientSearch = useIngredientSearch(debouncedQuery);
   const addPantryItem = useAddPantryItem();
   const removePantryItem = useRemovePantryItem();
+
+  const hasPantryItems = (pantry.data ?? []).length > 0;
+  const unlockedLine = (count: number) =>
+    t("pantry.unlockedDrinks", { count, value: formatNumber(count, locale, 0) });
+
+  const handleUnlocked = (count: number) => {
+    setUnlockedCount(count);
+    // iOS ignores live regions, so announce directly too.
+    AccessibilityInfo.announceForAccessibility(unlockedLine(count));
+  };
 
   const pantryIds = new Set((pantry.data ?? []).map((item) => item.ingredientId));
 
@@ -125,6 +143,20 @@ export default function PantryScreen() {
               </Button>
             </View>
           )}
+          ListFooterComponent={
+            <View>
+              {unlockedCount !== null && (
+                <Text variant="bodySmall" accessibilityLiveRegion="polite" style={styles.status}>
+                  {unlockedLine(unlockedCount)}
+                </Text>
+              )}
+              <UnlockIngredientsSection
+                hasPantryItems={hasPantryItems}
+                onUnlocked={handleUnlocked}
+                onAction={() => setUnlockedCount(null)}
+              />
+            </View>
+          }
           ListEmptyComponent={
             <EmptyState
               title="Your pantry is empty"
@@ -171,6 +203,9 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.two,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
+  },
+  status: {
+    paddingTop: Spacing.four,
   },
   centered: {
     alignItems: "center",

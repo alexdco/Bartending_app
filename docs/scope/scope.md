@@ -1293,11 +1293,11 @@ New feature ideas from the Nov 28 review (N-01 to N-22). Each reuses something a
 On the pantry page, rank missing ingredients by how many recipes each would complete ("Add Campari to make 7 more drinks"), with one tap add to the shopping list. Builds on `pantryMatching.ts`'s `missingIngredientIds`; respects mocktails only mode (N-01).
 **Done when:** the pantry page lists the missing ingredients that each complete at least one recipe, ranked by count, and adding one puts it on the shopping list.
 - [x] Design it (spec): [0070](../specs/0070-one-bottle-unlocks-drinks/index.md)
-- [ ] Build it: `/develop buy one bottle unlock more drinks`
+- [x] Build it: `/develop buy one bottle unlock more drinks`
   - [x] The thin thread: `rank_unlock_ingredients` migration (you run it in the SQL editor, then regenerate types), shared `unlockIngredients.ts` wrapper with tests, web hook and a bare pantry section, satisfies AC-1, AC-2, AC-3, AC-4, AC-8, AC-12
   - [x] Web actions and states: Add to shopping list, I have it via `buyShoppingListItem` with the Unlocked N drinks line, invalidation in the pantry and shopping list hooks, expand with 3 linked drinks, Show more, loading and error states, strings in every web locale, satisfies AC-3, AC-5, AC-6, AC-7, AC-9, AC-10, AC-12
   - [x] Analytics: both event builders in `analytics.ts` and the web call sites, satisfies AC-11
-  - [ ] Mobile: the same section as the pantry list footer, with actions, states, analytics, invalidation, and `en`/`es` strings, satisfies AC-1 to AC-12
+  - [x] Mobile: the same section as the pantry list footer, with actions, states, analytics, invalidation, and `en`/`es` strings, satisfies AC-1 to AC-12
 - [ ] Verify it: `/check verify buy one bottle unlock more drinks`
 - [ ] Test it: `/test buy one bottle unlock more drinks`
 Spec [0070](../specs/0070-one-bottle-unlocks-drinks/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/pantry`, `apps/mobile/src/pantry`, `apps/mobile/src/app/pantry.tsx`

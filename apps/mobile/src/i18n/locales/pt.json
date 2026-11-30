@@ -368,5 +368,22 @@
       "triple": "Cerca do triplo da quantidade",
       "quadruple": "Cerca de 4 vezes a quantidade"
     }
+  },
+  "pantry": {
+    "unlockTitle": "Mais um ingrediente",
+    "unlockCount_one": "Faz mais {{value}} drink",
+    "unlockCount_other": "Faz mais {{value}} drinks",
+    "unlockLoading": "Carregando sugestões de ingredientes",
+    "unlockLoadError": "Não foi possível carregar as sugestões de ingredientes. Verifique sua conexão e tente novamente.",
+    "unlockAddToList": "Adicionar à lista de compras",
+    "unlockOnList": "Na sua lista",
+    "unlockHaveIt": "Eu tenho",
+    "unlockMoreDrinks_one": "e mais {{value}}",
+    "unlockMoreDrinks_other": "e mais {{value}}",
+    "unlockShowMore": "Ver mais",
+    "unlockAddFailed": "Não foi possível adicionar à sua lista de compras. Tente novamente.",
+    "unlockOwnedFailed": "Não foi possível adicionar à sua despensa. Tente novamente.",
+    "unlockedDrinks_one": "{{value}} drink desbloqueado",
+    "unlockedDrinks_other": "{{value}} drinks desbloqueados"
   }
 }

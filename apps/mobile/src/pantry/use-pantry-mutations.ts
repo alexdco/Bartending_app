@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import { track } from "@/analytics/posthog-client";
 import { drinkIdeasQueryKeyPrefix } from "@/drink-ideas/use-drink-ideas";
 import { pantryQueryKey, pantryQueryKeyPrefix } from "./use-pantry";
+import { unlockIngredientsQueryKeyPrefix } from "./use-unlock-ingredients";
 import { useMocktailsQuery } from "@/mocktails/mocktails-context";
 
 const recommendationsQueryKeyPrefix = ["recommendations"] as const;
@@ -53,6 +54,7 @@ export function useAddPantryItem() {
       queryClient.invalidateQueries({ queryKey: pantryQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: drinkIdeasQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: recommendationsQueryKeyPrefix });
+      queryClient.invalidateQueries({ queryKey: unlockIngredientsQueryKeyPrefix });
     },
   });
 }
@@ -84,6 +86,7 @@ export function useRemovePantryItem() {
       queryClient.invalidateQueries({ queryKey: pantryQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: drinkIdeasQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: recommendationsQueryKeyPrefix });
+      queryClient.invalidateQueries({ queryKey: unlockIngredientsQueryKeyPrefix });
     },
   });
 }

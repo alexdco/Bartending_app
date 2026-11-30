@@ -368,5 +368,22 @@
       "triple": "About triple the amount",
       "quadruple": "About 4 times the amount"
     }
+  },
+  "pantry": {
+    "unlockTitle": "One more ingredient",
+    "unlockCount_one": "Makes {{value}} more drink",
+    "unlockCount_other": "Makes {{value}} more drinks",
+    "unlockLoading": "Loading ingredient suggestions",
+    "unlockLoadError": "We couldn't load ingredient suggestions. Check your connection and try again.",
+    "unlockAddToList": "Add to shopping list",
+    "unlockOnList": "On your list",
+    "unlockHaveIt": "I have it",
+    "unlockMoreDrinks_one": "and {{value}} more",
+    "unlockMoreDrinks_other": "and {{value}} more",
+    "unlockShowMore": "Show more",
+    "unlockAddFailed": "Couldn't add that to your shopping list. Try again.",
+    "unlockOwnedFailed": "Couldn't add that to your pantry. Try again.",
+    "unlockedDrinks_one": "Unlocked {{value}} drink",
+    "unlockedDrinks_other": "Unlocked {{value}} drinks"
   }
 }

@@ -8,6 +8,7 @@ import {
 import { useActiveLocale } from "@/i18n";
 import { supabase } from "@/lib/supabase";
 import { pantryQueryKeyPrefix } from "@/pantry/use-pantry";
+import { unlockIngredientsQueryKeyPrefix } from "@/pantry/use-unlock-ingredients";
 import { shoppingListQueryKey, shoppingListQueryKeyPrefix } from "./use-shopping-list";
 import { useMocktailsQuery } from "@/mocktails/mocktails-context";
 
@@ -44,6 +45,8 @@ export function useAddShoppingListItem() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: shoppingListQueryKeyPrefix });
+      // Spec 0070 AC-9: the ranking shows the on list flag and pantry state.
+      queryClient.invalidateQueries({ queryKey: unlockIngredientsQueryKeyPrefix });
     },
   });
 }
@@ -73,6 +76,8 @@ export function useRemoveShoppingListItem() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: shoppingListQueryKeyPrefix });
+      // Spec 0070 AC-9: the ranking shows the on list flag and pantry state.
+      queryClient.invalidateQueries({ queryKey: unlockIngredientsQueryKeyPrefix });
     },
   });
 }
@@ -102,6 +107,8 @@ export function useBuyShoppingListItem() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: shoppingListQueryKeyPrefix });
+      // Spec 0070 AC-9: the ranking shows the on list flag and pantry state.
+      queryClient.invalidateQueries({ queryKey: unlockIngredientsQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: pantryQueryKeyPrefix });
     },
   });
