@@ -60,23 +60,22 @@ function GlassMark({ size, fill, stroke }: { size: number; fill: string; stroke:
   );
 }
 
-// The docs type these params as a plain object, but on demand renders pass a
-// Promise; awaiting handles both.
+// Next also calls this from the route's own static params step, with only
+// `locale` known and no `slug`; that step needs just the image id. The docs
+// type params as a plain object, but on demand renders pass a Promise, so
+// awaiting handles both. The page sets the card's alt itself (AC-8).
 export async function generateImageMetadata({
   params,
 }: {
-  params: CardParams | Promise<CardParams>;
+  params: Partial<CardParams> | Promise<Partial<CardParams>>;
 }) {
-  const resolved = await params;
-  const { recipe, locale } = await loadRecipe(resolved.locale, resolved.slug);
-  return [
-    {
-      id: OG_CARD_ID,
-      alt: recipeCardName(recipe, locale),
-      size: OG_CARD_SIZE,
-      contentType: CONTENT_TYPE,
-    },
-  ];
+  const { locale, slug } = await params;
+  const base = { id: OG_CARD_ID, size: OG_CARD_SIZE, contentType: CONTENT_TYPE };
+  if (locale === undefined || slug === undefined) {
+    return [base];
+  }
+  const loaded = await loadRecipe(locale, slug);
+  return [{ ...base, alt: recipeCardName(loaded.recipe, loaded.locale) }];
 }
 
 export default async function RecipeCardImage({ params }: { params: Promise<CardParams> }) {
