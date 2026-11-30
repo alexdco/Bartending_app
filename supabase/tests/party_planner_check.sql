@@ -169,6 +169,31 @@ begin
     $q$insert into public.shopping_list_items (user_id, ingredient_id, party_plan_id) values (%L, %L, %L) returning 'ok'$q$,
     v_b, v_ings[1], v_plan));
   v_report := v_report || pg_temp.line(v_res like 'ERR:42501:%', 'AC-15 B cannot link a list row to A''s plan', v_res);
+  v_res := pg_temp.run_as(pg_temp.claims(v_b), format(
+    $q$with u as (update public.party_plan_drinks set servings_override = 7 where plan_id = %L returning 1) select count(*)::text from u$q$, v_plan));
+  v_report := v_report || pg_temp.line(v_res = '0', 'AC-15 B updates 0 of A''s drinks', v_res);
+  v_res := pg_temp.run_as(pg_temp.claims(v_b), format(
+    $q$with d as (delete from public.party_plans where id = %L returning 1) select count(*)::text from d$q$, v_plan));
+  v_report := v_report || pg_temp.line(v_res = '0', 'AC-15 B deletes 0 of A''s plans', v_res);
+  -- The new UPDATE policy's WITH CHECK: B's own row cannot be pointed at A's plan.
+  v_res := pg_temp.run_as(pg_temp.claims(v_b), format(
+    $q$insert into public.shopping_list_items (user_id, ingredient_id) values (%L, %L) returning 'ok'$q$,
+    v_b, v_ings[2]));
+  v_res := pg_temp.run_as(pg_temp.claims(v_b), format(
+    $q$update public.shopping_list_items set party_plan_id = %L where ingredient_id = %L returning 'ok'$q$,
+    v_plan, v_ings[2]));
+  v_report := v_report || pg_temp.line(v_res like 'ERR:42501:%', 'AC-15 B cannot update its own row to link A''s plan', v_res);
+
+  -- AC-13: a hard deleted recipe disappears from every plan (cascade). Run as
+  -- the owner; a catalog foreign key elsewhere that blocks the delete shows as
+  -- an ERR line instead of aborting the report. The rollback undoes it.
+  begin
+    delete from public.recipes where id = v_recipes[2];
+    v_res := (select count(*)::text from public.party_plan_drinks where recipe_id = v_recipes[2]);
+  exception when others then
+    v_res := 'ERR:' || sqlstate || ':' || sqlerrm;
+  end;
+  v_report := v_report || pg_temp.line(v_res = '0', 'AC-13 deleting a recipe removes it from the plan', v_res);
 
   -- AC-10: send validation, nothing written on error.
   v_res := pg_temp.run_as(pg_temp.claims(v_a), format(
