@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   bottleCount,
   canSendPlan,
+  formatPartyDate,
   isAsNeededOnly,
   mergePartyList,
+  parsePartyDateInput,
   parsePlanInteger,
   planDrinkBatches,
   quantityParts,
@@ -425,5 +427,22 @@ describe("plan field validation (AC-1)", () => {
     expect(parsePlanInteger("201", 1, 200)).toBeNull();
     expect(parsePlanInteger("2.5", 1, 10)).toBeNull();
     expect(parsePlanInteger("", 1, 10)).toBeNull();
+  });
+});
+
+describe("party date (AC-1)", () => {
+  it("parses an optional yyyy-mm-dd day and rejects anything else", () => {
+    expect(parsePartyDateInput("")).toBeNull();
+    expect(parsePartyDateInput("  ")).toBeNull();
+    expect(parsePartyDateInput("2026-12-31")).toBe("2026-12-31");
+    expect(parsePartyDateInput(" 2028-02-29 ")).toBe("2028-02-29");
+    expect(parsePartyDateInput("2026-02-29")).toBe("invalid");
+    expect(parsePartyDateInput("2026-13-01")).toBe("invalid");
+    expect(parsePartyDateInput("12/31/2026")).toBe("invalid");
+  });
+
+  it("formats the day in UTC so it never shifts", () => {
+    expect(formatPartyDate("2026-12-31", "en")).toBe("Dec 31, 2026");
+    expect(formatPartyDate("not a date", "en")).toBe("not a date");
   });
 });

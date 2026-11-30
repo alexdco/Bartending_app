@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { FlatList, SafeAreaView, StyleSheet, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { useRouter } from "expo-router";
+import { FlatList, Pressable, SafeAreaView, StyleSheet, View } from "react-native";
+import { quantityParts } from "@bartendingapp/shared";
 
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
@@ -9,6 +12,8 @@ import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { useActiveLocale } from "@/i18n";
+import { useQuantityText } from "@/party/use-quantity-text";
 import { useIngredientSearch } from "@/pantry/use-ingredient-search";
 import { usePantry } from "@/pantry/use-pantry";
 import { useShoppingList } from "@/shopping-list/use-shopping-list";
@@ -22,6 +27,10 @@ const DEBOUNCE_MS = 300;
 
 export default function ShoppingListScreen() {
   const theme = useTheme();
+  const { t } = useTranslation();
+  const router = useRouter();
+  const locale = useActiveLocale();
+  const quantity = useQuantityText();
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
@@ -46,7 +55,13 @@ export default function ShoppingListScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <View style={styles.header}>
         <BackButton />
-        <Text variant="display">Shopping list</Text>
+        <View style={styles.titleRow}>
+          <Text variant="display">Shopping list</Text>
+          {/* Spec 0072 AC-1: the mobile entry to party plans. */}
+          <Button variant="secondary" onPress={() => router.push("/party")}>
+            {t("party.title")}
+          </Button>
+        </View>
         <Input
           label="Add an ingredient"
           placeholder="Lime, gin, simple syrup..."
@@ -138,7 +153,31 @@ export default function ShoppingListScreen() {
                 { borderColor: theme.border, backgroundColor: theme.surface },
               ]}
             >
-              <Text variant="body">{item.name}</Text>
+              {/* Spec 0072 AC-11: a sent row shows its quantity and plan; a row
+                  with no quantity looks exactly as before. */}
+              <View style={styles.itemText}>
+                <Text variant="body">{item.name}</Text>
+                {quantityParts(item, locale).length > 0 && (
+                  <Text variant="bodySmall" muted>
+                    {quantity.parts(quantityParts(item, locale)).join(" · ")}
+                  </Text>
+                )}
+                {item.partyPlanId !== null && item.partyPlanName !== null && (
+                  <Pressable
+                    accessibilityRole="link"
+                    onPress={() =>
+                      router.push({
+                        pathname: "/party/[id]",
+                        params: { id: item.partyPlanId ?? "" },
+                      })
+                    }
+                  >
+                    <Text variant="bodySmall" style={[styles.link, { color: theme.accent }]}>
+                      {t("party.forPlan", { name: item.partyPlanName })}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
               <View style={styles.actions}>
                 <Button
                   variant="primary"
@@ -197,10 +236,25 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: Spacing.two,
     borderWidth: 1,
     borderRadius: Spacing.two,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
+  },
+  titleRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: Spacing.two,
+  },
+  itemText: {
+    flex: 1,
+    gap: 2,
+  },
+  link: {
+    textDecorationLine: "underline",
   },
   actions: {
     flexDirection: "row",

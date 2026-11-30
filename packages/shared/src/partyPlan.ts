@@ -55,6 +55,42 @@ export function parsePlanInteger(raw: string, min: number, max: number): number 
   return value >= min && value <= max ? value : null;
 }
 
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+/**
+ * A typed party date (AC-1, optional): "" means no date; a real calendar day
+ * as yyyy-mm-dd is kept; anything else is "invalid". Used where no native
+ * date picker exists (mobile).
+ */
+export function parsePartyDateInput(raw: string): string | null | "invalid" {
+  const trimmed = raw.trim();
+  if (trimmed === "") {
+    return null;
+  }
+  const match = ISO_DATE.exec(trimmed);
+  if (match === null) {
+    return "invalid";
+  }
+  const [, year, month, day] = match.map(Number) as [number, number, number, number];
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  return parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day
+    ? trimmed
+    : "invalid";
+}
+
+/**
+ * A plan's party date (yyyy-mm-dd, no time zone) in the reader's locale.
+ * Read and printed as UTC so the day never shifts across time zones.
+ */
+export function formatPartyDate(isoDate: string, locale: Locale): string {
+  const parsed = new Date(`${isoDate}T00:00:00Z`);
+  return Number.isNaN(parsed.getTime())
+    ? isoDate
+    : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(parsed);
+}
+
 /** Bottle size per category; categories absent here show a volume only (AC-8). */
 export const BOTTLE_ML_BY_CATEGORY: Readonly<Partial<Record<IngredientCategory, number>>> = {
   spirit: 750,

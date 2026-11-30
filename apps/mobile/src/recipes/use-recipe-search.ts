@@ -14,6 +14,8 @@ export interface UseRecipeSearchParams {
   query: string;
   statusFilter: AlcoholicStatusFilter | null;
   sort: SearchSort;
+  /** Off until there is something to search (the party plan search). Defaults to on. */
+  enabled?: boolean;
 }
 
 export function recipeSearchQueryKey(
@@ -27,7 +29,12 @@ export function recipeSearchQueryKey(
   return ["recipes", "search", { query, statusFilter, locale, sort, mocktailsOnly }] as const;
 }
 
-export function useRecipeSearch({ query, statusFilter, sort }: UseRecipeSearchParams) {
+export function useRecipeSearch({
+  query,
+  statusFilter,
+  sort,
+  enabled = true,
+}: UseRecipeSearchParams) {
   const locale = useActiveLocale();
   const { mocktailsOnly, ready } = useMocktailsQuery();
   // In the mode the status filter is ignored, whatever state holds (AC-5).
@@ -50,6 +57,6 @@ export function useRecipeSearch({ query, statusFilter, sort }: UseRecipeSearchPa
       lastPage.length < RECIPE_SEARCH_PAGE_SIZE
         ? undefined
         : allPages.length * RECIPE_SEARCH_PAGE_SIZE,
-    enabled: ready,
+    enabled: ready && enabled,
   });
 }

@@ -6,8 +6,8 @@ import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
 import { Input } from "@/components/input";
 import { Text } from "@/components/text";
+import { BatchResultLines } from "@/recipes/batch-result-lines";
 import { Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
 import {
   BATCH_SCOPES,
   BATCH_UNITS,
@@ -15,8 +15,6 @@ import {
   DILUTION_LEVELS,
   PART_SIZE_RANGE,
   batchUnitLabel,
-  batchCountPluralValue,
-  batchCountText,
   computeBatch,
   formatNumber,
   dilutionHintMethod,
@@ -26,15 +24,12 @@ import {
   hasPartIngredient,
   hasScalableIngredient,
   isBatchableIngredient,
-  localizeDecimalText,
   isSupportedLocale,
   partSizeInputForUnit,
   partSizeUnitFor,
   validateCustomDilutionPercent,
   validatePartSize,
   validateServings,
-  type BatchCount,
-  type BatchLine,
   type BatchScope,
   type BatchUnit,
   type DilutionHintMethod,
@@ -77,33 +72,8 @@ const METHOD_HINT_KEYS = {
 } as const satisfies Record<DilutionHintMethod, string>;
 
 export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }: BatchPanelProps) {
-  const theme = useTheme();
   const { t, i18n } = useTranslation();
   const locale = isSupportedLocale(i18n.language) ? i18n.language : "en";
-
-  // A count reads with its plural word (i18next picks the suffix by count);
-  // a plain count ("each") is the number alone. A dash or splash adds its
-  // "≈" volume once it reaches 1/4 oz (spec 0054 AC-4). A range shows both
-  // ends with the word once, chosen by the high end ("2–3 dashes", AC-5).
-  const countText = (count: BatchCount) =>
-    count.unit === "each"
-      ? batchCountText(count, locale)
-      : t(`batch.${count.unit}`, {
-          count: batchCountPluralValue(count),
-          value: batchCountText(count, locale),
-        });
-
-  const lineAmount = (line: BatchLine) => {
-    // Stored measure text, with only its decimal separator localized (spec 0055 AC-4).
-    if (line.state === "unscaled") {
-      return line.measure === null ? null : localizeDecimalText(line.measure, locale);
-    }
-    if (line.count === null) return line.displayAmount;
-    const count = countText(line.count);
-    return line.approxAmount === null
-      ? count
-      : `${count} ${t("batch.approx", { amount: line.approxAmount })}`;
-  };
 
   const [servingsInput, setServingsInput] = useState("");
   const [scope, setScope] = useState<BatchScope>("everything");
@@ -329,52 +299,7 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
         )}
       </View>
 
-      {result && (
-        <View style={[styles.results, { borderTopColor: theme.border }]}>
-          {result.lines.map((line) => {
-            if (line.state === "excluded") {
-              return null;
-            }
-            return (
-              <View key={line.ingredientId} style={styles.row}>
-                <Text variant="body">{line.name}</Text>
-                <View style={styles.amountColumn}>
-                  <Text variant="body">{lineAmount(line)}</Text>
-                  {line.state === "unscaled" && (
-                    <Text variant="bodySmall" muted>
-                      not scaled, adjust manually
-                    </Text>
-                  )}
-                  {line.state === "uncategorized" && (
-                    <Text variant="bodySmall" muted>
-                      uncategorized
-                    </Text>
-                  )}
-                </View>
-              </View>
-            );
-          })}
-          {result.waterLine && (
-            <View style={styles.row}>
-              <Text variant="body">Water</Text>
-              <Text variant="body">{result.waterLine.displayAmount}</Text>
-            </View>
-          )}
-
-          {result.nothingToDiluteNote && (
-            <Text variant="bodySmall" muted>
-              Nothing to dilute in this batch.
-            </Text>
-          )}
-
-          {result.totalDisplayAmount !== null && (
-            <View style={[styles.row, styles.totalRow, { borderTopColor: theme.border }]}>
-              <Text variant="label">Total</Text>
-              <Text variant="label">{result.totalDisplayAmount}</Text>
-            </View>
-          )}
-        </View>
-      )}
+      {result && <BatchResultLines result={result} />}
     </Card>
   );
 }
@@ -390,22 +315,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: Spacing.one,
-  },
-  results: {
-    gap: Spacing.two,
-    borderTopWidth: 1,
-    paddingTop: Spacing.three,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  amountColumn: {
-    alignItems: "flex-end",
-  },
-  totalRow: {
-    borderTopWidth: 1,
-    paddingTop: Spacing.two,
   },
 });

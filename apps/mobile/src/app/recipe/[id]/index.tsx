@@ -21,6 +21,7 @@ import { useRecipeRedirect } from "@/recipes/use-recipe-redirect";
 import { RecommendationsSection } from "@/recipe-recommendations/recommendations-section";
 import { useMocktailsOnly } from "@/mocktails/mocktails-context";
 import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
+import { AddToParty } from "@/party/add-to-party";
 
 export default function RecipeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -88,6 +89,9 @@ export default function RecipeDetailScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <BackButton />
         <RecipeDetailHeader recipe={recipe} />
+
+        {/* Spec 0072 AC-4. */}
+        <AddToParty recipeId={recipe.id} />
 
         <FlavorProfileSection flavors={recipe.flavorProfile} />
 

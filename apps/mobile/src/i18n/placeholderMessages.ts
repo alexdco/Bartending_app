@@ -44,4 +44,16 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // tag are label plus value in every locale.
   "substitutes.heading": ["ingredient"],
   "substitutes.addsAllergens": ["allergens"],
+  // Copied from web's reviewed party strings (spec 0072 AC-19): numbers arrive
+  // preformatted, and ru phrases names as label plus value.
+  "party.confirmDelete": ["name"],
+  "party.drinkCount": ["value"],
+  "party.forPlan": ["name"],
+  "party.percent": ["value"],
+  "party.planFull": ["max"],
+  "party.planLimit": ["max"],
+  "party.plannedTotal": ["actual", "planned"],
+  "party.sent": ["value"],
+  "party.servingsCount": ["value"],
+  "party.servingsOverrideError": ["max"],
 };

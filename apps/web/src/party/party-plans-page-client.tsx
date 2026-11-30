@@ -7,6 +7,7 @@ import {
   PARTY_PLAN_LIMITS,
   batchUnitLabel,
   formatNumber,
+  formatPartyDate,
   parsePlanInteger,
   partyPlanErrorReason,
   validatePlanName,
@@ -23,7 +24,6 @@ import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { Link, useRouter } from "@/i18n/navigation";
 import { PantryShoppingSwitcher } from "@/pantry/pantry-shopping-switcher";
-import { formatPartyDate } from "./party-date";
 import { useCreatePartyPlan, useDeletePartyPlan, usePartyPlans } from "./use-party-plans";
 
 // Spec 0072 AC-1 and AC-2: the Party plans page lists the user's plans and
