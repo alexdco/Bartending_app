@@ -65,6 +65,8 @@ const ROUTES: Record<string, RouteMeta> = {
   "pantry/page.tsx": { title: ["pantry", "title"], description: null },
   "favorites/page.tsx": { title: ["favorites", "title"], description: null },
   "shopping-list/page.tsx": { title: ["shoppingList", "title"], description: null },
+  "party/page.tsx": { title: ["party", "title"], description: null },
+  "party/[id]/page.tsx": { title: ["party", "planMetaTitle"], description: null },
   "account/page.tsx": { title: ["account", "metaTitle"], description: null },
   "account/reset-password/page.tsx": {
     title: ["account", "resetPasswordMetaTitle"],

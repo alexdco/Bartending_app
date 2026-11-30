@@ -349,6 +349,7 @@ const navLinks = [
 const pantrySubLinks = [
   { href: "/pantry", key: "pantry" },
   { href: "/shopping-list", key: "shoppingList" },
+  { href: "/party", key: "partyPlans" },
 ] as const;
 
 const learnSubLinks = [
@@ -579,7 +580,7 @@ function DrawerLanguageSection() {
 function DrawerPantrySection({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
   const t = useTranslations("nav");
-  const isActive = pathname.startsWith("/pantry") || pathname.startsWith("/shopping-list");
+  const isActive = pantrySubLinks.some((link) => pathname.startsWith(link.href));
   const [expanded, setExpanded] = useState(isActive);
 
   return (
@@ -957,7 +958,12 @@ export function SiteNav() {
             const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
 
             if (key === "pantry") {
-              return <NavPantryDropdown key={href} isActive={isActive} />;
+              return (
+                <NavPantryDropdown
+                  key={href}
+                  isActive={pantrySubLinks.some((link) => pathname.startsWith(link.href))}
+                />
+              );
             }
 
             if (key === "learn") {

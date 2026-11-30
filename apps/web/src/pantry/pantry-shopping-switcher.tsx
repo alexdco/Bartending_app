@@ -22,6 +22,7 @@ function ChevronDownIcon() {
 const views = [
   { href: "/pantry", key: "pantry" },
   { href: "/shopping-list", key: "shoppingList" },
+  { href: "/party", key: "partyPlans" },
 ] as const;
 
 export function PantryShoppingSwitcher() {

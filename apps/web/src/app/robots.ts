@@ -7,6 +7,7 @@ const PRIVATE_SECTIONS = [
   "/auth",
   "/pantry",
   "/shopping-list",
+  "/party",
   "/favorites",
   "/admin",
   "/service",

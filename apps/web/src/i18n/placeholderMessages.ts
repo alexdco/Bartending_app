@@ -116,4 +116,13 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "admin.deletedRecipeNotice": ["name"],
   "moreLikeThis.metaTitle": ["name"],
   "moreLikeThis.metaDescription": ["name"],
+  // Spec 0072 party planner: limits, a plan name, and serving totals, each
+  // phrased as label plus value so ru.json never declines them.
+  "shoppingList.forPlan": ["name"],
+  "party.planLimit": ["max"],
+  "party.confirmDelete": ["name"],
+  "party.guestsSummary": ["guests", "perGuest"],
+  "party.plannedTotal": ["actual", "planned"],
+  "party.planFull": ["max"],
+  "party.servingsOverrideError": ["max"],
 };

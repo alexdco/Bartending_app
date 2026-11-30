@@ -1322,7 +1322,7 @@ Pick 1 to 5 drinks and a guest count, then get one combined batch sheet and a si
 - [x] Design it (spec): [0072](../specs/0072-party-planner/index.md)
 - [ ] Build it: `/develop party planner`
   - [x] Schema and shared maths: `party_plans`, `party_plan_drinks`, shopping list quantity columns, `send_party_list`, the recreated `fetch_shopping_list_items`, RLS and limit triggers, `partyPlan.ts` split and merge with tests, satisfies AC-5, AC-8, AC-10, AC-15, AC-16
-  - [ ] Web thread: `/party` list and plan pages, autosave, in plan search, drink cards, merged list with ticks and pantry tags, send, shopping list quantities, recipe page "Add to party", edge states, print, satisfies AC-1 to AC-14, AC-17
+  - [x] Web thread: `/party` list and plan pages, autosave, in plan search, drink cards, merged list with ticks and pantry tags, send, shopping list quantities, recipe page "Add to party", edge states, print, satisfies AC-1 to AC-14, AC-17
   - [ ] Mobile: shopping list header entry, plan stack screens, recipe chooser, shopping list quantities, satisfies AC-1 to AC-14
   - [ ] Analytics, strings in all nine locales, and RLS and limit tests, satisfies AC-15, AC-16, AC-18, AC-19
 - [ ] Verify it: `/check verify party planner`

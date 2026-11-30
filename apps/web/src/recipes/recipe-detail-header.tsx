@@ -7,6 +7,7 @@ import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
 import { FavoriteToggle } from "@/favorites/favorite-toggle";
 import { useAddFavorite, useRemoveFavorite } from "@/favorites/use-favorite-mutations";
+import { AddToParty } from "@/party/add-to-party";
 import { RecipeRating } from "@/ratings/recipe-rating";
 import { alcoholicStatusKey } from "./format";
 import { RecipeShareActions } from "./recipe-share-actions";
@@ -62,6 +63,8 @@ export function RecipeDetailHeader({ recipe, shareUrl }: RecipeDetailHeaderProps
         <Chip>{tStatus(alcoholicStatusKey(recipe.alcoholicStatus))}</Chip>
         {recipe.glass && <Chip>{recipe.glass}</Chip>}
       </div>
+      {/* Spec 0072 AC-4: add this drink to a party plan. */}
+      <AddToParty recipeId={recipe.id} />
       <div className="print:hidden">
         <RecipeRating recipeId={recipe.id} />
       </div>
