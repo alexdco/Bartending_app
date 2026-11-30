@@ -104,7 +104,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 91 | End to end smoke tests | Hardening | planned |
 | 92 | Launch verify backlog | Hardening | planned |
 | 93 | Buy one bottle, unlock more drinks | Slice 40 | in-progress |
-| 94 | Share and print a recipe | Slice 40 | planned |
+| 94 | Share and print a recipe | Slice 40 | in-progress |
 | 95 | Party planner | Slice 40 | planned |
 | 96 | Named collections | Slice 40 | planned |
 | 97 | Drink strength estimate | Slice 40 | planned |
@@ -1302,10 +1302,19 @@ On the pantry page, rank missing ingredients by how many recipes each would comp
 - [ ] Test it: `/test buy one bottle unlock more drinks`
 Spec [0070](../specs/0070-one-bottle-unlocks-drinks/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/pantry`, `apps/mobile/src/pantry`, `apps/mobile/src/app/pantry.tsx`
 
-### 94. Share and print a recipe · needs a decision
+### 94. Share and print a recipe · in-progress
 A share button on the recipe page (Web Share API on phones, copy link on desktop, the native share sheet on mobile), a print stylesheet for a clean recipe card, and a generated Open Graph image per recipe so shared links show the drink (N-02).
 **Done when:** a recipe can be shared from web and mobile, prints without nav or comments, and its shared link previews with the drink's image.
-- [ ] Design it (spec): `/architect share and print a recipe`
+- [x] Design it (spec): [0071](../specs/0071-share-print-recipe/index.md)
+- [x] Build it: `/develop share and print a recipe` (built 2026-11-30 on `feat/share-print-recipe`)
+  - [x] Web share thread and states: shared `recipeShare.ts` helpers with tests, Share icon on the hero, share sheet or copy link, Link copied and manual copy states, strings in every web locale, satisfies AC-1, AC-2, AC-3, AC-4, AC-13 — `apps/web/src/recipes/recipe-share-actions.tsx`
+  - [x] Print: Print icon, `print:hidden` hide list, small photo, light print colors, satisfies AC-6, AC-7, AC-13 — the light print colors are generated from the tokens into `theme.generated.css`; a computed batch prints, its controls don't
+  - [x] Recipe preview card: `opengraph-image.tsx` per recipe with allowlisted photo fetch, WebP conversion, placeholder, English name for hi/ja/ko/zh, one day cache, recipe page `og:image` pointed at it, satisfies AC-8, AC-9, AC-10, AC-11, AC-14 — unit tested (`recipe-card-photo.test.ts`, `remote-image-patterns.test.ts`, `open-graph.test.ts`); rendered live on dev: en/ja/ru photo cards, the placeholder for a recipe with no photo, a bucket WebP, and 404 for an unknown id; the page `og:image` points at the card
+  - [x] Analytics: `recipe_shared` and `recipe_printed` builders and web call sites, satisfies AC-12
+  - [x] Mobile share: `EXPO_PUBLIC_SITE_URL` per EAS profile, share icon on the hero with the per OS payload, analytics, strings in every mobile locale, satisfies AC-5, AC-12, AC-13 — set to `https://cocktailist-five.vercel.app` in every profile; swap in the real domain when it changes
+- [ ] Verify it: `/check verify share and print a recipe`
+- [x] Test it: `/test share and print a recipe` — 31 new vitest tests: `apps/web/src/recipes/recipe-share-actions.test.ts` (first jsdom + Testing Library component test: sheet, copy, 3 second notice, manual field, dismiss, print, analytics calls; AC-1 to AC-4, AC-6, AC-12, AC-13), `recipe-card-photo.test.ts` extended (no redirects, 3 second timeout, declared and streamed 5 MB cap, content types; Key invariants, AC-9), `recipeShare.test.ts` edges, `{name}` placeholder checks in every web and mobile locale (AC-13). Root `vitest.config.ts` now resolves each app's `@/` alias. Mobile share button not covered (no React Native renderer)
+Spec [0071](../specs/0071-share-print-recipe/index.md) · code in `packages/shared`, `apps/web/src/recipes`, `apps/web/src/app/[locale]/recipes/[slug]`, `apps/mobile/src/recipes`
 
 ### 95. Party planner · needs a decision
 Pick 2 to 5 drinks and a guest count, then get one combined batch sheet and a single merged shopping list with quantities rounded to bottles, saved per signed in user (N-03, builds on features 25, 33, 57).
@@ -1437,6 +1446,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Korean, Hindi, and Russian store listings**: they see the English listing until those markets show installs (feature 60) · from spec 0057
 - **Store preview video**: an App Store preview and a Play promo video, likely reusing the screenshot Maestro flows with `record_screen`, once launch data shows it is worth it (feature 82) · from spec 0060
 - **Substitute aware pantry matching**: owning a reviewed swap counts as owning the ingredient, changed in `match_recipes_to_pantry` and `rank_unlock_ingredients` together (feature 93) · needs a decision · from spec 0070
+- **Open shared links in the app**: universal links and Android app links so a shared recipe link opens the mobile app when installed (needs `associatedDomains`, `intentFilters`, and the well known files on web) (feature 94) · needs a decision · from spec 0071
 - **Shared matching CTE**: one SQL helper for the "missing ingredients per recipe" logic used by drink ideas and the unlock ranking, so they cannot drift (feature 93) · from spec 0070
 - **Dismiss an unlock suggestion**: let a user hide an ingredient they will never buy from the ranking, if usage shows people skipping the top row (feature 93) · needs a decision · from spec 0070
 - **Mobile pantry strings to i18next**: the existing mobile pantry screen still has hardcoded English (feature 93) · from spec 0070
