@@ -55,3 +55,40 @@ Scope of this pass: the web thread (AC-1 to AC-14, AC-17, AC-19 on web). Mobile,
 ## Acceptance-criteria coverage
 - AC-1 create form and validation · AC-2 list, delete · AC-3 search, duplicates, full · AC-4 recipe page chooser · AC-5 split and overrides · AC-6 batch and dilution · AC-7 zero and over 500 · AC-8 merge rules · AC-9 ticks and pantry · AC-10 send · AC-11 shopping list rows · AC-12 mocktails · AC-13 unavailable · AC-14 autosave and sync · AC-15 not found for other users · AC-16 plan limit message · AC-17 print · AC-19 strings, noindex
 - AC-18 (analytics) and the database side of AC-15 and AC-16 are covered by later milestones.
+
+# Verify: Party planner, second pass (mobile, analytics, database) · spec 0072 · updated 2026-11-30
+_Covers the Mobile milestone, AC-18, AC-19 on mobile, and the database checks. Run the web steps above too._
+
+## UI / manual (mobile, in the dev client)
+- [ ] Open the Shopping list tab → a "Party plans" button sits beside the title → tap it → the Party plans screen shows the empty state with "New plan" → AC-1, AC-2
+- [ ] Tap "New plan", leave the name empty, set guests to `0`, drinks per guest to `11`, and date to `2026-02-30`, tap Create plan → inline errors on all four, nothing is saved → AC-1
+- [ ] Create "Birthday" for 20 guests × 3 drinks, date `2026-12-31`, unit `oz` → you land on the plan screen → back on the list it shows "Dec 31, 2026 · No drinks" → AC-1, AC-2
+- [ ] On the plan, add a Negroni, a Daiquiri, and a Margarita through "Add a drink" → each card shows "20 servings" and its batch lines, water line, and total; the header reads "Planned servings: 60 · Actual servings: 60" → AC-3, AC-5, AC-6
+- [ ] Search "negroni" again → its result says "In plan" → tapping it scrolls to the Negroni card → AC-3
+- [ ] Add two more drinks → the search field greys out with the plan full message → AC-3
+- [ ] Set the Daiquiri's servings to `40`, wait half a second → it shows 40, the others keep 20, header reads planned 60, actual 80 → clear the field → it returns to its even share → AC-5, AC-14
+- [ ] Change a drink's dilution to Custom, type `18` → the batch water line changes; leave and reopen the plan → Custom 18 is still selected → AC-6, AC-14
+- [ ] Set guests to `1` and drinks per guest to `1` with 3 drinks → the 2nd and 3rd cards say "No servings, raise the guest count or drinks per guest" → set guests to `200`, drinks to `10` with one drink → "Over 500 servings…" shows and "Add to shopping list" is disabled with its reason → AC-7
+- [ ] The merged list shows gin, Campari, and sweet vermouth as "N × 750 ml (total)", lime juice as a volume, bitters as dashes, no ice or water line, and each line names its drinks → AC-8
+- [ ] With gin in your pantry, the gin line shows "In your pantry" and starts unticked; untick lime, change guests → lime stays unticked → AC-9
+- [ ] Tap "Add to shopping list" → "Added N items to your shopping list." with a Shopping list button → open it → rows show "2 × 750 ml", volumes, "N dashes", and "For party: Birthday"; a hand added row still looks as before → AC-10, AC-11
+- [ ] Tap "For party: Birthday" on a shopping list row → the plan opens → AC-11
+- [ ] Turn on airplane mode, change guests → "Couldn't save that change…" shows and the field rolls back; the rest of the screen still works → AC-14
+- [ ] Open a recipe → tap "Add to party" → the sheet lists Birthday as "Added" (if it holds that recipe) or "Full"; tap "New plan" → "Added to your party plan." with "Open plan" → it opens "My party" with that drink → AC-4
+- [ ] In mocktails only mode, open a plan holding a Negroni → its card shows the mocktails notice, and it drops out of the split and the merged list; the in plan search offers only mocktails → AC-12
+- [ ] Switch the app to Russian, Japanese, and Hindi → every party screen string is translated, drink counts use the right plural form, and numbers and dates follow the locale → AC-19
+- [ ] Delete a plan from the list (confirm prompt) → it disappears; its shopping list rows keep their quantity and lose the "For party" label → AC-2, AC-11
+
+## Analytics (PostHog live events, web and mobile)
+- [ ] Create a plan → one `party_plan_created` with no properties → AC-18
+- [ ] Add a drink from the plan search → `party_plan_drink_added` with `source: plan_search`; from the recipe page chooser → `source: recipe_page`; adding a drink already in the plan sends nothing → AC-18
+- [ ] Send a list of 4 ticked lines → `party_list_sent` with `line_count: 4` and nothing else → AC-18
+- [ ] On web, click Print, then press Ctrl+P → two `party_plan_printed` events, one per print → AC-18
+- [ ] No party event carries a plan name or any free text → AC-18
+
+## Commands
+- [ ] Paste `supabase/tests/party_planner_check.sql` into the dashboard SQL editor → every line in the raised report starts with PASS (it rolls back) → AC-2, AC-10, AC-11, AC-13, AC-15, AC-16
+- [ ] `pnpm vitest run packages/shared/src/partyPlan.test.ts packages/shared/src/analytics.test.ts apps/mobile/src/i18n` → all pass → AC-1, AC-5, AC-8, AC-18, AC-19
+
+## Acceptance-criteria coverage (this pass)
+- AC-1 to AC-14 on mobile: UI / manual (mobile) steps · AC-13: SQL check (recipe cascade) plus the web unavailable card step above · AC-15, AC-16: SQL check · AC-18: Analytics steps · AC-19: locale step plus `apps/mobile/src/i18n` tests · AC-17: web only, covered above
