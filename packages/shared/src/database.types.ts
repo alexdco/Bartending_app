@@ -1971,6 +1971,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_approve_display_name: {
+        Args: { p_submitted_at: string; p_user_id: string };
+        Returns: string;
+      };
       admin_approve_recipe_submission: {
         Args: {
           p_alcoholic_status: string;
@@ -2006,6 +2010,23 @@ export type Database = {
         Returns: Json;
       };
       admin_delete_recipe: { Args: { p_recipe_id: string }; Returns: undefined };
+      admin_display_name_review_candidates: {
+        Args: never;
+        Returns: {
+          label: string;
+          submitted_at: string;
+          user_id: string;
+        }[];
+      };
+      admin_display_name_review_queue: {
+        Args: {
+          p_cursor_label?: string;
+          p_cursor_submitted_at?: string;
+          p_cursor_user_id?: string;
+          p_limit?: number;
+        };
+        Returns: Json;
+      };
       admin_fetch_recipe_submission: {
         Args: { p_id: string };
         Returns: {
@@ -2061,6 +2082,10 @@ export type Database = {
         Returns: {
           updated_at: string;
         }[];
+      };
+      admin_reset_display_name: {
+        Args: { p_submitted_at: string; p_user_id: string };
+        Returns: string;
       };
       admin_reset_recipe_to_source: {
         Args: { p_recipe_id: string };

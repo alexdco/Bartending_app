@@ -1025,12 +1025,12 @@ Display names show publicly on comments and as the "submitted by" credit on appr
 - [x] Design it (spec): `/architect display name screening`
 - [ ] Build it: `/develop display name screening`
   - [x] Screening thread: moderation side table, `set_display_name`, `get_display_names` replacing the broken view, the `screen-display-name` Edge Function with trigger and cron, and the shared client, satisfies AC-1, AC-2, AC-7, AC-8, AC-9, AC-10, AC-14
-  - [ ] Owner and admin surfaces: web account page status lines, the Names group in Needs review with Approve and Reset, satisfies AC-3, AC-4, AC-10, AC-11, AC-12
+  - [x] Owner and admin surfaces: web account page status lines, the Names group in Needs review with Approve and Reset, satisfies AC-3, AC-4, AC-10, AC-11, AC-12 (owes /architect: the "Existing name" label on a flagged backfill row, before the backfill)
   - [ ] Rename limits and mobile: the 24 hour rename rule, the flag and candidate windows, and the mobile account screen and submit form, satisfies AC-5, AC-6, AC-11
   - [ ] Copy and backfill: "Community member" in all 9 locales, then screen the existing names once, satisfies AC-12, AC-13
 - [ ] Verify it: `/check verify display name screening`
 - [ ] Test it: `/test display name screening`
-Spec [0068](../specs/0068-display-name-screening/index.md)
+Spec [0068](../specs/0068-display-name-screening/index.md) · code in `supabase/migrations`, `supabase/functions/screen-display-name`, `supabase/tests`, `packages/shared/src`, `apps/web/src/auth`, `apps/web/src/admin`, `apps/web/messages`
 
 ### 87. Web security headers · needs a decision
 `apps/web/next.config.ts` only sets font caching headers. There is no clickjacking protection, HSTS, referrer policy, `nosniff`, permissions policy, or Content Security Policy, on a site with sign in and account deletion (F-06). Start the CSP in report only mode, allowing Supabase, PostHog, Vercel, and the inline age gate and theme scripts by hash or nonce; enforce it once reports are clean.

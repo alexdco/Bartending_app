@@ -14,6 +14,7 @@ export * from "./comments";
 export * from "./commentPhotos";
 export * from "./moderation";
 export * from "./adminReview";
+export * from "./adminDisplayNameReview";
 export * from "./blocks";
 export * from "./recipeImages";
 export * from "./drinkIdeas";

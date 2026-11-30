@@ -115,7 +115,11 @@
       "unblockLabel": "取消屏蔽 {name}",
       "unblockFailed": "无法取消屏蔽，请重试。",
       "deletedUser": "已删除的用户"
-    }
+    },
+    "nameChecking": "正在检查你的新名字…",
+    "nameCheckingSlow": "这可能需要几分钟。",
+    "nameFlagged": "这个名字未通过审核，请换一个。",
+    "nameInvalidCharacters": "名字不能包含隐藏字符或控制字符。"
   },
   "privacy": {
     "metaTitle": "隐私政策",
@@ -708,11 +712,11 @@
       "tabsLabel": "评论视图",
       "allTab": "全部评论",
       "needsReviewTab": "待审核",
-      "badgeLabel": "{count, plural, other {# 条评论待审核}}",
+      "badgeLabel": "{count, plural, other {# 项待审核}}",
       "loadFailed": "无法加载审核队列，请稍后重试。",
       "loading": "正在加载审核队列",
       "emptyTitle": "没有待审核的内容",
-      "emptyDescription": "被举报或被标记的评论和照片会显示在这里。",
+      "emptyDescription": "被举报或被标记的评论、照片和名字会显示在这里。",
       "targetComment": "评论",
       "targetPhoto": "照片 {number}",
       "status": {
@@ -740,7 +744,25 @@
       "remove": "删除",
       "removeLabel": "删除{target}",
       "removeCommentConfirm": "删除整条评论及其照片？",
-      "actionFailed": "操作失败，请重试。"
+      "actionFailed": "操作失败，请重试。",
+      "names": {
+        "heading": "名字",
+        "flagged": "已标记",
+        "notScreened": "未检查",
+        "existingName": "现有名字",
+        "candidate": "新名字",
+        "currentName": "公开名字",
+        "noCurrentName": "无",
+        "note": "检查备注",
+        "failedChecks": "{count, plural, other {检查失败 # 次}}",
+        "approve": "通过",
+        "approveLabel": "通过：{name}",
+        "reset": "重置",
+        "resetLabel": "重置：{name}",
+        "resetConfirm": "要清除这个名字和公开名字吗？此人可以马上设置新名字。",
+        "stale": "列表加载后此人已更改名字，因此没有做任何更改。",
+        "loadFailed": "无法加载待审核的名字，请稍后重试。"
+      }
     },
     "errorRequired": "此项必填。",
     "errorNameTooLong": "名称不能超过 200 个字符。",

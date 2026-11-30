@@ -115,7 +115,11 @@
       "unblockLabel": "Unblock {name}",
       "unblockFailed": "Couldn't unblock. Try again.",
       "deletedUser": "Deleted user"
-    }
+    },
+    "nameChecking": "Checking your new name…",
+    "nameCheckingSlow": "This can take a few minutes.",
+    "nameFlagged": "This name wasn't approved. Please choose another.",
+    "nameInvalidCharacters": "Names can't include hidden or control characters."
   },
   "privacy": {
     "metaTitle": "Privacy Policy",
@@ -708,11 +712,11 @@
       "tabsLabel": "Comment view",
       "allTab": "All comments",
       "needsReviewTab": "Needs review",
-      "badgeLabel": "{count, plural, one {# comment needs review} other {# comments need review}}",
+      "badgeLabel": "{count, plural, one {# item needs review} other {# items need review}}",
       "loadFailed": "Couldn't load the review queue. Try again later.",
       "loading": "Loading the review queue",
       "emptyTitle": "Nothing to review",
-      "emptyDescription": "Reported and flagged comments and photos show up here.",
+      "emptyDescription": "Reported and flagged comments, photos, and names show up here.",
       "targetComment": "Comment",
       "targetPhoto": "Photo {number}",
       "status": {
@@ -740,7 +744,25 @@
       "remove": "Remove",
       "removeLabel": "Remove {target}",
       "removeCommentConfirm": "Remove this whole comment and its photos?",
-      "actionFailed": "That didn't work. Try again."
+      "actionFailed": "That didn't work. Try again.",
+      "names": {
+        "heading": "Names",
+        "flagged": "Flagged",
+        "notScreened": "Not screened",
+        "existingName": "Existing name",
+        "candidate": "New name",
+        "currentName": "Public name",
+        "noCurrentName": "None",
+        "note": "Screening note",
+        "failedChecks": "{count, plural, one {# failed check} other {# failed checks}}",
+        "approve": "Approve",
+        "approveLabel": "Approve {name}",
+        "reset": "Reset",
+        "resetLabel": "Reset {name}",
+        "resetConfirm": "Remove this name and the public one? The person can choose a new name right away.",
+        "stale": "This person changed their name since the list loaded, so nothing changed.",
+        "loadFailed": "Couldn't load names to review. Try again later."
+      }
     },
     "errorRequired": "This field is required.",
     "errorNameTooLong": "Name must be 200 characters or fewer.",

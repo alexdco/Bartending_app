@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AuthError, getInitials } from "@bartendingapp/shared";
+import { AuthError, getInitials, type UpdateDisplayNameError } from "@bartendingapp/shared";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
@@ -13,7 +13,7 @@ import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { BlockedPeopleCard } from "@/comments/blocked-people-card";
 import { useSession } from "./use-session";
-import { useProfile, useUpdateDisplayName } from "./use-preferences";
+import { useDisplayNameState, useUpdateDisplayName } from "./use-preferences";
 import {
   useChangeEmail,
   useDeleteAccount,
@@ -136,18 +136,38 @@ function GuestAuthForm({
   );
 }
 
+/** The account page stops checking a pending name after this (spec 0068 AC-11). */
+const DISPLAY_NAME_POLL_WINDOW_MS = 120_000;
+
+function nameErrorMessageKey(error: UpdateDisplayNameError) {
+  if (error.reason !== "invalid_display_name") return "nameSaveFailed";
+  return error.detail === "too_long" ? "nameTooLong" : "nameInvalidCharacters";
+}
+
 function DisplayNameCard({ email, prefillName }: { email: string; prefillName: string }) {
   const t = useTranslations("account");
-  const { data: profile } = useProfile();
   const updateDisplayName = useUpdateDisplayName();
   const [editedName, setEditedName] = useState<string | null>(
     prefillName.length > 0 ? prefillName : null,
   );
+  // Polling runs for 2 minutes from page load or from the latest save, then
+  // the page says it can take a few minutes (AC-11).
+  const [pollDeadline, setPollDeadline] = useState(() => Date.now() + DISPLAY_NAME_POLL_WINDOW_MS);
+  const [pollExpired, setPollExpired] = useState(false);
+  const { data: nameState } = useDisplayNameState({ poll: !pollExpired });
 
-  // Not yet touched by the user: show the loaded value (or blank while loading), never write it into state directly.
-  const name = editedName ?? profile?.displayName ?? "";
+  useEffect(() => {
+    const id = setTimeout(() => setPollExpired(true), Math.max(0, pollDeadline - Date.now()));
+    return () => clearTimeout(id);
+  }, [pollDeadline]);
+
+  // Not yet touched by the user: show the candidate, else the approved name
+  // (or blank while loading), never write it into state directly.
+  const name = editedName ?? nameState?.pendingDisplayName ?? nameState?.displayName ?? "";
+  const status = nameState?.status ?? null;
 
   const previewInitials = getInitials(name, email);
+  const saveError = updateDisplayName.data?.error ?? null;
 
   return (
     <Card>
@@ -155,7 +175,14 @@ function DisplayNameCard({ email, prefillName }: { email: string; prefillName: s
         className="flex flex-col gap-two"
         onSubmit={(event) => {
           event.preventDefault();
-          updateDisplayName.mutate(name);
+          updateDisplayName.mutate(name, {
+            onSuccess: (result) => {
+              if (!result.data) return;
+              setEditedName(null);
+              setPollExpired(false);
+              setPollDeadline(Date.now() + DISPLAY_NAME_POLL_WINDOW_MS);
+            },
+          });
         }}
       >
         <Text variant="heading" as="h2">
@@ -176,12 +203,28 @@ function DisplayNameCard({ email, prefillName }: { email: string; prefillName: s
             onChange={(event) => setEditedName(event.target.value)}
           />
         </div>
-        {updateDisplayName.data?.error && (
+        <div role="status" aria-live="polite" className="flex flex-col gap-half">
+          {status === "pending" && (
+            <>
+              <Text variant="bodySmall" muted>
+                {t("nameChecking")}
+              </Text>
+              {pollExpired && (
+                <Text variant="bodySmall" muted>
+                  {t("nameCheckingSlow")}
+                </Text>
+              )}
+            </>
+          )}
+          {status === "flagged" && (
+            <Text variant="bodySmall" className="text-danger">
+              {t("nameFlagged")}
+            </Text>
+          )}
+        </div>
+        {saveError && (
           <Text variant="bodySmall" className="text-danger" role="alert">
-            {updateDisplayName.data.error.reason === "invalid_display_name" &&
-            updateDisplayName.data.error.detail === "too_long"
-              ? t("nameTooLong")
-              : t("nameSaveFailed")}
+            {t(nameErrorMessageKey(saveError))}
           </Text>
         )}
         <Button type="submit" variant="secondary" disabled={updateDisplayName.isPending}>

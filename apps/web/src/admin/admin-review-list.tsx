@@ -17,27 +17,29 @@ import { EmptyState } from "@/components/empty-state";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { useCommentPhotoLabel } from "@/comments/use-comment-photo-label";
-import { useAdminReviewAction, useAdminReviewQueue } from "./use-admin-review";
+import { AdminNameReviewGroup } from "./admin-name-review-group";
+import {
+  useAdminNameReviewQueue,
+  useAdminReviewAction,
+  useAdminReviewQueue,
+} from "./use-admin-review";
 
 const THUMBNAIL_HEIGHT = 96;
 
-/** The Needs review tab on /admin/comments (spec 0062 AC-11, AC-12). */
+/**
+ * The Needs review tab on /admin/comments (spec 0062 AC-11, AC-12): the
+ * Names group first (spec 0068 AC-3), then comments and photos.
+ */
 export function AdminReviewList() {
   const t = useTranslations("admin");
+  const names = useAdminNameReviewQueue();
   const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage } =
     useAdminReviewQueue();
 
   const rows = useMemo(() => data?.pages.flatMap((page) => page.rows) ?? [], [data]);
+  const nameCount = names.data?.pages.reduce((total, page) => total + page.rows.length, 0) ?? 0;
 
-  if (error) {
-    return (
-      <Text variant="bodySmall" muted>
-        {t("review.loadFailed")}
-      </Text>
-    );
-  }
-
-  if (isPending) {
+  if (isPending || names.isPending) {
     return (
       <div className="flex justify-center py-four">
         <Spinner label={t("review.loading")} />
@@ -45,9 +47,43 @@ export function AdminReviewList() {
     );
   }
 
-  if (rows.length === 0) {
+  if (rows.length === 0 && nameCount === 0 && !error && !names.error) {
     return <EmptyState title={t("review.emptyTitle")} description={t("review.emptyDescription")} />;
   }
+
+  return (
+    <div className="flex flex-col gap-four">
+      <AdminNameReviewGroup query={names} />
+      {error ? (
+        <Text variant="bodySmall" muted>
+          {t("review.loadFailed")}
+        </Text>
+      ) : (
+        rows.length > 0 && (
+          <CommentReviewRows
+            rows={rows}
+            hasNextPage={hasNextPage}
+            isFetchingNextPage={isFetchingNextPage}
+            fetchNextPage={() => void fetchNextPage()}
+          />
+        )
+      )}
+    </div>
+  );
+}
+
+function CommentReviewRows({
+  rows,
+  hasNextPage,
+  isFetchingNextPage,
+  fetchNextPage,
+}: {
+  rows: readonly AdminReviewRow[];
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  fetchNextPage: () => void;
+}) {
+  const t = useTranslations("admin");
 
   return (
     <div className="flex flex-col gap-three">

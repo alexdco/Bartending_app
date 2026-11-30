@@ -75,6 +75,9 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "admin.review.targetPhoto": ["number"],
   "admin.review.clearLabel": ["target"],
   "admin.review.removeLabel": ["target"],
+  // Spec 0068 Names group: the button label plus the candidate name.
+  "admin.review.names.approveLabel": ["name"],
+  "admin.review.names.resetLabel": ["name"],
   // Blocked people list: the block date and the Unblock label, label plus
   // value in ru (spec 0062).
   "account.blocked.blockedOn": ["date"],

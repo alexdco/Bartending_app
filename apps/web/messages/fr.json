@@ -115,7 +115,11 @@
       "unblockLabel": "Débloquer {name}",
       "unblockFailed": "Impossible de débloquer. Réessayez.",
       "deletedUser": "Utilisateur supprimé"
-    }
+    },
+    "nameChecking": "Vérification de votre nouveau nom…",
+    "nameCheckingSlow": "Cela peut prendre quelques minutes.",
+    "nameFlagged": "Ce nom n'a pas été validé. Choisissez-en un autre.",
+    "nameInvalidCharacters": "Le nom ne peut pas contenir de caractères cachés ou de contrôle."
   },
   "privacy": {
     "metaTitle": "Politique de confidentialité",
@@ -708,11 +712,11 @@
       "tabsLabel": "Affichage des commentaires",
       "allTab": "Tous les commentaires",
       "needsReviewTab": "À examiner",
-      "badgeLabel": "{count, plural, one {# commentaire à examiner} other {# commentaires à examiner}}",
+      "badgeLabel": "{count, plural, one {# élément à examiner} other {# éléments à examiner}}",
       "loadFailed": "Impossible de charger la file d'examen. Réessayez plus tard.",
       "loading": "Chargement de la file d'examen",
       "emptyTitle": "Rien à examiner",
-      "emptyDescription": "Les commentaires et photos signalés ou marqués apparaissent ici.",
+      "emptyDescription": "Les commentaires, photos et noms signalés ou marqués apparaissent ici.",
       "targetComment": "Commentaire",
       "targetPhoto": "Photo {number}",
       "status": {
@@ -740,7 +744,25 @@
       "remove": "Supprimer",
       "removeLabel": "Supprimer {target}",
       "removeCommentConfirm": "Supprimer tout ce commentaire et ses photos ?",
-      "actionFailed": "Cela n'a pas fonctionné. Réessayez."
+      "actionFailed": "Cela n'a pas fonctionné. Réessayez.",
+      "names": {
+        "heading": "Noms",
+        "flagged": "Marqué",
+        "notScreened": "Non vérifié",
+        "existingName": "Nom existant",
+        "candidate": "Nouveau nom",
+        "currentName": "Nom public",
+        "noCurrentName": "Aucun",
+        "note": "Note de vérification",
+        "failedChecks": "{count, plural, one {# vérification échouée} other {# vérifications échouées}}",
+        "approve": "Valider",
+        "approveLabel": "Valider {name}",
+        "reset": "Réinitialiser",
+        "resetLabel": "Réinitialiser {name}",
+        "resetConfirm": "Retirer ce nom et le nom public ? La personne peut choisir un nouveau nom tout de suite.",
+        "stale": "Cette personne a changé de nom depuis le chargement de la liste, rien n'a donc été modifié.",
+        "loadFailed": "Impossible de charger les noms à examiner. Réessayez plus tard."
+      }
     },
     "errorRequired": "Ce champ est obligatoire.",
     "errorNameTooLong": "Le nom doit comporter 200 caractères au maximum.",

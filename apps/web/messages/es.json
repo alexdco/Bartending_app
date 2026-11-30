@@ -115,7 +115,11 @@
       "unblockLabel": "Desbloquear a {name}",
       "unblockFailed": "No se pudo desbloquear. Inténtalo de nuevo.",
       "deletedUser": "Usuario eliminado"
-    }
+    },
+    "nameChecking": "Comprobando tu nombre nuevo…",
+    "nameCheckingSlow": "Esto puede tardar unos minutos.",
+    "nameFlagged": "Este nombre no se aprobó. Elige otro.",
+    "nameInvalidCharacters": "El nombre no puede incluir caracteres ocultos o de control."
   },
   "privacy": {
     "metaTitle": "Política de privacidad",
@@ -708,11 +712,11 @@
       "tabsLabel": "Vista de comentarios",
       "allTab": "Todos los comentarios",
       "needsReviewTab": "Por revisar",
-      "badgeLabel": "{count, plural, one {# comentario por revisar} other {# comentarios por revisar}}",
+      "badgeLabel": "{count, plural, one {# elemento por revisar} other {# elementos por revisar}}",
       "loadFailed": "No se pudo cargar la cola de revisión. Inténtalo más tarde.",
       "loading": "Cargando la cola de revisión",
       "emptyTitle": "Nada que revisar",
-      "emptyDescription": "Aquí aparecen los comentarios y fotos denunciados o marcados.",
+      "emptyDescription": "Aquí aparecen los comentarios, fotos y nombres denunciados o marcados.",
       "targetComment": "Comentario",
       "targetPhoto": "Foto {number}",
       "status": {
@@ -740,7 +744,25 @@
       "remove": "Eliminar",
       "removeLabel": "Eliminar {target}",
       "removeCommentConfirm": "¿Eliminar todo este comentario y sus fotos?",
-      "actionFailed": "No funcionó. Inténtalo de nuevo."
+      "actionFailed": "No funcionó. Inténtalo de nuevo.",
+      "names": {
+        "heading": "Nombres",
+        "flagged": "Marcado",
+        "notScreened": "Sin revisar",
+        "existingName": "Nombre existente",
+        "candidate": "Nombre nuevo",
+        "currentName": "Nombre público",
+        "noCurrentName": "Ninguno",
+        "note": "Nota de la revisión",
+        "failedChecks": "{count, plural, one {# revisión fallida} other {# revisiones fallidas}}",
+        "approve": "Aprobar",
+        "approveLabel": "Aprobar {name}",
+        "reset": "Restablecer",
+        "resetLabel": "Restablecer {name}",
+        "resetConfirm": "¿Quitar este nombre y el público? La persona puede elegir un nombre nuevo enseguida.",
+        "stale": "Esta persona cambió su nombre después de cargar la lista, así que no se cambió nada.",
+        "loadFailed": "No se pudieron cargar los nombres por revisar. Inténtalo más tarde."
+      }
     },
     "errorRequired": "Este campo es obligatorio.",
     "errorNameTooLong": "El nombre debe tener 200 caracteres o menos.",

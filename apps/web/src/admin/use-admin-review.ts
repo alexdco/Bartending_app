@@ -2,8 +2,15 @@
 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ADMIN_NAME_REVIEW_PAGE_SIZE,
   ADMIN_REVIEW_PAGE_SIZE,
+  adminActOnDisplayName,
   adminClearModeration,
+  fetchAdminNameReviewQueue,
+  type AdminNameAction,
+  type AdminNameActionResult,
+  type AdminNameReviewCursor,
+  type AdminNameReviewRow,
   adminDeleteCommentPhoto,
   deleteComment,
   fetchAdminReviewCount,
@@ -74,6 +81,44 @@ export function useAdminReviewAction() {
       void queryClient.invalidateQueries({ queryKey: adminReviewQueueKey() });
       void queryClient.invalidateQueries({ queryKey: adminReviewCountKey() });
       void queryClient.invalidateQueries({ queryKey: adminCommentsQueryKey() });
+    },
+  });
+}
+
+export function adminNameReviewQueueKey() {
+  return ["display-names", "admin-review"] as const;
+}
+
+/** The Names group at the top of Needs review (spec 0068 AC-3, AC-10). */
+export function useAdminNameReviewQueue() {
+  return useInfiniteQuery({
+    queryKey: adminNameReviewQueueKey(),
+    queryFn: ({ pageParam }) =>
+      fetchAdminNameReviewQueue(supabase, pageParam, ADMIN_NAME_REVIEW_PAGE_SIZE),
+    initialPageParam: null as AdminNameReviewCursor | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+  });
+}
+
+/**
+ * Approve or Reset one name (AC-4). A `stale` answer means the person
+ * changed it since the list loaded; the queue refetches either way, and so
+ * does the badge.
+ */
+export function useAdminNameReviewAction() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      action,
+      row,
+    }: {
+      readonly action: AdminNameAction;
+      readonly row: AdminNameReviewRow;
+    }): Promise<AdminNameActionResult> => adminActOnDisplayName(supabase, action, row),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: adminNameReviewQueueKey() });
+      void queryClient.invalidateQueries({ queryKey: adminReviewCountKey() });
     },
   });
 }

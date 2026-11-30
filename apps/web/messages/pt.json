@@ -115,7 +115,11 @@
       "unblockLabel": "Desbloquear {name}",
       "unblockFailed": "Não foi possível desbloquear. Tente de novo.",
       "deletedUser": "Usuário excluído"
-    }
+    },
+    "nameChecking": "Verificando seu nome novo…",
+    "nameCheckingSlow": "Isso pode levar alguns minutos.",
+    "nameFlagged": "Este nome não foi aprovado. Escolha outro.",
+    "nameInvalidCharacters": "O nome não pode ter caracteres ocultos ou de controle."
   },
   "privacy": {
     "metaTitle": "Política de Privacidade",
@@ -708,11 +712,11 @@
       "tabsLabel": "Visualização de comentários",
       "allTab": "Todos os comentários",
       "needsReviewTab": "Para revisar",
-      "badgeLabel": "{count, plural, one {# comentário para revisar} other {# comentários para revisar}}",
+      "badgeLabel": "{count, plural, one {# item para revisar} other {# itens para revisar}}",
       "loadFailed": "Não foi possível carregar a fila de revisão. Tente mais tarde.",
       "loading": "Carregando a fila de revisão",
       "emptyTitle": "Nada para revisar",
-      "emptyDescription": "Comentários e fotos denunciados ou sinalizados aparecem aqui.",
+      "emptyDescription": "Comentários, fotos e nomes denunciados ou sinalizados aparecem aqui.",
       "targetComment": "Comentário",
       "targetPhoto": "Foto {number}",
       "status": {
@@ -740,7 +744,25 @@
       "remove": "Remover",
       "removeLabel": "Remover {target}",
       "removeCommentConfirm": "Remover este comentário inteiro e as fotos?",
-      "actionFailed": "Não funcionou. Tente de novo."
+      "actionFailed": "Não funcionou. Tente de novo.",
+      "names": {
+        "heading": "Nomes",
+        "flagged": "Sinalizado",
+        "notScreened": "Não verificado",
+        "existingName": "Nome existente",
+        "candidate": "Nome novo",
+        "currentName": "Nome público",
+        "noCurrentName": "Nenhum",
+        "note": "Nota da verificação",
+        "failedChecks": "{count, plural, one {# verificação com falha} other {# verificações com falha}}",
+        "approve": "Aprovar",
+        "approveLabel": "Aprovar {name}",
+        "reset": "Redefinir",
+        "resetLabel": "Redefinir {name}",
+        "resetConfirm": "Remover este nome e o público? A pessoa pode escolher um nome novo na hora.",
+        "stale": "Essa pessoa mudou o nome depois que a lista carregou, então nada mudou.",
+        "loadFailed": "Não foi possível carregar os nomes para revisar. Tente mais tarde."
+      }
     },
     "errorRequired": "Este campo é obrigatório.",
     "errorNameTooLong": "O nome deve ter no máximo 200 caracteres.",
