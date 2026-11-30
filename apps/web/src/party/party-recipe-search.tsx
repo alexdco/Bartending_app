@@ -42,7 +42,7 @@ export function PartyRecipeSearch({ planId, recipeIds }: PartyRecipeSearchProps)
   const [inputValue, setInputValue] = useState("");
   const [query, setQuery] = useState("");
   const { mocktailsOnly, ready } = useMocktailsQuery();
-  const addDrink = useAddPartyPlanDrink(planId);
+  const addDrink = useAddPartyPlanDrink("plan_search", planId);
 
   useEffect(() => {
     const timeout = setTimeout(() => setQuery(inputValue.trim()), DEBOUNCE_MS);

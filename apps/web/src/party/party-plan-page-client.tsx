@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   BATCH_UNITS,
+  buildPartyPlanPrintedEvent,
   PARTY_PLAN_LIMITS,
   batchUnitLabel,
   canSendPlan,
@@ -19,6 +20,7 @@ import {
   type Locale,
   type PartyPlan,
 } from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Chip } from "@/components/chip";
@@ -114,6 +116,17 @@ function PlanSheetView({ plan }: { plan: PartyPlan }) {
   const pantry = usePantry();
   const sendList = useSendPartyList(plan.id);
   const deletePlan = useDeletePartyPlan();
+
+  // AC-18: one event per print, from the Print button or a browser shortcut,
+  // since both go through the window beforeprint event.
+  useEffect(() => {
+    const onBeforePrint = () => {
+      const event = buildPartyPlanPrintedEvent();
+      track(event.name, event.properties);
+    };
+    window.addEventListener("beforeprint", onBeforePrint);
+    return () => window.removeEventListener("beforeprint", onBeforePrint);
+  }, []);
 
   const sheet = planDrinkBatches({
     guestCount: plan.guestCount,

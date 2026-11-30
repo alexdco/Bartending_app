@@ -16,6 +16,10 @@ export const ANALYTICS_EVENT_NAMES = {
   unlockIngredientMarkedOwned: "unlock_ingredient_marked_owned",
   recipeShared: "recipe_shared",
   recipePrinted: "recipe_printed",
+  partyPlanCreated: "party_plan_created",
+  partyPlanDrinkAdded: "party_plan_drink_added",
+  partyListSent: "party_list_sent",
+  partyPlanPrinted: "party_plan_printed",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -212,4 +216,39 @@ export function buildRecipePrintedEvent({
   recipe_id,
 }: RecipePrintedProperties): AnalyticsEvent<RecipePrintedProperties> {
   return { name: ANALYTICS_EVENT_NAMES.recipePrinted, properties: { recipe_id } };
+}
+
+// Spec 0072 AC-18: party plan events never carry a plan name or any free
+// text. Created and printed carry no properties; the others pick their one
+// field explicitly so a wider object can never leak extra properties.
+export type NoProperties = Record<string, never>;
+
+export type PartyPlanDrinkAddedSource = "recipe_page" | "plan_search";
+
+export interface PartyPlanDrinkAddedProperties {
+  source: PartyPlanDrinkAddedSource;
+}
+
+export interface PartyListSentProperties {
+  line_count: number;
+}
+
+export function buildPartyPlanCreatedEvent(): AnalyticsEvent<NoProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.partyPlanCreated, properties: {} };
+}
+
+export function buildPartyPlanDrinkAddedEvent({
+  source,
+}: PartyPlanDrinkAddedProperties): AnalyticsEvent<PartyPlanDrinkAddedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.partyPlanDrinkAdded, properties: { source } };
+}
+
+export function buildPartyListSentEvent({
+  line_count,
+}: PartyListSentProperties): AnalyticsEvent<PartyListSentProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.partyListSent, properties: { line_count } };
+}
+
+export function buildPartyPlanPrintedEvent(): AnalyticsEvent<NoProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.partyPlanPrinted, properties: {} };
 }

@@ -34,7 +34,7 @@ export function PartyRecipeSearch({ planId, recipeIds, onShowDrink }: PartyRecip
   const locale = useActiveLocale();
   const [inputValue, setInputValue] = useState("");
   const [query, setQuery] = useState("");
-  const addDrink = useAddPartyPlanDrink(planId);
+  const addDrink = useAddPartyPlanDrink("plan_search", planId);
 
   useEffect(() => {
     const timeout = setTimeout(() => setQuery(inputValue.trim()), DEBOUNCE_MS);

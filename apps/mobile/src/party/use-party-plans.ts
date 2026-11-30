@@ -1,6 +1,9 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   addPartyPlanDrink,
+  buildPartyListSentEvent,
+  buildPartyPlanCreatedEvent,
+  buildPartyPlanDrinkAddedEvent,
   createPartyPlan,
   deletePartyPlan,
   fetchPartyPlan,
@@ -11,6 +14,7 @@ import {
   updatePartyPlan,
   updatePartyPlanDrink,
   type PartyListSendItem,
+  type PartyPlanDrinkAddedSource,
   type PartyPlan,
   type PartyPlanDrinkPatch,
   type PartyPlanHeaderFields,
@@ -18,6 +22,7 @@ import {
   type RecipeDetail,
 } from "@bartendingapp/shared";
 import { useActiveLocale } from "@/i18n";
+import { track } from "@/analytics/posthog-client";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/auth/use-session";
 import { recipeDetailQueryKey } from "@/recipes/use-recipe-detail";
@@ -89,6 +94,8 @@ export function useCreatePartyPlan() {
   return useMutation({
     mutationFn: (fields: PartyPlanHeaderFields) => createPartyPlan(supabase, fields),
     onSuccess: (created) => {
+      const event = buildPartyPlanCreatedEvent();
+      track(event.name, event.properties);
       queryClient.setQueryData<PartyPlanSummary[]>(partyPlansQueryKey, (current) =>
         current === undefined ? current : [created, ...current],
       );
@@ -196,7 +203,7 @@ export interface AddDrinkVariables {
  * plan. The plan screen passes its id to serialize with its other writes; the
  * recipe screen chooser writes to whichever plan was picked.
  */
-export function useAddPartyPlanDrink(scopePlanId?: string) {
+export function useAddPartyPlanDrink(source: PartyPlanDrinkAddedSource, scopePlanId?: string) {
   const queryClient = useQueryClient();
   return useMutation({
     ...(scopePlanId !== undefined ? { scope: { id: scopePlanId } } : {}),
@@ -233,6 +240,13 @@ export function useAddPartyPlanDrink(scopePlanId?: string) {
         ),
       );
       return { previousPlan, previousPlans };
+    },
+    onSuccess: (added) => {
+      // AC-18: only a real add counts, not the already in plan no op.
+      if (added) {
+        const event = buildPartyPlanDrinkAddedEvent({ source });
+        track(event.name, event.properties);
+      }
     },
     onError: (_error, { planId }, context) => {
       queryClient.setQueryData(partyPlanQueryKey(planId), context?.previousPlan);
@@ -295,6 +309,10 @@ export function useSendPartyList(planId: string) {
   return useMutation({
     scope: { id: planId },
     mutationFn: (items: readonly PartyListSendItem[]) => sendPartyList(supabase, planId, items),
+    onSuccess: (_count, items) => {
+      const event = buildPartyListSentEvent({ line_count: items.length });
+      track(event.name, event.properties);
+    },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: shoppingListQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: unlockIngredientsQueryKeyPrefix });

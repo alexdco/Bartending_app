@@ -37,7 +37,7 @@ export function AddToParty({ recipeId }: { recipeId: string }) {
   const [requested, setRequested] = useState(false);
   const plans = usePartyPlans({ enabled: requested });
   const createPlan = useCreatePartyPlan();
-  const addDrink = useAddPartyPlanDrink();
+  const addDrink = useAddPartyPlanDrink("recipe_page");
   const busy = createPlan.isPending || addDrink.isPending;
 
   const addTo = (planId: string) => {

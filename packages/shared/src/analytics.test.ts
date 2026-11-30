@@ -11,6 +11,10 @@ import {
   buildRecipeSubmissionWithdrawnEvent,
   buildUnlockIngredientAddedToListEvent,
   buildUnlockIngredientMarkedOwnedEvent,
+  buildPartyListSentEvent,
+  buildPartyPlanCreatedEvent,
+  buildPartyPlanDrinkAddedEvent,
+  buildPartyPlanPrintedEvent,
   buildRecipePrintedEvent,
   buildRecipeSharedEvent,
   parseRecipeSubmissionFormEntry,
@@ -130,5 +134,29 @@ describe("recipe share and print events (spec 0071 AC-12)", () => {
     });
     expect(event.name).toBe("recipe_printed");
     expect(event.properties).toEqual({ recipe_id: "r1" });
+  });
+});
+
+describe("party plan events (spec 0072 AC-18)", () => {
+  it("party_plan_created and party_plan_printed carry no properties", () => {
+    expect(buildPartyPlanCreatedEvent()).toEqual({ name: "party_plan_created", properties: {} });
+    expect(buildPartyPlanPrintedEvent()).toEqual({ name: "party_plan_printed", properties: {} });
+  });
+
+  it("party_plan_drink_added carries exactly source", () => {
+    const event = buildPartyPlanDrinkAddedEvent({ source: "plan_search", name: "Saturday" } as {
+      source: "plan_search";
+    });
+    expect(event).toEqual({
+      name: "party_plan_drink_added",
+      properties: { source: "plan_search" },
+    });
+  });
+
+  it("party_list_sent carries exactly line_count", () => {
+    const event = buildPartyListSentEvent({ line_count: 4, plan_name: "Saturday" } as {
+      line_count: number;
+    });
+    expect(event).toEqual({ name: "party_list_sent", properties: { line_count: 4 } });
   });
 });
