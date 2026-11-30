@@ -9,6 +9,8 @@ import {
   buildRecipeSubmissionFormOpenedEvent,
   buildRecipeSubmissionSavedEvent,
   buildRecipeSubmissionWithdrawnEvent,
+  buildUnlockIngredientAddedToListEvent,
+  buildUnlockIngredientMarkedOwnedEvent,
   parseRecipeSubmissionFormEntry,
 } from "./analytics";
 
@@ -92,5 +94,21 @@ describe("analytics event builders", () => {
       target_kind: "recipe",
       was_correct: false,
     });
+  });
+});
+
+describe("unlock ingredient events (spec 0070 AC-11)", () => {
+  const wider = { ingredient_id: "campari", unlock_count: 7, rank: 2, user_id: "u1" };
+
+  it("unlock_ingredient_added_to_list carries exactly ingredient_id, unlock_count, rank", () => {
+    const event = buildUnlockIngredientAddedToListEvent(wider);
+    expect(event.name).toBe("unlock_ingredient_added_to_list");
+    expect(event.properties).toEqual({ ingredient_id: "campari", unlock_count: 7, rank: 2 });
+  });
+
+  it("unlock_ingredient_marked_owned carries exactly ingredient_id, unlock_count, rank", () => {
+    const event = buildUnlockIngredientMarkedOwnedEvent(wider);
+    expect(event.name).toBe("unlock_ingredient_marked_owned");
+    expect(event.properties).toEqual({ ingredient_id: "campari", unlock_count: 7, rank: 2 });
   });
 });

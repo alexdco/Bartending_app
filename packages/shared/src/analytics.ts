@@ -11,6 +11,8 @@ export const ANALYTICS_EVENT_NAMES = {
   recipeSubmissionWithdrawn: "recipe_submission_withdrawn",
   recipeSubmissionFormOpened: "recipe_submission_form_opened",
   substitutesShown: "substitutes_shown",
+  unlockIngredientAddedToList: "unlock_ingredient_added_to_list",
+  unlockIngredientMarkedOwned: "unlock_ingredient_marked_owned",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -29,6 +31,14 @@ export interface SearchSortChangedProperties {
 
 export interface PantryItemAddedProperties {
   ingredient_id: string;
+}
+
+/** Spec 0070 AC-11: a catalog ingredient id and two integers, nothing about the user. */
+export interface UnlockIngredientEventProperties {
+  ingredient_id: string;
+  unlock_count: number;
+  /** 1 based position in the full ordered list of up to 20. */
+  rank: number;
 }
 
 export type DrinkIdeaGeneratedSource = "matched" | "ai";
@@ -111,6 +121,35 @@ export function buildPantryItemAddedEvent(
   properties: PantryItemAddedProperties,
 ): AnalyticsEvent<PantryItemAddedProperties> {
   return { name: ANALYTICS_EVENT_NAMES.pantryItemAdded, properties };
+}
+
+// Picks the three fields explicitly so a wider object can never leak extra properties.
+const unlockEventProperties = ({
+  ingredient_id,
+  unlock_count,
+  rank,
+}: UnlockIngredientEventProperties): UnlockIngredientEventProperties => ({
+  ingredient_id,
+  unlock_count,
+  rank,
+});
+
+export function buildUnlockIngredientAddedToListEvent(
+  properties: UnlockIngredientEventProperties,
+): AnalyticsEvent<UnlockIngredientEventProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.unlockIngredientAddedToList,
+    properties: unlockEventProperties(properties),
+  };
+}
+
+export function buildUnlockIngredientMarkedOwnedEvent(
+  properties: UnlockIngredientEventProperties,
+): AnalyticsEvent<UnlockIngredientEventProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.unlockIngredientMarkedOwned,
+    properties: unlockEventProperties(properties),
+  };
 }
 
 export function buildDrinkIdeaGeneratedEvent(

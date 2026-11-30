@@ -1296,7 +1296,7 @@ On the pantry page, rank missing ingredients by how many recipes each would comp
 - [ ] Build it: `/develop buy one bottle unlock more drinks`
   - [x] The thin thread: `rank_unlock_ingredients` migration (you run it in the SQL editor, then regenerate types), shared `unlockIngredients.ts` wrapper with tests, web hook and a bare pantry section, satisfies AC-1, AC-2, AC-3, AC-4, AC-8, AC-12
   - [x] Web actions and states: Add to shopping list, I have it via `buyShoppingListItem` with the Unlocked N drinks line, invalidation in the pantry and shopping list hooks, expand with 3 linked drinks, Show more, loading and error states, strings in every web locale, satisfies AC-3, AC-5, AC-6, AC-7, AC-9, AC-10, AC-12
-  - [ ] Analytics: both event builders in `analytics.ts` and the web call sites, satisfies AC-11
+  - [x] Analytics: both event builders in `analytics.ts` and the web call sites, satisfies AC-11
   - [ ] Mobile: the same section as the pantry list footer, with actions, states, analytics, invalidation, and `en`/`es` strings, satisfies AC-1 to AC-12
 - [ ] Verify it: `/check verify buy one bottle unlock more drinks`
 - [ ] Test it: `/test buy one bottle unlock more drinks`

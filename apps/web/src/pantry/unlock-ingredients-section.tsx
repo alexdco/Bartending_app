@@ -1,15 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import {
   buildRecipeSlugPath,
+  buildUnlockIngredientAddedToListEvent,
+  buildUnlockIngredientMarkedOwnedEvent,
   splitUnlockPreview,
   UNLOCK_INGREDIENTS_VISIBLE,
   type UnlockIngredient,
 } from "@bartendingapp/shared";
 import { Link } from "@/i18n/navigation";
+import { track } from "@/analytics/posthog-client";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Spinner } from "@/components/spinner";
@@ -51,6 +54,7 @@ export function UnlockIngredientsSection({
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
   const [rowErrors, setRowErrors] = useState<ReadonlyMap<string, RowAction>>(new Map());
   const [showAll, setShowAll] = useState(false);
+  const inFlight = useRef<ReadonlySet<string>>(new Set());
 
   if (!hasPantryItems) {
     return null;
@@ -59,16 +63,26 @@ export function UnlockIngredientsSection({
   const rows = unlock.data ?? [];
 
   const runRowAction = async (row: UnlockIngredient, action: RowAction) => {
-    // AC-6, AC-7: one request per row at a time, both buttons disabled.
-    if (pendingIds.has(row.ingredientId)) {
+    // AC-6, AC-7: one request per row at a time, both buttons disabled. The
+    // ref catches a second click that lands before the disabled render.
+    if (inFlight.current.has(row.ingredientId)) {
       return;
     }
+    inFlight.current = withId(inFlight.current, row.ingredientId);
+    // AC-11: rank is the 1 based position in the full list at tap time.
+    const eventProperties = {
+      ingredient_id: row.ingredientId,
+      unlock_count: row.unlockCount,
+      rank: rows.findIndex((item) => item.ingredientId === row.ingredientId) + 1,
+    };
     onAction();
     setPendingIds((current) => withId(current, row.ingredientId));
     setRowErrors((current) => new Map([...current].filter(([id]) => id !== row.ingredientId)));
     try {
       if (action === "add") {
         await addToList.mutateAsync({ ingredientId: row.ingredientId, name: row.name });
+        const event = buildUnlockIngredientAddedToListEvent(eventProperties);
+        track(event.name, event.properties);
         // Keep the row disabled until the ranking refetch shows "On your list".
         await queryClient.invalidateQueries(
           { queryKey: unlockIngredientsQueryKeyPrefix },
@@ -76,12 +90,15 @@ export function UnlockIngredientsSection({
         );
       } else {
         await markOwned.mutateAsync({ ingredientId: row.ingredientId });
+        const event = buildUnlockIngredientMarkedOwnedEvent(eventProperties);
+        track(event.name, event.properties);
         // AC-7: the count the user saw at tap time.
         onUnlocked(row.unlockCount);
       }
     } catch {
       setRowErrors((current) => new Map([...current, [row.ingredientId, action]]));
     } finally {
+      inFlight.current = withoutId(inFlight.current, row.ingredientId);
       setPendingIds((current) => withoutId(current, row.ingredientId));
     }
   };
