@@ -830,6 +830,84 @@ export type Database = {
           },
         ];
       };
+      party_plan_drinks: {
+        Row: {
+          created_at: string;
+          custom_dilution_percent: number | null;
+          dilution_level: string | null;
+          plan_id: string;
+          recipe_id: string;
+          servings_override: number | null;
+        };
+        Insert: {
+          created_at?: string;
+          custom_dilution_percent?: number | null;
+          dilution_level?: string | null;
+          plan_id: string;
+          recipe_id: string;
+          servings_override?: number | null;
+        };
+        Update: {
+          created_at?: string;
+          custom_dilution_percent?: number | null;
+          dilution_level?: string | null;
+          plan_id?: string;
+          recipe_id?: string;
+          servings_override?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "party_plan_drinks_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "party_plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "party_plan_drinks_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      party_plans: {
+        Row: {
+          created_at: string;
+          drinks_per_guest: number;
+          guest_count: number;
+          id: string;
+          name: string;
+          party_date: string | null;
+          unit: string;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          drinks_per_guest?: number;
+          guest_count?: number;
+          id?: string;
+          name: string;
+          party_date?: string | null;
+          unit?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          drinks_per_guest?: number;
+          guest_count?: number;
+          id?: string;
+          name?: string;
+          party_date?: string | null;
+          unit?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       photo_screening_usage: {
         Row: {
           calls: number;
@@ -1624,18 +1702,36 @@ export type Database = {
       };
       shopping_list_items: {
         Row: {
+          amount_ml: number | null;
+          amount_unit: string | null;
+          bottle_ml: number | null;
+          count: number | null;
+          count_unit: string | null;
           created_at: string;
           ingredient_id: string;
+          party_plan_id: string | null;
           user_id: string;
         };
         Insert: {
+          amount_ml?: number | null;
+          amount_unit?: string | null;
+          bottle_ml?: number | null;
+          count?: number | null;
+          count_unit?: string | null;
           created_at?: string;
           ingredient_id: string;
+          party_plan_id?: string | null;
           user_id: string;
         };
         Update: {
+          amount_ml?: number | null;
+          amount_unit?: string | null;
+          bottle_ml?: number | null;
+          count?: number | null;
+          count_unit?: string | null;
           created_at?: string;
           ingredient_id?: string;
+          party_plan_id?: string | null;
           user_id?: string;
         };
         Relationships: [
@@ -1644,6 +1740,13 @@ export type Database = {
             columns: ["ingredient_id"];
             isOneToOne: false;
             referencedRelation: "ingredients";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "shopping_list_items_party_plan_id_fkey";
+            columns: ["party_plan_id"];
+            isOneToOne: false;
+            referencedRelation: "party_plans";
             referencedColumns: ["id"];
           },
         ];
@@ -2395,8 +2498,15 @@ export type Database = {
       fetch_shopping_list_items: {
         Args: { p_locale?: string; p_mocktails_only?: boolean };
         Returns: {
+          amount_ml: number | null;
+          amount_unit: string | null;
+          bottle_ml: number | null;
+          count: number | null;
+          count_unit: string | null;
           ingredient_id: string;
           name: string;
+          party_plan_id: string | null;
+          party_plan_name: string | null;
         }[];
       };
       flag_stale_pending_photos: { Args: never; Returns: number };
@@ -2712,6 +2822,10 @@ export type Database = {
         Returns: {
           id: string;
         }[];
+      };
+      send_party_list: {
+        Args: { p_items: Json; p_plan_id: string };
+        Returns: number;
       };
       set_display_name: { Args: { p_name: string }; Returns: Json };
       submit_quiz_attempt: {

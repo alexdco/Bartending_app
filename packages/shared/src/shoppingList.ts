@@ -1,10 +1,45 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
+import { BATCH_UNITS, type BatchUnit } from "./batch";
 import { DEFAULT_LOCALE, type Locale } from "./locale";
+import { COUNTED_UNITS, type CountedUnit } from "./units";
 
+/**
+ * A shopping list row. The quantity fields are a snapshot written by a party
+ * plan send (spec 0072 AC-10, AC-11); a row added by hand has all of them null.
+ */
 export interface ShoppingListItem {
   ingredientId: string;
   name: string;
+  amountMl: number | null;
+  amountUnit: BatchUnit | null;
+  bottleMl: number | null;
+  count: number | null;
+  countUnit: CountedUnit | null;
+  partyPlanId: string | null;
+  /** The linked plan's name while the plan exists. */
+  partyPlanName: string | null;
+}
+
+function toBatchUnit(value: string | null): BatchUnit | null {
+  return value !== null && (BATCH_UNITS as readonly string[]).includes(value)
+    ? (value as BatchUnit)
+    : null;
+}
+
+function toCountedUnit(value: string | null): CountedUnit | null {
+  return value !== null && (COUNTED_UNITS as readonly string[]).includes(value)
+    ? (value as CountedUnit)
+    : null;
+}
+
+/** Numeric columns can arrive as strings; a missing or non finite value is null. */
+function toNumber(value: number | string | null | undefined): number | null {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
 export async function fetchShoppingListItems(
@@ -23,10 +58,26 @@ export async function fetchShoppingListItems(
     throw error;
   }
 
-  return (data ?? []).map((row) => ({
-    ingredientId: row.ingredient_id,
-    name: row.name,
-  }));
+  return (data ?? []).map((row) => {
+    const amountMl = toNumber(row.amount_ml);
+    const amountUnit = toBatchUnit(row.amount_unit ?? null);
+    const count = toNumber(row.count);
+    const countUnit = toCountedUnit(row.count_unit ?? null);
+    const hasAmount = amountMl !== null && amountUnit !== null;
+    const hasCount = count !== null && countUnit !== null;
+    const partyPlanId = row.party_plan_id ?? null;
+    return {
+      ingredientId: row.ingredient_id,
+      name: row.name,
+      amountMl: hasAmount ? amountMl : null,
+      amountUnit: hasAmount ? amountUnit : null,
+      bottleMl: hasAmount ? toNumber(row.bottle_ml) : null,
+      count: hasCount ? count : null,
+      countUnit: hasCount ? countUnit : null,
+      partyPlanId,
+      partyPlanName: partyPlanId !== null ? (row.party_plan_name ?? null) : null,
+    };
+  });
 }
 
 export async function addShoppingListItem(
@@ -82,4 +133,19 @@ export async function buyShoppingListItem(
   if (error) {
     throw error;
   }
+}
+
+/** A row added by hand: no quantity and no plan link, exactly as before spec 0072 (AC-11). */
+export function plainShoppingListItem(ingredientId: string, name: string): ShoppingListItem {
+  return {
+    ingredientId,
+    name,
+    amountMl: null,
+    amountUnit: null,
+    bottleMl: null,
+    count: null,
+    countUnit: null,
+    partyPlanId: null,
+    partyPlanName: null,
+  };
 }

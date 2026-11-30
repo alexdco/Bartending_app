@@ -8,6 +8,8 @@ export * from "./drinkStyle";
 export * from "./allergens";
 export * from "./pantry";
 export * from "./shoppingList";
+export * from "./partyPlan";
+export * from "./partyPlans";
 export * from "./favorites";
 export * from "./ratings";
 export * from "./comments";

@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import {
+  plainShoppingListItem,
   addShoppingListItem,
   buyShoppingListItem,
   removeShoppingListItem,
@@ -36,7 +37,7 @@ export function useAddShoppingListItem() {
         if (items.some((item) => item.ingredientId === ingredientId)) {
           return items;
         }
-        return [...items, { ingredientId, name }];
+        return [...items, plainShoppingListItem(ingredientId, name)];
       });
 
       return { previousItems };
