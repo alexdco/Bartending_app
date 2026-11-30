@@ -5,8 +5,9 @@
 // the web/mobile client bundles; import it via
 // "@bartendingapp/shared/quiz-generation" instead.
 //
-// Mirrors learnArticleGeneration.ts's single Haiku call shape (one call
-// produces the whole quiz), with no hash gating and no dedupe: every run
+// One Haiku call produces the whole quiz (the shape of the retired Learn
+// article generator; articles are now drafted by the draft-learn-article
+// Edge Function, spec 0069), with no hash gating and no dedupe: every run
 // inserts one new draft quiz plus its questions (AC-10), there is no
 // existing row to compare against or overwrite.
 //

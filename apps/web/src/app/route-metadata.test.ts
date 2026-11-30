@@ -79,6 +79,12 @@ const ROUTES: Record<string, RouteMeta> = {
     title: ["admin", "editRecipeMetaTitle"],
     description: null,
   },
+  "admin/articles/page.tsx": { title: ["admin", "articlesMetaTitle"], description: null },
+  "admin/articles/new/page.tsx": { title: ["admin", "newArticleMetaTitle"], description: null },
+  "admin/articles/[id]/edit/page.tsx": {
+    title: ["admin", "editArticleMetaTitle"],
+    description: null,
+  },
   "admin/submissions/page.tsx": { title: ["admin", "submissionsMetaTitle"], description: null },
   "admin/submissions/[id]/page.tsx": {
     title: ["admin", "submissionReviewMetaTitle"],

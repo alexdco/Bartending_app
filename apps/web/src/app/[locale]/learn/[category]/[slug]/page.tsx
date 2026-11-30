@@ -2,7 +2,6 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { buildOpenGraph } from "@/lib/open-graph";
 import { notFound } from "next/navigation";
-import ReactMarkdown from "react-markdown";
 import { setRequestLocale } from "next-intl/server";
 import {
   buildLearnArticleSlugPath,
@@ -17,6 +16,7 @@ import type { Locale } from "@bartendingapp/shared";
 import { BackButton } from "@/components/back-button";
 import { Text } from "@/components/text";
 import { supabasePublic } from "@/lib/supabase-public";
+import { LearnArticleBody } from "@/learn/learn-article-body";
 
 // Spec 0053: built on first visit, then served from cache and rebuilt at most
 // every 60 seconds. Must stay a literal (Next reads it statically). Nothing on
@@ -35,17 +35,14 @@ interface LearnArticleParams {
 }
 
 // One read per render, shared by generateMetadata and the page body (spec 0053 AC-6).
-const resolveArticle = cache(async (categoryParam: string, slugParam: string) => {
-  if (!isLearnCategory(categoryParam)) {
-    return null;
-  }
-
+// Found by id alone, so the row's real category wins over the URL's (spec 0069 AC-7).
+const resolveArticle = cache(async (slugParam: string) => {
   const id = extractIdFromRecipeSlug(slugParam);
   if (!id) {
     return null;
   }
 
-  return fetchArticleDetail(supabasePublic, id, categoryParam);
+  return fetchArticleDetail(supabasePublic, id);
 });
 
 export async function generateMetadata({
@@ -55,13 +52,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: localeParam, category, slug } = await params;
   const locale = localeParam as Locale;
-  const article = await resolveArticle(category, slug);
+  const article = isLearnCategory(category) ? await resolveArticle(slug) : null;
 
   if (!article) {
     return {};
   }
 
-  const articlePath = `/learn/${category}/${buildLearnArticleSlugPath(article.id, article.title)}`;
+  const articlePath = `/learn/${article.category}/${buildLearnArticleSlugPath(article.id, article.title)}`;
   const canonicalPath = localizedPath(locale, articlePath);
 
   // Spec 0033 AC-6: the article's own summary, never the site description.
@@ -94,26 +91,26 @@ export default async function LearnArticlePage({
     notFound();
   }
 
-  const article = await resolveArticle(category, slug);
+  const article = await resolveArticle(slug);
 
   if (!article) {
     notFound();
   }
 
+  // One combined redirect when the category or the slug isn't the canonical
+  // one, so an old category link keeps working (spec 0069 AC-7).
   const canonicalSlugPath = buildLearnArticleSlugPath(article.id, article.title);
-  if (slug !== canonicalSlugPath) {
-    permanentRedirect({ href: `/learn/${category}/${canonicalSlugPath}`, locale });
+  if (category !== article.category || slug !== canonicalSlugPath) {
+    permanentRedirect({ href: `/learn/${article.category}/${canonicalSlugPath}`, locale });
   }
 
   return (
     <article className="flex flex-1 flex-col gap-four p-six">
-      <BackButton fallbackHref={`/learn/${category}`} />
+      <BackButton fallbackHref={`/learn/${article.category}`} />
       <Text variant="display" as="h1">
         {article.title}
       </Text>
-      <div className="learn-article-body flex flex-col gap-three text-text">
-        <ReactMarkdown>{article.bodyMarkdown}</ReactMarkdown>
-      </div>
+      <LearnArticleBody markdown={article.bodyMarkdown} />
     </article>
   );
 }

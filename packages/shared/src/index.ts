@@ -50,6 +50,7 @@ export * from "./parts";
 export * from "./quickBuildInstructions";
 export * from "./substitutes";
 export * from "./learnArticles";
+export * from "./adminLearnArticles";
 export * from "./quizzes";
 export * from "./adminRecipes";
 export * from "./adminIngredients";

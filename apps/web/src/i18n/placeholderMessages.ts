@@ -18,6 +18,14 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "submissions.noteHint": ["max"],
   "submissions.errorTooLong": ["max"],
   "submissions.errorTooManyIngredients": ["max"],
+  // Spec 0069 admin articles: a quoted title, a date, and character or word
+  // limits. ru.json quotes the title in «» so it never takes a case ending.
+  "admin.articleConfirmArchive": ["title"],
+  "admin.articleConfirmDelete": ["title"],
+  "admin.articleSummaryHint": ["count"],
+  "admin.articleTitleError": ["max", "min"],
+  "admin.articleUpdatedOn": ["date"],
+  "admin.articleWordCount": ["max", "min"],
   "admin.recipeSubmissions.approveFailed": ["message"],
   "admin.recipeSubmissions.approveNotesFailed": ["message"],
   "admin.recipeSubmissions.rejectReasonTooLong": ["max"],

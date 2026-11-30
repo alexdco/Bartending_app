@@ -133,4 +133,44 @@ describe("fetchArticleDetail", () => {
 
     await expect(fetchArticleDetail(client, "1", "tools")).rejects.toThrow("boom");
   });
+
+  it("filters by the route category when one is given (mobile, unchanged)", async () => {
+    const client = stubSupabase({ data: null, error: null });
+
+    await fetchArticleDetail(client, "1", "tools");
+
+    const builder = (client.from as ReturnType<typeof vi.fn>).mock.results[0]?.value as {
+      eq: ReturnType<typeof vi.fn>;
+    };
+    expect(builder.eq.mock.calls).toEqual([
+      ["id", "1"],
+      ["category", "tools"],
+      ["status", "published"],
+    ]);
+  });
+
+  it("finds by id alone without a category and returns the real one (spec 0069 AC-7)", async () => {
+    const client = stubSupabase({
+      data: {
+        id: "1",
+        title: "Jiggers",
+        category: "other",
+        summary: "What a jigger is.",
+        body_markdown: "## About jiggers",
+        published_at: "2026-01-01",
+      },
+      error: null,
+    });
+
+    const result = await fetchArticleDetail(client, "1");
+
+    const builder = (client.from as ReturnType<typeof vi.fn>).mock.results[0]?.value as {
+      eq: ReturnType<typeof vi.fn>;
+    };
+    expect(builder.eq.mock.calls).toEqual([
+      ["id", "1"],
+      ["status", "published"],
+    ]);
+    expect(result?.category).toBe("other");
+  });
 });

@@ -17,7 +17,6 @@
     "./units": "./src/units.ts",
     "./catalog-names": "./src/catalogNames.ts",
     "./recipe-images": "./src/recipeImages.ts",
-    "./learn-article-generation": "./src/learnArticleGeneration.ts",
     "./quiz-generation": "./src/quizGeneration.ts"
   },
   "scripts": {
@@ -30,7 +29,6 @@
     "check-comment-photo-sign-batch": "tsx --env-file-if-exists=.env scripts/check-comment-photo-sign-batch.ts",
     "classify-recipes": "tsx scripts/classify-recipes.ts",
     "classify-method-and-aliases": "tsx scripts/classify-method-and-aliases.ts",
-    "generate-learn-article": "tsx scripts/generate-learn-article.ts",
     "generate-learn-category-quiz": "tsx scripts/generate-learn-category-quiz.ts",
     "generate-recipe-quiz": "tsx scripts/generate-recipe-quiz.ts",
     "backfill-quiz-sources": "tsx scripts/backfill-quiz-sources.ts",
