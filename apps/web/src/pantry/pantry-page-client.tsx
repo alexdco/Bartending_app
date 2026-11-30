@@ -14,6 +14,7 @@ import { useIngredientSearch } from "./use-ingredient-search";
 import { usePantry } from "./use-pantry";
 import { useAddPantryItem, useRemovePantryItem } from "./use-pantry-mutations";
 import { PantryShoppingSwitcher } from "./pantry-shopping-switcher";
+import { UnlockIngredientsSection } from "./unlock-ingredients-section";
 
 const DEBOUNCE_MS = 300;
 
@@ -145,6 +146,8 @@ export function PantryPageClient() {
           </ul>
         )}
       </section>
+
+      <UnlockIngredientsSection hasPantryItems={hasPantryItems} />
 
       {hasPantryItems && (
         <section className="flex flex-col gap-three">

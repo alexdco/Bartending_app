@@ -315,7 +315,9 @@
     "drinkIdeasLoadError": "无法加载调酒灵感。请检查网络后重试。",
     "drinkIdeasLoading": "正在加载调酒灵感",
     "drinkIdeasEmptyTitle": "暂无调酒灵感",
-    "drinkIdeasEmptyDescription": "再添加几种原料，就能查看可以调什么酒。"
+    "drinkIdeasEmptyDescription": "再添加几种原料，就能查看可以调什么酒。",
+    "unlockTitle": "再添一种原料",
+    "unlockCount": "{count, plural, other {可多做 # 款饮品}}"
   },
   "shoppingList": {
     "title": "购物清单",

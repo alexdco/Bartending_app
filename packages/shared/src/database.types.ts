@@ -2517,6 +2517,20 @@ export type Database = {
         Args: { p_body?: string; p_photos?: Json; p_recipe_id: string };
         Returns: Json;
       };
+      rank_unlock_ingredients: {
+        Args: {
+          locale?: string;
+          mocktails_only?: boolean;
+          result_limit?: number;
+        };
+        Returns: {
+          ingredient_id: string;
+          name: string;
+          on_shopping_list: boolean;
+          preview_recipes: Json;
+          unlock_count: number;
+        }[];
+      };
       recipe_rating_summary: {
         Args: { p_recipe_id: string };
         Returns: {

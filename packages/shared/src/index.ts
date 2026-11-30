@@ -18,6 +18,7 @@ export * from "./adminDisplayNameReview";
 export * from "./blocks";
 export * from "./recipeImages";
 export * from "./drinkIdeas";
+export * from "./unlockIngredients";
 export * from "./generateDrinkIdea";
 export * from "./drinkIdeaLimitMessage";
 export * from "./auth";

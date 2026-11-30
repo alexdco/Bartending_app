@@ -315,7 +315,9 @@
     "drinkIdeasLoadError": "हम ड्रिंक आइडिया लोड नहीं कर पाए। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
     "drinkIdeasLoading": "ड्रिंक आइडिया लोड हो रहे हैं",
     "drinkIdeasEmptyTitle": "अभी कोई ड्रिंक आइडिया नहीं",
-    "drinkIdeasEmptyDescription": "कुछ और सामग्री जोड़ें और हम आपको दिखाएँगे कि आप क्या बना सकते हैं।"
+    "drinkIdeasEmptyDescription": "कुछ और सामग्री जोड़ें और हम आपको दिखाएँगे कि आप क्या बना सकते हैं।",
+    "unlockTitle": "बस एक और सामग्री",
+    "unlockCount": "{count, plural, one {# और ड्रिंक बनाएं} other {# और ड्रिंक बनाएं}}"
   },
   "shoppingList": {
     "title": "शॉपिंग लिस्ट",

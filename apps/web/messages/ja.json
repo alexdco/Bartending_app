@@ -315,7 +315,9 @@
     "drinkIdeasLoadError": "ドリンクアイデアを読み込めませんでした。接続を確認して、もう一度お試しください。",
     "drinkIdeasLoading": "ドリンクアイデアを読み込み中",
     "drinkIdeasEmptyTitle": "ドリンクアイデアはまだありません",
-    "drinkIdeasEmptyDescription": "材料をもう少し追加すると、作れるドリンクをお見せします。"
+    "drinkIdeasEmptyDescription": "材料をもう少し追加すると、作れるドリンクをお見せします。",
+    "unlockTitle": "あと一つの材料",
+    "unlockCount": "{count, plural, other {あと#杯作れます}}"
   },
   "shoppingList": {
     "title": "買い物リスト",

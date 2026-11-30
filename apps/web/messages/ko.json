@@ -315,7 +315,9 @@
     "drinkIdeasLoadError": "드링크 아이디어를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
     "drinkIdeasLoading": "드링크 아이디어 불러오는 중",
     "drinkIdeasEmptyTitle": "아직 드링크 아이디어가 없어요",
-    "drinkIdeasEmptyDescription": "재료를 몇 가지 더 추가하면 만들 수 있는 드링크를 보여 드려요."
+    "drinkIdeasEmptyDescription": "재료를 몇 가지 더 추가하면 만들 수 있는 드링크를 보여 드려요.",
+    "unlockTitle": "재료 하나만 더",
+    "unlockCount": "{count, plural, other {#잔 더 만들 수 있어요}}"
   },
   "shoppingList": {
     "title": "장보기 목록",

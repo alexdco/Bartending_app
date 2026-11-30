@@ -315,7 +315,9 @@
     "drinkIdeasLoadError": "We couldn't load drink ideas. Check your connection and try again.",
     "drinkIdeasLoading": "Loading drink ideas",
     "drinkIdeasEmptyTitle": "No drink ideas yet",
-    "drinkIdeasEmptyDescription": "Add a few more ingredients and we'll show you what you can make."
+    "drinkIdeasEmptyDescription": "Add a few more ingredients and we'll show you what you can make.",
+    "unlockTitle": "One more ingredient",
+    "unlockCount": "{count, plural, one {Makes # more drink} other {Makes # more drinks}}"
   },
   "shoppingList": {
     "title": "Shopping list",

@@ -315,7 +315,9 @@
     "drinkIdeasLoadError": "Не удалось загрузить идеи коктейлей. Проверьте подключение и попробуйте снова.",
     "drinkIdeasLoading": "Загрузка идей коктейлей",
     "drinkIdeasEmptyTitle": "Идей пока нет",
-    "drinkIdeasEmptyDescription": "Добавьте ещё несколько ингредиентов, и мы покажем, что из них можно приготовить."
+    "drinkIdeasEmptyDescription": "Добавьте ещё несколько ингредиентов, и мы покажем, что из них можно приготовить.",
+    "unlockTitle": "Ещё один ингредиент",
+    "unlockCount": "{count, plural, one {Ещё # напиток} few {Ещё # напитка} many {Ещё # напитков} other {Ещё # напитка}}"
   },
   "shoppingList": {
     "title": "Список покупок",

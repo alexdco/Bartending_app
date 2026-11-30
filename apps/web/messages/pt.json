@@ -315,7 +315,9 @@
     "drinkIdeasLoadError": "Não conseguimos carregar as ideias de drinks. Verifique sua conexão e tente de novo.",
     "drinkIdeasLoading": "Carregando ideias de drinks",
     "drinkIdeasEmptyTitle": "Ainda não há ideias de drinks",
-    "drinkIdeasEmptyDescription": "Adicione mais alguns ingredientes e mostramos o que dá para preparar."
+    "drinkIdeasEmptyDescription": "Adicione mais alguns ingredientes e mostramos o que dá para preparar.",
+    "unlockTitle": "Mais um ingrediente",
+    "unlockCount": "{count, plural, one {Faz mais # drink} other {Faz mais # drinks}}"
   },
   "shoppingList": {
     "title": "Lista de compras",
