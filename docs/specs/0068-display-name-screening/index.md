@@ -1,7 +1,7 @@
 # 0068. Screen display names before they go public
 
 **Date**: 2026-11-29
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

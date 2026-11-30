@@ -10,6 +10,7 @@ import {
   type CommentRpcError,
   type NewCommentPhoto,
 } from "./commentPhotos";
+import { fetchDisplayNames } from "./displayNames";
 import { parseModerationStatus, type ModerationStatus } from "./moderation";
 
 export const COMMENT_MIN_LENGTH = 1;
@@ -198,41 +199,6 @@ function parseCommentJson(value: Json): { row: CommentRow; removedPaths: string[
 export function parseCommentFromJson(value: Json, displayName: string | null): Comment | null {
   const parsed = parseCommentJson(value);
   return parsed ? mapRow(parsed.row, displayName) : null;
-}
-
-/**
- * user_display_names is a view, not a table comments has a foreign key to,
- * so PostgREST cannot auto-embed it in the comments select; fetched as a
- * second query and merged client side instead.
- */
-async function fetchDisplayNames(
-  client: SupabaseClient<Database>,
-  userIds: string[],
-): Promise<Map<string, string | null>> {
-  const uniqueUserIds = [...new Set(userIds)];
-
-  if (uniqueUserIds.length === 0) {
-    return new Map();
-  }
-
-  const { data, error } = await client
-    .from("user_display_names")
-    .select("user_id, display_name")
-    .in("user_id", uniqueUserIds);
-
-  if (error) {
-    throw error;
-  }
-
-  const byUserId = new Map<string, string | null>();
-
-  for (const row of data ?? []) {
-    if (row.user_id) {
-      byUserId.set(row.user_id, row.display_name);
-    }
-  }
-
-  return byUserId;
 }
 
 export interface FetchRecipeCommentsParams {
@@ -565,7 +531,7 @@ export interface FetchAllCommentsResult {
 /**
  * Admin scoped equivalent of fetchRecipeComments: every comment across every
  * recipe, newest first, same keyset pagination shape. Joins recipes(name)
- * directly (a real foreign key PostgREST can embed, unlike user_display_names),
+ * directly (a real foreign key PostgREST can embed),
  * and embeds photos for the admin thumbnails (spec 0032 AC-11).
  */
 export async function fetchAllComments(

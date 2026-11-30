@@ -1024,7 +1024,7 @@ Display names show publicly on comments and as the "submitted by" credit on appr
 **Done when:** an offensive name shows the fallback publicly and lands in the admin queue, and a normal rename appears after screening.
 - [x] Design it (spec): `/architect display name screening`
 - [ ] Build it: `/develop display name screening`
-  - [ ] Screening thread: moderation side table, `set_display_name`, `get_display_names` replacing the broken view, the `screen-display-name` Edge Function with trigger and cron, and the shared client, satisfies AC-1, AC-2, AC-7, AC-8, AC-9, AC-10, AC-14
+  - [x] Screening thread: moderation side table, `set_display_name`, `get_display_names` replacing the broken view, the `screen-display-name` Edge Function with trigger and cron, and the shared client, satisfies AC-1, AC-2, AC-7, AC-8, AC-9, AC-10, AC-14
   - [ ] Owner and admin surfaces: web account page status lines, the Names group in Needs review with Approve and Reset, satisfies AC-3, AC-4, AC-10, AC-11, AC-12
   - [ ] Rename limits and mobile: the 24 hour rename rule, the flag and candidate windows, and the mobile account screen and submit form, satisfies AC-5, AC-6, AC-11
   - [ ] Copy and backfill: "Community member" in all 9 locales, then screen the existing names once, satisfies AC-12, AC-13

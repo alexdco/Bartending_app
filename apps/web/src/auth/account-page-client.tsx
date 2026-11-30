@@ -178,11 +178,10 @@ function DisplayNameCard({ email, prefillName }: { email: string; prefillName: s
         </div>
         {updateDisplayName.data?.error && (
           <Text variant="bodySmall" className="text-danger" role="alert">
-            {updateDisplayName.data.error.reason === "too_long"
+            {updateDisplayName.data.error.reason === "invalid_display_name" &&
+            updateDisplayName.data.error.detail === "too_long"
               ? t("nameTooLong")
-              : updateDisplayName.data.error.reason === "too_short"
-                ? t("nameTooShort")
-                : t("nameSaveFailed")}
+              : t("nameSaveFailed")}
           </Text>
         )}
         <Button type="submit" variant="secondary" disabled={updateDisplayName.isPending}>

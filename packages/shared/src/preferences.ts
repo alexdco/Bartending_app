@@ -1,6 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
-import { validateDisplayName, type DisplayNameValidationError } from "./initials";
 import { isSupportedLocale, type Locale } from "./locale";
 
 export type Theme = "light" | "dark" | "system";
@@ -44,54 +43,6 @@ export async function fetchProfile(client: SupabaseClient<Database>): Promise<Pr
   };
 }
 
-export type UpdateDisplayNameError =
-  | { reason: DisplayNameValidationError }
-  | { reason: "no_session" }
-  | { reason: "request_failed"; message: string };
-
-export type UpdateDisplayNameResult =
-  | { data: { displayName: string | null }; error: null }
-  | { data: null; error: UpdateDisplayNameError };
-
-/**
- * Column scoped update (never a full row upsert) so a concurrent write to `theme`
- * from another device is never clobbered. Trims and validates before saving; an
- * empty (post trim) value clears the stored name.
- */
-export async function updateDisplayName(
-  client: SupabaseClient<Database>,
-  rawValue: string,
-): Promise<UpdateDisplayNameResult> {
-  const { trimmed, error: validationError } = validateDisplayName(rawValue);
-
-  if (validationError) {
-    return { data: null, error: { reason: validationError } };
-  }
-
-  const displayName = trimmed.length === 0 ? null : trimmed;
-
-  const { data: sessionData, error: sessionError } = await client.auth.getSession();
-
-  if (sessionError || !sessionData.session?.user.id) {
-    return { data: null, error: { reason: "no_session" } };
-  }
-
-  const userId = sessionData.session.user.id;
-
-  // Upsert scoped to user_id + display_name only: the conflict branch updates
-  // just this column (never resetting theme), the insert branch only fires
-  // when this user has no row yet (theme then takes its table default).
-  const { error } = await client
-    .from("user_preferences")
-    .upsert({ user_id: userId, display_name: displayName }, { onConflict: "user_id" });
-
-  if (error) {
-    return { data: null, error: { reason: "request_failed", message: error.message } };
-  }
-
-  return { data: { displayName }, error: null };
-}
-
 export type UpdateLocaleError =
   | { reason: "invalid_locale" }
   | { reason: "no_session" }
@@ -101,10 +52,9 @@ export type UpdateLocaleResult =
   { data: { locale: Locale }; error: null } | { data: null; error: UpdateLocaleError };
 
 /**
- * Column scoped update (never a full row upsert), matching updateDisplayName,
- * so a concurrent write to theme/display_name from another device is never
- * clobbered. Rejects an unsupported locale client side; the DB check
- * constraint is the backstop.
+ * Column scoped update (never a full row upsert), so a concurrent write to
+ * theme from another device is never clobbered. Rejects an unsupported
+ * locale client side; the DB check constraint is the backstop.
  */
 export async function updateLocale(
   client: SupabaseClient<Database>,
@@ -144,7 +94,7 @@ export type UpdateBartenderModeResult =
 
 /**
  * Column scoped update (never a full row upsert), matching updateLocale. Requires a
- * linked (non anonymous) session, mirroring updateDisplayName's session check, since
+ * linked (non anonymous) session, the same session check the other preference writes use, since
  * the toggle UI itself only ever renders for linked accounts (AC-9).
  */
 export async function updateBartenderModeEnabled(

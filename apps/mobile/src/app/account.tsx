@@ -223,11 +223,10 @@ function DisplayNameCard({ email, prefillName }: { email: string; prefillName: s
       </View>
       {updateDisplayName.data?.error && (
         <Text variant="bodySmall" style={{ color: theme.danger }}>
-          {updateDisplayName.data.error.reason === "too_long"
+          {updateDisplayName.data.error.reason === "invalid_display_name" &&
+          updateDisplayName.data.error.detail === "too_long"
             ? t("account.nameTooLong")
-            : updateDisplayName.data.error.reason === "too_short"
-              ? t("account.nameTooShort")
-              : t("account.nameSaveFailed")}
+            : t("account.nameSaveFailed")}
         </Text>
       )}
       <Button

@@ -4,6 +4,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
+import { fetchDisplayNames } from "./displayNames";
 
 export interface BlockedUser {
   readonly blockedId: string;
@@ -64,16 +65,11 @@ export async function fetchBlockedUsers(client: SupabaseClient<Database>): Promi
   const rows = data ?? [];
   if (rows.length === 0) return [];
 
-  const { data: names, error: namesError } = await client
-    .from("user_display_names")
-    .select("user_id, display_name")
-    .in(
-      "user_id",
-      rows.map((row) => row.blocked_id),
-    );
-  if (namesError) throw namesError;
-
-  const nameById = new Map((names ?? []).map((row) => [row.user_id, row.display_name]));
+  // Approved names only (spec 0068); a missing one shows the fallback.
+  const nameById = await fetchDisplayNames(
+    client,
+    rows.map((row) => row.blocked_id),
+  );
 
   return rows.map((row) => ({
     blockedId: row.blocked_id,

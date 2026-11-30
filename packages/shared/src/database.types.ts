@@ -533,6 +533,21 @@ export type Database = {
           },
         ];
       };
+      display_name_screening_daily_total: {
+        Row: {
+          count: number;
+          day: string;
+        };
+        Insert: {
+          count?: number;
+          day: string;
+        };
+        Update: {
+          count?: number;
+          day?: string;
+        };
+        Relationships: [];
+      };
       favorites: {
         Row: {
           created_at: string;
@@ -633,7 +648,7 @@ export type Database = {
           created_at?: string;
           ingredient_id: string;
           note?: string | null;
-          note_hash?: never;
+          note_hash?: string | null;
           rank: number;
           ratio?: number;
           substitute_ingredient_id: string;
@@ -643,7 +658,7 @@ export type Database = {
           created_at?: string;
           ingredient_id?: string;
           note?: string | null;
-          note_hash?: never;
+          note_hash?: string | null;
           rank?: number;
           ratio?: number;
           substitute_ingredient_id?: string;
@@ -1732,6 +1747,57 @@ export type Database = {
         };
         Relationships: [];
       };
+      user_display_name_moderation: {
+        Row: {
+          candidate_count: number;
+          candidate_window_started_at: string | null;
+          changed_at: string | null;
+          claimed_at: string | null;
+          first_rename_used: boolean;
+          flag_note: string | null;
+          flag_window_started_at: string | null;
+          flagged_count: number;
+          pending_display_name: string | null;
+          screening_attempts: number;
+          status: Database["public"]["Enums"]["moderation_status"] | null;
+          submitted_at: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          candidate_count?: number;
+          candidate_window_started_at?: string | null;
+          changed_at?: string | null;
+          claimed_at?: string | null;
+          first_rename_used?: boolean;
+          flag_note?: string | null;
+          flag_window_started_at?: string | null;
+          flagged_count?: number;
+          pending_display_name?: string | null;
+          screening_attempts?: number;
+          status?: Database["public"]["Enums"]["moderation_status"] | null;
+          submitted_at?: string | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          candidate_count?: number;
+          candidate_window_started_at?: string | null;
+          changed_at?: string | null;
+          claimed_at?: string | null;
+          first_rename_used?: boolean;
+          flag_note?: string | null;
+          flag_window_started_at?: string | null;
+          flagged_count?: number;
+          pending_display_name?: string | null;
+          screening_attempts?: number;
+          status?: Database["public"]["Enums"]["moderation_status"] | null;
+          submitted_at?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       user_preferences: {
         Row: {
           bartender_mode_enabled: boolean;
@@ -1863,21 +1929,6 @@ export type Database = {
           region: string | null;
           source_id: string | null;
           updated_at: string | null;
-        };
-        Relationships: [];
-      };
-      user_display_names: {
-        Row: {
-          display_name: string | null;
-          user_id: string | null;
-        };
-        Insert: {
-          display_name?: string | null;
-          user_id?: string | null;
-        };
-        Update: {
-          display_name?: string | null;
-          user_id?: string | null;
         };
         Relationships: [];
       };
@@ -2096,6 +2147,10 @@ export type Database = {
         };
         Returns: string;
       };
+      apply_display_name: {
+        Args: { p_name: string; p_user_id: string };
+        Returns: Json;
+      };
       apply_fame_on_arrival: { Args: { proposals: Json }; Returns: undefined };
       apply_ingredient_allergens: {
         Args: { proposals: Json };
@@ -2122,11 +2177,23 @@ export type Database = {
         };
       };
       can_view_comment: { Args: { p_comment_id: string }; Returns: boolean };
+      can_view_comment_photo_object: {
+        Args: { p_name: string };
+        Returns: boolean;
+      };
       claim_pending_comment_photos: {
         Args: { p_limit?: number; p_photo_id?: string };
         Returns: {
           id: string;
           storage_path: string;
+        }[];
+      };
+      claim_pending_display_names: {
+        Args: { p_limit?: number; p_user_id?: string };
+        Returns: {
+          candidate: string;
+          submitted_at: string;
+          user_id: string;
         }[];
       };
       claim_pending_recipe_submissions: {
@@ -2308,6 +2375,14 @@ export type Database = {
         }[];
       };
       flag_stale_pending_photos: { Args: never; Returns: number };
+      get_display_names: {
+        Args: { p_user_ids: string[] };
+        Returns: {
+          display_name: string;
+          user_id: string;
+        }[];
+      };
+      get_my_display_name: { Args: never; Returns: Json };
       has_cjk: { Args: { t: string }; Returns: boolean };
       import_catalog: {
         Args: {
@@ -2454,6 +2529,15 @@ export type Database = {
         Args: { p_regions: string[] };
         Returns: undefined;
       };
+      record_display_name_screening: {
+        Args: {
+          p_note?: string;
+          p_outcome: string;
+          p_submitted_at: string;
+          p_user_id: string;
+        };
+        Returns: string;
+      };
       record_photo_screening: {
         Args: { p_categories?: string[]; p_outcome: string; p_photo_id: string };
         Returns: Database["public"]["Enums"]["moderation_status"];
@@ -2503,6 +2587,10 @@ export type Database = {
           reason: string;
           total_count: number;
         }[];
+      };
+      reserve_display_name_screening: {
+        Args: { p_cap?: number };
+        Returns: boolean;
       };
       reserve_photo_screening: { Args: never; Returns: boolean };
       reserve_recipe_screening: { Args: { p_cap?: number }; Returns: boolean };
@@ -2586,6 +2674,7 @@ export type Database = {
           id: string;
         }[];
       };
+      set_display_name: { Args: { p_name: string }; Returns: Json };
       submit_quiz_attempt: {
         Args: { p_quiz_id: string; p_score: number; p_total: number };
         Returns: {

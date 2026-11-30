@@ -38,21 +38,32 @@ describe("fetchBlockedUsers", () => {
       { blocked_id: "u2", created_at: "2026-11-19T10:00:00Z" },
       { blocked_id: "u3", created_at: "2026-11-18T10:00:00Z" },
     ];
-    const from = vi.fn((table: string) =>
-      table === "user_blocks"
-        ? { select: () => ({ order: () => Promise.resolve({ data: blocks, error: null }) }) }
-        : {
-            select: () => ({
-              in: () =>
-                Promise.resolve({ data: [{ user_id: "u2", display_name: "Sam" }], error: null }),
-            }),
-          },
+    const from = vi.fn(() => ({
+      select: () => ({ order: () => Promise.resolve({ data: blocks, error: null }) }),
+    }));
+    const rpc = vi.fn(() =>
+      Promise.resolve({ data: [{ user_id: "u2", display_name: "Sam" }], error: null }),
     );
-    const client = { from } as unknown as SupabaseClient<Database>;
+    const client = { from, rpc } as unknown as SupabaseClient<Database>;
 
     expect(await fetchBlockedUsers(client)).toEqual([
       { blockedId: "u2", displayName: "Sam", createdAt: "2026-11-19T10:00:00Z" },
       { blockedId: "u3", displayName: null, createdAt: "2026-11-18T10:00:00Z" },
+    ]);
+    expect(rpc).toHaveBeenCalledWith("get_display_names", { p_user_ids: ["u2", "u3"] });
+  });
+
+  it("shows everyone with the fallback when the name lookup fails", async () => {
+    const blocks = [{ blocked_id: "u2", created_at: "2026-11-19T10:00:00Z" }];
+    const from = vi.fn(() => ({
+      select: () => ({ order: () => Promise.resolve({ data: blocks, error: null }) }),
+    }));
+    const rpc = vi.fn(() => Promise.resolve({ data: null, error: { message: "boom" } }));
+    const client = { from, rpc } as unknown as SupabaseClient<Database>;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    expect(await fetchBlockedUsers(client)).toEqual([
+      { blockedId: "u2", displayName: null, createdAt: "2026-11-19T10:00:00Z" },
     ]);
   });
 

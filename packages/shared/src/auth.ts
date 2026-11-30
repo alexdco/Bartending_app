@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ensureAnonymousSession } from "./supabaseClient";
 import type { Database } from "./database.types";
-import { fetchProfile, updateDisplayName, updateLocale } from "./preferences";
+import { fetchProfile, updateLocale } from "./preferences";
+import { updateDisplayName } from "./displayNames";
 import { resolveStoredLocale, type Locale } from "./locale";
 
 export type AuthErrorReason =

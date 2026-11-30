@@ -21,6 +21,7 @@ export * from "./generateDrinkIdea";
 export * from "./drinkIdeaLimitMessage";
 export * from "./auth";
 export * from "./preferences";
+export * from "./displayNames";
 export * from "./deleteAccount";
 export * from "./recommendations";
 export * from "./recentlyViewed";
