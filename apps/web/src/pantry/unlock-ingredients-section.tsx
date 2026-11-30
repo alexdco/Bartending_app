@@ -1,39 +1,213 @@
 "use client";
 
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import {
+  buildRecipeSlugPath,
+  splitUnlockPreview,
+  UNLOCK_INGREDIENTS_VISIBLE,
+  type UnlockIngredient,
+} from "@bartendingapp/shared";
+import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
+import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
-import { useUnlockIngredients } from "./use-unlock-ingredients";
+import { useAddShoppingListItem } from "@/shopping-list/use-shopping-list-mutations";
+import { useMarkUnlockOwned } from "./use-mark-unlock-owned";
+import { unlockIngredientsQueryKeyPrefix, useUnlockIngredients } from "./use-unlock-ingredients";
+
+type RowAction = "add" | "owned";
+
+const withId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => new Set([...set, id]);
+const withoutId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> =>
+  new Set([...set].filter((item) => item !== id));
+
+export interface UnlockIngredientsSectionProps {
+  hasPantryItems: boolean;
+  /** AC-7: the page owns the "Unlocked N drinks" line so it outlives the section. */
+  onUnlocked: (unlockCount: number) => void;
+  /** AC-7: any new ranking action clears that line. */
+  onAction: () => void;
+}
 
 // Spec 0070: "One more ingredient", the missing ingredients that each finish
 // at least one recipe, ranked by how many.
-export function UnlockIngredientsSection({ hasPantryItems }: { hasPantryItems: boolean }) {
+export function UnlockIngredientsSection({
+  hasPantryItems,
+  onUnlocked,
+  onAction,
+}: UnlockIngredientsSectionProps) {
   const t = useTranslations("pantry");
+  const tCommon = useTranslations("common");
+  const queryClient = useQueryClient();
   const unlock = useUnlockIngredients({ enabled: hasPantryItems });
-  const rows = unlock.data ?? [];
+  const addToList = useAddShoppingListItem();
+  const markOwned = useMarkUnlockOwned();
 
-  // AC-1: no section at all for an empty pantry or no qualifiers.
-  if (!hasPantryItems || rows.length === 0) {
+  // Keyed by ingredient id so they survive a reorder after refetch.
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
+  const [rowErrors, setRowErrors] = useState<ReadonlyMap<string, RowAction>>(new Map());
+  const [showAll, setShowAll] = useState(false);
+
+  if (!hasPantryItems) {
     return null;
   }
 
+  const rows = unlock.data ?? [];
+
+  const runRowAction = async (row: UnlockIngredient, action: RowAction) => {
+    // AC-6, AC-7: one request per row at a time, both buttons disabled.
+    if (pendingIds.has(row.ingredientId)) {
+      return;
+    }
+    onAction();
+    setPendingIds((current) => withId(current, row.ingredientId));
+    setRowErrors((current) => new Map([...current].filter(([id]) => id !== row.ingredientId)));
+    try {
+      if (action === "add") {
+        await addToList.mutateAsync({ ingredientId: row.ingredientId, name: row.name });
+        // Keep the row disabled until the ranking refetch shows "On your list".
+        await queryClient.invalidateQueries(
+          { queryKey: unlockIngredientsQueryKeyPrefix },
+          { cancelRefetch: false },
+        );
+      } else {
+        await markOwned.mutateAsync({ ingredientId: row.ingredientId });
+        // AC-7: the count the user saw at tap time.
+        onUnlocked(row.unlockCount);
+      }
+    } catch {
+      setRowErrors((current) => new Map([...current, [row.ingredientId, action]]));
+    } finally {
+      setPendingIds((current) => withoutId(current, row.ingredientId));
+    }
+  };
+
+  const toggleExpanded = (ingredientId: string) =>
+    setExpandedIds((current) =>
+      current.has(ingredientId) ? withoutId(current, ingredientId) : withId(current, ingredientId),
+    );
+
+  const heading = (
+    <Text variant="heading" as="h2" id="unlock-ingredients-heading">
+      {t("unlockTitle")}
+    </Text>
+  );
+
+  // AC-10: spinner while loading, Retry on failure; the rest of the page works.
+  if (unlock.isLoading) {
+    return (
+      <section className="flex flex-col gap-two" aria-labelledby="unlock-ingredients-heading">
+        {heading}
+        <div className="flex justify-center py-four">
+          <Spinner label={t("unlockLoading")} />
+        </div>
+      </section>
+    );
+  }
+
+  if (unlock.error && rows.length === 0) {
+    return (
+      <section className="flex flex-col gap-two" aria-labelledby="unlock-ingredients-heading">
+        {heading}
+        <EmptyState
+          title={tCommon("somethingWentWrong")}
+          description={t("unlockLoadError")}
+          action={<Button onClick={() => unlock.refetch()}>{tCommon("retry")}</Button>}
+        />
+      </section>
+    );
+  }
+
+  // AC-1: no qualifiers, no section.
+  if (rows.length === 0) {
+    return null;
+  }
+
+  const visibleRows = showAll ? rows : rows.slice(0, UNLOCK_INGREDIENTS_VISIBLE);
+
   return (
     <section className="flex flex-col gap-two" aria-labelledby="unlock-ingredients-heading">
-      <Text variant="heading" as="h2" id="unlock-ingredients-heading">
-        {t("unlockTitle")}
-      </Text>
+      {heading}
       <ul className="flex flex-col gap-one">
-        {rows.map((row) => (
-          <li
-            key={row.ingredientId}
-            className="flex items-center justify-between gap-two rounded-medium border border-border bg-surface px-three py-two"
-          >
-            <Text variant="body">{row.name}</Text>
-            <Text variant="bodySmall" muted>
-              {t("unlockCount", { count: row.unlockCount })}
-            </Text>
-          </li>
-        ))}
+        {visibleRows.map((row) => {
+          const pending = pendingIds.has(row.ingredientId);
+          const expanded = expandedIds.has(row.ingredientId);
+          const error = rowErrors.get(row.ingredientId);
+          const drinksId = `unlock-drinks-${row.ingredientId}`;
+          const { shown, remaining } = splitUnlockPreview(row.previewRecipes, row.unlockCount);
+
+          return (
+            <li
+              key={row.ingredientId}
+              className="flex flex-col gap-two rounded-medium border border-border bg-surface px-three py-two"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-two">
+                <button
+                  type="button"
+                  className="flex min-w-0 flex-col items-start text-left"
+                  aria-expanded={expanded}
+                  aria-controls={drinksId}
+                  onClick={() => toggleExpanded(row.ingredientId)}
+                >
+                  <Text variant="body">{row.name}</Text>
+                  <Text variant="bodySmall" muted>
+                    {t("unlockCount", { count: row.unlockCount })}
+                  </Text>
+                </button>
+                <div className="flex flex-wrap gap-two">
+                  <Button
+                    variant="secondary"
+                    disabled={pending || row.onShoppingList}
+                    onClick={() => runRowAction(row, "add")}
+                  >
+                    {row.onShoppingList ? t("unlockOnList") : t("unlockAddToList")}
+                  </Button>
+                  <Button disabled={pending} onClick={() => runRowAction(row, "owned")}>
+                    {t("unlockHaveIt")}
+                  </Button>
+                </div>
+              </div>
+
+              {expanded && (
+                <div id={drinksId} className="flex flex-col gap-one">
+                  <ul className="flex flex-col gap-one">
+                    {shown.map((recipe) => (
+                      <li key={recipe.id}>
+                        <Link
+                          href={`/recipes/${buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName)}`}
+                          className="text-body-small text-accent underline"
+                        >
+                          {recipe.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  {remaining > 0 && (
+                    <Text variant="bodySmall" muted>
+                      {t("unlockMoreDrinks", { count: remaining })}
+                    </Text>
+                  )}
+                </div>
+              )}
+
+              {error && (
+                <Text variant="bodySmall" className="text-danger" role="alert">
+                  {error === "add" ? t("unlockAddFailed") : t("unlockOwnedFailed")}
+                </Text>
+              )}
+            </li>
+          );
+        })}
       </ul>
+      {!showAll && rows.length > UNLOCK_INGREDIENTS_VISIBLE && (
+        <Button variant="secondary" className="self-start" onClick={() => setShowAll(true)}>
+          {t("unlockShowMore")}
+        </Button>
+      )}
     </section>
   );
 }

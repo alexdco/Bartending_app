@@ -317,7 +317,17 @@
     "drinkIdeasEmptyTitle": "अभी कोई ड्रिंक आइडिया नहीं",
     "drinkIdeasEmptyDescription": "कुछ और सामग्री जोड़ें और हम आपको दिखाएँगे कि आप क्या बना सकते हैं।",
     "unlockTitle": "बस एक और सामग्री",
-    "unlockCount": "{count, plural, one {# और ड्रिंक बनाएं} other {# और ड्रिंक बनाएं}}"
+    "unlockCount": "{count, plural, one {# और ड्रिंक बनाएं} other {# और ड्रिंक बनाएं}}",
+    "unlockLoading": "सामग्री के सुझाव लोड हो रहे हैं",
+    "unlockLoadError": "सामग्री के सुझाव लोड नहीं हो सके। अपना कनेक्शन जांचें और फिर से कोशिश करें।",
+    "unlockAddToList": "शॉपिंग लिस्ट में जोड़ें",
+    "unlockOnList": "आपकी लिस्ट में है",
+    "unlockHaveIt": "मेरे पास है",
+    "unlockMoreDrinks": "{count, plural, one {और # अन्य} other {और # अन्य}}",
+    "unlockShowMore": "और दिखाएं",
+    "unlockAddFailed": "आपकी शॉपिंग लिस्ट में नहीं जोड़ा जा सका। फिर से कोशिश करें।",
+    "unlockOwnedFailed": "आपकी पैंट्री में नहीं जोड़ा जा सका। फिर से कोशिश करें।",
+    "unlockedDrinks": "{count, plural, one {# ड्रिंक अनलॉक हुई} other {# ड्रिंक अनलॉक हुईं}}"
   },
   "shoppingList": {
     "title": "शॉपिंग लिस्ट",

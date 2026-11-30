@@ -23,6 +23,8 @@ export function PantryPageClient() {
   const tCommon = useTranslations("common");
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
+  // Spec 0070 AC-7: lives outside the section so it survives the last row leaving.
+  const [unlockedCount, setUnlockedCount] = useState<number | null>(null);
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedQuery(inputValue.trim()), DEBOUNCE_MS);
@@ -147,7 +149,15 @@ export function PantryPageClient() {
         )}
       </section>
 
-      <UnlockIngredientsSection hasPantryItems={hasPantryItems} />
+      <Text variant="bodySmall" role="status" className={unlockedCount === null ? "sr-only" : ""}>
+        {unlockedCount === null ? "" : t("unlockedDrinks", { count: unlockedCount })}
+      </Text>
+
+      <UnlockIngredientsSection
+        hasPantryItems={hasPantryItems}
+        onUnlocked={setUnlockedCount}
+        onAction={() => setUnlockedCount(null)}
+      />
 
       {hasPantryItems && (
         <section className="flex flex-col gap-three">

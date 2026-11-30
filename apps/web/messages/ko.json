@@ -317,7 +317,17 @@
     "drinkIdeasEmptyTitle": "아직 드링크 아이디어가 없어요",
     "drinkIdeasEmptyDescription": "재료를 몇 가지 더 추가하면 만들 수 있는 드링크를 보여 드려요.",
     "unlockTitle": "재료 하나만 더",
-    "unlockCount": "{count, plural, other {#잔 더 만들 수 있어요}}"
+    "unlockCount": "{count, plural, other {#잔 더 만들 수 있어요}}",
+    "unlockLoading": "추천 재료 불러오는 중",
+    "unlockLoadError": "추천 재료를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
+    "unlockAddToList": "장보기 목록에 추가",
+    "unlockOnList": "목록에 있음",
+    "unlockHaveIt": "갖고 있어요",
+    "unlockMoreDrinks": "{count, plural, other {외 #잔}}",
+    "unlockShowMore": "더 보기",
+    "unlockAddFailed": "장보기 목록에 추가하지 못했어요. 다시 시도해 주세요.",
+    "unlockOwnedFailed": "내 재료에 추가하지 못했어요. 다시 시도해 주세요.",
+    "unlockedDrinks": "{count, plural, other {#잔을 새로 만들 수 있어요}}"
   },
   "shoppingList": {
     "title": "장보기 목록",

@@ -317,7 +317,17 @@
     "drinkIdeasEmptyTitle": "ドリンクアイデアはまだありません",
     "drinkIdeasEmptyDescription": "材料をもう少し追加すると、作れるドリンクをお見せします。",
     "unlockTitle": "あと一つの材料",
-    "unlockCount": "{count, plural, other {あと#杯作れます}}"
+    "unlockCount": "{count, plural, other {あと#杯作れます}}",
+    "unlockLoading": "おすすめの材料を読み込み中",
+    "unlockLoadError": "おすすめの材料を読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "unlockAddToList": "買い物リストに追加",
+    "unlockOnList": "リストに追加済み",
+    "unlockHaveIt": "持っている",
+    "unlockMoreDrinks": "{count, plural, other {ほか#杯}}",
+    "unlockShowMore": "もっと見る",
+    "unlockAddFailed": "買い物リストに追加できませんでした。もう一度お試しください。",
+    "unlockOwnedFailed": "パントリーに追加できませんでした。もう一度お試しください。",
+    "unlockedDrinks": "{count, plural, other {#杯のドリンクが作れるようになりました}}"
   },
   "shoppingList": {
     "title": "買い物リスト",

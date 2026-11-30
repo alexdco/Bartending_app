@@ -317,7 +317,17 @@
     "drinkIdeasEmptyTitle": "No drink ideas yet",
     "drinkIdeasEmptyDescription": "Add a few more ingredients and we'll show you what you can make.",
     "unlockTitle": "One more ingredient",
-    "unlockCount": "{count, plural, one {Makes # more drink} other {Makes # more drinks}}"
+    "unlockCount": "{count, plural, one {Makes # more drink} other {Makes # more drinks}}",
+    "unlockLoading": "Loading ingredient suggestions",
+    "unlockLoadError": "We couldn't load ingredient suggestions. Check your connection and try again.",
+    "unlockAddToList": "Add to shopping list",
+    "unlockOnList": "On your list",
+    "unlockHaveIt": "I have it",
+    "unlockMoreDrinks": "{count, plural, one {and # more} other {and # more}}",
+    "unlockShowMore": "Show more",
+    "unlockAddFailed": "Couldn't add that to your shopping list. Try again.",
+    "unlockOwnedFailed": "Couldn't add that to your pantry. Try again.",
+    "unlockedDrinks": "{count, plural, one {Unlocked # drink} other {Unlocked # drinks}}"
   },
   "shoppingList": {
     "title": "Shopping list",

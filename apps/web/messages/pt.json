@@ -317,7 +317,17 @@
     "drinkIdeasEmptyTitle": "Ainda não há ideias de drinks",
     "drinkIdeasEmptyDescription": "Adicione mais alguns ingredientes e mostramos o que dá para preparar.",
     "unlockTitle": "Mais um ingrediente",
-    "unlockCount": "{count, plural, one {Faz mais # drink} other {Faz mais # drinks}}"
+    "unlockCount": "{count, plural, one {Faz mais # drink} other {Faz mais # drinks}}",
+    "unlockLoading": "Carregando sugestões de ingredientes",
+    "unlockLoadError": "Não foi possível carregar as sugestões de ingredientes. Verifique sua conexão e tente novamente.",
+    "unlockAddToList": "Adicionar à lista de compras",
+    "unlockOnList": "Na sua lista",
+    "unlockHaveIt": "Eu tenho",
+    "unlockMoreDrinks": "{count, plural, one {e mais #} other {e mais #}}",
+    "unlockShowMore": "Ver mais",
+    "unlockAddFailed": "Não foi possível adicionar à sua lista de compras. Tente novamente.",
+    "unlockOwnedFailed": "Não foi possível adicionar à sua despensa. Tente novamente.",
+    "unlockedDrinks": "{count, plural, one {# drink desbloqueado} other {# drinks desbloqueados}}"
   },
   "shoppingList": {
     "title": "Lista de compras",

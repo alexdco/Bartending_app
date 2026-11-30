@@ -317,7 +317,17 @@
     "drinkIdeasEmptyTitle": "Идей пока нет",
     "drinkIdeasEmptyDescription": "Добавьте ещё несколько ингредиентов, и мы покажем, что из них можно приготовить.",
     "unlockTitle": "Ещё один ингредиент",
-    "unlockCount": "{count, plural, one {Ещё # напиток} few {Ещё # напитка} many {Ещё # напитков} other {Ещё # напитка}}"
+    "unlockCount": "{count, plural, one {Ещё # напиток} few {Ещё # напитка} many {Ещё # напитков} other {Ещё # напитка}}",
+    "unlockLoading": "Загружаем подсказки ингредиентов",
+    "unlockLoadError": "Не удалось загрузить подсказки ингредиентов. Проверьте подключение и попробуйте снова.",
+    "unlockAddToList": "В список покупок",
+    "unlockOnList": "В вашем списке",
+    "unlockHaveIt": "У меня есть",
+    "unlockMoreDrinks": "{count, plural, one {и ещё #} few {и ещё #} many {и ещё #} other {и ещё #}}",
+    "unlockShowMore": "Показать ещё",
+    "unlockAddFailed": "Не удалось добавить в список покупок. Попробуйте снова.",
+    "unlockOwnedFailed": "Не удалось добавить в ваш бар. Попробуйте снова.",
+    "unlockedDrinks": "{count, plural, one {Открыт # напиток} few {Открыто # напитка} many {Открыто # напитков} other {Открыто # напитка}}"
   },
   "shoppingList": {
     "title": "Список покупок",

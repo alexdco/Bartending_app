@@ -317,7 +317,17 @@
     "drinkIdeasEmptyTitle": "Pas encore d’idées de cocktails",
     "drinkIdeasEmptyDescription": "Ajoutez encore quelques ingrédients et nous vous montrerons ce que vous pouvez préparer.",
     "unlockTitle": "Un ingrédient de plus",
-    "unlockCount": "{count, plural, one {Permet # boisson de plus} other {Permet # boissons de plus}}"
+    "unlockCount": "{count, plural, one {Permet # boisson de plus} other {Permet # boissons de plus}}",
+    "unlockLoading": "Chargement des suggestions d'ingrédients",
+    "unlockLoadError": "Impossible de charger les suggestions d'ingrédients. Vérifiez votre connexion et réessayez.",
+    "unlockAddToList": "Ajouter à la liste de courses",
+    "unlockOnList": "Dans votre liste",
+    "unlockHaveIt": "Je l'ai",
+    "unlockMoreDrinks": "{count, plural, one {et # de plus} other {et # de plus}}",
+    "unlockShowMore": "Voir plus",
+    "unlockAddFailed": "Impossible de l'ajouter à votre liste de courses. Réessayez.",
+    "unlockOwnedFailed": "Impossible de l'ajouter à votre garde-manger. Réessayez.",
+    "unlockedDrinks": "{count, plural, one {# boisson débloquée} other {# boissons débloquées}}"
   },
   "shoppingList": {
     "title": "Liste de courses",
