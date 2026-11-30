@@ -92,6 +92,16 @@ ${colorVars(colors.light)}
 ${colorVars(colors.dark)}
 }
 
+/* Spec 0071 AC-7: print is always dark text on white, whatever the screen
+   theme. Last, and as specific as the data-theme blocks, so it wins in print. */
+@media print {
+  :root,
+  :root[data-theme] {
+${colorVars({ ...colors.light, bg: "#ffffff", surface: "#ffffff" }, "    ")}
+    color-scheme: light;
+  }
+}
+
 @theme inline {
   --color-bg: var(--color-bg);
   --color-surface: var(--color-surface);

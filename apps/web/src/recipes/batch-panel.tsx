@@ -233,106 +233,110 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
   }
 
   return (
-    <Card className="flex flex-col gap-three">
+    // Spec 0071 AC-7: the printed card keeps a computed batch (the servings
+    // choice on screen) but never the controls; with no batch, nothing prints.
+    <Card className={`flex flex-col gap-three ${result ? "" : "print:hidden"}`}>
       <Text variant="heading" as="h2">
         {t("title")}
       </Text>
 
-      <Input
-        label={t("servings")}
-        inputMode="numeric"
-        value={servingsInput}
-        onChange={(e) => setServingsInput(e.target.value)}
-        error={servingsError}
-        placeholder={t("servingsPlaceholder")}
-      />
-
-      <div className="flex flex-col gap-one">
-        <Text variant="label">{t("scope")}</Text>
-        <div className="flex flex-wrap gap-one" role="group" aria-label={t("scope")}>
-          {BATCH_SCOPES.map((candidate) => (
-            <Chip
-              key={candidate}
-              selected={scope === candidate}
-              onSelectedChange={() => handleScopeChange(candidate)}
-            >
-              {t(SCOPE_KEYS[candidate])}
-            </Chip>
-          ))}
-        </div>
-      </div>
-
-      {scope === "custom" && (
-        <div className="flex flex-col gap-one">
-          <Text variant="label">{t("include")}</Text>
-          <ul className="flex flex-col gap-one">
-            {ingredients.filter(isBatchableIngredient).map((ingredient) => (
-              <li key={ingredient.ingredientId}>
-                <Chip
-                  selected={customSelectedIds.has(ingredient.ingredientId)}
-                  onSelectedChange={() => toggleCustomIngredient(ingredient.ingredientId)}
-                >
-                  {ingredient.name}
-                </Chip>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="flex flex-col gap-one">
-        <Text variant="label">{t("unit")}</Text>
-        <div className="flex flex-wrap gap-one" role="group" aria-label={t("unit")}>
-          {BATCH_UNITS.map((candidate) => (
-            <Chip
-              key={candidate}
-              selected={unit === candidate}
-              onSelectedChange={() => onUnitChange(candidate)}
-            >
-              {batchUnitLabel(candidate, locale)}
-            </Chip>
-          ))}
-        </div>
-      </div>
-
-      {hasParts && (
+      <div className="contents print:hidden">
         <Input
-          label={t("partSize", { unit: partSize.unit })}
-          inputMode="decimal"
-          value={partSize.input}
-          onChange={(e) => setPartSize({ input: e.target.value, unit: partSize.unit })}
-          error={partSizeError}
+          label={t("servings")}
+          inputMode="numeric"
+          value={servingsInput}
+          onChange={(e) => setServingsInput(e.target.value)}
+          error={servingsError}
+          placeholder={t("servingsPlaceholder")}
         />
-      )}
 
-      <div className="flex flex-col gap-one">
-        <Text variant="label">{t("dilution")}</Text>
-        <div className="flex flex-wrap gap-one" role="group" aria-label={t("dilution")}>
-          {DILUTION_LEVELS.map((candidate) => (
-            <Chip
-              key={candidate}
-              selected={dilutionLevel === candidate}
-              onSelectedChange={() => setDilution(pickDilution(syncedDilution, candidate))}
-            >
-              {dilutionLabel(candidate)}
-            </Chip>
-          ))}
+        <div className="flex flex-col gap-one">
+          <Text variant="label">{t("scope")}</Text>
+          <div className="flex flex-wrap gap-one" role="group" aria-label={t("scope")}>
+            {BATCH_SCOPES.map((candidate) => (
+              <Chip
+                key={candidate}
+                selected={scope === candidate}
+                onSelectedChange={() => handleScopeChange(candidate)}
+              >
+                {t(SCOPE_KEYS[candidate])}
+              </Chip>
+            ))}
+          </div>
         </div>
-        {hintMethod !== null && (
-          <Text variant="bodySmall" muted>
-            {t(METHOD_HINT_KEYS[hintMethod])}
-          </Text>
+
+        {scope === "custom" && (
+          <div className="flex flex-col gap-one">
+            <Text variant="label">{t("include")}</Text>
+            <ul className="flex flex-col gap-one">
+              {ingredients.filter(isBatchableIngredient).map((ingredient) => (
+                <li key={ingredient.ingredientId}>
+                  <Chip
+                    selected={customSelectedIds.has(ingredient.ingredientId)}
+                    onSelectedChange={() => toggleCustomIngredient(ingredient.ingredientId)}
+                  >
+                    {ingredient.name}
+                  </Chip>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
-        {dilutionLevel === "custom" && (
+
+        <div className="flex flex-col gap-one">
+          <Text variant="label">{t("unit")}</Text>
+          <div className="flex flex-wrap gap-one" role="group" aria-label={t("unit")}>
+            {BATCH_UNITS.map((candidate) => (
+              <Chip
+                key={candidate}
+                selected={unit === candidate}
+                onSelectedChange={() => onUnitChange(candidate)}
+              >
+                {batchUnitLabel(candidate, locale)}
+              </Chip>
+            ))}
+          </div>
+        </div>
+
+        {hasParts && (
           <Input
-            label={t("customDilutionLabel")}
+            label={t("partSize", { unit: partSize.unit })}
             inputMode="decimal"
-            value={customDilutionInput}
-            onChange={(e) => setCustomDilutionInput(e.target.value)}
-            error={customDilutionError}
-            placeholder={t("customDilutionPlaceholder")}
+            value={partSize.input}
+            onChange={(e) => setPartSize({ input: e.target.value, unit: partSize.unit })}
+            error={partSizeError}
           />
         )}
+
+        <div className="flex flex-col gap-one">
+          <Text variant="label">{t("dilution")}</Text>
+          <div className="flex flex-wrap gap-one" role="group" aria-label={t("dilution")}>
+            {DILUTION_LEVELS.map((candidate) => (
+              <Chip
+                key={candidate}
+                selected={dilutionLevel === candidate}
+                onSelectedChange={() => setDilution(pickDilution(syncedDilution, candidate))}
+              >
+                {dilutionLabel(candidate)}
+              </Chip>
+            ))}
+          </div>
+          {hintMethod !== null && (
+            <Text variant="bodySmall" muted>
+              {t(METHOD_HINT_KEYS[hintMethod])}
+            </Text>
+          )}
+          {dilutionLevel === "custom" && (
+            <Input
+              label={t("customDilutionLabel")}
+              inputMode="decimal"
+              value={customDilutionInput}
+              onChange={(e) => setCustomDilutionInput(e.target.value)}
+              error={customDilutionError}
+              placeholder={t("customDilutionPlaceholder")}
+            />
+          )}
+        </div>
       </div>
 
       {result && (

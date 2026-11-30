@@ -9,13 +9,16 @@ import { FavoriteToggle } from "@/favorites/favorite-toggle";
 import { useAddFavorite, useRemoveFavorite } from "@/favorites/use-favorite-mutations";
 import { RecipeRating } from "@/ratings/recipe-rating";
 import { alcoholicStatusKey } from "./format";
+import { RecipeShareActions } from "./recipe-share-actions";
 import { THECOCKTAILDB_CREDIT_URL, type RecipeDetail } from "@bartendingapp/shared";
 
 export interface RecipeDetailHeaderProps {
   recipe: RecipeDetail;
+  /** The absolute canonical URL, built on the server so Share awaits nothing (spec 0071). */
+  shareUrl: string;
 }
 
-export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
+export function RecipeDetailHeader({ recipe, shareUrl }: RecipeDetailHeaderProps) {
   const tStatus = useTranslations("alcoholicStatus");
   const tRecipe = useTranslations("recipe");
   const addFavorite = useAddFavorite();
@@ -32,7 +35,8 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
 
   return (
     <header className="flex flex-col gap-three">
-      <div className="relative aspect-video mx-auto w-full max-w-3xl overflow-hidden rounded-medium">
+      {/* Spec 0071 AC-7: the photo prints small, capped at 6 cm wide. */}
+      <div className="relative aspect-video mx-auto w-full max-w-3xl overflow-hidden rounded-medium print:mx-0 print:max-w-[6cm]">
         <Image
           src={recipe.imageUrl ?? "/recipe-placeholder.svg"}
           alt={recipe.name}
@@ -41,13 +45,15 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
           className="object-cover"
           priority
         />
-        <FavoriteToggle
-          recipeName={recipe.name}
-          isFavorited={isFavorited}
-          disabled={addFavorite.isPending || removeFavorite.isPending}
-          onToggle={handleToggle}
-          className="absolute right-three top-three"
-        />
+        <div className="absolute right-three top-three flex items-start gap-two print:hidden">
+          <RecipeShareActions recipeId={recipe.id} recipeName={recipe.name} shareUrl={shareUrl} />
+          <FavoriteToggle
+            recipeName={recipe.name}
+            isFavorited={isFavorited}
+            disabled={addFavorite.isPending || removeFavorite.isPending}
+            onToggle={handleToggle}
+          />
+        </div>
       </div>
       <Text variant="display" as="h1">
         {recipe.name}
@@ -56,7 +62,9 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
         <Chip>{tStatus(alcoholicStatusKey(recipe.alcoholicStatus))}</Chip>
         {recipe.glass && <Chip>{recipe.glass}</Chip>}
       </div>
-      <RecipeRating recipeId={recipe.id} />
+      <div className="print:hidden">
+        <RecipeRating recipeId={recipe.id} />
+      </div>
       {/* Spec 0064 AC-16: the name is plain text, read live from the author's profile. */}
       {recipe.credit && (
         <Text variant="bodySmall" muted>

@@ -11,6 +11,8 @@ import {
   buildRecipeSubmissionWithdrawnEvent,
   buildUnlockIngredientAddedToListEvent,
   buildUnlockIngredientMarkedOwnedEvent,
+  buildRecipePrintedEvent,
+  buildRecipeSharedEvent,
   parseRecipeSubmissionFormEntry,
 } from "./analytics";
 
@@ -110,5 +112,23 @@ describe("unlock ingredient events (spec 0070 AC-11)", () => {
     const event = buildUnlockIngredientMarkedOwnedEvent(wider);
     expect(event.name).toBe("unlock_ingredient_marked_owned");
     expect(event.properties).toEqual({ ingredient_id: "campari", unlock_count: 7, rank: 2 });
+  });
+});
+
+// covers: AC-12 (spec 0071)
+describe("recipe share and print events (spec 0071 AC-12)", () => {
+  it("recipe_shared carries exactly recipe_id, method, platform", () => {
+    const wider = { recipe_id: "r1", method: "copy_link", platform: "web", url: "x" } as const;
+    const event = buildRecipeSharedEvent(wider);
+    expect(event.name).toBe("recipe_shared");
+    expect(event.properties).toEqual({ recipe_id: "r1", method: "copy_link", platform: "web" });
+  });
+
+  it("recipe_printed carries exactly recipe_id", () => {
+    const event = buildRecipePrintedEvent({ recipe_id: "r1", name: "Negroni" } as {
+      recipe_id: string;
+    });
+    expect(event.name).toBe("recipe_printed");
+    expect(event.properties).toEqual({ recipe_id: "r1" });
   });
 });

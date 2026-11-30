@@ -4,6 +4,7 @@ import { buildOpenGraph } from "@/lib/open-graph";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
+  buildRecipeShareUrl,
   buildRecipeSlugPath,
   extractIdFromRecipeSlug,
   fetchRecipeDetail,
@@ -18,7 +19,7 @@ import {
 import { BackButton } from "@/components/back-button";
 import { Text } from "@/components/text";
 import { supabasePublic } from "@/lib/supabase-public";
-import { siteAbsoluteUrl } from "@/lib/site-url";
+import { SITE_URL } from "@/lib/site-url";
 import { permanentRedirect } from "@/i18n/navigation";
 import { CommentSection } from "@/comments/comment-section";
 import { FlavorProfileSection } from "@/recipes/flavor-profile-section";
@@ -143,13 +144,11 @@ export default async function RecipeDetailPage({ params }: { params: Promise<Rec
     permanentRedirect({ href: `/recipes/${canonicalSlugPath}`, locale });
   }
 
-  const jsonLd = buildRecipeJsonLd(
-    recipe,
-    siteAbsoluteUrl(localizedPath(locale, `/recipes/${canonicalSlugPath}`)),
-  );
+  const shareUrl = buildRecipeShareUrl(SITE_URL, locale, recipe);
+  const jsonLd = buildRecipeJsonLd(recipe, shareUrl);
 
   return (
-    <main className="flex flex-col gap-four p-six">
+    <main className="flex flex-col gap-four p-six print:p-0">
       {jsonLd ? (
         <script
           type="application/ld+json"
@@ -159,15 +158,25 @@ export default async function RecipeDetailPage({ params }: { params: Promise<Rec
 
       {/* Spec 0063 AC-6, AC-14: a recipe that is not mocktail safe is hidden
           by CSS before paint in mocktails only mode, and the notice shows. */}
-      {recipe.mocktailSafe ? null : <MocktailsUnavailable />}
+      {recipe.mocktailSafe ? null : (
+        <div className="contents print:hidden">
+          <MocktailsUnavailable />
+        </div>
+      )}
       <div
         className="flex flex-col gap-four"
         data-mocktails={recipe.mocktailSafe ? undefined : "hide"}
       >
-        <BackButton fallbackHref="/search" />
-        <RecipeDetailHeader recipe={recipe} />
+        {/* Spec 0071 AC-7: each `contents print:hidden` wrapper is layout
+            neutral on screen and drops its section from the printed card. */}
+        <div className="contents print:hidden">
+          <BackButton fallbackHref="/search" />
+        </div>
+        <RecipeDetailHeader recipe={recipe} shareUrl={shareUrl} />
 
-        <FlavorProfileSection heading={t("flavorProfile")} flavors={recipe.flavorProfile} />
+        <div className="contents print:hidden">
+          <FlavorProfileSection heading={t("flavorProfile")} flavors={recipe.flavorProfile} />
+        </div>
 
         <RecipeMeasures
           key={recipe.id}
@@ -191,13 +200,15 @@ export default async function RecipeDetailPage({ params }: { params: Promise<Rec
 
         <AllergenSection ingredients={recipe.ingredients} />
 
-        <RecommendationsSection
-          recipeId={recipe.id}
-          recipeName={recipe.name}
-          recipeBaseName={recipe.baseName}
-        />
+        <div className="contents print:hidden">
+          <RecommendationsSection
+            recipeId={recipe.id}
+            recipeName={recipe.name}
+            recipeBaseName={recipe.baseName}
+          />
 
-        <CommentSection recipeId={recipe.id} />
+          <CommentSection recipeId={recipe.id} />
+        </div>
       </div>
     </main>
   );

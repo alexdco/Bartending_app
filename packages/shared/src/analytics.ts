@@ -1,4 +1,5 @@
 import type { SearchSort } from "./recipes";
+import type { RecipeShareMethod } from "./recipeShare";
 
 export const ANALYTICS_EVENT_NAMES = {
   searchPerformed: "search_performed",
@@ -13,6 +14,8 @@ export const ANALYTICS_EVENT_NAMES = {
   substitutesShown: "substitutes_shown",
   unlockIngredientAddedToList: "unlock_ingredient_added_to_list",
   unlockIngredientMarkedOwned: "unlock_ingredient_marked_owned",
+  recipeShared: "recipe_shared",
+  recipePrinted: "recipe_printed",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -183,4 +186,30 @@ export function buildSubstitutesShownEvent(
   properties: SubstitutesShownProperties,
 ): AnalyticsEvent<SubstitutesShownProperties> {
   return { name: ANALYTICS_EVENT_NAMES.substitutesShown, properties };
+}
+
+// Spec 0071 AC-12: a recipe id, how it was shared, and the platform; nothing personal.
+export interface RecipeSharedProperties {
+  recipe_id: string;
+  method: RecipeShareMethod;
+  platform: "web" | "ios" | "android";
+}
+
+export interface RecipePrintedProperties {
+  recipe_id: string;
+}
+
+// Both pick their fields explicitly so a wider object can never leak extra properties.
+export function buildRecipeSharedEvent({
+  recipe_id,
+  method,
+  platform,
+}: RecipeSharedProperties): AnalyticsEvent<RecipeSharedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.recipeShared, properties: { recipe_id, method, platform } };
+}
+
+export function buildRecipePrintedEvent({
+  recipe_id,
+}: RecipePrintedProperties): AnalyticsEvent<RecipePrintedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.recipePrinted, properties: { recipe_id } };
 }

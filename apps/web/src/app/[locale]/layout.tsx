@@ -221,14 +221,19 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <NextIntlClientProvider messages={messages}>
           <Providers>
             <SkipLink />
-            <SiteNav />
+            {/* Spec 0071 AC-7: the site chrome never prints. */}
+            <div className="contents print:hidden">
+              <SiteNav />
+            </div>
             {/* Skip link target (spec 0038 AC-12). Pages render their own <main>,
                 so this is a plain wrapper; it is focused only programmatically,
                 never by Tab, so its outline is suppressed. */}
             <div id={MAIN_CONTENT_ID} tabIndex={-1} className="flex flex-1 flex-col outline-none">
               {children}
             </div>
-            <SiteFooter />
+            <div className="contents print:hidden">
+              <SiteFooter />
+            </div>
           </Providers>
         </NextIntlClientProvider>
       </body>

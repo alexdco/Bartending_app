@@ -48,6 +48,7 @@ export function RecipeMeasures({
 
       {instructions}
 
+      {/* Spec 0071 AC-7: the batch panel hides its own controls in print. */}
       <BatchPanel
         recipeId={recipeId}
         method={method}

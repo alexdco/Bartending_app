@@ -68,7 +68,8 @@ export function IngredientList({ ingredients, unit, onUnitChange }: IngredientLi
   return (
     <div className="flex flex-col gap-two">
       {hasConvertible && (
-        <div className="flex gap-one" role="group" aria-label={t("unit")}>
+        // Spec 0071 AC-7: the unit toggle never prints; the measures it chose do.
+        <div className="flex gap-one print:hidden" role="group" aria-label={t("unit")}>
           {CONVERTIBLE_UNITS.map((candidate) => (
             <Chip
               key={candidate}
@@ -103,7 +104,7 @@ export function IngredientList({ ingredients, unit, onUnitChange }: IngredientLi
               </Text>
               {/* A staple (Ice, Water) is always on hand: no pantry or shopping list actions (spec 0036, AC-10). */}
               {!ingredient.isStaple && (
-                <div className="flex items-center gap-two [:root:lang(zh-Hans)_&]:ml-auto">
+                <div className="flex items-center gap-two print:hidden [:root:lang(zh-Hans)_&]:ml-auto">
                   <Button
                     variant={inPantry ? "secondary" : "primary"}
                     disabled={inPantry}
@@ -136,12 +137,12 @@ export function IngredientList({ ingredients, unit, onUnitChange }: IngredientLi
           );
         })}
         {addPantryItem.isError && (
-          <Text variant="bodySmall" className="text-danger" role="alert">
+          <Text variant="bodySmall" className="text-danger print:hidden" role="alert">
             {t("addPantryFailed")}
           </Text>
         )}
         {addShoppingListItem.isError && (
-          <Text variant="bodySmall" className="text-danger" role="alert">
+          <Text variant="bodySmall" className="text-danger print:hidden" role="alert">
             {t("addShoppingListFailed")}
           </Text>
         )}

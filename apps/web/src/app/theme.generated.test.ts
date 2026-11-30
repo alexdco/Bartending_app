@@ -76,6 +76,18 @@ describe("theme.generated.css color themes", () => {
       expect(themeBlock.get(variable), variable).toBe(`var(${variable})`);
     }
   });
+
+  // Spec 0071 AC-7: print is dark text on white whatever the screen theme.
+  it("prints the light theme on a white page, after and as specific as the data-theme blocks", () => {
+    const printAt = css.indexOf("@media print {");
+    expect(printAt).toBeGreaterThan(css.indexOf(':root[data-theme="dark"] {'));
+    expect(css.slice(printAt)).toMatch(/^@media print \{\s*:root,\s*:root\[data-theme\] \{/);
+    const print = declarationsOf(":root[data-theme]");
+    for (const [name, value] of expectedColorVars(colors.light)) {
+      const expected = name === "--color-bg" || name === "--color-surface" ? "#ffffff" : value;
+      expect(print.get(name), name).toBe(expected);
+    }
+  });
 });
 
 // covers: AC-1

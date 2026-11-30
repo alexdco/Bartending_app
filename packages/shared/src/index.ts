@@ -29,6 +29,7 @@ export * from "./recommendations";
 export * from "./recentlyViewed";
 export * from "./popularByRegion";
 export * from "./seo";
+export * from "./recipeShare";
 export * from "./analytics";
 export * from "./homepage";
 export * from "./initials";

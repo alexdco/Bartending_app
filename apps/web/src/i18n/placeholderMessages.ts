@@ -12,6 +12,10 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "recipe.missingIngredients": ["names"],
   // Spec 0064 AC-16: the credit is label plus name in every locale.
   "recipe.submittedBy": ["name"],
+  // Spec 0071 AC-13: the Share and Print icon labels; ru.json phrases them as
+  // label plus name ("Поделиться: {name}").
+  "recipe.shareLabel": ["name"],
+  "recipe.printLabel": ["name"],
   // Spec 0064 submit form: a row number and a character or row limit.
   "submissions.ingredientName": ["number"],
   "submissions.measure": ["number"],
