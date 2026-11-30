@@ -32,3 +32,23 @@ describe("search sort strings (spec 0061 AC-11)", () => {
     }
   });
 });
+
+// covers: spec 0071 AC-13. A translation that drops `{name}` would read
+// "Share" or "Print" to a screen reader, with no recipe name.
+describe("recipe share and print strings (spec 0071 AC-13)", () => {
+  it.each(["en", ...NON_DEFAULT_LOCALES])(
+    "%s.json names the recipe in both icon labels",
+    (locale) => {
+      const recipe = read(locale).recipe as Tree;
+      expect(recipe.shareLabel).toContain("{name}");
+      expect(recipe.printLabel).toContain("{name}");
+    },
+  );
+
+  it.each(["en", ...NON_DEFAULT_LOCALES])("%s.json has non empty share notices", (locale) => {
+    const recipe = read(locale).recipe as Tree;
+    for (const key of ["linkCopied", "copyFailed", "shareLinkField"]) {
+      expect(typeof recipe[key] === "string" && recipe[key] !== "").toBe(true);
+    }
+  });
+});

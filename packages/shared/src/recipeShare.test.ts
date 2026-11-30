@@ -83,3 +83,32 @@ describe("buildNativeSharePayload", () => {
     });
   });
 });
+
+// covers: AC-4, AC-5 (edges)
+describe("share helper edges", () => {
+  it("treats any object named AbortError as a dismissal, not only a DOMException", () => {
+    expect(isShareAbort({ name: "AbortError" })).toBe(true);
+    expect(isShareAbort({ name: 42 })).toBe(false);
+    expect(isShareAbort("AbortError")).toBe(false);
+    expect(isShareAbort(undefined)).toBe(false);
+  });
+
+  it("shares the url on any OS that isn't Android", () => {
+    expect(buildNativeSharePayload("web", "Negroni", "https://x.test/r")).toEqual({
+      title: "Negroni",
+      url: "https://x.test/r",
+    });
+  });
+
+  it("keeps a path on the mobile site URL, trimming only trailing slashes", () => {
+    expect(resolveMobileSiteUrl("https://example.com/app///")).toBe("https://example.com/app");
+  });
+
+  it("builds a share URL from a resolved mobile site URL", () => {
+    const site = resolveMobileSiteUrl("https://cocktailist.example/ ");
+    expect(site).not.toBeNull();
+    expect(buildRecipeShareUrl(site ?? "", "es", negroni)).toBe(
+      `https://cocktailist.example/es/recipes/negroni-${ID}`,
+    );
+  });
+});

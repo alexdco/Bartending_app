@@ -1,6 +1,6 @@
 import sharp from "sharp";
-import { describe, expect, it, vi } from "vitest";
-import { loadRecipeCardPhoto, PHOTO_MAX_BYTES } from "./recipe-card-photo";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { loadRecipeCardPhoto, PHOTO_FETCH_TIMEOUT_MS, PHOTO_MAX_BYTES } from "./recipe-card-photo";
 
 const COCKTAILDB = "https://www.thecocktaildb.com/images/media/drink/negroni.jpg";
 const BUCKET =
@@ -64,5 +64,107 @@ describe("loadRecipeCardPhoto", () => {
       throw new DOMException("timed out", "TimeoutError");
     });
     expect(await loadRecipeCardPhoto(COCKTAILDB, fetchImpl)).toBeNull();
+  });
+});
+
+// covers: spec 0071 Key invariants (SSRF, timeout, size cap), AC-9
+describe("loadRecipeCardPhoto fetch safety", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("refuses redirects, so an allowlisted host can't bounce the fetch elsewhere", async () => {
+    const fetchImpl = respond(new Uint8Array(await pixel("jpeg")), "image/jpeg");
+
+    await loadRecipeCardPhoto(COCKTAILDB, fetchImpl);
+
+    expect(fetchImpl).toHaveBeenCalledWith(
+      COCKTAILDB,
+      expect.objectContaining({ redirect: "error" }),
+    );
+  });
+
+  it("aborts the fetch after 3 seconds", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    const fetchImpl = respond(new Uint8Array(await pixel("jpeg")), "image/jpeg");
+
+    await loadRecipeCardPhoto(COCKTAILDB, fetchImpl);
+
+    expect(PHOTO_FETCH_TIMEOUT_MS).toBe(3000);
+    expect(timeout).toHaveBeenCalledWith(3000);
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(init.signal).toBe(timeout.mock.results[0]?.value);
+  });
+
+  it("gives up on a declared size over 5 MB without reading the body", async () => {
+    const pull = vi.fn();
+    // highWaterMark 0: the stream pulls only when something reads it.
+    const body = new ReadableStream<Uint8Array>({ pull }, { highWaterMark: 0 });
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(body, {
+          headers: {
+            "content-type": "image/jpeg",
+            "content-length": String(PHOTO_MAX_BYTES + 1),
+          },
+        }),
+    );
+
+    expect(await loadRecipeCardPhoto(COCKTAILDB, fetchImpl)).toBeNull();
+    expect(pull).not.toHaveBeenCalled();
+  });
+
+  it("stops a streamed body with no declared size once it passes 5 MB", async () => {
+    const chunk = new Uint8Array(1024 * 1024);
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        sent += 1;
+        controller.enqueue(chunk);
+      },
+    });
+    const fetchImpl = vi.fn(
+      async () => new Response(body, { headers: { "content-type": "image/jpeg" } }),
+    );
+
+    expect(await loadRecipeCardPhoto(COCKTAILDB, fetchImpl)).toBeNull();
+    expect(sent).toBeLessThanOrEqual(7);
+  });
+
+  it("gives the placeholder for a 500 even when it claims to be an image", async () => {
+    const fetchImpl = respond(new Uint8Array(await pixel("jpeg")), "image/jpeg", 500);
+
+    expect(await loadRecipeCardPhoto(COCKTAILDB, fetchImpl)).toBeNull();
+  });
+});
+
+// covers: spec 0071 AC-8, AC-9 (Value sourcing: photo bytes)
+describe("loadRecipeCardPhoto content types", () => {
+  it("keeps a PNG as PNG", async () => {
+    const fetchImpl = respond(new Uint8Array(await pixel("png")), "image/png");
+
+    expect(await loadRecipeCardPhoto(COCKTAILDB, fetchImpl)).toMatch(/^data:image\/png;base64,/);
+  });
+
+  it("reads the media type case insensitively and ignores parameters", async () => {
+    const fetchImpl = respond(new Uint8Array(await pixel("jpeg")), "Image/JPEG; charset=binary");
+
+    expect(await loadRecipeCardPhoto(COCKTAILDB, fetchImpl)).toMatch(/^data:image\/jpeg;base64,/);
+  });
+
+  it("gives the placeholder when there is no content type", async () => {
+    const bytes = new Uint8Array(await pixel("jpeg"));
+    const fetchImpl = vi.fn(async () => new Response(bytes, { headers: {} }));
+
+    expect(await loadRecipeCardPhoto(COCKTAILDB, fetchImpl)).toBeNull();
+  });
+
+  it("passes JPEG bytes through unchanged", async () => {
+    const bytes = await pixel("jpeg");
+    const fetchImpl = respond(new Uint8Array(bytes), "image/jpeg");
+
+    const photo = await loadRecipeCardPhoto(COCKTAILDB, fetchImpl);
+
+    expect(photo).toBe(`data:image/jpeg;base64,${bytes.toString("base64")}`);
   });
 });

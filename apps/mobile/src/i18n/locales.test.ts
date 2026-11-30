@@ -79,3 +79,14 @@ describe("search sort strings (spec 0061 AC-11)", () => {
     }
   });
 });
+
+// covers: spec 0071 AC-13. A translation that drops the placeholder would read
+// "Share" to a screen reader, with no recipe name.
+describe("recipe share label (spec 0071 AC-13)", () => {
+  const all: Record<string, Tree> = { en, ...resources };
+  it.each(Object.keys(all))("%s.json names the recipe in the Share label", (locale) => {
+    const shareLabel = (all[locale]?.recipe as Tree).shareLabel;
+    expect(typeof shareLabel).toBe("string");
+    expect(shareLabel).toContain("{{name}}");
+  });
+});
