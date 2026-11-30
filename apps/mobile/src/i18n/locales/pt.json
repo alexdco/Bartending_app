@@ -177,6 +177,7 @@
   "recipe": {
     "instructions": "Modo de preparo",
     "cocktailDbCredit": "Receita e imagem do TheCocktailDB",
+    "shareLabel": "Compartilhar {{name}}",
     "drinkStyle": "Estilo do drink",
     "bartenderTip": "Dica do bartender",
     "presentationTip": "Dica de apresentação",

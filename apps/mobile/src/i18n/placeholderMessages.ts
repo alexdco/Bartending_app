@@ -33,6 +33,8 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // Copied from web's reviewed submission strings (spec 0064 AC-24): ru
   // phrases each as label plus value, or numbers only.
   "recipe.submittedBy": ["name"],
+  // Spec 0071 AC-13: the Share icon label; ru.json phrases it as label plus name.
+  "recipe.shareLabel": ["name"],
   "submissions.ingredientName": ["number"],
   "submissions.measure": ["number"],
   "submissions.noteHint": ["max"],

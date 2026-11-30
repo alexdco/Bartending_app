@@ -12,6 +12,7 @@ import { THECOCKTAILDB_CREDIT_URL, type RecipeDetail } from "@bartendingapp/shar
 import { ExternalLink } from "@/components/external-link";
 import { alcoholicStatusLabel } from "./format";
 import { RecipeImage } from "./recipe-image";
+import { RecipeShareButton } from "./recipe-share-button";
 
 export interface RecipeDetailHeaderProps {
   recipe: RecipeDetail;
@@ -36,6 +37,7 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
       <View style={styles.imageWrapper}>
         <RecipeImage uri={recipe.imageUrl} style={styles.image} accessibilityLabel={recipe.name} />
         <View style={styles.toggleOverlay}>
+          <RecipeShareButton recipe={recipe} />
           <FavoriteToggle
             recipeName={recipe.name}
             isFavorited={isFavorited}
@@ -85,6 +87,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: Spacing.two,
     right: Spacing.two,
+    flexDirection: "row",
+    gap: Spacing.two,
   },
   credit: {
     textDecorationLine: "underline",

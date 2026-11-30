@@ -49,11 +49,10 @@ export function isShareAbort(error: unknown): boolean {
   );
 }
 
-export interface NativeSharePayload {
-  readonly title: string;
-  readonly url?: string;
-  readonly message?: string;
-}
+/** Shaped like React Native's `ShareContent`: a `url` (iOS) or a `message` (Android). */
+export type NativeSharePayload =
+  | { readonly title: string; readonly url: string }
+  | { readonly title: string; readonly message: string };
 
 /**
  * React Native `Share.share` content per OS (spec 0071 Value sourcing). iOS

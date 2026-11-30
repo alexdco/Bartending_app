@@ -175,6 +175,7 @@
   "recipe": {
     "instructions": "만드는 법",
     "cocktailDbCredit": "레시피와 이미지 출처: TheCocktailDB",
+    "shareLabel": "{{name}} 공유",
     "drinkStyle": "드링크 스타일",
     "bartenderTip": "바텐더 팁",
     "presentationTip": "서빙 팁",

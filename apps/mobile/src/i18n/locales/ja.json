@@ -175,6 +175,7 @@
   "recipe": {
     "instructions": "作り方",
     "cocktailDbCredit": "レシピと画像：TheCocktailDB",
+    "shareLabel": "{{name}}を共有",
     "drinkStyle": "ドリンクのスタイル",
     "bartenderTip": "バーテンダーのコツ",
     "presentationTip": "盛り付けのコツ",

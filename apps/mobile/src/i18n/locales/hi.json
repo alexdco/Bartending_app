@@ -177,6 +177,7 @@
   "recipe": {
     "instructions": "बनाने का तरीका",
     "cocktailDbCredit": "रेसिपी और तस्वीर TheCocktailDB से",
+    "shareLabel": "{{name}} शेयर करें",
     "drinkStyle": "ड्रिंक की स्टाइल",
     "bartenderTip": "बारटेंडर की सलाह",
     "presentationTip": "परोसने की सलाह",

@@ -175,6 +175,7 @@
   "recipe": {
     "instructions": "做法",
     "cocktailDbCredit": "配方和图片来自 TheCocktailDB",
+    "shareLabel": "分享{{name}}",
     "drinkStyle": "酒款风格",
     "bartenderTip": "调酒技巧",
     "presentationTip": "摆盘技巧",

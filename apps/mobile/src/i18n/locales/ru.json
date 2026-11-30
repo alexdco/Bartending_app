@@ -181,6 +181,7 @@
   "recipe": {
     "instructions": "Приготовление",
     "cocktailDbCredit": "Рецепт и изображение: TheCocktailDB",
+    "shareLabel": "Поделиться: {{name}}",
     "drinkStyle": "Стиль напитка",
     "bartenderTip": "Совет бармена",
     "presentationTip": "Совет по подаче",
