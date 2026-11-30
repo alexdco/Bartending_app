@@ -27,6 +27,23 @@ export const SHARE_IMAGE_LOCALE: Record<Locale, Locale> = {
   zh: "en",
 };
 
+/**
+ * The recipe name a recipe's share card shows, and its alt (spec 0071 AC-10):
+ * the English `baseName` for a locale whose card is English (hi, ja, ko, zh),
+ * else the localized name, so the text always matches the card's font.
+ */
+export function recipeCardName(
+  recipe: { readonly name: string; readonly baseName: string },
+  locale: Locale,
+): string {
+  return SHARE_IMAGE_LOCALE[locale] === "en" && locale !== "en" ? recipe.baseName : recipe.name;
+}
+
+/** The recipe card route for a canonical slug (spec 0071 AC-8). */
+export function recipeCardImagePath(locale: Locale, canonicalSlugPath: string): string {
+  return `/${locale}/recipes/${canonicalSlugPath}/opengraph-image/${OG_CARD_ID}`;
+}
+
 // Next merges metadata shallowly per key, so a page that sets its own
 // `openGraph` would drop the layout's `siteName`, and below the [locale]
 // folder it also drops the generated card from opengraph-image.tsx. Every

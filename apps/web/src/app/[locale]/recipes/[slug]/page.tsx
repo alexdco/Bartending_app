@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { cache } from "react";
-import { buildOpenGraph } from "@/lib/open-graph";
+import {
+  buildOpenGraph,
+  OG_CARD_SIZE,
+  recipeCardImagePath,
+  recipeCardName,
+} from "@/lib/open-graph";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
@@ -91,10 +96,8 @@ export async function generateMetadata({
   const locale = (await getLocale()) as Locale;
   const recipe = await resolveRecipe(slug, locale);
 
-  const canonicalPath = localizedPath(
-    locale,
-    `/recipes/${buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName)}`,
-  );
+  const canonicalSlugPath = buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName);
+  const canonicalPath = localizedPath(locale, `/recipes/${canonicalSlugPath}`);
   const ingredientNames = recipe.ingredients.map((ingredient) => ingredient.name).join(", ");
   const t = await getTranslations("recipe");
   const description = t("metaDescription", { name: recipe.name, ingredients: ingredientNames });
@@ -128,7 +131,14 @@ export async function generateMetadata({
       title: recipe.name,
       description,
       url: canonicalPath,
-      ...(recipe.imageUrl ? { images: [{ url: recipe.imageUrl }] } : {}),
+      // Spec 0071 AC-8: the generated recipe card, never the raw photo.
+      images: [
+        {
+          url: recipeCardImagePath(locale, canonicalSlugPath),
+          ...OG_CARD_SIZE,
+          alt: recipeCardName(recipe, locale),
+        },
+      ],
     }),
   };
 }

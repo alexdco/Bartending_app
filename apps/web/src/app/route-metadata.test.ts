@@ -167,6 +167,14 @@ describe("route metadata coverage", () => {
     expect(text).toContain("t(`categoryDescriptions.${category}`)");
   });
 
+  // Spec 0071 AC-8: shared recipe links preview the generated card, not the raw photo.
+  it("points a recipe page's og:image at its generated card", () => {
+    const text = source("recipes/[slug]/page.tsx");
+    expect(text).toContain("url: recipeCardImagePath(locale, canonicalSlugPath)");
+    expect(text).toContain("alt: recipeCardName(recipe, locale)");
+    expect(text).not.toMatch(/images: \[\{ url: recipe\.imageUrl/);
+  });
+
   it("reads each Learn article's description from its summary", () => {
     const text = source("learn/[category]/[slug]/page.tsx");
     expect(text).toContain("description: article.summary");

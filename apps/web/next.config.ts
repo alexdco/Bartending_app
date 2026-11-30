@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { REMOTE_IMAGE_PATTERNS } from "./src/lib/remote-image-patterns";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -16,32 +17,13 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "www.thecocktaildb.com",
-      },
-      {
-        // User comment photos (spec 0032), resized on the fly by next/image.
-        protocol: "https",
-        hostname: "ctuzjhhpnkkhooneporu.supabase.co",
-        pathname: "/storage/v1/object/public/comment-photos/**",
-      },
-      {
-        // Signed comment photo addresses (spec 0067). `search` stays unset so
-        // the token query string is allowed.
-        protocol: "https",
-        hostname: "ctuzjhhpnkkhooneporu.supabase.co",
-        pathname: "/storage/v1/object/sign/comment-photos/**",
-      },
-      {
-        // Self hosted recipe images (spec 0041). Heroes go through the
-        // optimizer; cards are already 400px and render unoptimized.
-        protocol: "https",
-        hostname: "ctuzjhhpnkkhooneporu.supabase.co",
-        pathname: "/storage/v1/object/public/recipe-images/**",
-      },
-    ],
+    // One list, shared with the recipe card's photo fetch allowlist (spec 0071).
+    remotePatterns: REMOTE_IMAGE_PATTERNS.map((pattern) => ({ ...pattern })),
+  },
+  // The recipe card renders on demand (spec 0071), so its display fonts must
+  // ship with that function on Vercel; the site card renders at build time.
+  outputFileTracingIncludes: {
+    "/*/recipes/**": ["./src/assets/fonts/**/*"],
   },
 };
 

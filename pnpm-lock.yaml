@@ -338,6 +338,9 @@ importers:
       react-markdown:
         specifier: ^10.1.0
         version: 10.1.0(@types/react@19.2.18)(react@19.2.8)(supports-color@8.1.1)
+      sharp:
+        specifier: 0.35.4
+        version: 0.35.4
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.3
