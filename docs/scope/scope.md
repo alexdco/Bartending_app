@@ -125,6 +125,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 112 | Pour cost and menu pricing | Slice 40 | planned |
 | 113 | Guest menu with QR code | Slice 40 | planned |
 | 114 | Community creator pages | Slice 40 | planned |
+| 115 | Admin Learn article management | Slice 41 | in-progress |
 
 ## Foundations
 
@@ -1107,6 +1108,7 @@ Spec [0062](../specs/0062-comment-safety/index.md) · code in `supabase/migratio
 Learn articles and quizzes are English only in every locale (from spec 0045, features 28, 29, 54). The spec should also decide whether article bodies move from SQL migrations to markdown files in the repo plus a sync script (from spec 0033).
 **Done when:** Learn articles, summaries, and quizzes read in `es` and `pt` where a translation exists, fall back to English where it does not, and editing an article no longer means hand writing SQL in three languages.
 Nov 28 review (I-04): all nine locales now have a translated UI except Learn and quizzes. Recommended: translate only after feature 39's fact check pass, so errors aren't copied into eight languages.
+Nov 29 (from spec 0069): Learn content lives in the database, edited from `/admin/articles` (feature 115). Plan translations as database rows edited there, not repo markdown files plus a sync script.
 - [ ] Design it (spec): `/architect translate learn and quizzes`
 
 ## Slice 35: Ingredient substitution suggestions
@@ -1404,6 +1406,21 @@ Publish the bar's current menu as a public, read only page with a printable QR c
 A public page per contributor listing their approved recipes, ratings, and comment count, with a privacy option to hide the page. Needs feature 86 first so display names are screened (N-22, feature 68).
 **Done when:** each contributor with an approved recipe has a public page they can hide, showing only screened names.
 - [ ] Design it (spec): `/architect community creator pages`
+
+## Slice 41: Admin Learn article management
+
+### 115. Admin Learn article management · in-progress
+An Articles tab in the web admin area to list every Learn article (any status), edit one with a live Markdown preview, create one by hand or from a Haiku draft, archive published articles, and delete never published drafts. Writes go through admin RLS policies and server actions that refresh the cached Learn pages on save; the offline `generate-learn-article` script is retired in favor of an admin only `draft-learn-article` Edge Function. Settles that Learn content lives in the database (feature 64).
+**Done when:** you can manage every Learn article from `/admin/articles` without touching the database, saved changes show on the public Learn pages on the next load, and a published article can never be hard deleted.
+- [x] Design it (spec): [0069](../specs/0069-admin-learn-articles/index.md)
+- [x] Build it: `/develop admin learn article management`
+  - [x] Migration (checks, published_at trigger, admin RLS, index) and the thin edit thread: shared validator and fetch, `saveLearnArticle` server action with stale check and revalidation, server gated edit page, satisfies AC-3, AC-4, AC-5, AC-6, AC-9, AC-11, AC-12
+  - [x] List, create, archive and delete: `/admin/articles` with filters and keyset paging, AdminNav link, new page with first publish confirm, row actions, satisfies AC-1, AC-2, AC-5, AC-8, AC-9
+  - [x] Editor and public route: shared `LearnArticleBody` preview, unsaved changes guard, optional category in `fetchArticleDetail` plus the combined redirect, satisfies AC-3, AC-7, AC-13
+  - [x] AI draft and script retirement: `draft-learn-article` Edge Function with prompt module and test, Draft with AI control, remove the offline generator, admin strings in all nine locales, satisfies AC-10, AC-11, AC-14
+- [ ] Verify it: `/check verify admin learn article management`
+- [ ] Test it: `/test admin learn article management`
+Spec [0069](../specs/0069-admin-learn-articles/index.md) · code in `supabase/migrations`, `supabase/functions/draft-learn-article`, `packages/shared`, `apps/web/src/admin`, `apps/web/src/app/[locale]/admin/articles`, `apps/web/src/app/[locale]/learn`
 
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
