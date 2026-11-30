@@ -103,7 +103,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 90 | One shared Claude model constant | Hardening | planned |
 | 91 | End to end smoke tests | Hardening | planned |
 | 92 | Launch verify backlog | Hardening | planned |
-| 93 | Buy one bottle, unlock more drinks | Slice 40 | planned |
+| 93 | Buy one bottle, unlock more drinks | Slice 40 | in-progress |
 | 94 | Share and print a recipe | Slice 40 | planned |
 | 95 | Party planner | Slice 40 | planned |
 | 96 | Named collections | Slice 40 | planned |
@@ -1289,10 +1289,18 @@ A separate Traditional Chinese locale beside `zh`. It would be the first hyphena
 
 New feature ideas from the Nov 28 review (N-01 to N-22). Each reuses something already built (pantry matching, the shopping list, the batch calculator, substitutes, flavor tags, ratings, the web manifest, per recipe glass data). Recommended to start each with `/architect`, after the hardening phase above. 93 to 98 are the review's strongest picks; 99 to 114 are grouped by who they serve.
 
-### 93. Buy one bottle, unlock more drinks · needs a decision
+### 93. Buy one bottle, unlock more drinks · in-progress
 On the pantry page, rank missing ingredients by how many recipes each would complete ("Add Campari to make 7 more drinks"), with one tap add to the shopping list. Builds on `pantryMatching.ts`'s `missingIngredientIds`; respects mocktails only mode (N-01).
 **Done when:** the pantry page lists the missing ingredients that each complete at least one recipe, ranked by count, and adding one puts it on the shopping list.
-- [ ] Design it (spec): `/architect buy one bottle unlock more drinks`
+- [x] Design it (spec): [0070](../specs/0070-one-bottle-unlocks-drinks/index.md)
+- [ ] Build it: `/develop buy one bottle unlock more drinks`
+  - [x] The thin thread: `rank_unlock_ingredients` migration (you run it in the SQL editor, then regenerate types), shared `unlockIngredients.ts` wrapper with tests, web hook and a bare pantry section, satisfies AC-1, AC-2, AC-3, AC-4, AC-8, AC-12
+  - [ ] Web actions and states: Add to shopping list, I have it via `buyShoppingListItem` with the Unlocked N drinks line, invalidation in the pantry and shopping list hooks, expand with 3 linked drinks, Show more, loading and error states, strings in every web locale, satisfies AC-3, AC-5, AC-6, AC-7, AC-9, AC-10, AC-12
+  - [ ] Analytics: both event builders in `analytics.ts` and the web call sites, satisfies AC-11
+  - [ ] Mobile: the same section as the pantry list footer, with actions, states, analytics, invalidation, and `en`/`es` strings, satisfies AC-1 to AC-12
+- [ ] Verify it: `/check verify buy one bottle unlock more drinks`
+- [ ] Test it: `/test buy one bottle unlock more drinks`
+Spec [0070](../specs/0070-one-bottle-unlocks-drinks/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/pantry`, `apps/mobile/src/pantry`, `apps/mobile/src/app/pantry.tsx`
 
 ### 94. Share and print a recipe · needs a decision
 A share button on the recipe page (Web Share API on phones, copy link on desktop, the native share sheet on mobile), a print stylesheet for a clean recipe card, and a generated Open Graph image per recipe so shared links show the drink (N-02).
@@ -1428,6 +1436,10 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Store keyword tuning**: revisit listing keywords with App Store and Play search analytics about a month after launch (feature 60) · from spec 0057
 - **Korean, Hindi, and Russian store listings**: they see the English listing until those markets show installs (feature 60) · from spec 0057
 - **Store preview video**: an App Store preview and a Play promo video, likely reusing the screenshot Maestro flows with `record_screen`, once launch data shows it is worth it (feature 82) · from spec 0060
+- **Substitute aware pantry matching**: owning a reviewed swap counts as owning the ingredient, changed in `match_recipes_to_pantry` and `rank_unlock_ingredients` together (feature 93) · needs a decision · from spec 0070
+- **Shared matching CTE**: one SQL helper for the "missing ingredients per recipe" logic used by drink ideas and the unlock ranking, so they cannot drift (feature 93) · from spec 0070
+- **Dismiss an unlock suggestion**: let a user hide an ingredient they will never buy from the ranking, if usage shows people skipping the top row (feature 93) · needs a decision · from spec 0070
+- **Mobile pantry strings to i18next**: the existing mobile pantry screen still has hardcoded English (feature 93) · from spec 0070
 - **Ads or subscription monetization**: no monetization in this build pass; revisit once there is usage · needs a decision
 - **ML/collaborative recommendations**: usage based recommendation model once there is a real user base · needs a decision
 - **Connected accounts section**: view, link, and unlink Google, Apple, and email on the account screen (feature 53) · needs a decision · from spec 0044
