@@ -1,70 +1,149 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { GEAR_TOOLS, toggleGearItem, type GearTool } from "@bartendingapp/shared";
+import {
+  GEAR_TOOLS,
+  GLASS_FAMILIES,
+  toggleGearItem,
+  type GearTool,
+  type GlassFamily,
+  type UserGear,
+} from "@bartendingapp/shared";
 import { Text } from "@/components/text";
 import { useGearEditor, useUserGear } from "./use-gear";
 
+interface GearGroupProps<T extends string> {
+  readonly legend: string;
+  readonly items: readonly T[];
+  /** null: not set (owns everything); []: owns none. */
+  readonly group: readonly T[] | null;
+  readonly disabled: boolean;
+  readonly renderLabel: (item: T) => ReactNode;
+  readonly onChange: (next: readonly T[]) => void;
+}
+
 /**
- * Spec 0075 My gear, below the bottles on Pantry: the tool checkboxes and
- * the "only my gear" switch. Glass families and "none" arrive in slice 4.
+ * One gear group (AC-4, AC-5): a checkbox per item plus "I have none of
+ * these". Ticking an item in a null group starts it with that item;
+ * unticking the last item leaves it empty, never null. "None" clears the
+ * group to empty and is checked exactly when the group is empty; unticking it
+ * changes nothing (tick an item instead), since there is no path back to unset.
+ */
+function GearGroup<T extends string>({
+  legend,
+  items,
+  group,
+  disabled,
+  renderLabel,
+  onChange,
+}: GearGroupProps<T>) {
+  const t = useTranslations("gear");
+  const legendId = useId();
+  const isNone = group !== null && group.length === 0;
+
+  return (
+    <fieldset aria-labelledby={legendId} disabled={disabled} className="flex flex-col gap-one">
+      <legend id={legendId} className="text-label text-text">
+        {legend}
+      </legend>
+      {group === null && (
+        <Text variant="bodySmall" muted>
+          {t("unsetHint")}
+        </Text>
+      )}
+      {items.map((item) => (
+        <label key={item} className="flex items-start gap-two">
+          <input
+            type="checkbox"
+            className="mt-one h-five w-five shrink-0 accent-accent"
+            checked={group !== null && group.includes(item)}
+            onChange={(event) => onChange(toggleGearItem(group, item, event.target.checked, items))}
+          />
+          {renderLabel(item)}
+        </label>
+      ))}
+      <label className="flex items-start gap-two">
+        <input
+          type="checkbox"
+          className="mt-one h-five w-five shrink-0 accent-accent"
+          checked={isNone}
+          onChange={(event) => {
+            if (event.target.checked) onChange([]);
+          }}
+        />
+        <Text variant="body" as="span">
+          {t("noneOfThese")}
+        </Text>
+      </label>
+    </fieldset>
+  );
+}
+
+/**
+ * Spec 0075 My gear, below the bottles on Pantry: the tool and glassware
+ * groups and the "only my gear" switch.
  */
 export function MyGearSection() {
   const t = useTranslations("gear");
   const headingId = useId();
-  const toolsId = useId();
   const switchLabelId = useId();
   const switchHintId = useId();
   const gear = useUserGear();
   const editor = useGearEditor();
   const tools = gear.data?.tools ?? null;
+  const glassFamilies = gear.data?.glassFamilies ?? null;
   const onlyMyGear = gear.data?.onlyMyGear ?? false;
+  const loading = gear.data === undefined;
   // AC-4: with tools unset the switch would hide nothing.
-  const switchDisabled = gear.data === undefined || tools === null;
+  const switchDisabled = loading || tools === null;
 
-  const onToolChange = (tool: GearTool, checked: boolean) => {
-    editor.change((current) => ({
-      ...current,
-      tools: toggleGearItem(current.tools, tool, checked, GEAR_TOOLS),
-    }));
-  };
+  const update = (patch: Partial<Pick<UserGear, "tools" | "glassFamilies">>) =>
+    editor.change((current) => ({ ...current, ...patch }));
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-two">
+    <section aria-labelledby={headingId} className="flex flex-col gap-three">
       <Text variant="heading" as="h2" id={headingId}>
         {t("title")}
       </Text>
 
-      <fieldset
-        aria-labelledby={toolsId}
-        disabled={gear.data === undefined}
-        className="flex flex-col gap-one"
-      >
-        <legend id={toolsId} className="text-label text-text">
-          {t("tools")}
-        </legend>
-        {GEAR_TOOLS.map((tool) => (
-          <label key={tool} className="flex items-center gap-two">
-            <input
-              type="checkbox"
-              className="h-five w-five accent-accent"
-              checked={tools === null ? false : tools.includes(tool)}
-              onChange={(event) => onToolChange(tool, event.target.checked)}
-            />
+      <GearGroup<GearTool>
+        legend={t("tools")}
+        items={GEAR_TOOLS}
+        group={tools}
+        disabled={loading}
+        renderLabel={(tool) => (
+          <Text variant="body" as="span">
+            {t(`tool.${tool}`)}
+          </Text>
+        )}
+        onChange={(next) => update({ tools: next })}
+      />
+
+      <GearGroup<GlassFamily>
+        legend={t("glassware")}
+        items={GLASS_FAMILIES}
+        group={glassFamilies}
+        disabled={loading}
+        renderLabel={(family) => (
+          <span className="flex flex-col">
             <Text variant="body" as="span">
-              {t(`tool.${tool}`)}
+              {t(`family.${family}`)}
             </Text>
-          </label>
-        ))}
-      </fieldset>
+            <Text variant="bodySmall" as="span" muted>
+              {t(`familyExamples.${family}`)}
+            </Text>
+          </span>
+        )}
+        onChange={(next) => update({ glassFamilies: next })}
+      />
 
       <div className="flex items-center justify-between gap-three">
         <div className="flex flex-col">
           <Text variant="body" as="span" id={switchLabelId}>
             {t("onlyMyGear")}
           </Text>
-          {tools === null && gear.data !== undefined && (
+          {tools === null && !loading && (
             <Text variant="bodySmall" muted id={switchHintId}>
               {t("switchHint")}
             </Text>
@@ -75,7 +154,7 @@ export function MyGearSection() {
           role="switch"
           aria-checked={onlyMyGear}
           aria-labelledby={switchLabelId}
-          aria-describedby={tools === null ? switchHintId : undefined}
+          aria-describedby={tools === null && !loading ? switchHintId : undefined}
           disabled={switchDisabled}
           onClick={() => editor.setOnlyMyGear(!onlyMyGear)}
           className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${

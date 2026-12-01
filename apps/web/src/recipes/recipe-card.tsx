@@ -81,6 +81,12 @@ export function RecipeCard({ recipe, missingIngredientNames }: RecipeCardProps) 
           {tGear(`needs.${recipe.missingTool}`)}
         </span>
       )}
+      {recipe.missingGlassFamily && (
+        // Spec 0075 AC-6: the quieter glass note; glass never hides a drink.
+        <Text variant="bodySmall" muted>
+          {tGear(`bestIn.${recipe.missingGlassFamily}`)}
+        </Text>
+      )}
       {missingIngredientNames && missingIngredientNames.length > 0 && (
         <Text variant="bodySmall" muted>
           {missingText(missingIngredientNames)}

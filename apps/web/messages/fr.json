@@ -1320,6 +1320,36 @@
     "onlyMyGear": "Seulement les boissons faisables avec mon matériel",
     "switchHint": "Indiquez d'abord vos ustensiles",
     "emptyTitle": "Aucune boisson ne correspond à votre matériel",
-    "showAll": "Afficher toutes les boissons"
+    "showAll": "Afficher toutes les boissons",
+    "glassware": "Verrerie",
+    "noneOfThese": "Je n'en ai aucun",
+    "unsetHint": "Non défini : nous supposons que vous avez tout.",
+    "family": {
+      "stemmed": "À pied",
+      "tall": "Haut",
+      "short": "Bas",
+      "shot": "Shot",
+      "wine": "Vin",
+      "mug": "Mug",
+      "beer": "Bière"
+    },
+    "familyExamples": {
+      "stemmed": "cocktail, coupe, martini, margarita",
+      "tall": "highball, collins, hurricane",
+      "short": "old fashioned, verre bas",
+      "shot": "shot, liqueur, pousse-café",
+      "wine": "vin, flûte à champagne, verre ballon",
+      "mug": "mug à café, mug en cuivre, mug tiki",
+      "beer": "pinte, pilsner, verre à bière"
+    },
+    "bestIn": {
+      "stemmed": "Idéal dans un verre à pied",
+      "tall": "Idéal dans un verre haut",
+      "short": "Idéal dans un verre bas",
+      "shot": "Idéal dans un verre à shot",
+      "wine": "Idéal dans un verre à vin",
+      "mug": "Idéal dans un mug",
+      "beer": "Idéal dans un verre à bière"
+    }
   }
 }

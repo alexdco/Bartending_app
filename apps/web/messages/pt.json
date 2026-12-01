@@ -1320,6 +1320,36 @@
     "onlyMyGear": "Só drinks que consigo fazer com meu equipamento",
     "switchHint": "Marque seus utensílios primeiro",
     "emptyTitle": "Nenhum drink combina com seu equipamento",
-    "showAll": "Mostrar todos os drinks"
+    "showAll": "Mostrar todos os drinks",
+    "glassware": "Copos",
+    "noneOfThese": "Não tenho nenhum destes",
+    "unsetHint": "Não definido: supomos que você tem tudo.",
+    "family": {
+      "stemmed": "Com haste",
+      "tall": "Alto",
+      "short": "Baixo",
+      "shot": "Dose",
+      "wine": "Vinho",
+      "mug": "Caneca",
+      "beer": "Cerveja"
+    },
+    "familyExamples": {
+      "stemmed": "coquetel, coupe, martini, margarita",
+      "tall": "highball, collins, hurricane",
+      "short": "old fashioned, copo baixo",
+      "shot": "dose, licor, pousse-café",
+      "wine": "vinho, taça de champanhe, snifter",
+      "mug": "caneca de café, caneca de cobre, caneca tiki",
+      "beer": "pint, pilsner, copo de cerveja"
+    },
+    "bestIn": {
+      "stemmed": "Melhor em taça com haste",
+      "tall": "Melhor em copo alto",
+      "short": "Melhor em copo baixo",
+      "shot": "Melhor em copo de dose",
+      "wine": "Melhor em taça de vinho",
+      "mug": "Melhor em caneca",
+      "beer": "Melhor em copo de cerveja"
+    }
   }
 }

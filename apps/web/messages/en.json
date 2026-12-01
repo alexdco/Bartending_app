@@ -1320,6 +1320,36 @@
     "onlyMyGear": "Only drinks I can make with my gear",
     "switchHint": "Set your tools first",
     "emptyTitle": "No drinks match your gear",
-    "showAll": "Show all drinks"
+    "showAll": "Show all drinks",
+    "glassware": "Glassware",
+    "noneOfThese": "I have none of these",
+    "unsetHint": "Not set: we assume you have everything.",
+    "family": {
+      "stemmed": "Stemmed",
+      "tall": "Tall",
+      "short": "Short",
+      "shot": "Shot",
+      "wine": "Wine",
+      "mug": "Mug",
+      "beer": "Beer"
+    },
+    "familyExamples": {
+      "stemmed": "cocktail, coupe, martini, margarita",
+      "tall": "highball, collins, hurricane",
+      "short": "rocks, old fashioned",
+      "shot": "shot, cordial, pousse café",
+      "wine": "wine, champagne flute, snifter",
+      "mug": "coffee mug, copper mug, tiki mug",
+      "beer": "pint, pilsner, beer glass"
+    },
+    "bestIn": {
+      "stemmed": "Best in a stemmed glass",
+      "tall": "Best in a tall glass",
+      "short": "Best in a short glass",
+      "shot": "Best in a shot glass",
+      "wine": "Best in a wine glass",
+      "mug": "Best in a mug",
+      "beer": "Best in a beer glass"
+    }
   }
 }
