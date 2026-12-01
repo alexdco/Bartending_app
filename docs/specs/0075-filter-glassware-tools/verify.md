@@ -25,12 +25,19 @@ Milestones covered so far: **Thread and web search** and **Web drink ideas and g
 - [ ] On `/drink-ideas` and the Pantry "Drink ideas" section → the same chips, glass notes, filter chip, and gear empty state as search → AC-9, AC-7, AC-8, AC-11
 - [ ] Turn on mocktails only mode with the gear filter on → only mocktail safe drinks you have the tools for → AC-15
 - [ ] Sign in as a second account → none of the first account's gear shows → AC-14
+- [ ] After deploying `generate-drink-idea`: set tools to none, then generate a few AI drink ideas on Pantry → every idea is built or layered (no shaking, stirring, or blending in the steps) → AC-10
+- [ ] Set tools to just a shaker → ideas may be shaken or stirred, never blended → AC-10
+- [ ] Set tools to just a blender and glass families to tall only → ideas are built, layered, or blended, and the steps tend to name a tall glass (a hint, never checked) → AC-10
+- [ ] With gear unset (an account with no `user_gear` row), generate an idea → works as before, no gear lines in the prompt → AC-10
+- [ ] Look at any AI idea response in the Network tab → it has no `method` field → AC-10
+- [ ] In the function logs, a failed attempt shows reason `tool_mismatch`; if both attempts fail, the quota count for the day does not go up → AC-10
 
 ## Commands
 
 - [x] Run `supabase/tests/gear_search_check.sql` in the SQL editor → every line PASS (run 2026-12-01; one INFO line: 2 catalog rows still read `Collins Glass`) → AC-1, AC-2, AC-3, AC-5, AC-6, AC-7, AC-11, AC-14, AC-15
 - [x] Run `supabase/tests/gear_drink_ideas_check.sql` → every line PASS (run 2026-12-01) → AC-3, AC-5, AC-6, AC-7, AC-11, AC-14, AC-15
 - [x] `pnpm test` → `gear.test.ts` (TS and SQL glass maps match), `gearSaveQueue.test.ts`, `drinkIdeas.test.ts`, `recipes.test.ts`, and the four glass write path tests pass (2026-12-01) → AC-1, AC-2, AC-3, AC-18
+- [x] `pnpm test` → `generate-drink-idea/idea-checks.test.ts` passes: owned, shaker for stirring, mixing glass not for shaking, none, missing or invalid method, unset skips the rule, check order, `method` stripped, the hand copy matches `packages/shared/src/gear.ts`, prompt lines, and retry hint (2026-12-01) → AC-10
 
 ## Value sourcing
 
@@ -44,3 +51,5 @@ Milestones covered so far: **Thread and web search** and **Web drink ideas and g
 - [ ] My gear switch enabled or disabled → follows `user_gear.tools` (null disables it)
 - [ ] My gear checkboxes and unset hints → follow `user_gear.tools` and `user_gear.glass_families` (null shows the hint)
 - [ ] Family example lines → come from `gear.familyExamples.<family>` in the locale file
+- [ ] AI prompt tools, methods, and glass hint → come from the caller's own `user_gear` row (read with their JWT); change the row and the next idea follows it
+- [ ] AI idea check → uses the model's `method` field; the retry hint lists the methods `allowedMethods(tools)` gives
