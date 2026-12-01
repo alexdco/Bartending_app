@@ -134,4 +134,10 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "saved.deleteFailed": ["name"],
   "saved.removeLabel": ["drink"],
   "saved.removeFailed": ["drink"],
+  // Spec 0073 AC-4 and AC-15: the chooser's label and messages; ru.json phrases
+  // the label as label plus name and quotes the collection name in «».
+  "saved.saveToCollectionLabel": ["name"],
+  "saved.updateFailed": ["name"],
+  "saved.collectionFull": ["max", "name"],
+  "saved.createdNotAdded": ["name"],
 };

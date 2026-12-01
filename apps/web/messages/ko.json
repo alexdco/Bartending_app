@@ -420,7 +420,22 @@
     "collectionMetaTitle": "컬렉션",
     "remove": "빼기",
     "removeLabel": "이 컬렉션에서 {drink} 빼기",
-    "removeFailed": "{drink}을(를) 빼지 못했어요. 다시 시도해 주세요"
+    "removeFailed": "{drink}을(를) 빼지 못했어요. 다시 시도해 주세요",
+    "saveToCollection": "컬렉션에 저장",
+    "saveToCollectionLabel": "{name}을(를) 컬렉션에 저장",
+    "done": "완료",
+    "retry": "다시 시도",
+    "updateFailed": "'{name}'을(를) 업데이트하지 못했어요. 다시 시도해 주세요",
+    "collectionFull": "'{name}'이(가) 가득 찼어요 ({max}잔)",
+    "createdNotAdded": "'{name}'을(를) 만들었지만 음료를 추가하지 못했어요",
+    "shareLink": "공유 링크",
+    "shareLinkField": "공유 링크",
+    "share": "공유",
+    "resetLink": "링크 재설정",
+    "confirmUnshare": "공유를 끌까요? 링크가 있는 사람은 더 이상 볼 수 없어요.",
+    "confirmReset": "링크를 재설정할까요? 이전 링크는 더 이상 작동하지 않아요.",
+    "sharingFailed": "공유 설정을 바꾸지 못했어요. 다시 시도해 주세요",
+    "signInToShare": "이 컬렉션을 공유하려면 <link>로그인</link>하세요"
   },
   "learn": {
     "title": "배우기",

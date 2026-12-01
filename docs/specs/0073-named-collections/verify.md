@@ -20,6 +20,24 @@ Task 1 (thread) and task 3 (mocktails), web:
 - [ ] Switch the locale to `ru` and `ja` → Saved strings are translated and the drink count uses the right plural form → AC-1 (value sourcing: locale)
 - [ ] Saved list order → editing a collection (add or remove a drink, rename) moves it to the top → AC-1 (value sourcing: `updated_at desc`)
 
+Task 2 (chooser) and task 4 (sharing), web:
+
+- [ ] On a recipe page the hero shows a "Save to collection" icon between Share and the heart; its accessible name is "Save {drink} to a collection" → AC-4, AC-15
+- [ ] Open the chooser → your collections in Saved order, each checkbox labelled with its name and ticked only where the recipe already is (value sourcing: `collection_recipes` for this recipe) → AC-4
+- [ ] Tick a collection → stays ticked, the chooser stays open, and the list does not reorder; close and open `/en/saved` → that collection moved to the top with a higher count → AC-4, AC-1
+- [ ] Untick it → unticked at once; the collection page no longer lists the drink → AC-4
+- [ ] With the network offline, tick a collection → the tick reverts and "Couldn't update {name}, try again" shows → AC-4
+- [ ] New collection in the chooser, name "Tiki night" → it appears at the top, ticked, and holds the drink; an empty or duplicate name shows the AC-2 error inline → AC-4, AC-2
+- [ ] Fill a collection to 200 drinks (SQL), then tick it for a 201st → the tick reverts with "{name} is full (200 drinks)" → AC-4, AC-11
+- [ ] As a guest, open one of your collections → "Sign in to share this collection" with a link to the account page, no switch → AC-7
+- [ ] Signed in, turn on "Share link" → the link `{site origin}/en/c/{22 character token}` shows with Share and Reset link; the origin matches the recipe Share URL (value sourcing: `SITE_URL`) → AC-7
+- [ ] Switch the locale to `ja` and reload the collection → the shown link uses `/ja/c/` (value sourcing: sharer's locale) → AC-7
+- [ ] Share in a browser without `navigator.share` → "Link copied"; with the clipboard blocked → the manual copy field with its text selected → AC-7
+- [ ] Reset link → the confirm reads "Reset link? The old link will stop working."; on OK the token changes; the switch and Reset link are disabled while it saves → AC-7
+- [ ] Turn the switch off → the confirm reads "Turn off sharing? Anyone with the link will lose access."; on OK the link disappears and the Saved row's `share_token` is null → AC-7
+- [ ] With the network offline, turn the switch on → it reverts and "Couldn't update sharing, try again" shows → AC-7
+- [ ] The switch reads its state to a screen reader (role switch, checked or not checked) → AC-7, AC-15
+
 ## Commands
 
 - [ ] Run `supabase/tests/named_collections_check.sql` in the BartendingAppWeb SQL editor → every line PASS (name rules, limits, cross user denial, guest sharing denial, token reset and disable, copy naming, cascades) → AC-2, AC-7, AC-9 to AC-13
@@ -29,5 +47,6 @@ Task 1 (thread) and task 3 (mocktails), web:
 ## Acceptance-criteria coverage
 
 - AC-1, AC-2, AC-3, AC-5, AC-6: UI steps above (web)
-- AC-7, AC-9, AC-10, AC-11, AC-12, AC-13: database checks file (UI steps come with tasks 4 to 6)
-- AC-4, AC-8, AC-14, AC-15 and mobile: not built yet (tasks 2, 5, 7 to 9)
+- AC-4, AC-7: task 2 and task 4 UI steps above (web)
+- AC-9, AC-10, AC-11, AC-12, AC-13: database checks file (UI steps come with tasks 5 and 6)
+- AC-8, AC-14, AC-15 (beyond the labels above) and mobile: not built yet (tasks 5, 7 to 9)

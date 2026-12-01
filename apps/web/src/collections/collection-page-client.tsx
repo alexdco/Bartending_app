@@ -12,6 +12,7 @@ import { Text } from "@/components/text";
 import { Link, useRouter } from "@/i18n/navigation";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { CollectionNameForm } from "./collection-name-form";
+import { CollectionSharing } from "./collection-sharing";
 import {
   useCollection,
   useCollectionRecipes,
@@ -24,7 +25,7 @@ import {
 // rename, delete, and remove for the owner. An id that isn't one of the
 // user's collections shows "not available" in the page (no HTTP 404).
 
-export function CollectionPageClient({ id }: { id: string }) {
+export function CollectionPageClient({ id, siteOrigin }: { id: string; siteOrigin: string }) {
   const t = useTranslations("saved");
   const tCommon = useTranslations("common");
   const collection = useCollection(id);
@@ -69,7 +70,14 @@ export function CollectionPageClient({ id }: { id: string }) {
     );
   }
 
-  return <CollectionView id={id} name={collection.data.name} />;
+  return (
+    <CollectionView
+      id={id}
+      name={collection.data.name}
+      shareToken={collection.data.shareToken}
+      siteOrigin={siteOrigin}
+    />
+  );
 }
 
 function PageShell({ children }: { children: React.ReactNode }) {
@@ -81,7 +89,17 @@ function PageShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function CollectionView({ id, name }: { id: string; name: string }) {
+function CollectionView({
+  id,
+  name,
+  shareToken,
+  siteOrigin,
+}: {
+  id: string;
+  name: string;
+  shareToken: string | null;
+  siteOrigin: string;
+}) {
   const t = useTranslations("saved");
   const tCommon = useTranslations("common");
   const router = useRouter();
@@ -150,6 +168,8 @@ function CollectionView({ id, name }: { id: string; name: string }) {
           {t("deleteFailed", { name })}
         </Text>
       )}
+
+      <CollectionSharing id={id} name={name} shareToken={shareToken} siteOrigin={siteOrigin} />
 
       <CollectionRecipes id={id} />
     </PageShell>

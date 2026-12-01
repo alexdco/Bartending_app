@@ -1,24 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   buildRecipePrintedEvent,
   buildRecipeSharedEvent,
-  isShareAbort,
-  pickShareMethod,
   type RecipeShareMethod,
 } from "@bartendingapp/shared";
 import { track } from "@/analytics/posthog-client";
+import { ShareNoticeView, useShareLink } from "@/share/use-share-link";
 
 // Spec 0071: the Share and Print icons on the recipe hero (AC-1 to AC-4,
 // AC-6, AC-12). The share URL arrives as a prop, built on the server, so
 // nothing is awaited before navigator.share or the clipboard write: browsers
 // allow both only during the click's user gesture.
-
-const COPIED_VISIBLE_MS = 3000;
-
-type Notice = "none" | "copied" | "manual";
 
 export interface RecipeShareActionsProps {
   recipeId: string;
@@ -36,68 +30,11 @@ function trackShared(recipeId: string, method: RecipeShareMethod) {
 
 export function RecipeShareActions({ recipeId, recipeName, shareUrl }: RecipeShareActionsProps) {
   const t = useTranslations("recipe");
-  const [notice, setNotice] = useState<Notice>("none");
-  const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const manualField = useRef<HTMLInputElement>(null);
-
-  const clearHideTimer = () => {
-    if (hideTimer.current !== null) {
-      clearTimeout(hideTimer.current);
-      hideTimer.current = null;
-    }
-  };
-
-  useEffect(() => clearHideTimer, []);
-
-  // AC-3: the manual copy field arrives with its text already selected.
-  useEffect(() => {
-    if (notice === "manual") {
-      manualField.current?.select();
-    }
-  }, [notice]);
-
-  const showCopied = () => {
-    clearHideTimer();
-    setNotice("copied");
-    hideTimer.current = setTimeout(() => setNotice("none"), COPIED_VISIBLE_MS);
-  };
-
-  const copyLink = () => {
-    // Called with nothing awaited before it, so it still counts as the click.
-    const write =
-      navigator.clipboard?.writeText(shareUrl) ?? Promise.reject(new Error("no clipboard"));
-    write.then(
-      () => {
-        showCopied();
-        trackShared(recipeId, "copy_link");
-      },
-      () => {
-        clearHideTimer();
-        setNotice("manual");
-      },
-    );
-  };
-
-  const handleShare = () => {
-    clearHideTimer();
-    setNotice("none");
-
-    const method = pickShareMethod(typeof navigator.share === "function");
-    if (method === "copy_link") {
-      copyLink();
-      return;
-    }
-
-    navigator.share({ title: recipeName, url: shareUrl }).then(
-      () => trackShared(recipeId, "native_sheet"),
-      (error: unknown) => {
-        // AC-4: a dismissed sheet is silent; anything else falls back to copying.
-        if (!isShareAbort(error)) {
-          copyLink();
-        }
-      },
-    );
-  };
+  const { notice, share: handleShare } = useShareLink({
+    url: shareUrl,
+    title: recipeName,
+    onShared: (method) => trackShared(recipeId, method),
+  });
 
   const handlePrint = () => {
     const event = buildRecipePrintedEvent({ recipe_id: recipeId });
@@ -127,27 +64,7 @@ export function RecipeShareActions({ recipeId, recipeName, shareUrl }: RecipeSha
       </div>
 
       {/* One polite live region for both notices (AC-2, AC-3). */}
-      <div role="status" aria-live="polite" className="flex max-w-80 flex-col items-end">
-        {notice === "copied" && (
-          <p className="rounded-small bg-surface px-three py-two text-body-small text-text">
-            {t("linkCopied")}
-          </p>
-        )}
-        {notice === "manual" && (
-          <div className="flex w-80 max-w-full flex-col gap-one rounded-small bg-surface p-three">
-            <p className="text-body-small text-text">{t("copyFailed")}</p>
-            <input
-              ref={manualField}
-              type="text"
-              readOnly
-              value={shareUrl}
-              aria-label={t("shareLinkField")}
-              onFocus={(event) => event.currentTarget.select()}
-              className="w-full rounded-small border border-border bg-bg px-two py-one text-body-small text-text"
-            />
-          </div>
-        )}
-      </div>
+      <ShareNoticeView notice={notice} url={shareUrl} />
     </div>
   );
 }

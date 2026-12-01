@@ -420,7 +420,22 @@
     "collectionMetaTitle": "Coleção",
     "remove": "Remover",
     "removeLabel": "Remover {drink} desta coleção",
-    "removeFailed": "Não foi possível remover {drink}, tente de novo"
+    "removeFailed": "Não foi possível remover {drink}, tente de novo",
+    "saveToCollection": "Salvar em coleção",
+    "saveToCollectionLabel": "Salvar {name} em uma coleção",
+    "done": "Concluído",
+    "retry": "Tentar novamente",
+    "updateFailed": "Não foi possível atualizar {name}, tente novamente",
+    "collectionFull": "{name} está cheia ({max} bebidas)",
+    "createdNotAdded": "{name} foi criada, mas não foi possível adicionar a bebida",
+    "shareLink": "Link de compartilhamento",
+    "shareLinkField": "Link de compartilhamento",
+    "share": "Compartilhar",
+    "resetLink": "Redefinir link",
+    "confirmUnshare": "Desativar o compartilhamento? Quem tiver o link perderá o acesso.",
+    "confirmReset": "Redefinir o link? O link antigo deixará de funcionar.",
+    "sharingFailed": "Não foi possível atualizar o compartilhamento, tente novamente",
+    "signInToShare": "<link>Entre</link> para compartilhar esta coleção"
   },
   "learn": {
     "title": "Aprender",

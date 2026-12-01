@@ -420,7 +420,22 @@
     "collectionMetaTitle": "Collection",
     "remove": "Remove",
     "removeLabel": "Remove {drink} from this collection",
-    "removeFailed": "Couldn't remove {drink}, try again"
+    "removeFailed": "Couldn't remove {drink}, try again",
+    "saveToCollection": "Save to collection",
+    "saveToCollectionLabel": "Save {name} to a collection",
+    "done": "Done",
+    "retry": "Retry",
+    "updateFailed": "Couldn't update {name}, try again",
+    "collectionFull": "{name} is full ({max} drinks)",
+    "createdNotAdded": "Created {name}, but couldn't add the drink",
+    "shareLink": "Share link",
+    "shareLinkField": "Share link",
+    "share": "Share",
+    "resetLink": "Reset link",
+    "confirmUnshare": "Turn off sharing? Anyone with the link will lose access.",
+    "confirmReset": "Reset link? The old link will stop working.",
+    "sharingFailed": "Couldn't update sharing, try again",
+    "signInToShare": "<link>Sign in</link> to share this collection"
   },
   "learn": {
     "title": "Learn",

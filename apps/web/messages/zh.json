@@ -420,7 +420,22 @@
     "collectionMetaTitle": "合集",
     "remove": "移除",
     "removeLabel": "从此合集中移除{drink}",
-    "removeFailed": "无法移除{drink}，请重试"
+    "removeFailed": "无法移除{drink}，请重试",
+    "saveToCollection": "保存到合集",
+    "saveToCollectionLabel": "将{name}保存到合集",
+    "done": "完成",
+    "retry": "重试",
+    "updateFailed": "无法更新“{name}”，请重试",
+    "collectionFull": "“{name}”已满（{max} 款饮品）",
+    "createdNotAdded": "已创建“{name}”，但无法添加这款饮品",
+    "shareLink": "分享链接",
+    "shareLinkField": "分享链接",
+    "share": "分享",
+    "resetLink": "重置链接",
+    "confirmUnshare": "关闭分享？拥有链接的人将无法再访问。",
+    "confirmReset": "重置链接？旧链接将失效。",
+    "sharingFailed": "无法更新分享设置，请重试",
+    "signInToShare": "<link>登录</link>后即可分享此合集"
   },
   "learn": {
     "title": "学习",

@@ -106,7 +106,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 93 | Buy one bottle, unlock more drinks | Slice 40 | in-progress |
 | 94 | Share and print a recipe | Slice 40 | in-progress |
 | 95 | Party planner | Slice 40 | in-progress |
-| 96 | Named collections | Slice 40 | planned |
+| 96 | Named collections | Slice 40 | in-progress |
 | 97 | Drink strength estimate | Slice 40 | planned |
 | 98 | Make it a mocktail | Slice 40 | planned |
 | 99 | Home bar starter kit | Slice 40 | planned |
@@ -1329,10 +1329,18 @@ Pick 1 to 5 drinks and a guest count, then get one combined batch sheet and a si
 - [ ] Test it: `/test party planner`
 Spec [0072](../specs/0072-party-planner/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/party`, `apps/mobile/src/party`, `apps/web/src/shopping-list`, `apps/mobile/src/shopping-list`
 
-### 96. Named collections · needs a decision
-Lists beyond one favorites list ("Summer", "Tiki night", "To try"), with an option to share a list by link. Decide whether favorites becomes a default collection (N-04, builds on feature 15).
+### 96. Named collections · in-progress
+Lists beyond one favorites list ("Summer", "Tiki night", "To try"), with an option to share a list by link. Favorites stays its own table, shown pinned first on a new Saved screen (N-04, builds on feature 15).
 **Done when:** a user can create, rename, and delete collections, add recipes to them, and share one by link that others can read.
-- [ ] Design it (spec): `/architect named collections`
+- [x] Design it (spec): [0073](../specs/0073-named-collections/index.md)
+- [ ] Build it: `/develop named collections`
+  - [x] Thread: one migration (tables, grants, RLS, limit and touch triggers, all functions, token helper) with rollback and checks, `collections.ts` in shared, web Saved and collection pages, satisfies AC-1, AC-2, AC-3, AC-5, AC-11, AC-12, AC-13
+  - [x] Web save and share: Save to collection chooser, mocktails filtering, share switch with reset and guest prompt, satisfies AC-4, AC-6, AC-7
+  - [ ] Web shared page: `/c/[token]` with metadata, 404, Save a copy and Manage, satisfies AC-8, AC-9, AC-10
+  - [ ] Mobile Saved screens, chooser, and sharing, plus analytics, strings in every locale, and the integration checks, satisfies AC-1 to AC-7, AC-11 to AC-15
+- [ ] Verify it: `/check verify named collections`
+- [ ] Test it: `/test named collections`
+Spec [0073](../specs/0073-named-collections/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/collections`, `apps/mobile/src/collections`, `apps/web/src/app/[locale]/saved`, `apps/web/src/app/[locale]/c`
 
 ### 97. Drink strength estimate · needs a decision
 An approximate ABV and standard drinks per serving on the recipe page, from ingredient ABV and volume after dilution, clearly labeled as an estimate. Fits the age gate and mocktails mode posture. Needs feature 84 first so wine and beer count (N-05).
@@ -1457,6 +1465,8 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Korean, Hindi, and Russian store listings**: they see the English listing until those markets show installs (feature 60) · from spec 0057
 - **Store preview video**: an App Store preview and a Play promo video, likely reusing the screenshot Maestro flows with `record_screen`, once launch data shows it is worth it (feature 82) · from spec 0060
 - **Substitute aware pantry matching**: owning a reviewed swap counts as owning the ingredient, changed in `match_recipes_to_pantry` and `rank_unlock_ingredients` together (feature 93) · needs a decision · from spec 0070
+- **Screen shared collection names**: run shared names through the spec 0068 Haiku pipeline if abusive shared names get reported (feature 96) · from spec 0073
+- **Manual order in a collection**: a `position` column and drag to reorder, if users ask for menu style lists (feature 96) · needs a decision · from spec 0073
 - **Open shared links in the app**: universal links and Android app links so a shared recipe link opens the mobile app when installed (needs `associatedDomains`, `intentFilters`, and the well known files on web) (feature 94) · needs a decision · from spec 0071
 - **Shared matching CTE**: one SQL helper for the "missing ingredients per recipe" logic used by drink ideas and the unlock ranking, so they cannot drift (feature 93) · from spec 0070
 - **Dismiss an unlock suggestion**: let a user hide an ingredient they will never buy from the ranking, if usage shows people skipping the top row (feature 93) · needs a decision · from spec 0070

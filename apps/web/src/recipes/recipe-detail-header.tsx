@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { SaveToCollection } from "@/collections/save-to-collection";
 import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
 import { FavoriteToggle } from "@/favorites/favorite-toggle";
@@ -48,6 +49,8 @@ export function RecipeDetailHeader({ recipe, shareUrl }: RecipeDetailHeaderProps
         />
         <div className="absolute right-three top-three flex items-start gap-two print:hidden">
           <RecipeShareActions recipeId={recipe.id} recipeName={recipe.name} shareUrl={shareUrl} />
+          {/* Spec 0073 AC-4: save this drink into the user's collections. */}
+          <SaveToCollection recipeId={recipe.id} recipeName={recipe.name} />
           <FavoriteToggle
             recipeName={recipe.name}
             isFavorited={isFavorited}

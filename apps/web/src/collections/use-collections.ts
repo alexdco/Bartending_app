@@ -10,18 +10,22 @@ import {
 import { useLocale } from "next-intl";
 import {
   COLLECTION_PAGE_SIZE,
+  addRecipeToCollection,
   createCollection,
   deleteCollection,
   fetchCollection,
+  fetchCollectionIdsForRecipe,
   fetchCollectionRecipes,
   fetchCollections,
   fetchFavoritesSummary,
   removeRecipeFromCollection,
   renameCollection,
+  setCollectionSharing,
   type Collection,
   type CollectionResult,
   type Locale,
   type RecipeSearchResult,
+  type SharingAction,
 } from "@bartendingapp/shared";
 import { useSession } from "@/auth/use-session";
 import { supabase } from "@/lib/supabase";
@@ -59,13 +63,13 @@ export function reportUnknown<T>(result: CollectionResult<T>): CollectionResult<
 }
 
 /** AC-1, AC-6: the Saved list rows, visible counts and covers under the mocktails mode. */
-export function useCollections() {
+export function useCollections({ enabled = true }: { enabled?: boolean } = {}) {
   const { session } = useSession();
   const { mocktailsOnly, ready } = useMocktailsQuery();
   return useQuery({
     queryKey: collectionsQueryKey(mocktailsOnly),
     queryFn: () => fetchCollections(supabase, { mocktailsOnly }),
-    enabled: session !== null && ready,
+    enabled: session !== null && ready && enabled,
   });
 }
 
@@ -188,6 +192,88 @@ export function useRemoveCollectionRecipe(id: string) {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: prefix });
+      queryClient.invalidateQueries({ queryKey: collectionsQueryKeyPrefix });
+    },
+  });
+}
+
+function recipeCollectionIdsQueryKey(recipeId: string) {
+  return ["collections", "recipe", recipeId] as const;
+}
+
+/** AC-4: ids of the user's collections holding this recipe (the chooser's ticks). */
+export function useCollectionIdsForRecipe(recipeId: string, enabled: boolean) {
+  const { session } = useSession();
+  return useQuery({
+    queryKey: recipeCollectionIdsQueryKey(recipeId),
+    queryFn: () => fetchCollectionIdsForRecipe(supabase, recipeId),
+    enabled: session !== null && enabled,
+  });
+}
+
+export interface ToggleCollectionRecipeInput {
+  readonly collectionId: string;
+  readonly add: boolean;
+}
+
+/**
+ * AC-4: an optimistic tick or untick in the chooser. A failed write puts the
+ * tick back; the caller shows the message from the result.
+ */
+export function useToggleCollectionRecipe(recipeId: string) {
+  const queryClient = useQueryClient();
+  const key = recipeCollectionIdsQueryKey(recipeId);
+
+  const setTicked = (collectionId: string, ticked: boolean) =>
+    queryClient.setQueryData<string[]>(key, (current = []) =>
+      ticked
+        ? current.includes(collectionId)
+          ? current
+          : [...current, collectionId]
+        : current.filter((existing) => existing !== collectionId),
+    );
+
+  return useMutation({
+    mutationFn: async ({ collectionId, add }: ToggleCollectionRecipeInput) =>
+      reportUnknown(
+        add
+          ? await addRecipeToCollection(supabase, collectionId, recipeId)
+          : await removeRecipeFromCollection(supabase, collectionId, recipeId),
+      ),
+    onMutate: async ({ collectionId, add }) => {
+      await queryClient.cancelQueries({ queryKey: key });
+      setTicked(collectionId, add);
+    },
+    onSuccess: (result, { collectionId, add }) => {
+      if (!result.ok) setTicked(collectionId, !add);
+    },
+    onError: (_error, { collectionId, add }) => setTicked(collectionId, !add),
+    onSettled: (_result, _error, { collectionId }) => {
+      queryClient.invalidateQueries({ queryKey: collectionsQueryKeyPrefix });
+      queryClient.invalidateQueries({ queryKey: ["collection", collectionId] });
+    },
+  });
+}
+
+/**
+ * AC-7: enable, disable, or reset the share link. On success the new token
+ * goes straight into the collection's cache, so the link shown is the live one.
+ */
+export function useSetCollectionSharing(id: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: { id },
+    mutationFn: async (action: SharingAction) =>
+      reportUnknown(await setCollectionSharing(supabase, id, action)),
+    onSuccess: (result) => {
+      if (result.ok) {
+        queryClient.setQueryData<Collection | null>(collectionQueryKey(id), (current) =>
+          current == null ? current : { ...current, shareToken: result.value },
+        );
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: collectionQueryKey(id) });
       queryClient.invalidateQueries({ queryKey: collectionsQueryKeyPrefix });
     },
   });

@@ -420,7 +420,22 @@
     "collectionMetaTitle": "संग्रह",
     "remove": "हटाएँ",
     "removeLabel": "{drink} को इस संग्रह से हटाएँ",
-    "removeFailed": "{drink} नहीं हटा सका, फिर से कोशिश करें"
+    "removeFailed": "{drink} नहीं हटा सका, फिर से कोशिश करें",
+    "saveToCollection": "कलेक्शन में सेव करें",
+    "saveToCollectionLabel": "{name} को किसी कलेक्शन में सेव करें",
+    "done": "हो गया",
+    "retry": "फिर से कोशिश करें",
+    "updateFailed": "{name} अपडेट नहीं हो सका, फिर से कोशिश करें",
+    "collectionFull": "{name} भर गया है ({max} ड्रिंक्स)",
+    "createdNotAdded": "{name} बन गया, लेकिन ड्रिंक जोड़ी नहीं जा सकी",
+    "shareLink": "शेयर लिंक",
+    "shareLinkField": "शेयर लिंक",
+    "share": "शेयर करें",
+    "resetLink": "लिंक रीसेट करें",
+    "confirmUnshare": "शेयर करना बंद करें? लिंक वाले किसी भी व्यक्ति की पहुँच खत्म हो जाएगी।",
+    "confirmReset": "लिंक रीसेट करें? पुराना लिंक काम करना बंद कर देगा।",
+    "sharingFailed": "शेयरिंग अपडेट नहीं हो सकी, फिर से कोशिश करें",
+    "signInToShare": "यह कलेक्शन शेयर करने के लिए <link>साइन इन करें</link>"
   },
   "learn": {
     "title": "सीखें",
