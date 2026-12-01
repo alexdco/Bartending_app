@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
+import type { OnlyMyGearSurface } from "@bartendingapp/shared";
 import { useGearEditor, useUserGear } from "./use-gear";
 
 /**
@@ -11,7 +12,7 @@ import { useGearEditor, useUserGear } from "./use-gear";
  * nothing). Reads and writes the one stored only_my_gear, and works in
  * mocktails mode too (AC-15).
  */
-export function GearFilterChip() {
+export function GearFilterChip({ surface }: { readonly surface: OnlyMyGearSurface }) {
   const t = useTranslations("gear");
   const { data: gear } = useUserGear();
   const editor = useGearEditor();
@@ -21,7 +22,10 @@ export function GearFilterChip() {
   return (
     <div className="flex flex-col gap-one">
       <div className="flex flex-wrap gap-two">
-        <Chip selected={gear.onlyMyGear} onSelectedChange={editor.setOnlyMyGear}>
+        <Chip
+          selected={gear.onlyMyGear}
+          onSelectedChange={(selected) => editor.setOnlyMyGear(selected, surface)}
+        >
           {t("onlyMyGear")}
         </Chip>
       </div>

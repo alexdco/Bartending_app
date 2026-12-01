@@ -5,6 +5,7 @@ import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import type { OnlyMyGearSurface } from "@bartendingapp/shared";
 import { useGearEditor, useUserGear } from "./use-gear";
 
 /**
@@ -13,7 +14,7 @@ import { useGearEditor, useUserGear } from "./use-gear";
  * nothing). Reads and writes the one stored only_my_gear, and works in
  * mocktails mode too (AC-15).
  */
-export function GearFilterChip() {
+export function GearFilterChip({ surface }: { readonly surface: OnlyMyGearSurface }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { data: gear } = useUserGear();
@@ -24,7 +25,10 @@ export function GearFilterChip() {
   return (
     <View style={styles.container}>
       <View style={styles.row}>
-        <Chip selected={gear.onlyMyGear} onSelectedChange={editor.setOnlyMyGear}>
+        <Chip
+          selected={gear.onlyMyGear}
+          onSelectedChange={(selected) => editor.setOnlyMyGear(selected, surface)}
+        >
           {t("gear.onlyMyGear")}
         </Chip>
       </View>

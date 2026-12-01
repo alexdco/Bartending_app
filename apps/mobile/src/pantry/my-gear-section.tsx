@@ -179,7 +179,7 @@ export function MyGearSection() {
         <Switch
           value={onlyMyGear}
           disabled={switchDisabled}
-          onValueChange={editor.setOnlyMyGear}
+          onValueChange={(enabled) => editor.setOnlyMyGear(enabled, "my_gear")}
           accessibilityLabel={t("gear.onlyMyGear")}
           accessibilityHint={showSwitchHint ? t("gear.switchHint") : undefined}
         />

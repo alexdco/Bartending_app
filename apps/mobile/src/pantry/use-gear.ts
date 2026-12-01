@@ -1,17 +1,21 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
+  buildOnlyMyGearToggledEvent,
   createGearSaveQueue,
   fetchUserGear,
   gearKey,
+  gearUpdatedEventFor,
   isGearFilterOn,
   saveUserGear,
   type GearSaveQueue,
+  type OnlyMyGearSurface,
   type UserGear,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/auth/use-session";
 import { drinkIdeasQueryKeyPrefix } from "@/drink-ideas/query-keys";
+import { track } from "@/analytics/posthog-client";
 
 /** Spec 0075: the caller's gear. One row per user, owner only under RLS. */
 export const gearQueryKey = ["gear"] as const;
@@ -67,8 +71,12 @@ function queueFor(queryClient: QueryClient): GearSaveQueue {
   if (existing) return existing;
   const queue = createGearSaveQueue({
     save: (patch) => saveUserGear(supabase, patch),
-    onSaved: (saved) => {
+    onSaved: (saved, previous) => {
       queryClient.setQueryData(gearQueryKey, saved);
+      // AC-16: once per settled save, only when tools or glassware changed.
+      // track() is a no op before consent and in mocktails mode.
+      const event = gearUpdatedEventFor(previous, saved);
+      if (event) track(event.name, event.properties);
       // AC-13: no list keeps stale labels or filtering.
       void queryClient.invalidateQueries({ queryKey: recipeSearchQueryKeyPrefix });
       void queryClient.invalidateQueries({ queryKey: drinkIdeasQueryKeyPrefix });
@@ -87,8 +95,11 @@ export interface GearEditor {
    * save. Checkbox changes are debounced; pass `immediate` for the toggle.
    */
   readonly change: (update: (gear: UserGear) => UserGear, immediate?: boolean) => void;
-  /** Turns `only_my_gear` on or off, saved at once (AC-8, AC-18). */
-  readonly setOnlyMyGear: (enabled: boolean) => void;
+  /**
+   * Turns `only_my_gear` on or off, saved at once (AC-8, AC-18), and records
+   * which control did it (AC-16).
+   */
+  readonly setOnlyMyGear: (enabled: boolean, surface: OnlyMyGearSurface) => void;
   /** The last settled save failed; the UI has rolled back (AC-18). */
   readonly failed: boolean;
 }
@@ -112,7 +123,11 @@ export function useGearEditor(): GearEditor {
   );
 
   const setOnlyMyGear = useCallback(
-    (enabled: boolean) => change((gear) => ({ ...gear, onlyMyGear: enabled }), true),
+    (enabled: boolean, surface: OnlyMyGearSurface) => {
+      change((gear) => ({ ...gear, onlyMyGear: enabled }), true);
+      const event = buildOnlyMyGearToggledEvent({ enabled, surface });
+      track(event.name, event.properties);
+    },
     [change],
   );
 

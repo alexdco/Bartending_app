@@ -1,5 +1,6 @@
 import type { SearchSort } from "./recipes";
 import type { RecipeShareMethod } from "./recipeShare";
+import type { UserGear } from "./gear";
 
 export const ANALYTICS_EVENT_NAMES = {
   searchPerformed: "search_performed",
@@ -27,6 +28,8 @@ export const ANALYTICS_EVENT_NAMES = {
   shelfScanCompleted: "shelf_scan_completed",
   shelfScanItemsAdded: "shelf_scan_items_added",
   shelfScanFailed: "shelf_scan_failed",
+  gearUpdated: "gear_updated",
+  onlyMyGearToggled: "only_my_gear_toggled",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -346,4 +349,60 @@ export function buildShelfScanFailedEvent({
   reason,
 }: ShelfScanFailedProperties): AnalyticsEvent<ShelfScanFailedProperties> {
   return { name: ANALYTICS_EVENT_NAMES.shelfScanFailed, properties: { reason } };
+}
+
+// Spec 0075 AC-16: gear events carry counts and a fixed surface only, never
+// which tools or glasses the user owns.
+
+export interface GearUpdatedProperties {
+  /** null when the tools group is unset (owns everything). */
+  tools_count: number | null;
+  /** null when the glassware group is unset (owns everything). */
+  glass_families_count: number | null;
+}
+
+export type OnlyMyGearSurface = "search" | "drink_ideas" | "my_gear" | "empty_state";
+
+export interface OnlyMyGearToggledProperties {
+  enabled: boolean;
+  surface: OnlyMyGearSurface;
+}
+
+type GearGroups = Pick<UserGear, "tools" | "glassFamilies">;
+
+const sameGroup = (a: readonly string[] | null, b: readonly string[] | null): boolean =>
+  a === null || b === null ? a === b : a.length === b.length && a.every((item) => b.includes(item));
+
+export function buildGearUpdatedEvent({
+  tools,
+  glassFamilies,
+}: GearGroups): AnalyticsEvent<GearUpdatedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.gearUpdated,
+    properties: {
+      tools_count: tools === null ? null : tools.length,
+      glass_families_count: glassFamilies === null ? null : glassFamilies.length,
+    },
+  };
+}
+
+/**
+ * The `gear_updated` event for one settled save, or null when the save only
+ * changed `only_my_gear` (that has its own event) or changed nothing.
+ */
+export function gearUpdatedEventFor(
+  previous: GearGroups,
+  saved: GearGroups,
+): AnalyticsEvent<GearUpdatedProperties> | null {
+  const changed =
+    !sameGroup(previous.tools, saved.tools) ||
+    !sameGroup(previous.glassFamilies, saved.glassFamilies);
+  return changed ? buildGearUpdatedEvent(saved) : null;
+}
+
+export function buildOnlyMyGearToggledEvent({
+  enabled,
+  surface,
+}: OnlyMyGearToggledProperties): AnalyticsEvent<OnlyMyGearToggledProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.onlyMyGearToggled, properties: { enabled, surface } };
 }

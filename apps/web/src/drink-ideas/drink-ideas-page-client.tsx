@@ -174,7 +174,7 @@ export function DrinkIdeasPageClient() {
       <Text variant="display" as="h1">
         {t("title")}
       </Text>
-      {pantry.isSuccess && pantry.data.length > 0 && <GearFilterChip />}
+      {pantry.isSuccess && pantry.data.length > 0 && <GearFilterChip surface="drink_ideas" />}
 
       {pantry.isError || error ? (
         <EmptyState

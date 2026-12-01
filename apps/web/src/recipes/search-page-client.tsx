@@ -240,7 +240,7 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
         onValueChange={handleSortChange}
       />
       {/* Spec 0075 AC-8: shown once tools are set; works in mocktails mode too (AC-15). */}
-      <GearFilterChip />
+      <GearFilterChip surface="search" />
 
       <div
         className="flex flex-col gap-four"

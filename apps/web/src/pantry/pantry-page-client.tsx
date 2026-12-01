@@ -189,7 +189,7 @@ export function PantryPageClient() {
           <Text variant="heading" as="h2">
             {t("drinkIdeas")}
           </Text>
-          <GearFilterChip />
+          <GearFilterChip surface="drink_ideas" />
 
           {drinkIdeas.error ? (
             <EmptyState

@@ -156,7 +156,7 @@ export function MyGearSection() {
           aria-labelledby={switchLabelId}
           aria-describedby={tools === null && !loading ? switchHintId : undefined}
           disabled={switchDisabled}
-          onClick={() => editor.setOnlyMyGear(!onlyMyGear)}
+          onClick={() => editor.setOnlyMyGear(!onlyMyGear, "my_gear")}
           className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
             onlyMyGear ? "bg-accent" : "bg-border"
           }`}

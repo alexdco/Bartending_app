@@ -160,7 +160,7 @@ export default function SearchScreen() {
           onValueChange={handleSortChange}
         />
         {/* Spec 0075 AC-8: shown once tools are set; works in mocktails mode too (AC-15). */}
-        <GearFilterChip />
+        <GearFilterChip surface="search" />
       </View>
 
       {error ? (

@@ -18,8 +18,12 @@ export const GEAR_SAVE_DEBOUNCE_MS = 600;
 export interface GearSaveQueueOptions {
   /** Upserts the full gear state (every field, so the last write wins). */
   readonly save: (patch: UserGearPatch) => Promise<GearResult<UserGear>>;
-  /** A save landed and nothing newer is waiting: the server's row. */
-  readonly onSaved: (saved: UserGear) => void;
+  /**
+   * A save landed and nothing newer is waiting: the server's row, plus the
+   * state the UI showed before this run of changes began (spec 0075 AC-16
+   * compares the two, so one settled save reports at most one update).
+   */
+  readonly onSaved: (saved: UserGear, previous: UserGear) => void;
   /** A save failed and nothing newer is waiting: roll back to `confirmed`. */
   readonly onFailed: (confirmed: UserGear, error: GearError) => void;
   readonly debounceMs?: number;
@@ -50,6 +54,8 @@ export function fullGearPatch(gear: UserGear): UserGearPatch {
 export function createGearSaveQueue(options: GearSaveQueueOptions): GearSaveQueue {
   const debounceMs = options.debounceMs ?? GEAR_SAVE_DEBOUNCE_MS;
   let confirmed: UserGear | null = null;
+  // The state before the current run of changes; reported with onSaved.
+  let baseline: UserGear | null = null;
   let desired: UserGear | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let inFlight = false;
@@ -85,7 +91,7 @@ export function createGearSaveQueue(options: GearSaveQueueOptions): GearSaveQueu
         }
         if (result.ok) {
           setFailed(false);
-          options.onSaved(result.value);
+          options.onSaved(result.value, baseline ?? result.value);
         } else {
           setFailed(true);
           if (confirmed !== null) options.onFailed(confirmed, result.error);
@@ -96,7 +102,10 @@ export function createGearSaveQueue(options: GearSaveQueueOptions): GearSaveQueu
   return {
     change: (current, next, changeOptions) => {
       if (disposed) return;
-      if (idle()) confirmed = current;
+      if (idle()) {
+        confirmed = current;
+        baseline = current;
+      }
       desired = next;
       setFailed(false);
       if (timer !== null) clearTimeout(timer);

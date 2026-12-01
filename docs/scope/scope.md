@@ -1391,12 +1391,12 @@ Step by step instructions in large type, ingredient checkboxes, a shake and stir
 Users mark what they own (shaker, mixing glass, coupe, highball); search and drink ideas then hide drinks they can't make properly, or show "needs a shaker." Normalize the catalog's free text glass names first ("Highball glass" vs "Highball Glass") (N-12).
 **Done when:** glass names are normalized, and a user's owned tools filter or label results in search and drink ideas.
 - [x] Design it (spec): [0075](../specs/0075-filter-glassware-tools/index.md)
-- [ ] Build it: `/develop filter by glassware and tools`
+- [x] Build it: `/develop filter by glassware and tools`
   - [x] Thread and web search: glass backfill, `glass_family_of` and `required_tool_of`, `user_gear` with RLS, `search_recipes` with `use_gear`, shared `gear.ts`, web My gear tools, tool chip, toggle, gear empty state, cache keys, debounced saves, satisfies AC-1 to AC-3, AC-5 to AC-8, AC-11 to AC-14, AC-18
   - [x] Web drink ideas and glass families: `match_recipes_to_pantry` with `use_gear`, labels on drink ideas, family checkboxes, "none" choices, glass notes, satisfies AC-4 to AC-7, AC-9, AC-11
   - [x] AI drink ideas: owned tools in the prompt, `method` in the output, `tool_mismatch` check and retry hint, satisfies AC-10
   - [x] Mobile: My gear on Pantry, chips, notes, toggle, and empty state on search and drink ideas, satisfies AC-4 to AC-9, AC-11, AC-13, AC-18
-  - [ ] Finish: PostHog events, strings in every locale, accessibility, mocktails mode check, satisfies AC-15 to AC-17
+  - [x] Finish: PostHog events, strings in every locale, accessibility, mocktails mode check, satisfies AC-15 to AC-17 (the spec 0058 axe run is owed: that suite is not built yet, feature 61)
 - [ ] Verify it: `/check verify filter by glassware and tools`
 - [ ] Test it: `/test filter by glassware and tools`
 Spec [0075](../specs/0075-filter-glassware-tools/index.md) · code in `supabase/migrations`, `supabase/functions/generate-drink-idea`, `packages/shared/src/gear.ts`, `apps/web/src/pantry`, `apps/web/src/recipes`, `apps/web/src/drink-ideas`, `apps/mobile/src/pantry`, `apps/mobile/src/recipes`, `apps/mobile/src/drink-ideas`

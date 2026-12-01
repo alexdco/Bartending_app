@@ -60,7 +60,7 @@ describe("createGearSaveQueue (spec 0075 AC-18)", () => {
     const saved = { ...withTools(["shaker", "mixing_glass", "blender"]), updatedAt: "t1" };
     calls[0]?.resolve(ok(saved));
     await vi.runAllTimersAsync();
-    expect(onSaved).toHaveBeenCalledWith(saved);
+    expect(onSaved).toHaveBeenCalledWith(saved, base);
   });
 
   it("sends the toggle at once", () => {
@@ -88,7 +88,7 @@ describe("createGearSaveQueue (spec 0075 AC-18)", () => {
     calls[1]?.resolve(ok({ ...base, onlyMyGear: true, updatedAt: "t2" }));
     await vi.runAllTimersAsync();
     expect(onSaved).toHaveBeenCalledTimes(1);
-    expect(onSaved).toHaveBeenCalledWith({ ...base, onlyMyGear: true, updatedAt: "t2" });
+    expect(onSaved).toHaveBeenCalledWith({ ...base, onlyMyGear: true, updatedAt: "t2" }, base);
   });
 
   it("rolls back to the last confirmed state, never an older one", async () => {

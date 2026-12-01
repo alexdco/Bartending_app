@@ -15,7 +15,11 @@ export function GearEmptyState() {
   return (
     <EmptyState
       title={t("gear.emptyTitle")}
-      action={<Button onPress={() => editor.setOnlyMyGear(false)}>{t("gear.showAll")}</Button>}
+      action={
+        <Button onPress={() => editor.setOnlyMyGear(false, "empty_state")}>
+          {t("gear.showAll")}
+        </Button>
+      }
     />
   );
 }

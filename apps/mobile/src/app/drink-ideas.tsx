@@ -158,7 +158,7 @@ export default function DrinkIdeasScreen() {
       <View style={styles.header}>
         <BackButton />
         <Text variant="display">Drink ideas</Text>
-        {pantry.isSuccess && pantry.data.length > 0 && <GearFilterChip />}
+        {pantry.isSuccess && pantry.data.length > 0 && <GearFilterChip surface="drink_ideas" />}
       </View>
 
       {pantry.isError || error ? (
