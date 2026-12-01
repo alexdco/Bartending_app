@@ -11,6 +11,7 @@ export * from "./shoppingList";
 export * from "./partyPlan";
 export * from "./partyPlans";
 export * from "./favorites";
+export * from "./collections";
 export * from "./ratings";
 export * from "./comments";
 export * from "./commentPhotos";

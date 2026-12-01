@@ -347,6 +347,83 @@ export type Database = {
         };
         Relationships: [];
       };
+      collection_recipes: {
+        Row: {
+          added_at: string;
+          collection_id: string;
+          recipe_id: string;
+        };
+        Insert: {
+          added_at?: string;
+          collection_id: string;
+          recipe_id: string;
+        };
+        Update: {
+          added_at?: string;
+          collection_id?: string;
+          recipe_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "collection_recipes_collection_id_fkey";
+            columns: ["collection_id"];
+            isOneToOne: false;
+            referencedRelation: "collections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "collection_recipes_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "mocktail_safe_recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "collection_recipes_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "collection_recipes_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes_localized";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      collections: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          share_token: string | null;
+          shared_at: string | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          share_token?: string | null;
+          shared_at?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          share_token?: string | null;
+          shared_at?: string | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       comment_photos: {
         Row: {
           alt_text: string | null;
@@ -867,7 +944,21 @@ export type Database = {
             foreignKeyName: "party_plan_drinks_recipe_id_fkey";
             columns: ["recipe_id"];
             isOneToOne: false;
+            referencedRelation: "mocktail_safe_recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "party_plan_drinks_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
             referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "party_plan_drinks_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes_localized";
             referencedColumns: ["id"];
           },
         ];
@@ -2348,11 +2439,19 @@ export type Database = {
           name: string;
         }[];
       };
+      collection_id_for_token: { Args: { p_token: string }; Returns: string };
       comment_own_visible: { Args: { p_comment_id: string }; Returns: boolean };
       comment_photo_uploads_last_24h: { Args: never; Returns: number };
       comment_with_photos_json: {
         Args: { p_comment_id: string };
         Returns: Json;
+      };
+      copy_shared_collection: {
+        Args: { p_token: string };
+        Returns: {
+          copied_count: number;
+          new_collection_id: string;
+        }[];
       };
       delete_expired_rejected_recipe_submissions: {
         Args: { p_dry_run?: boolean; p_limit: number };
@@ -2394,6 +2493,33 @@ export type Database = {
           substitutes: Json;
         }[];
       };
+      fetch_collection_recipes: {
+        Args: {
+          p_collection_id: string;
+          p_locale?: string;
+          p_mocktails_only?: boolean;
+          p_page_limit?: number;
+          p_page_offset?: number;
+        };
+        Returns: {
+          alcoholic_status: string;
+          base_name: string;
+          id: string;
+          image_url: string;
+          name: string;
+        }[];
+      };
+      fetch_collections: {
+        Args: { p_mocktails_only?: boolean };
+        Returns: {
+          cover_image_url: string;
+          id: string;
+          name: string;
+          share_token: string;
+          updated_at: string;
+          visible_count: number;
+        }[];
+      };
       fetch_favorite_recipes: {
         Args: {
           p_locale?: string;
@@ -2407,6 +2533,13 @@ export type Database = {
           id: string;
           image_url: string;
           name: string;
+        }[];
+      };
+      fetch_favorites_summary: {
+        Args: { p_mocktails_only?: boolean };
+        Returns: {
+          cover_image_url: string;
+          visible_count: number;
         }[];
       };
       fetch_my_recipe_submission: {
@@ -2487,6 +2620,33 @@ export type Database = {
       };
       fetch_recipes_by_ids: {
         Args: { p_ids: string[]; p_locale?: string; p_mocktails_only?: boolean };
+        Returns: {
+          alcoholic_status: string;
+          base_name: string;
+          id: string;
+          image_url: string;
+          name: string;
+        }[];
+      };
+      fetch_shared_collection: {
+        Args: { p_token: string };
+        Returns: {
+          cover_base_name: string;
+          cover_name: string;
+          cover_recipe_id: string;
+          name: string;
+          owned_collection_id: string;
+          owner_display_name: string;
+        }[];
+      };
+      fetch_shared_collection_recipes: {
+        Args: {
+          p_locale?: string;
+          p_mocktails_only?: boolean;
+          p_page_limit?: number;
+          p_page_offset?: number;
+          p_token: string;
+        };
         Returns: {
           alcoholic_status: string;
           base_name: string;
@@ -2826,6 +2986,10 @@ export type Database = {
       send_party_list: {
         Args: { p_items: Json; p_plan_id: string };
         Returns: number;
+      };
+      set_collection_sharing: {
+        Args: { p_action: string; p_collection_id: string };
+        Returns: string;
       };
       set_display_name: { Args: { p_name: string }; Returns: Json };
       submit_quiz_attempt: {

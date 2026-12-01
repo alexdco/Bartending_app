@@ -125,4 +125,13 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "party.plannedTotal": ["actual", "planned"],
   "party.planFull": ["max"],
   "party.servingsOverrideError": ["max"],
+  // Spec 0073 named collections: a collection or drink name, and the limits.
+  "saved.nameTooLong": ["max"],
+  "saved.nameDuplicate": ["name"],
+  "saved.collectionLimit": ["max"],
+  "saved.renameFailed": ["name"],
+  "saved.confirmDelete": ["name"],
+  "saved.deleteFailed": ["name"],
+  "saved.removeLabel": ["drink"],
+  "saved.removeFailed": ["drink"],
 };

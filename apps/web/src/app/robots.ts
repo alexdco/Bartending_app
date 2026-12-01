@@ -9,6 +9,7 @@ const PRIVATE_SECTIONS = [
   "/shopping-list",
   "/party",
   "/favorites",
+  "/saved",
   "/admin",
   "/service",
 ] as const;

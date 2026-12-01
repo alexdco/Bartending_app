@@ -196,11 +196,11 @@ function NavBadge() {
             )}
             <DropdownMenu.Item asChild>
               <Link
-                href="/favorites"
+                href="/saved"
                 className="block px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
               >
                 <Text variant="label" as="span">
-                  {t("favorites")}
+                  {t("saved")}
                 </Text>
               </Link>
             </DropdownMenu.Item>
@@ -247,11 +247,11 @@ function NavBadge() {
           )}
           <DropdownMenu.Item asChild>
             <Link
-              href="/favorites"
+              href="/saved"
               className="block px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
             >
               <Text variant="label" as="span">
-                {t("favorites")}
+                {t("saved")}
               </Text>
             </Link>
           </DropdownMenu.Item>
@@ -710,12 +710,12 @@ function DrawerAccountSection({ onNavigate }: { onNavigate: () => void }) {
           </Link>
         )}
         <Link
-          href="/favorites"
+          href="/saved"
           onClick={onNavigate}
           className="block rounded-medium px-three py-two hover:bg-surface-selected"
         >
           <Text variant="label" as="span">
-            {t("favorites")}
+            {t("saved")}
           </Text>
         </Link>
       </div>
@@ -748,12 +748,12 @@ function DrawerAccountSection({ onNavigate }: { onNavigate: () => void }) {
         </Link>
       )}
       <Link
-        href="/favorites"
+        href="/saved"
         onClick={onNavigate}
         className="block rounded-medium px-three py-two hover:bg-surface-selected"
       >
         <Text variant="label" as="span">
-          {t("favorites")}
+          {t("saved")}
         </Text>
       </Link>
       {!mocktailsOnly &&
