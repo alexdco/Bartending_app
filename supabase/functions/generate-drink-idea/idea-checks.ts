@@ -7,6 +7,8 @@
 //   recipe's ingredient source names.
 // - Garnish (spec 0059 AC-1, AC-8): a blank garnish becomes null, and the server
 //   alone decides in_pantry, folding a trailing plural on both sides.
+// - Tool rule (spec 0075 AC-10): with the user's tools set, the idea's method
+//   must be one their tools allow; glass is only a prompt hint, never checked.
 
 export interface IdeaIngredient {
   readonly name: string;
@@ -25,6 +27,8 @@ export interface RawDrinkIdea {
   readonly name_source_names: readonly string[];
   readonly name: string;
   readonly garnish: IdeaGarnish | null;
+  /** Spec 0075 AC-10: used only for the tool check, never returned to clients. */
+  readonly method?: string | null;
   readonly steps: readonly string[];
 }
 
@@ -40,7 +44,127 @@ export interface CheckedDrinkIdea {
   readonly steps: readonly string[];
 }
 
-export type IdeaCheckFailure = "pantry_mismatch" | "name_mismatch";
+export type IdeaCheckFailure = "pantry_mismatch" | "name_mismatch" | "tool_mismatch";
+
+// Hand copies of GEAR_TOOLS, GLASS_FAMILIES, requiredToolOf, ownsTool, and
+// allowedMethods in packages/shared/src/gear.ts (spec 0075 AC-3, AC-10); this
+// Deno function can't import packages/shared, so change both in the same commit.
+export const GEAR_TOOLS = ["shaker", "mixing_glass", "blender"] as const;
+export type GearTool = (typeof GEAR_TOOLS)[number];
+
+export const GLASS_FAMILIES = ["stemmed", "tall", "short", "shot", "wine", "mug", "beer"] as const;
+export type GlassFamily = (typeof GLASS_FAMILIES)[number];
+
+export const IDEA_METHODS = ["shake", "stir", "build", "blend", "layer"] as const;
+export type IdeaMethod = (typeof IDEA_METHODS)[number];
+
+function requiredToolOf(method: IdeaMethod): GearTool | null {
+  switch (method) {
+    case "shake":
+      return "shaker";
+    case "stir":
+      return "mixing_glass";
+    case "blend":
+      return "blender";
+    default:
+      return null;
+  }
+}
+
+function ownsTool(tool: GearTool, tools: readonly GearTool[] | null): boolean {
+  if (tools === null) return true;
+  return tools.includes(tool) || (tool === "mixing_glass" && tools.includes("shaker"));
+}
+
+/** The methods a user's tools allow: build and layer always (AC-10). */
+export function allowedMethods(tools: readonly GearTool[] | null): readonly IdeaMethod[] {
+  return IDEA_METHODS.filter((method) => {
+    const tool = requiredToolOf(method);
+    return tool === null || ownsTool(tool, tools);
+  });
+}
+
+/** The user's gear as the function reads it; null groups are "not set". */
+export interface IdeaGear {
+  readonly tools: readonly GearTool[] | null;
+  readonly glassFamilies: readonly GlassFamily[] | null;
+}
+
+export const UNSET_IDEA_GEAR: IdeaGear = { tools: null, glassFamilies: null };
+
+function knownKeys<T extends string>(value: unknown, keys: readonly T[]): readonly T[] | null {
+  if (!Array.isArray(value)) return null;
+  return value.filter((item): item is T => (keys as readonly unknown[]).includes(item));
+}
+
+/** A `user_gear` row (or none) as gear; anything not an array reads as not set. */
+export function ideaGearFromRow(row: unknown): IdeaGear {
+  if (typeof row !== "object" || row === null) return UNSET_IDEA_GEAR;
+  const record = row as Record<string, unknown>;
+  return {
+    tools: knownKeys(record.tools, GEAR_TOOLS),
+    glassFamilies: knownKeys(record.glass_families, GLASS_FAMILIES),
+  };
+}
+
+// English names for the prompt only, written from the spec's glass family map.
+const TOOL_PROMPT_NAMES: Record<GearTool, string> = {
+  shaker: "a shaker",
+  mixing_glass: "a mixing glass",
+  blender: "a blender",
+};
+
+const FAMILY_PROMPT_NAMES: Record<GlassFamily, string> = {
+  stemmed: "a stemmed glass (cocktail, coupe, martini)",
+  tall: "a tall glass (highball, collins)",
+  short: "a short glass (rocks, old fashioned)",
+  shot: "a shot glass",
+  wine: "a wine glass, flute, or snifter",
+  mug: "a mug (coffee mug, copper mug, tiki mug)",
+  beer: "a beer glass (pint, pilsner)",
+};
+
+function methodsSentence(tools: readonly GearTool[]): string {
+  return `Set "method" to one of: ${allowedMethods(tools).join(", ")}.`;
+}
+
+/**
+ * The gear lines for the prompt (AC-10): the owned tools and allowed methods
+ * when tools are set, and an owned glass hint when glass families are set and
+ * not empty. Empty when both groups are null, so the prompt is unchanged.
+ */
+export function ideaPromptGearRule(gear: IdeaGear): string {
+  const toolLine =
+    gear.tools === null
+      ? ""
+      : (gear.tools.length === 0
+          ? "The user owns no bar tools. "
+          : `The user's bar tools: ${gear.tools.map((tool) => TOOL_PROMPT_NAMES[tool]).join(", ")}. `) +
+        `Only use a method these tools allow (a shaker also works for stirring). ` +
+        `${methodsSentence(gear.tools)}\n`;
+  const glassLine =
+    gear.glassFamilies === null || gear.glassFamilies.length === 0
+      ? ""
+      : `Serve the drink in one of the user's glasses: ` +
+        `${gear.glassFamilies.map((family) => FAMILY_PROMPT_NAMES[family]).join(", ")}.\n`;
+  return toolLine + glassLine;
+}
+
+/** The retry's extra sentence after a tool_mismatch (AC-10); empty with tools unset. */
+export function toolMismatchHint(tools: readonly GearTool[] | null): string {
+  return tools === null
+    ? ""
+    : `Your last recipe used a method the user's tools do not allow. ${methodsSentence(tools)} `;
+}
+
+/**
+ * With tools set, the idea's method must be a known method the tools allow; a
+ * missing or invalid method fails too. With tools unset, nothing is checked.
+ */
+export function methodFitsTools(method: unknown, tools: readonly GearTool[] | null): boolean {
+  if (tools === null) return true;
+  return (allowedMethods(tools) as readonly unknown[]).includes(method);
+}
 
 export type IdeaCheckResult =
   | { readonly ok: true; readonly idea: CheckedDrinkIdea }
@@ -175,14 +299,23 @@ export function checkGarnish(
   };
 }
 
-/** Runs every check; the pantry rule wins when an idea fails both (AC-7). */
+/**
+ * Runs every check, in order pantry, tool, name: the pantry rule wins when an
+ * idea fails several (spec 0059 AC-7), and the tool rule (spec 0075 AC-10)
+ * beats a name slip, since a drink the user can't make is the worse failure.
+ * `tools` null (the default) skips the tool rule.
+ */
 export function checkIdea(
   idea: RawDrinkIdea,
   pantryNames: readonly string[],
   stapleNames: readonly string[],
+  tools: readonly GearTool[] | null = null,
 ): IdeaCheckResult {
   if (!usesOnlyAvailableIngredients(idea.ingredients, pantryNames, stapleNames)) {
     return { ok: false, reason: "pantry_mismatch" };
+  }
+  if (!methodFitsTools(idea.method, tools)) {
+    return { ok: false, reason: "tool_mismatch" };
   }
   const offending = nameEntryOutsideRecipe(idea.name_source_names, idea.ingredients);
   if (offending !== null) {

@@ -1,14 +1,26 @@
 import { describe, expect, it } from "vitest";
 import {
+  allowedMethods as sharedAllowedMethods,
+  GEAR_TOOLS as SHARED_GEAR_TOOLS,
+  GLASS_FAMILIES as SHARED_GLASS_FAMILIES,
+} from "../../../packages/shared/src/gear";
+import {
+  allowedMethods,
   checkGarnish,
   checkIdea,
+  GEAR_TOOLS,
+  GLASS_FAMILIES,
+  ideaGearFromRow,
+  ideaPromptGearRule,
   ideaPromptMocktailsRule,
   ideaPromptOpening,
   nameEntryOutsideRecipe,
   parseMocktailsOnly,
   stapleNamesOutsidePantry,
+  toolMismatchHint,
   usesOnlyAvailableIngredients,
   visibleIngredientNames,
+  type GearTool,
   type IdeaIngredient,
   type RawDrinkIdea,
 } from "./idea-checks";
@@ -251,5 +263,143 @@ describe("prompt wording", () => {
       "Invent one original cocktail or mocktail recipe using only these ingredients ",
     );
     expect(ideaPromptMocktailsRule(false)).toBe("");
+  });
+});
+
+describe("tool rule (spec 0075 AC-10)", () => {
+  it("passes a shaken idea for a user who owns a shaker", () => {
+    expect(checkIdea(idea({ method: "shake" }), pantry, staples, ["shaker"]).ok).toBe(true);
+  });
+
+  it("lets a shaker stand in for a mixing glass", () => {
+    expect(checkIdea(idea({ method: "stir" }), pantry, staples, ["shaker"]).ok).toBe(true);
+  });
+
+  it("does not let a mixing glass stand in for a shaker", () => {
+    expect(checkIdea(idea({ method: "shake" }), pantry, staples, ["mixing_glass"])).toEqual({
+      ok: false,
+      reason: "tool_mismatch",
+    });
+  });
+
+  it("rejects a blended idea for a user without a blender", () => {
+    expect(checkIdea(idea({ method: "blend" }), pantry, staples, ["shaker"])).toEqual({
+      ok: false,
+      reason: "tool_mismatch",
+    });
+  });
+
+  it("allows only build and layer when the user owns no tools", () => {
+    expect(checkIdea(idea({ method: "build" }), pantry, staples, []).ok).toBe(true);
+    expect(checkIdea(idea({ method: "layer" }), pantry, staples, []).ok).toBe(true);
+    expect(checkIdea(idea({ method: "shake" }), pantry, staples, [])).toEqual({
+      ok: false,
+      reason: "tool_mismatch",
+    });
+  });
+
+  it("rejects a missing or invalid method once tools are set", () => {
+    expect(checkIdea(idea(), pantry, staples, ["shaker"])).toEqual({
+      ok: false,
+      reason: "tool_mismatch",
+    });
+    expect(checkIdea(idea({ method: null }), pantry, staples, ["shaker"]).ok).toBe(false);
+    expect(checkIdea(idea({ method: "muddle" }), pantry, staples, ["shaker"]).ok).toBe(false);
+  });
+
+  it("checks nothing about the method when tools are unset", () => {
+    expect(checkIdea(idea({ method: "blend" }), pantry, staples, null).ok).toBe(true);
+    expect(checkIdea(idea(), pantry, staples).ok).toBe(true);
+  });
+
+  it("keeps the pantry rule first and beats a name slip", () => {
+    expect(
+      checkIdea(idea({ method: "blend", ingredients: [ingredient("Rum")] }), pantry, staples, []),
+    ).toEqual({ ok: false, reason: "pantry_mismatch" });
+    expect(
+      checkIdea(idea({ method: "blend", name_source_names: ["Soda Water"] }), pantry, staples, []),
+    ).toEqual({ ok: false, reason: "tool_mismatch" });
+  });
+
+  it("never returns the method to clients", () => {
+    const result = checkIdea(idea({ method: "shake" }), pantry, staples, ["shaker"]);
+    expect(result.ok && "method" in result.idea).toBe(false);
+  });
+});
+
+describe("allowedMethods", () => {
+  it("matches the shared rule for every tool combination", () => {
+    const combos: readonly (readonly GearTool[] | null)[] = [
+      null,
+      [],
+      ["shaker"],
+      ["mixing_glass"],
+      ["blender"],
+      ["shaker", "blender"],
+      ["mixing_glass", "blender"],
+      ["shaker", "mixing_glass", "blender"],
+    ];
+    combos.forEach((tools) => {
+      expect([...allowedMethods(tools)]).toEqual([...sharedAllowedMethods(tools)]);
+    });
+  });
+
+  it("keeps the hand copied key lists in step with packages/shared", () => {
+    expect([...GEAR_TOOLS]).toEqual([...SHARED_GEAR_TOOLS]);
+    expect([...GLASS_FAMILIES]).toEqual([...SHARED_GLASS_FAMILIES]);
+  });
+});
+
+describe("ideaGearFromRow", () => {
+  it("reads no row as unset", () => {
+    expect(ideaGearFromRow(null)).toEqual({ tools: null, glassFamilies: null });
+  });
+
+  it("keeps null groups null, empty groups empty, and drops unknown keys", () => {
+    expect(ideaGearFromRow({ tools: [], glass_families: null })).toEqual({
+      tools: [],
+      glassFamilies: null,
+    });
+    expect(
+      ideaGearFromRow({ tools: ["shaker", "muddler"], glass_families: ["tall", "vase"] }),
+    ).toEqual({
+      tools: ["shaker"],
+      glassFamilies: ["tall"],
+    });
+  });
+});
+
+describe("ideaPromptGearRule", () => {
+  it("is empty when both groups are unset, so the prompt is unchanged", () => {
+    expect(ideaPromptGearRule({ tools: null, glassFamilies: null })).toBe("");
+  });
+
+  it("names the owned tools, the shaker substitute, and the allowed methods", () => {
+    const rule = ideaPromptGearRule({ tools: ["shaker"], glassFamilies: null });
+    expect(rule).toContain("a shaker");
+    expect(rule).toContain("a shaker also works for stirring");
+    expect(rule).toContain('Set "method" to one of: shake, stir, build, layer.');
+    expect(rule).not.toContain("glass");
+  });
+
+  it("says the user owns no tools and allows only build and layer", () => {
+    const rule = ideaPromptGearRule({ tools: [], glassFamilies: null });
+    expect(rule).toContain("owns no bar tools");
+    expect(rule).toContain('Set "method" to one of: build, layer.');
+  });
+
+  it("adds a glass hint only for owned families, with tools left out when unset", () => {
+    const rule = ideaPromptGearRule({ tools: null, glassFamilies: ["tall", "short"] });
+    expect(rule).toContain("Serve the drink in one of the user's glasses");
+    expect(rule).toContain("a tall glass");
+    expect(rule).not.toContain("method");
+    expect(ideaPromptGearRule({ tools: null, glassFamilies: [] })).toBe("");
+  });
+});
+
+describe("toolMismatchHint", () => {
+  it("names the allowed methods, and is empty with tools unset", () => {
+    expect(toolMismatchHint(["blender"])).toContain('Set "method" to one of: build, blend, layer.');
+    expect(toolMismatchHint(null)).toBe("");
   });
 });

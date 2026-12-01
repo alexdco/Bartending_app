@@ -3,6 +3,7 @@
 // Limits: docs/specs/0034-ai-quota-abuse-hardening/index.md
 // Names and garnish: docs/specs/0059-drink-idea-names-garnish.md
 // Mocktails only mode: docs/specs/0063-mocktails-only-mode/index.md
+// Gear (tools and glasses): docs/specs/0075-filter-glassware-tools/index.md
 //
 // - Never accepts a pantry ingredient list from the caller; always resolves the
 //   caller's own pantry server side via auth.uid() (0007 AC-8).
@@ -12,8 +13,11 @@
 //   checked and claimed in one database transaction before the Claude call, so
 //   concurrent requests cannot push any counter past its limit (0034 AC-1 to AC-4).
 // - A generation that still fails after its retry gives its slots back (0034 AC-4b).
-// - One automatic retry on timeout, no output, a pantry or name mismatch, or a
-//   5xx from Anthropic; never on a 4xx (0007 AC-7, 0059 AC-4).
+// - One automatic retry on timeout, no output, a pantry, name, or tool
+//   mismatch, or a 5xx from Anthropic; never on a 4xx (0007 AC-7, 0059 AC-4,
+//   0075 AC-10).
+// - The caller's own gear (read with their JWT, so RLS scopes it) limits the
+//   idea's method to their tools; its `method` is checked, never returned.
 // - The garnish's in_pantry is decided here, never by the model (0059 AC-1).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@0.124.0";
@@ -32,13 +36,19 @@ import {
 } from "../_shared/ai-quota.ts";
 import {
   checkIdea,
+  IDEA_METHODS,
+  ideaGearFromRow,
+  ideaPromptGearRule,
   ideaPromptMocktailsRule,
   ideaPromptOpening,
   parseMocktailsOnly,
   stapleNamesOutsidePantry,
+  toolMismatchHint,
+  UNSET_IDEA_GEAR,
   visibleIngredientNames,
   type CheckedDrinkIdea,
   type IdeaCheckFailure,
+  type IdeaGear,
   type NamedIngredientRow,
 } from "./idea-checks.ts";
 
@@ -422,7 +432,8 @@ function parseLocale(value: unknown): Locale {
 
 // Field order is deliberate: structured output is written in schema order, so
 // the model picks the ingredients, declares what the name will mention, and
-// only then writes the name (spec 0059).
+// only then writes the name (spec 0059). The method comes right before the
+// steps, so the steps follow the method the model committed to (spec 0075 AC-10).
 const DrinkIdeaSchema = z.object({
   ingredients: z
     .array(z.object({ name: z.string(), source_name: z.string(), amount: z.string() }))
@@ -431,6 +442,7 @@ const DrinkIdeaSchema = z.object({
   name_source_names: z.array(z.string()).max(4),
   name: z.string().max(60),
   garnish: z.object({ name: z.string(), source_name: z.string() }).nullable(),
+  method: z.enum(IDEA_METHODS),
   steps: z.array(z.string()).min(1).max(10),
 });
 
@@ -450,10 +462,13 @@ function jsonResponse(body: unknown, status: number): Response {
 
 /**
  * The retry's extra sentence after a name_mismatch, so the retry does not
- * repeat the same name (spec 0059 AC-4). Empty for any other outcome.
+ * repeat the same name (spec 0059 AC-4), or after a tool_mismatch, naming the
+ * allowed methods (spec 0075 AC-10). Empty for any other outcome.
  */
-function retryHintFor(result: GenerationResult): string {
-  return !result.ok && result.reason === "name_mismatch" && result.offending !== undefined
+function retryHintFor(result: GenerationResult, gear: IdeaGear): string {
+  if (result.ok) return "";
+  if (result.reason === "tool_mismatch") return toolMismatchHint(gear.tools);
+  return result.reason === "name_mismatch" && result.offending !== undefined
     ? `Your last name mentioned ${result.offending.slice(0, 60)}, which the recipe does not use. `
     : "";
 }
@@ -465,6 +480,7 @@ async function generateWithClaude(
   locale: Locale,
   retryHint: string,
   mocktailsOnly: boolean,
+  gear: IdeaGear,
 ): Promise<GenerationResult> {
   const languageInstruction =
     locale === DEFAULT_LOCALE
@@ -480,6 +496,8 @@ async function generateWithClaude(
     stapleNames.length === 0
       ? ""
       : `These are always on hand too, so you may also use them: ${stapleNames.join(", ")}.\n`;
+
+  const gearRule = ideaPromptGearRule(gear);
 
   // The shared rules every locale receives (spec 0059 AC-5).
   const content =
@@ -507,6 +525,8 @@ async function generateWithClaude(
     `unless it is also part of the drink itself.\n` +
     `Steps: never mention the garnish at all, since it is shown separately, and never name ` +
     `any ingredient outside the lists above.` +
+    // Spec 0075 AC-10: empty when both gear groups are unset, so the prompt is unchanged.
+    (gearRule === "" ? "" : `\n${gearRule.trimEnd()}`) +
     (retryHint === "" ? "" : `\n${retryHint}`);
 
   let message;
@@ -535,7 +555,7 @@ async function generateWithClaude(
     return { ok: false, reason: "no_output" };
   }
 
-  const checked = checkIdea(idea, pantryNames, stapleNames);
+  const checked = checkIdea(idea, pantryNames, stapleNames, gear.tools);
   return checked.ok ? { ok: true, idea: typesetIdea(checked.idea, locale) } : checked;
 }
 
@@ -640,6 +660,24 @@ Deno.serve(async (req) => {
     pantryNames,
   );
 
+  // Spec 0075 AC-10: the caller's own gear row, read with their JWT so RLS
+  // scopes it. Gear only narrows the idea, so a failed read is reported and
+  // treated as unset (the pre gear prompt) instead of blocking the idea.
+  const { data: gearRow, error: gearError } = await supabase
+    .from("user_gear")
+    .select("tools, glass_families")
+    .maybeSingle();
+
+  if (gearError) {
+    reportWarning("AI idea: gear could not be read, generating as if gear is unset", {
+      userId: user.id,
+      stage: "gear_read",
+      error: gearError.message,
+    });
+  }
+
+  const gear = gearError ? UNSET_IDEA_GEAR : ideaGearFromRow(gearRow);
+
   const serviceRoleClient = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -737,6 +775,7 @@ Deno.serve(async (req) => {
         locale,
         retryHint,
         mocktailsOnly,
+        gear,
       );
       if (result.ok) {
         idea = result.idea;
@@ -744,7 +783,7 @@ Deno.serve(async (req) => {
       }
       reasons = [...reasons, result.reason];
       lastError = new Error(result.reason);
-      retryHint = retryHintFor(result);
+      retryHint = retryHintFor(result, gear);
     } catch (error) {
       reasons = [...reasons, "api_error"];
       lastError = error;
