@@ -32,11 +32,31 @@ Milestones covered so far: **Thread and web search** and **Web drink ideas and g
 - [ ] Look at any AI idea response in the Network tab → it has no `method` field → AC-10
 - [ ] In the function logs, a failed attempt shows reason `tool_mismatch`; if both attempts fail, the quota count for the day does not go up → AC-10
 
+## UI / manual (mobile, dev client, signed in as the test account)
+
+- [ ] Open Pantry → below the bottles (and below "unlock more drinks") is My gear: Tools (Shaker, Mixing glass, Blender), Glassware (seven families, each with its example line), an "I have none of these" box per group, and the "Only drinks I can make with my gear" switch → AC-4
+- [ ] With gear unset → each group shows "Not set: we assume you have everything." and the switch is disabled with the hint "Set your tools first" → AC-4, AC-5
+- [ ] Tick Shaker → only Shaker is checked, the unset hint goes away, and the switch turns on; untick it → the group is empty and "I have none of these" shows checked → AC-4, AC-5
+- [ ] Tick "I have none of these" while items are ticked → every item clears; tick an item → "none" unchecks → AC-4
+- [ ] Tick three boxes quickly → the checkboxes update at once and the network shows one upsert about 600 ms later → AC-18
+- [ ] Turn on airplane mode and tick a box → after the save fails, the box reverts and "Couldn't save your gear" shows → AC-18
+- [ ] With tools = Shaker, search "margarita" → blended drinks show a "Needs a blender" label, and shaken and stirred ones show none → AC-6, AC-3
+- [ ] Set glassware to Short only → coupe drinks show "Best in a stemmed glass" and stay listed → AC-6, AC-7
+- [ ] On search, tap the "Only drinks I can make with my gear" chip → blended drinks disappear, the switch on Pantry is now on too, and the list still fills pages as you scroll → AC-7, AC-8
+- [ ] Set tools to none, filter on, search a term that only matches shaken drinks → "No drinks match your gear" with "Show all drinks"; tap it → the filter turns off and the drinks come back → AC-11
+- [ ] Search a term that matches nothing → the usual "No recipes found" copy, not the gear one → AC-11
+- [ ] Open Drink ideas → the same labels, notes, filter chip, and gear empty state as search, and the chip is hidden while the pantry is empty → AC-9, AC-8, AC-11
+- [ ] With gear unset → search and Drink ideas look exactly as before (no labels, no chip) → AC-5
+- [ ] Change gear on web, then pull up search on mobile after reopening the screen → the mobile list follows the new gear → AC-8, AC-13
+- [ ] On a cold start with gear set, search shows a spinner until gear loads, then the labelled list (never an unlabelled list that swaps) → AC-12
+- [ ] Switch the app language (for example to Japanese) → every gear string on Pantry, search, and Drink ideas is translated → AC-17 (mobile strings)
+
 ## Commands
 
 - [x] Run `supabase/tests/gear_search_check.sql` in the SQL editor → every line PASS (run 2026-12-01; one INFO line: 2 catalog rows still read `Collins Glass`) → AC-1, AC-2, AC-3, AC-5, AC-6, AC-7, AC-11, AC-14, AC-15
 - [x] Run `supabase/tests/gear_drink_ideas_check.sql` → every line PASS (run 2026-12-01) → AC-3, AC-5, AC-6, AC-7, AC-11, AC-14, AC-15
 - [x] `pnpm test` → `gear.test.ts` (TS and SQL glass maps match), `gearSaveQueue.test.ts`, `drinkIdeas.test.ts`, `recipes.test.ts`, and the four glass write path tests pass (2026-12-01) → AC-1, AC-2, AC-3, AC-18
+- [x] `pnpm test` → 2122 tests pass, including `apps/mobile/src/i18n/locales.test.ts` with the `gear` keys in all nine mobile locales; `pnpm --filter mobile exec tsc --noEmit` and `pnpm --filter mobile lint` are clean (2026-12-01) → AC-17 (mobile strings)
 - [x] `pnpm test` → `generate-drink-idea/idea-checks.test.ts` passes: owned, shaker for stirring, mixing glass not for shaking, none, missing or invalid method, unset skips the rule, check order, `method` stripped, the hand copy matches `packages/shared/src/gear.ts`, prompt lines, and retry hint (2026-12-01) → AC-10
 
 ## Value sourcing
@@ -51,5 +71,6 @@ Milestones covered so far: **Thread and web search** and **Web drink ideas and g
 - [ ] My gear switch enabled or disabled → follows `user_gear.tools` (null disables it)
 - [ ] My gear checkboxes and unset hints → follow `user_gear.tools` and `user_gear.glass_families` (null shows the hint)
 - [ ] Family example lines → come from `gear.familyExamples.<family>` in the locale file
+- [ ] Mobile: whether `use_gear` is sent, the chip, the switch, and query keys follow the same sources as web (`useGearListState` in `apps/mobile/src/pantry/use-gear.ts`); check the RPC body in the dev client network inspector with gear unset vs set
 - [ ] AI prompt tools, methods, and glass hint → come from the caller's own `user_gear` row (read with their JWT); change the row and the next idea follows it
 - [ ] AI idea check → uses the model's `method` field; the retry hint lists the methods `allowedMethods(tools)` gives
