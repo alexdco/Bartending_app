@@ -1,0 +1,56 @@
+# Verify: Snap your bottles · spec 0074 · updated 2026-11-30
+
+_Steps derived from spec 0074 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
+
+Milestone covered so far: **Thread** (web). The web review states, mobile, and finish milestones add their own steps when they land.
+
+## UI / manual (web, signed in as the test account)
+
+- [ ] Open `/pantry` → a "Scan your shelf" button shows under the ingredient search, disabled until the pantry list has loaded → AC-1
+- [ ] Tap it → a file picker opens that accepts JPEG, PNG, WebP, and HEIC (on a phone it offers the camera) → AC-1
+- [ ] Pick a shelf photo with three known bottles, one of them already in the pantry → the dialog shows "Preparing your photo", then "Reading your bottles", then a list → AC-1, AC-3
+- [ ] In the list, each row shows the catalog name with the label text under it. Confident rows start checked → AC-3
+- [ ] The bottle already in the pantry shows "In your pantry" and its checkbox is disabled → AC-4
+- [ ] Close the dialog with Cancel or Escape → the pantry is unchanged → AC-6
+- [ ] Scan again, tap "Add 2 to pantry" → the dialog closes, "2 bottles added to your pantry" is announced, and both rows appear in the pantry list → AC-6
+- [ ] Double tap the scan button or pick a second photo while scanning → only one request goes out (Network tab) → AC-7
+- [ ] Pick a photo while signed out of a real account (guest session) → the dialog shows the "Sign in to scan your shelf" prompt and no request is sent → AC-2
+- [ ] Pick a corrupt image or a non image file renamed `.jpg` → "Couldn't process this photo, try another" and no request is sent (state `process_failed`) → AC-1
+- [ ] Switch the site to `fr` and scan → ingredient names show in French, the label text stays as printed → AC-3
+
+## Commands
+
+- [x] `curl -X POST $URL/functions/v1/scan-shelf` with no session → 401 (run 2026-11-30 against the live deploy) → AC-2
+- [x] The same with a fresh anonymous session token and body `{"image":"x"}` → 403 `{"reason":"sign_in_required"}` (run 2026-11-30) → AC-2
+- [ ] Anonymous request → `ai_generation_quota` row for that user unchanged → AC-2
+- [ ] Signed in, body `{"image":"<base64 PNG>"}` → 400 `not_jpeg`, the user's quota count unchanged → AC-12
+- [ ] Signed in, a 6 MB JPEG payload → 400 (`too_large`, or the 7.5 MB `content-length` guard), quota unchanged → AC-12
+- [ ] Signed in, `{"image":"not base64!!"}` → 400 `not_base64`, quota unchanged → AC-12
+- [ ] Signed in, a valid shelf JPEG → 200 with `matches`, `unmatched`, `hiddenCount`; the user's daily count goes up by exactly 1 → AC-7
+- [ ] Use up the remaining slots (drink ideas and scans share them), then scan → 429 `{ reason: "user_limit", resetsAt, signInHelps: false }` and no model call in the function logs; the dialog says when scanning is available again → AC-7
+- [ ] Set `SHELF_SCAN_MODEL` to a model id that does not exist, scan → 502 after one retry, "Couldn't read the photo, try again" shown, and the user's daily count is back where it was. Unset the variable afterwards → AC-8
+- [ ] A photo of an empty wall → 200 with empty lists, the count still goes up by 1, and the dialog shows "No bottles found in this photo" → AC-9
+- [ ] After any scan, check Storage, the `ingredients`/`pantry_items` tables, the function logs, and the Sentry event → no image data anywhere; Sentry events from `scan-shelf` have no `request` → AC-11
+- [ ] Every returned `ingredientId` exists in `ingredients` with `is_staple = false`, and no response has more than 30 rows → AC-13
+- [ ] `pnpm test -- supabase/functions/scan-shelf packages/shared/src/shelfScan.test.ts` → all pass (matching, image checks, model output parsing, client error mapping, review rows, batch add) → AC-6, AC-8, AC-10, AC-12, AC-13
+
+## Value sourcing
+
+- [ ] Caller identity: a guest token is refused (403) and a signed in token is accepted; the function never takes a user id from the body → `auth.getUser()` row
+- [ ] Quota and `resetsAt`: `resetsAt` is the next midnight UTC, whatever your local time zone; the limit is 10 for drink ideas and scans together → `_shared/ai-quota.ts` row
+- [ ] Catalog in the prompt: add a breadcrumb check in Sentry, `cacheReadInputTokens` above 0 on the second scan within 5 minutes (or 0 if the prefix is below the model's cache minimum, which is accepted) → catalog row
+- [ ] `ingredientId`: a model pick of "gin " or "GIN" maps to the Gin row; a pick with a non breaking space comes back unmatched → normalized name row
+- [ ] Localized `name`: the same photo in `en` and `ja` returns the same ids with different names; an ingredient with no `ja` translation falls back to English → translations row
+- [ ] `seen`: label text over 80 characters is cut to 80 and renders as plain text (no HTML) → `seen` row
+- [ ] `confident`: two picks of the same gin, one unsure, give one confident row → merge row
+- [ ] `hiddenCount`: with mocktails mode on, a vodka bottle is left out and `hiddenCount` is 1 → mocktails row (the note itself ships with the web review states milestone)
+- [ ] "In your pantry": remove an ingredient from the pantry, scan again → its row is now a normal checked match → `usePantry` row
+- [ ] Add: only the checked ids are written, in one `pantry_items` request (Network tab) → checked rows row
+
+## Acceptance criteria coverage
+
+- AC-1 (web): UI steps 1 to 3, process failed step · AC-2: guest UI step, both curl steps, quota unchanged step
+- AC-3: UI steps 3, 4, 11 · AC-4: UI step 5 · AC-6: UI steps 6, 7, Add value sourcing step
+- AC-7: double tap step, count +1 step, 429 step · AC-8: bad model step, unit tests · AC-9: empty wall step (tips come with the next milestone)
+- AC-11: privacy step · AC-12: the three 400 steps · AC-13: catalog ids step, unit tests
+- Not yet covered (later milestones): AC-5 unmatched mapping, AC-10 mocktails note, AC-14 strings review and analytics, AC-15 full accessibility pass, AC-1 to AC-10 on mobile
