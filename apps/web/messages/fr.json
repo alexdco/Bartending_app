@@ -435,7 +435,14 @@
     "confirmUnshare": "Désactiver le partage ? Toute personne ayant le lien perdra l'accès.",
     "confirmReset": "Réinitialiser le lien ? L'ancien lien ne fonctionnera plus.",
     "sharingFailed": "Impossible de modifier le partage, réessayez",
-    "signInToShare": "<link>Connectez-vous</link> pour partager cette collection"
+    "signInToShare": "<link>Connectez-vous</link> pour partager cette collection",
+    "sharedUnavailable": "Cette collection n’est pas disponible. Son partage a peut-être été désactivé, ou elle a été supprimée.",
+    "browseDrinks": "Parcourir les boissons",
+    "sharedBy": "Une collection de {name}",
+    "saveCopy": "Enregistrer une copie",
+    "copyFailed": "Impossible d’enregistrer une copie, réessayez",
+    "manageCollection": "Gérer cette collection",
+    "sharedEmpty": "Aucune boisson dans cette collection pour l’instant."
   },
   "learn": {
     "title": "Apprendre",

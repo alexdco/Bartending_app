@@ -11,6 +11,7 @@ import { useLocale } from "next-intl";
 import {
   COLLECTION_PAGE_SIZE,
   addRecipeToCollection,
+  copySharedCollection,
   createCollection,
   deleteCollection,
   fetchCollection,
@@ -18,6 +19,8 @@ import {
   fetchCollectionRecipes,
   fetchCollections,
   fetchFavoritesSummary,
+  fetchSharedCollection,
+  fetchSharedCollectionRecipes,
   removeRecipeFromCollection,
   renameCollection,
   setCollectionSharing,
@@ -276,5 +279,61 @@ export function useSetCollectionSharing(id: string) {
       queryClient.invalidateQueries({ queryKey: collectionQueryKey(id) });
       queryClient.invalidateQueries({ queryKey: collectionsQueryKeyPrefix });
     },
+  });
+}
+
+// Shared page (AC-8 to AC-10) ---------------------------------------------------------
+//
+// Read with the viewer's session (the guest bootstrap gives every visitor
+// one), so owned_collection_id tells the owner apart. Keys start with
+// "shared-collection" so an owner's edits never touch a visitor's cache.
+
+function sharedCollectionQueryKey(token: string) {
+  return ["shared-collection", token] as const;
+}
+
+/** AC-8, AC-9, AC-10: null when the link stopped working since the server render. */
+export function useSharedCollection(token: string) {
+  const { session } = useSession();
+  return useQuery({
+    queryKey: sharedCollectionQueryKey(token),
+    queryFn: () => fetchSharedCollection(supabase, token),
+    enabled: session !== null,
+  });
+}
+
+/** AC-6, AC-8: the shared drinks under the viewer's mocktails mode, newest added first. */
+export function useSharedCollectionRecipes(token: string, enabled: boolean) {
+  const { session } = useSession();
+  const locale = useLocale() as Locale;
+  const { mocktailsOnly, ready } = useMocktailsQuery();
+  return useInfiniteQuery({
+    queryKey: [...sharedCollectionQueryKey(token), "recipes", locale, { mocktailsOnly }] as const,
+    queryFn: ({ pageParam }) =>
+      fetchSharedCollectionRecipes(supabase, token, {
+        pageLimit: COLLECTION_PAGE_SIZE,
+        pageOffset: pageParam,
+        locale,
+        mocktailsOnly,
+      }),
+    enabled: session !== null && ready && enabled,
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.length < COLLECTION_PAGE_SIZE ? undefined : allPages.length * COLLECTION_PAGE_SIZE,
+  });
+}
+
+/** AC-10: copies every stored drink into a new collection of the viewer's. */
+export function useCopySharedCollection(token: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async () => reportUnknown(await copySharedCollection(supabase, token)),
+    onSuccess: (result) => {
+      if (!result.ok && result.error === "not_found") {
+        // The link died since the page loaded: refetching shows the AC-9 message.
+        queryClient.invalidateQueries({ queryKey: sharedCollectionQueryKey(token) });
+      }
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: collectionsQueryKeyPrefix }),
   });
 }

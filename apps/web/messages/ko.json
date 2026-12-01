@@ -435,7 +435,14 @@
     "confirmUnshare": "공유를 끌까요? 링크가 있는 사람은 더 이상 볼 수 없어요.",
     "confirmReset": "링크를 재설정할까요? 이전 링크는 더 이상 작동하지 않아요.",
     "sharingFailed": "공유 설정을 바꾸지 못했어요. 다시 시도해 주세요",
-    "signInToShare": "이 컬렉션을 공유하려면 <link>로그인</link>하세요"
+    "signInToShare": "이 컬렉션을 공유하려면 <link>로그인</link>하세요",
+    "sharedUnavailable": "이 컬렉션은 사용할 수 없어요. 공유가 해제되었거나 삭제되었을 수 있어요.",
+    "browseDrinks": "음료 둘러보기",
+    "sharedBy": "{name}님의 컬렉션",
+    "saveCopy": "사본 저장",
+    "copyFailed": "사본을 저장하지 못했어요. 다시 시도해 주세요",
+    "manageCollection": "이 컬렉션 관리",
+    "sharedEmpty": "이 컬렉션에는 아직 음료가 없어요."
   },
   "learn": {
     "title": "배우기",

@@ -435,7 +435,14 @@
     "confirmUnshare": "关闭分享？拥有链接的人将无法再访问。",
     "confirmReset": "重置链接？旧链接将失效。",
     "sharingFailed": "无法更新分享设置，请重试",
-    "signInToShare": "<link>登录</link>后即可分享此合集"
+    "signInToShare": "<link>登录</link>后即可分享此合集",
+    "sharedUnavailable": "此合集不可用。它可能已取消分享或已被删除。",
+    "browseDrinks": "浏览饮品",
+    "sharedBy": "{name} 的合集",
+    "saveCopy": "保存副本",
+    "copyFailed": "无法保存副本，请重试",
+    "manageCollection": "管理此合集",
+    "sharedEmpty": "此合集中还没有饮品。"
   },
   "learn": {
     "title": "学习",

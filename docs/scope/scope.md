@@ -1336,7 +1336,7 @@ Lists beyond one favorites list ("Summer", "Tiki night", "To try"), with an opti
 - [ ] Build it: `/develop named collections`
   - [x] Thread: one migration (tables, grants, RLS, limit and touch triggers, all functions, token helper) with rollback and checks, `collections.ts` in shared, web Saved and collection pages, satisfies AC-1, AC-2, AC-3, AC-5, AC-11, AC-12, AC-13
   - [x] Web save and share: Save to collection chooser, mocktails filtering, share switch with reset and guest prompt, satisfies AC-4, AC-6, AC-7
-  - [ ] Web shared page: `/c/[token]` with metadata, 404, Save a copy and Manage, satisfies AC-8, AC-9, AC-10
+  - [x] Web shared page: `/c/[token]` with metadata, 404, Save a copy and Manage, satisfies AC-8, AC-9, AC-10
   - [ ] Mobile Saved screens, chooser, and sharing, plus analytics, strings in every locale, and the integration checks, satisfies AC-1 to AC-7, AC-11 to AC-15
 - [ ] Verify it: `/check verify named collections`
 - [ ] Test it: `/test named collections`

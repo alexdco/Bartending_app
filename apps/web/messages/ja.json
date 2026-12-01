@@ -435,7 +435,14 @@
     "confirmUnshare": "共有をオフにしますか？リンクを持つ人はアクセスできなくなります。",
     "confirmReset": "リンクをリセットしますか？古いリンクは使えなくなります。",
     "sharingFailed": "共有設定を更新できませんでした。もう一度お試しください",
-    "signInToShare": "このコレクションを共有するには<link>サインイン</link>してください"
+    "signInToShare": "このコレクションを共有するには<link>サインイン</link>してください",
+    "sharedUnavailable": "このコレクションは利用できません。共有が解除されたか、削除された可能性があります。",
+    "browseDrinks": "ドリンクを見る",
+    "sharedBy": "{name}さんのコレクション",
+    "saveCopy": "コピーを保存",
+    "copyFailed": "コピーを保存できませんでした。もう一度お試しください",
+    "manageCollection": "このコレクションを管理",
+    "sharedEmpty": "このコレクションにはまだドリンクがありません。"
   },
   "learn": {
     "title": "学ぶ",

@@ -435,7 +435,14 @@
     "confirmUnshare": "Desativar o compartilhamento? Quem tiver o link perderá o acesso.",
     "confirmReset": "Redefinir o link? O link antigo deixará de funcionar.",
     "sharingFailed": "Não foi possível atualizar o compartilhamento, tente novamente",
-    "signInToShare": "<link>Entre</link> para compartilhar esta coleção"
+    "signInToShare": "<link>Entre</link> para compartilhar esta coleção",
+    "sharedUnavailable": "Esta coleção não está disponível. Ela pode ter deixado de ser compartilhada ou ter sido excluída.",
+    "browseDrinks": "Explorar bebidas",
+    "sharedBy": "Uma coleção de {name}",
+    "saveCopy": "Salvar uma cópia",
+    "copyFailed": "Não foi possível salvar uma cópia, tente novamente",
+    "manageCollection": "Gerenciar esta coleção",
+    "sharedEmpty": "Ainda não há bebidas nesta coleção."
   },
   "learn": {
     "title": "Aprender",

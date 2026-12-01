@@ -38,6 +38,24 @@ Task 2 (chooser) and task 4 (sharing), web:
 - [ ] With the network offline, turn the switch on → it reverts and "Couldn't update sharing, try again" shows → AC-7
 - [ ] The switch reads its state to a screen reader (role switch, checked or not checked) → AC-7, AC-15
 
+Task 5 (shared page) and task 6 (copy and manage), web:
+
+- [ ] Signed in owner A shares "Summer" with two drinks; open the link in a private window (no account) → name, "A collection by {display name}" when A has an approved display name (line absent otherwise), drinks newest added first, each linking to its recipe page; HTTP 200 → AC-8 (value sourcing: name, owner line)
+- [ ] View source of that page → `<meta name="robots" content="noindex">`, `og:title` is the collection name, `og:image` is `/{locale}/recipes/{newest drink slug}/opengraph-image/card` and loads a PNG, `twitter:card` is `summary_large_image`, no `description` or `og:description` → AC-8 (value sourcing: `og:image`)
+- [ ] Empty the shared collection and reload the link → `og:image` is the site card `/{locale}/opengraph-image/card` and the page shows "No drinks in this collection yet." → AC-8
+- [ ] Rename the collection, then reload the shared link → the new name shows; `/sitemap.xml` has no `/c/` entry → AC-8
+- [ ] Open the link with the locale segment changed to `ja` → drink names in Japanese (value sourcing: drink names) → AC-8
+- [ ] With one alcoholic drink in it, turn on mocktails only in the visitor's window → that drink is hidden on the shared page; turn it off → it is back → AC-6, AC-8
+- [ ] Open `/en/c/not-a-token`, `/en/c/AAAAAAAAAAAAAAAAAAAAAA`, the link after Reset link (old token), after turning sharing off, after deleting the collection → each is HTTP 404 with "This collection isn't available. It may have been unshared or deleted." and Browse drinks, identical every time → AC-9
+- [ ] Open a live link, then turn sharing off in A's window, then switch the visitor's tab away and back (refetch on focus) → the list is replaced by the same not available message → AC-9
+- [ ] As visitor B (guest is fine), Save a copy → lands on B's new `/en/saved/{id}` holding every drink, including one hidden by B's mocktails mode; B's Saved list shows it at the top → AC-10 (value sourcing: copy drinks)
+- [ ] B already has "Summer": Save a copy again → the new copy is "Summer (2)", then "Summer (3)" → AC-10 (value sourcing: copy name)
+- [ ] A adds a drink to "Summer" → B's copy is unchanged → AC-10
+- [ ] B at 50 collections (SQL) → Save a copy shows "You can have up to 50 collections" and no copy is made → AC-10, AC-11
+- [ ] A opens their own shared link → "Manage this collection" in place of Save a copy, linking to `/en/saved/{id}` (value sourcing: `owned_collection_id`) → AC-10
+- [ ] Shared page markup and its network responses contain no user id, email, or collection id for a visitor (only the token) → AC-13
+- [ ] Every locale: the shared page strings and the 404 read in that language → AC-15
+
 ## Commands
 
 - [ ] Run `supabase/tests/named_collections_check.sql` in the BartendingAppWeb SQL editor → every line PASS (name rules, limits, cross user denial, guest sharing denial, token reset and disable, copy naming, cascades) → AC-2, AC-7, AC-9 to AC-13
@@ -48,5 +66,6 @@ Task 2 (chooser) and task 4 (sharing), web:
 
 - AC-1, AC-2, AC-3, AC-5, AC-6: UI steps above (web)
 - AC-4, AC-7: task 2 and task 4 UI steps above (web)
-- AC-9, AC-10, AC-11, AC-12, AC-13: database checks file (UI steps come with tasks 5 and 6)
-- AC-8, AC-14, AC-15 (beyond the labels above) and mobile: not built yet (tasks 5, 7 to 9)
+- AC-8, AC-9, AC-10: task 5 and task 6 UI steps above (web)
+- AC-11, AC-12, AC-13: database checks file, plus the shared page leak check above
+- AC-14, AC-15 (beyond the web labels and strings above) and mobile: not built yet (tasks 7 to 9)

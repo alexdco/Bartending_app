@@ -435,7 +435,14 @@
     "confirmUnshare": "Turn off sharing? Anyone with the link will lose access.",
     "confirmReset": "Reset link? The old link will stop working.",
     "sharingFailed": "Couldn't update sharing, try again",
-    "signInToShare": "<link>Sign in</link> to share this collection"
+    "signInToShare": "<link>Sign in</link> to share this collection",
+    "sharedUnavailable": "This collection isn't available. It may have been unshared or deleted.",
+    "browseDrinks": "Browse drinks",
+    "sharedBy": "A collection by {name}",
+    "saveCopy": "Save a copy",
+    "copyFailed": "Couldn't save a copy, try again",
+    "manageCollection": "Manage this collection",
+    "sharedEmpty": "No drinks in this collection yet."
   },
   "learn": {
     "title": "Learn",
