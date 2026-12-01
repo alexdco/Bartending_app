@@ -54,3 +54,31 @@ Milestone covered so far: **Thread** (web). The web review states, mobile, and f
 - AC-7: double tap step, count +1 step, 429 step · AC-8: bad model step, unit tests · AC-9: empty wall step (tips come with the next milestone)
 - AC-11: privacy step · AC-12: the three 400 steps · AC-13: catalog ids step, unit tests
 - Not yet covered (later milestones): AC-5 unmatched mapping, AC-10 mocktails note, AC-14 strings review and analytics, AC-15 full accessibility pass, AC-1 to AC-10 on mobile
+
+# Verify: Snap your bottles, web review states · spec 0074 · updated 2026-11-30
+_Steps for the second milestone (web review states). `/check verify` runs these; `/test` locks the durable ones._
+
+## UI / manual
+- [ ] Scan a photo where one bottle is hard to read (turned label) → its row starts unchecked with a "Not sure" badge under the label text, and confident rows sit above it → AC-3
+- [ ] Scan a bottle you already own → its row shows "In your pantry", its checkbox is disabled, and Add's count does not include it → AC-4
+- [ ] Scan a bottle not in the catalog (an obscure amaro) → the row reads "Not in our catalog: <label>" with a search box prefilled with the label and results below; leave it alone and Add → nothing is added for it → AC-5
+- [ ] On that row, shorten the search, pick a result → the row becomes a checked match with the label text underneath, the Add count goes up by 1, and Add writes that ingredient → AC-5, AC-6
+- [ ] Map an unmatched row to an ingredient already in your pantry → it shows "In your pantry" and is not added; map one to an ingredient already listed → the row merges into the listed one, which becomes checked → AC-4, AC-5
+- [ ] Type nonsense into an unmatched search → "No ingredient found, try a shorter name" → AC-5
+- [ ] Turn on mocktails mode and scan a shelf with a spirit → the spirit is left off and "1 bottle not shown in mocktails mode" appears above the list (or in the empty state when it was the only bottle) → AC-10
+- [ ] Scan a photo of an empty wall → "No bottles found in this photo" plus the three tips (good light, labels toward the camera, one shelf at a time) → AC-9
+- [ ] Use up the day's AI limit, scan again → the limit message names the reset time in your locale, with no Try again button → AC-7
+- [ ] As a guest, tap Scan your shelf → the sign in prompt with a link to Account, and no request in the Network tab → AC-2
+- [ ] Switch to `ru` and `ja`, repeat the unmatched and mocktails steps → translated copy with correct plural forms → AC-3, AC-5, AC-10
+
+## Commands
+- [ ] `pnpm exec vitest run packages/shared/src/shelfScan.test.ts apps/web/src/i18n` → all pass (mapping into new, owned, and listed ingredients; locale parity; placeholder review) → AC-4, AC-5
+
+## Value sourcing
+- [ ] Mapped ingredient: the picked result comes from `searchIngredients` in the current locale and mode; with mocktails mode on, a spirit never appears in an unmatched row's results → mapped ingredient row
+- [ ] `hiddenCount` display: the note's number matches the response's `hiddenCount` in the Network tab → `hiddenCount` row
+
+## Acceptance criteria coverage
+- AC-2: guest step · AC-3: Not sure step, locale step · AC-4: in pantry step, owned mapping step
+- AC-5: the three unmatched steps, unit tests · AC-7: limit step · AC-9: empty wall step · AC-10: mocktails step, value sourcing step
+- Still owed by later milestones: AC-1 to AC-10 on mobile, AC-14 analytics, AC-15 full accessibility pass
