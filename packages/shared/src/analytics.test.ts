@@ -17,8 +17,44 @@ import {
   buildPartyPlanPrintedEvent,
   buildRecipePrintedEvent,
   buildRecipeSharedEvent,
+  buildCollectionCopiedEvent,
+  buildCollectionCreatedEvent,
+  buildCollectionRecipeAddedEvent,
+  buildCollectionSharedEvent,
   parseRecipeSubmissionFormEntry,
 } from "./analytics";
+
+describe("collection events (spec 0073 AC-14)", () => {
+  it("collection_created carries no properties", () => {
+    expect(buildCollectionCreatedEvent()).toEqual({ name: "collection_created", properties: {} });
+  });
+
+  it("collection_recipe_added carries exactly source", () => {
+    const event = buildCollectionRecipeAddedEvent({
+      source: "new_in_chooser",
+      name: "Summer",
+    } as { source: "new_in_chooser" });
+    expect(event).toEqual({
+      name: "collection_recipe_added",
+      properties: { source: "new_in_chooser" },
+    });
+  });
+
+  it("collection_shared carries exactly action, never the token", () => {
+    const event = buildCollectionSharedEvent({
+      action: "reset",
+      token: "abcdefghijklmnopqrstuv",
+    } as { action: "reset" });
+    expect(event).toEqual({ name: "collection_shared", properties: { action: "reset" } });
+  });
+
+  it("collection_copied carries exactly recipe_count", () => {
+    const event = buildCollectionCopiedEvent({ recipe_count: 7, name: "Tiki night" } as {
+      recipe_count: number;
+    });
+    expect(event).toEqual({ name: "collection_copied", properties: { recipe_count: 7 } });
+  });
+});
 
 describe("recipe submission events (spec 0064)", () => {
   it("recipe_submission_saved carries exactly is_resubmit, has_photo, locale", () => {

@@ -56,4 +56,19 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "party.sent": ["value"],
   "party.servingsCount": ["value"],
   "party.servingsOverrideError": ["max"],
+  // Copied from web's reviewed collection strings (spec 0073 AC-15): numbers
+  // arrive preformatted, and ru phrases names as label plus value.
+  "saved.drinkCount": ["value"],
+  "saved.nameTooLong": ["max"],
+  "saved.nameDuplicate": ["name"],
+  "saved.collectionLimit": ["max"],
+  "saved.renameFailed": ["name"],
+  "saved.confirmDelete": ["name"],
+  "saved.deleteFailed": ["name"],
+  "saved.removeLabel": ["drink"],
+  "saved.removeFailed": ["drink"],
+  "saved.saveToCollectionLabel": ["name"],
+  "saved.updateFailed": ["name"],
+  "saved.collectionFull": ["max", "name"],
+  "saved.createdNotAdded": ["name"],
 };

@@ -56,16 +56,48 @@ Task 5 (shared page) and task 6 (copy and manage), web:
 - [ ] Shared page markup and its network responses contain no user id, email, or collection id for a visitor (only the token) → AC-13
 - [ ] Every locale: the shared page strings and the 404 read in that language → AC-15
 
+Task 7 (mobile), on a dev client build:
+
+- [ ] Account screen → the button reads "Saved" (no "View favorites") and opens the Saved screen → AC-1
+- [ ] Saved as a fresh guest → Favorites row first with "0 drinks" and the 🍸 placeholder, "Make your first collection" beside New collection; tap Favorites → the existing Favorites screen → AC-1
+- [ ] Saved with the network off, then Retry with it back on → "Couldn't load your saved drinks" with Retry, then the list → AC-1
+- [ ] New collection: empty name, 61 characters, then "Summer", then "SUMMER" → "Enter a name", "Use 60 characters or fewer", opens the Summer screen, "You already have a collection called SUMMER" → AC-2
+- [ ] On the collection screen rename, then Delete → the Alert reads "Delete {name}? This can't be undone, and any share link will stop working."; on Delete you land on Saved without the row; with the network off the screen stays with "Couldn't delete {name}, try again" → AC-3
+- [ ] Recipe screen hero → three icons (Share, Save to collection, heart); VoiceOver/TalkBack reads "Save {drink} to a collection" → AC-4, AC-15
+- [ ] Open the chooser → collections in Saved order, each row announced as a checkbox with its name and checked state; tick one → stays ticked, list order frozen, chooser stays open → AC-4, AC-15 (value sourcing: chooser tick state, order)
+- [ ] Network off, tick → the tick reverts with "Couldn't update {name}, try again"; at 200 drinks (SQL) → "{name} is full (200 drinks)" → AC-4
+- [ ] New collection inside the chooser, "Tiki night" → appears first and ticked; the Saved screen shows it at the top with "1 drink" and the drink's photo → AC-4, AC-1 (value sourcing: Saved thumbnail and count)
+- [ ] Collection screen lists drinks newest added first with Remove; Remove with the network off → the card comes back with "Couldn't remove {drink}, try again"; an empty collection shows "No drinks yet. Use Save to collection on any recipe." → AC-5
+- [ ] Open `/saved/not-a-uuid` (deep link or Expo Router dev menu) → "This collection isn't available" with Go to Saved → AC-5
+- [ ] Mocktails only on, one alcoholic drink in a collection → hidden from the collection screen, the Saved count, and the thumbnail; off → back → AC-6 (value sourcing: mocktails flag)
+- [ ] As a guest → "Sign in to share this collection" opens Account, no switch → AC-7 (value sourcing: is guest)
+- [ ] Signed in, turn on Share link → `{EXPO_PUBLIC_SITE_URL}/{app locale}/c/{token}` shows with Share and Reset link; Share opens the native sheet with that URL; switch the app to `ja` → the link uses `/ja/c/` → AC-7 (value sourcing: site origin, locale segment, token)
+- [ ] Build with `EXPO_PUBLIC_SITE_URL` empty → the switch still works but no Share button or link text shows → AC-7
+- [ ] Turn off → Alert "Turn off sharing? Anyone with the link will lose access." with Turn off; Reset link → "Reset link? The old link will stop working."; the old web link 404s at once; the switch announces on or off → AC-7, AC-15
+- [ ] Switch the app to `ru`, `ja`, and `hi` → every Saved, chooser, and sharing string is translated, counts use the right plural (ru: 1 напиток, 3 напитка, 5 напитков) → AC-15 (value sourcing: drink names and plurals)
+
+Task 8 (analytics), web and mobile, in PostHog live events:
+
+- [ ] Create a collection on Saved → one `collection_created` with no properties → AC-14
+- [ ] Tick a collection in the chooser → `collection_recipe_added` with `source: recipe_page`; untick sends nothing → AC-14
+- [ ] New collection in the chooser → `collection_created` then `collection_recipe_added` with `source: new_in_chooser`; with the add failing (network off after create) only `collection_created` → AC-14
+- [ ] Turn sharing on, then Reset link → `collection_shared` with `action: enable`, then `action: reset`; turning it off sends nothing → AC-14
+- [ ] Save a copy on web → `collection_copied` with `recipe_count` equal to the copied drinks → AC-14 (value sourcing: copy analytics)
+- [ ] No event carries a collection name, token, or other free text → AC-14
+
 ## Commands
 
 - [ ] Run `supabase/tests/named_collections_check.sql` in the BartendingAppWeb SQL editor → every line PASS (name rules, limits, cross user denial, guest sharing denial, token reset and disable, copy naming, cascades) → AC-2, AC-7, AC-9 to AC-13
 - [ ] `pnpm vitest run packages/shared/src/collections.test.ts` → all pass (name rules, error mapping, share URL) → AC-2, AC-7, AC-11
 - [ ] Supabase security advisor → the only collection findings are the intended public security definer reads, copy, and sharing functions → AC-13
+- [ ] With `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `packages/shared/.env`, run `pnpm --filter @bartendingapp/shared check-collection-races` → four PASS lines: five parallel creates at 48 leave exactly 50, five parallel adds at 198 leave exactly 200, parallel re adds are no ops, two parallel same name creates (different case) leave one → AC-11, AC-4
+- [ ] `pnpm vitest run packages/shared/src/analytics.test.ts apps/mobile/src/i18n apps/web/src/i18n apps/web/src/app/route-metadata.test.ts` → all pass (collection event shapes, mobile and web placeholder lists, plural forms, shared page route row) → AC-14, AC-15, AC-8
 
 ## Acceptance-criteria coverage
 
-- AC-1, AC-2, AC-3, AC-5, AC-6: UI steps above (web)
-- AC-4, AC-7: task 2 and task 4 UI steps above (web)
-- AC-8, AC-9, AC-10: task 5 and task 6 UI steps above (web)
-- AC-11, AC-12, AC-13: database checks file, plus the shared page leak check above
-- AC-14, AC-15 (beyond the web labels and strings above) and mobile: not built yet (tasks 7 to 9)
+- AC-1, AC-2, AC-3, AC-5, AC-6: UI steps above (web and mobile)
+- AC-4, AC-7: task 2, task 4, and task 7 UI steps above
+- AC-8, AC-9, AC-10: task 5 and task 6 UI steps above (web only, by design)
+- AC-11, AC-12, AC-13: database checks file, the race check command, plus the shared page leak check above
+- AC-14: task 8 analytics steps and `analytics.test.ts`
+- AC-15: the locale and screen reader steps above, plus the placeholder and plural tests

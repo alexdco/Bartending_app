@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import {
   COLLECTION_RECIPE_LIMIT,
   formatNumber,
+  type CollectionRecipeAddedSource,
   type CollectionResult,
   type Locale,
 } from "@bartendingapp/shared";
@@ -74,9 +75,13 @@ export function SaveToCollection({
 
   const ticked = new Set(ticks.data ?? []);
 
-  const write = async (row: ChooserRow, add: boolean) => {
+  const write = async (
+    row: ChooserRow,
+    add: boolean,
+    source: CollectionRecipeAddedSource = "recipe_page",
+  ) => {
     try {
-      return await toggle.mutateAsync({ collectionId: row.id, add });
+      return await toggle.mutateAsync({ collectionId: row.id, add, source });
     } catch (cause) {
       console.error("Collection tick failed", cause);
       return { ok: false, error: "unknown" } as const;
@@ -109,7 +114,7 @@ export function SaveToCollection({
     const row = { id: created.value.id, name: created.value.name };
     setRows((current) => [row, ...(current ?? [])]);
     setCreating(false);
-    const added = await write(row, true);
+    const added = await write(row, true, "new_in_chooser");
     if (!added.ok) {
       setMessage(t("createdNotAdded", { name: row.name }));
     }

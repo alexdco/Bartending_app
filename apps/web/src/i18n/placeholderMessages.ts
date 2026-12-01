@@ -140,4 +140,6 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "saved.updateFailed": ["name"],
   "saved.collectionFull": ["max", "name"],
   "saved.createdNotAdded": ["name"],
+  // Spec 0073 AC-8: the owner's approved display name on the shared page.
+  "saved.sharedBy": ["name"],
 };

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Spacing } from "@/constants/theme";
 import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
+import { SaveToCollection } from "@/collections/save-to-collection";
 import { FavoriteToggle } from "@/favorites/favorite-toggle";
 import { useAddFavorite, useRemoveFavorite } from "@/favorites/use-favorite-mutations";
 import { RecipeRating } from "@/ratings/recipe-rating";
@@ -38,6 +39,8 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
         <RecipeImage uri={recipe.imageUrl} style={styles.image} accessibilityLabel={recipe.name} />
         <View style={styles.toggleOverlay}>
           <RecipeShareButton recipe={recipe} />
+          {/* Spec 0073 AC-4: beside the favorite heart and Share. */}
+          <SaveToCollection recipeId={recipe.id} recipeName={recipe.name} />
           <FavoriteToggle
             recipeName={recipe.name}
             isFavorited={isFavorited}

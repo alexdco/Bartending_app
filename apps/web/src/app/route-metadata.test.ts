@@ -68,6 +68,9 @@ const ROUTES: Record<string, RouteMeta> = {
   "party/page.tsx": { title: ["party", "title"], description: null },
   "party/[id]/page.tsx": { title: ["party", "planMetaTitle"], description: null },
   "saved/page.tsx": { title: ["saved", "title"], description: null },
+  // Spec 0073 AC-8: titled by the collection's name; no description, since
+  // drink counts depend on the viewer's mocktails mode.
+  "c/[token]/page.tsx": { title: "data", description: null },
   "saved/[id]/page.tsx": { title: ["saved", "collectionMetaTitle"], description: null },
   "account/page.tsx": { title: ["account", "metaTitle"], description: null },
   "account/reset-password/page.tsx": {

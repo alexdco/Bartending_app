@@ -375,8 +375,9 @@ function AccountScreen() {
         <Text variant="display">{t("account.heading")}</Text>
 
         <Card style={styles.card}>
-          <Button variant="secondary" onPress={() => router.push("/favorites")}>
-            {t("account.viewFavorites")}
+          {/* Spec 0073 AC-1: Saved replaces the favorites button; Favorites is pinned inside it. */}
+          <Button variant="secondary" onPress={() => router.push("/saved")}>
+            {t("saved.title")}
           </Button>
           {/* Spec 0064 AC-21: signed in users only (this screen is hidden in mocktails only mode). */}
           {isLinked && (

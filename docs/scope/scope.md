@@ -1340,7 +1340,7 @@ Lists beyond one favorites list ("Summer", "Tiki night", "To try"), with an opti
   - [ ] Mobile Saved screens, chooser, and sharing, plus analytics, strings in every locale, and the integration checks, satisfies AC-1 to AC-7, AC-11 to AC-15
 - [ ] Verify it: `/check verify named collections`
 - [ ] Test it: `/test named collections`
-Spec [0073](../specs/0073-named-collections/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/collections`, `apps/mobile/src/collections`, `apps/web/src/app/[locale]/saved`, `apps/web/src/app/[locale]/c`
+Spec [0073](../specs/0073-named-collections/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/collections`, `apps/mobile/src/collections`, `apps/mobile/src/app/saved`, `apps/web/src/app/[locale]/saved`, `apps/web/src/app/[locale]/c`
 
 ### 97. Drink strength estimate · needs a decision
 An approximate ABV and standard drinks per serving on the recipe page, from ingredient ABV and volume after dilution, clearly labeled as an estimate. Fits the age gate and mocktails mode posture. Needs feature 84 first so wine and beer count (N-05).

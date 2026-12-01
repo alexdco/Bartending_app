@@ -20,6 +20,10 @@ export const ANALYTICS_EVENT_NAMES = {
   partyPlanDrinkAdded: "party_plan_drink_added",
   partyListSent: "party_list_sent",
   partyPlanPrinted: "party_plan_printed",
+  collectionCreated: "collection_created",
+  collectionRecipeAdded: "collection_recipe_added",
+  collectionShared: "collection_shared",
+  collectionCopied: "collection_copied",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -251,4 +255,43 @@ export function buildPartyListSentEvent({
 
 export function buildPartyPlanPrintedEvent(): AnalyticsEvent<NoProperties> {
   return { name: ANALYTICS_EVENT_NAMES.partyPlanPrinted, properties: {} };
+}
+
+// Spec 0073 AC-14: collection events never carry a collection name, a share
+// token, or any free text. Each builder picks its one field explicitly.
+
+export type CollectionRecipeAddedSource = "recipe_page" | "new_in_chooser";
+
+export interface CollectionRecipeAddedProperties {
+  source: CollectionRecipeAddedSource;
+}
+
+export interface CollectionSharedProperties {
+  action: "enable" | "reset";
+}
+
+export interface CollectionCopiedProperties {
+  recipe_count: number;
+}
+
+export function buildCollectionCreatedEvent(): AnalyticsEvent<NoProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.collectionCreated, properties: {} };
+}
+
+export function buildCollectionRecipeAddedEvent({
+  source,
+}: CollectionRecipeAddedProperties): AnalyticsEvent<CollectionRecipeAddedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.collectionRecipeAdded, properties: { source } };
+}
+
+export function buildCollectionSharedEvent({
+  action,
+}: CollectionSharedProperties): AnalyticsEvent<CollectionSharedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.collectionShared, properties: { action } };
+}
+
+export function buildCollectionCopiedEvent({
+  recipe_count,
+}: CollectionCopiedProperties): AnalyticsEvent<CollectionCopiedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.collectionCopied, properties: { recipe_count } };
 }

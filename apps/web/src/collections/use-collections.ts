@@ -11,6 +11,10 @@ import { useLocale } from "next-intl";
 import {
   COLLECTION_PAGE_SIZE,
   addRecipeToCollection,
+  buildCollectionCopiedEvent,
+  buildCollectionCreatedEvent,
+  buildCollectionRecipeAddedEvent,
+  buildCollectionSharedEvent,
   copySharedCollection,
   createCollection,
   deleteCollection,
@@ -25,11 +29,13 @@ import {
   renameCollection,
   setCollectionSharing,
   type Collection,
+  type CollectionRecipeAddedSource,
   type CollectionResult,
   type Locale,
   type RecipeSearchResult,
   type SharingAction,
 } from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 import { useSession } from "@/auth/use-session";
 import { supabase } from "@/lib/supabase";
 import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
@@ -123,6 +129,12 @@ export function useCreateCollection() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (name: string) => reportUnknown(await createCollection(supabase, name)),
+    onSuccess: (result) => {
+      if (result.ok) {
+        const event = buildCollectionCreatedEvent();
+        track(event.name, event.properties);
+      }
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: collectionsQueryKeyPrefix }),
   });
 }
@@ -217,6 +229,8 @@ export function useCollectionIdsForRecipe(recipeId: string, enabled: boolean) {
 export interface ToggleCollectionRecipeInput {
   readonly collectionId: string;
   readonly add: boolean;
+  /** AC-14: where an add came from; defaults to a tick in the chooser. */
+  readonly source?: CollectionRecipeAddedSource;
 }
 
 /**
@@ -247,8 +261,13 @@ export function useToggleCollectionRecipe(recipeId: string) {
       await queryClient.cancelQueries({ queryKey: key });
       setTicked(collectionId, add);
     },
-    onSuccess: (result, { collectionId, add }) => {
-      if (!result.ok) setTicked(collectionId, !add);
+    onSuccess: (result, { collectionId, add, source = "recipe_page" }) => {
+      if (!result.ok) {
+        setTicked(collectionId, !add);
+      } else if (add) {
+        const event = buildCollectionRecipeAddedEvent({ source });
+        track(event.name, event.properties);
+      }
     },
     onError: (_error, { collectionId, add }) => setTicked(collectionId, !add),
     onSettled: (_result, _error, { collectionId }) => {
@@ -268,11 +287,15 @@ export function useSetCollectionSharing(id: string) {
     scope: { id },
     mutationFn: async (action: SharingAction) =>
       reportUnknown(await setCollectionSharing(supabase, id, action)),
-    onSuccess: (result) => {
+    onSuccess: (result, action) => {
       if (result.ok) {
         queryClient.setQueryData<Collection | null>(collectionQueryKey(id), (current) =>
           current == null ? current : { ...current, shareToken: result.value },
         );
+        if (action !== "disable") {
+          const event = buildCollectionSharedEvent({ action });
+          track(event.name, event.properties);
+        }
       }
     },
     onSettled: () => {
@@ -329,6 +352,10 @@ export function useCopySharedCollection(token: string) {
   return useMutation({
     mutationFn: async () => reportUnknown(await copySharedCollection(supabase, token)),
     onSuccess: (result) => {
+      if (result.ok) {
+        const event = buildCollectionCopiedEvent({ recipe_count: result.value.copiedCount });
+        track(event.name, event.properties);
+      }
       if (!result.ok && result.error === "not_found") {
         // The link died since the page loaded: refetching shows the AC-9 message.
         queryClient.invalidateQueries({ queryKey: sharedCollectionQueryKey(token) });
