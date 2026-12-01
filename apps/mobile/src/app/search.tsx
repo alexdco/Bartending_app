@@ -22,7 +22,10 @@ import {
 import { track } from "@/analytics/posthog-client";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { useSearchSort } from "@/recipes/search-sort-context";
-import { useRecipeSearch } from "@/recipes/use-recipe-search";
+import { useGearHiddenProbe, useRecipeSearch } from "@/recipes/use-recipe-search";
+import { useGearListState } from "@/pantry/use-gear";
+import { GearEmptyState } from "@/pantry/gear-empty-state";
+import { GearFilterChip } from "@/pantry/gear-filter-chip";
 import { useMocktailsOnly, useMocktailsQuery } from "@/mocktails/mocktails-context";
 import { SubmitRecipePrompt } from "@/submissions/submission-prompts";
 
@@ -54,8 +57,20 @@ export default function SearchScreen() {
     return () => clearTimeout(timeout);
   }, [inputValue]);
 
+  // Spec 0075 AC-12: no server render here, so the first fetch waits for the
+  // gear query and carries the gear labels and filter from the start. The key
+  // follows the saved row (its updated_at), so an optimistic change refetches
+  // only once the save lands and invalidates (AC-13).
+  const gear = useGearListState();
   const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } =
-    useRecipeSearch({ query: debouncedQuery, statusFilter, sort });
+    useRecipeSearch({
+      query: debouncedQuery,
+      statusFilter,
+      sort,
+      useGear: gear.useGear,
+      gearKey: gear.gearKey,
+      enabled: gear.settled,
+    });
 
   const handleSortChange = (next: SearchSort) => {
     const event = buildSearchSortChangedEvent({
@@ -69,6 +84,21 @@ export default function SearchScreen() {
   };
 
   const results = useMemo<RecipeSearchResult[]>(() => data?.pages.flat() ?? [], [data]);
+
+  // Spec 0075 AC-11: on an empty page 1 with the gear filter on, a probe
+  // without gear says whether gear hid every match. Not gated on the
+  // (optimistic) toggle: the probe is keyed to the saved row, so after "Show
+  // all drinks" this state holds until the refetch replaces it.
+  const firstPageEmpty = !isPending && !error && results.length === 0;
+  const gearProbe = useGearHiddenProbe({
+    query: debouncedQuery,
+    statusFilter,
+    sort,
+    gearKey: gear.gearKey,
+    enabled: firstPageEmpty && gear.useGear && gear.filterOn,
+  });
+  const gearHidEverything = firstPageEmpty && gear.useGear && gearProbe.data === true;
+  const gearProbePending = firstPageEmpty && gear.useGear && gear.filterOn && gearProbe.isPending;
 
   const lastFiredQueryRef = useRef<string | null>(null);
 
@@ -129,6 +159,8 @@ export default function SearchScreen() {
           value={sort}
           onValueChange={handleSortChange}
         />
+        {/* Spec 0075 AC-8: shown once tools are set; works in mocktails mode too (AC-15). */}
+        <GearFilterChip />
       </View>
 
       {error ? (
@@ -137,10 +169,13 @@ export default function SearchScreen() {
           description="We couldn't load recipes. Check your connection and try again."
           action={<Button onPress={() => refetch()}>Retry</Button>}
         />
-      ) : isPending ? (
+      ) : isPending || gearProbePending ? (
         <View style={styles.centered}>
           <Spinner label="Loading recipes" />
         </View>
+      ) : gearHidEverything ? (
+        // Spec 0075 AC-11: gear hid every match.
+        <GearEmptyState />
       ) : (
         <FlatList
           ref={listRef}

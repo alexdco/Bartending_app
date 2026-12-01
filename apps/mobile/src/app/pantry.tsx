@@ -16,6 +16,7 @@ import { useIngredientSearch } from "@/pantry/use-ingredient-search";
 import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem, useRemovePantryItem } from "@/pantry/use-pantry-mutations";
 import { UnlockIngredientsSection } from "@/pantry/unlock-ingredients-section";
+import { MyGearSection } from "@/pantry/my-gear-section";
 import { useActiveLocale } from "@/i18n";
 
 const DEBOUNCE_MS = 300;
@@ -167,6 +168,8 @@ export default function PantryScreen() {
                 onUnlocked={handleUnlocked}
                 onAction={() => setUnlockedCount(null)}
               />
+              {/* Spec 0075 AC-4: My gear, below the bottles. */}
+              <MyGearSection />
             </View>
           }
           ListEmptyComponent={

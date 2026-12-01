@@ -1,7 +1,9 @@
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
-import { Spacing } from "@/constants/theme";
+import { Radii, Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
@@ -11,18 +13,22 @@ import { useToggleFavorite } from "@/favorites/use-favorite-mutations";
 import {
   formatMissingIngredients,
   recipeImageUrl,
+  type RecipeGearLabels,
   type RecipeSearchResult,
 } from "@bartendingapp/shared";
 import { alcoholicStatusLabel } from "./format";
 import { RecipeImage } from "./recipe-image";
 
 export interface RecipeCardProps {
-  recipe: RecipeSearchResult;
+  /** Spec 0075: the gear labels come only from search and drink ideas. */
+  recipe: RecipeSearchResult & Partial<RecipeGearLabels>;
   missingIngredientNames?: string[];
 }
 
 export function RecipeCard({ recipe, missingIngredientNames }: RecipeCardProps) {
   const router = useRouter();
+  const { t } = useTranslation();
+  const theme = useTheme();
   const { data: favoriteIds } = useFavoriteRecipeIds();
   const { toggle, isPending } = useToggleFavorite();
   const isFavorited = favoriteIds?.includes(recipe.id) ?? false;
@@ -46,6 +52,24 @@ export function RecipeCard({ recipe, missingIngredientNames }: RecipeCardProps) 
             {recipe.name}
           </Text>
           <Chip>{alcoholicStatusLabel(recipe.alcoholicStatus)}</Chip>
+          {recipe.missingTool && (
+            // Spec 0075 AC-6: a static text label (not a toggle), so it reads
+            // as a label and is never only color.
+            <View
+              style={[
+                styles.gearChip,
+                { borderColor: theme.border, backgroundColor: theme.surface },
+              ]}
+            >
+              <Text variant="label">{t(`gear.needs.${recipe.missingTool}`)}</Text>
+            </View>
+          )}
+          {recipe.missingGlassFamily && (
+            // Spec 0075 AC-6: the quieter glass note; glass never hides a drink.
+            <Text variant="bodySmall" muted>
+              {t(`gear.bestIn.${recipe.missingGlassFamily}`)}
+            </Text>
+          )}
           {missingIngredientNames && missingIngredientNames.length > 0 && (
             <Text variant="bodySmall" muted numberOfLines={1}>
               Missing: {formatMissingIngredients(missingIngredientNames)}
@@ -71,6 +95,13 @@ const styles = StyleSheet.create({
   },
   card: {
     gap: Spacing.two,
+  },
+  gearChip: {
+    alignSelf: "flex-start",
+    borderWidth: 1,
+    borderRadius: Radii.full,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.one,
   },
   imageWrapper: {
     width: "100%",

@@ -1,6 +1,7 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import {
   RECIPE_SEARCH_PAGE_SIZE,
+  searchHiddenByGear,
   searchRecipes,
   type AlcoholicStatusFilter,
   type Locale,
@@ -14,7 +15,11 @@ export interface UseRecipeSearchParams {
   query: string;
   statusFilter: AlcoholicStatusFilter | null;
   sort: SearchSort;
-  /** Off until there is something to search (the party plan search). Defaults to on. */
+  /** Spec 0075: label and filter by the caller's gear (either group set). Off by default (the party plan search and other out of scope lists). */
+  useGear?: boolean;
+  /** Spec 0075 AC-13: "off", or the gear row's updated_at. Part of the query key. */
+  gearKey?: string;
+  /** Off until there is something to search (the party plan search), or until gear settles (AC-12). Defaults to on. */
   enabled?: boolean;
 }
 
@@ -24,15 +29,22 @@ export function recipeSearchQueryKey(
   locale: Locale,
   sort: SearchSort,
   mocktailsOnly: boolean,
+  gearKey = "off",
 ) {
   // Spec 0063 AC-5: the mode is part of the key.
-  return ["recipes", "search", { query, statusFilter, locale, sort, mocktailsOnly }] as const;
+  return [
+    "recipes",
+    "search",
+    { query, statusFilter, locale, sort, mocktailsOnly, gearKey },
+  ] as const;
 }
 
 export function useRecipeSearch({
   query,
   statusFilter,
   sort,
+  useGear = false,
+  gearKey = "off",
   enabled = true,
 }: UseRecipeSearchParams) {
   const locale = useActiveLocale();
@@ -41,7 +53,7 @@ export function useRecipeSearch({
   const effectiveStatus = mocktailsOnly ? null : statusFilter;
 
   return useInfiniteQuery({
-    queryKey: recipeSearchQueryKey(query, effectiveStatus, locale, sort, mocktailsOnly),
+    queryKey: recipeSearchQueryKey(query, effectiveStatus, locale, sort, mocktailsOnly, gearKey),
     queryFn: ({ pageParam }) =>
       searchRecipes(supabase, {
         query,
@@ -51,6 +63,7 @@ export function useRecipeSearch({
         locale,
         sort,
         mocktailsOnly,
+        useGear,
       }),
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) =>
@@ -58,5 +71,48 @@ export function useRecipeSearch({
         ? undefined
         : allPages.length * RECIPE_SEARCH_PAGE_SIZE,
     enabled: ready && enabled,
+  });
+}
+
+export interface UseGearHiddenProbeParams {
+  query: string;
+  statusFilter: AlcoholicStatusFilter | null;
+  sort: SearchSort;
+  gearKey: string;
+  /** Only for an empty page 1 with the gear filter on. */
+  enabled: boolean;
+}
+
+/**
+ * Spec 0075 AC-11: whether the gear filter hid every match on an empty page
+ * 1 (the empty page carries no hidden_by_gear row). Keyed under the search
+ * prefix, so a gear save invalidates it with the lists.
+ */
+export function useGearHiddenProbe({
+  query,
+  statusFilter,
+  sort,
+  gearKey,
+  enabled,
+}: UseGearHiddenProbeParams) {
+  const locale = useActiveLocale();
+  const { mocktailsOnly } = useMocktailsQuery();
+  const effectiveStatus = mocktailsOnly ? null : statusFilter;
+  return useQuery({
+    queryKey: [
+      "recipes",
+      "search",
+      "gearProbe",
+      { query, statusFilter: effectiveStatus, locale, sort, mocktailsOnly, gearKey },
+    ] as const,
+    queryFn: () =>
+      searchHiddenByGear(supabase, {
+        query,
+        statusFilter: effectiveStatus,
+        locale,
+        sort,
+        mocktailsOnly,
+      }),
+    enabled,
   });
 }

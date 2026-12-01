@@ -554,5 +554,54 @@
     "save": "Guardar",
     "loadMore": "Cargar más",
     "turnOff": "Desactivar"
+  },
+  "gear": {
+    "title": "Mi equipo",
+    "tools": "Herramientas",
+    "tool": {
+      "shaker": "Coctelera",
+      "mixing_glass": "Vaso mezclador",
+      "blender": "Licuadora"
+    },
+    "needs": {
+      "shaker": "Necesita coctelera",
+      "mixing_glass": "Necesita vaso mezclador",
+      "blender": "Necesita licuadora"
+    },
+    "saveFailed": "No pudimos guardar tu equipo. Revisa tu conexión e inténtalo de nuevo.",
+    "onlyMyGear": "Solo bebidas que puedo hacer con mi equipo",
+    "switchHint": "Primero marca tus herramientas",
+    "emptyTitle": "Ninguna bebida coincide con tu equipo",
+    "showAll": "Mostrar todas las bebidas",
+    "glassware": "Cristalería",
+    "noneOfThese": "No tengo ninguno de estos",
+    "unsetHint": "Sin configurar: suponemos que tienes de todo.",
+    "family": {
+      "stemmed": "Con tallo",
+      "tall": "Alto",
+      "short": "Bajo",
+      "shot": "Chupito",
+      "wine": "Vino",
+      "mug": "Taza",
+      "beer": "Cerveza"
+    },
+    "familyExamples": {
+      "stemmed": "cóctel, copa coupé, martini, margarita",
+      "tall": "highball, collins, huracán",
+      "short": "old fashioned, vaso bajo",
+      "shot": "chupito, licor, pousse-café",
+      "wine": "vino, flauta de champán, copa de brandy",
+      "mug": "taza de café, taza de cobre, taza tiki",
+      "beer": "pinta, pilsner, vaso de cerveza"
+    },
+    "bestIn": {
+      "stemmed": "Mejor en copa con tallo",
+      "tall": "Mejor en vaso alto",
+      "short": "Mejor en vaso bajo",
+      "shot": "Mejor en vaso de chupito",
+      "wine": "Mejor en copa de vino",
+      "mug": "Mejor en taza",
+      "beer": "Mejor en vaso de cerveza"
+    }
   }
 }

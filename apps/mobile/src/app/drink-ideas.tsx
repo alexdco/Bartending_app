@@ -20,7 +20,9 @@ import {
 } from "@bartendingapp/shared";
 import { useActiveLocale } from "@/i18n";
 import { track } from "@/analytics/posthog-client";
-import { useDrinkIdeas } from "@/drink-ideas/use-drink-ideas";
+import { useDrinkIdeas, useDrinkIdeasGearEmpty } from "@/drink-ideas/use-drink-ideas";
+import { GearEmptyState } from "@/pantry/gear-empty-state";
+import { GearFilterChip } from "@/pantry/gear-filter-chip";
 import { useGenerateDrinkIdea } from "@/drink-ideas/use-generate-drink-idea";
 import { GeneratedRecipeCard } from "@/drink-ideas/generated-recipe-card";
 import { useMocktailsOnly } from "@/mocktails/mocktails-context";
@@ -102,6 +104,8 @@ export default function DrinkIdeasScreen() {
   const matches = useMemo(() => data?.pages.flat() ?? [], [data]);
   const canMakeNow = useMemo(() => matches.filter((match) => match.missingRatio === 0), [matches]);
   const almostThere = useMemo(() => matches.filter((match) => match.missingRatio > 0), [matches]);
+  // Spec 0075 AC-11: an empty page 1 with the gear filter on.
+  const gearEmpty = useDrinkIdeasGearEmpty(!isPending && !error && matches.length === 0);
   const canGenerate = (pantryItems?.length ?? 0) >= MIN_PANTRY_INGREDIENTS_FOR_GENERATION;
 
   const firstPage = data?.pages[0];
@@ -154,6 +158,7 @@ export default function DrinkIdeasScreen() {
       <View style={styles.header}>
         <BackButton />
         <Text variant="display">Drink ideas</Text>
+        {pantry.isSuccess && pantry.data.length > 0 && <GearFilterChip />}
       </View>
 
       {pantry.isError || error ? (
@@ -177,9 +182,14 @@ export default function DrinkIdeasScreen() {
             }
           />
         </View>
-      ) : pantry.isPending || isPending ? (
+      ) : pantry.isPending || isPending || gearEmpty.pending ? (
         <View style={styles.centered}>
           <Spinner label="Loading drink ideas" />
+        </View>
+      ) : gearEmpty.hidEverything ? (
+        <View style={styles.list}>
+          <GearEmptyState />
+          {generateSection}
         </View>
       ) : matches.length === 0 ? (
         <View style={styles.list}>
@@ -205,6 +215,8 @@ export default function DrinkIdeasScreen() {
                         baseName: match.baseName,
                         imageUrl: match.imageUrl,
                         alcoholicStatus: match.alcoholicStatus,
+                        missingTool: match.missingTool,
+                        missingGlassFamily: match.missingGlassFamily,
                       }}
                     />
                   </View>
@@ -226,6 +238,8 @@ export default function DrinkIdeasScreen() {
                         baseName: match.baseName,
                         imageUrl: match.imageUrl,
                         alcoholicStatus: match.alcoholicStatus,
+                        missingTool: match.missingTool,
+                        missingGlassFamily: match.missingGlassFamily,
                       }}
                       missingIngredientNames={match.missingIngredients.map(
                         (ingredient) => ingredient.name,
