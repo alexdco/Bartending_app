@@ -6,55 +6,48 @@ import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
 import {
   CONVERTIBLE_UNITS,
-  formatAmountOrRangeInUnit,
   hasVolumeIngredient,
-  localizeDecimalText,
+  mocktailLineKey,
   unitLabel,
   type ConvertibleUnit,
   type Locale,
+  type MocktailLine,
+  type MocktailVersion,
   type RecipeIngredientDetail,
 } from "@bartendingapp/shared";
 import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem } from "@/pantry/use-pantry-mutations";
 import { useShoppingList } from "@/shopping-list/use-shopping-list";
 import { useAddShoppingListItem } from "@/shopping-list/use-shopping-list-mutations";
+import { lineAmountText } from "./line-amount";
+import { MocktailLineDetails, selectedRatio, useSwapAmountText } from "./mocktail-line-details";
 
 export interface IngredientListProps {
-  ingredients: RecipeIngredientDetail[];
+  ingredients: readonly RecipeIngredientDetail[];
+  /** The mocktail version while the switch is on (spec 0076); null shows the original. */
+  mocktail: MocktailVersion | null;
+  onPick: (lineKey: string, substituteIngredientId: string) => void;
   /** The single serving toggle unit, held by the recipe page so the batch panel can follow it (spec 0035 AC-6). */
   unit: ConvertibleUnit;
   onUnitChange: (unit: ConvertibleUnit) => void;
 }
 
-function localizedMeasure(ingredient: RecipeIngredientDetail, locale: Locale): string | null {
-  return ingredient.measure === null ? null : localizeDecimalText(ingredient.measure, locale);
+interface Row {
+  readonly line: RecipeIngredientDetail;
+  readonly mocktail: MocktailLine | null;
 }
 
-function displayAmount(
-  ingredient: RecipeIngredientDetail,
-  unit: ConvertibleUnit,
-  locale: Locale,
-): string | null {
-  // oz selected and the source is already oz: show the original measure text
-  // verbatim (preserves "1 1/2" exactly), never re-derived (spec 0021 AC-2),
-  // with only its decimal separator localized (spec 0055 AC-4).
-  if (unit === "oz" && ingredient.amountUnit === "oz") {
-    return localizedMeasure(ingredient, locale);
-  }
-  // Null for an unparsed or part line, which then shows its measure text (spec 0035 AC-4).
-  const amount = formatAmountOrRangeInUnit(
-    ingredient.amountValue,
-    ingredient.amountMaxValue,
-    ingredient.amountUnit,
-    unit,
-    locale,
-  );
-  return amount === null ? null : `${amount} ${unitLabel(unit, locale)}`;
-}
-
-export function IngredientList({ ingredients, unit, onUnitChange }: IngredientListProps) {
+export function IngredientList({
+  ingredients,
+  mocktail,
+  onPick,
+  unit,
+  onUnitChange,
+}: IngredientListProps) {
   const t = useTranslations("recipe");
+  const tMocktail = useTranslations("mocktail");
   const locale = useLocale() as Locale;
+  const swapAmountText = useSwapAmountText(unit);
   const pantry = usePantry();
   const addPantryItem = useAddPantryItem();
   const pantryIds = new Set((pantry.data ?? []).map((item) => item.ingredientId));
@@ -62,8 +55,15 @@ export function IngredientList({ ingredients, unit, onUnitChange }: IngredientLi
   const addShoppingListItem = useAddShoppingListItem();
   const shoppingListIds = new Set((shoppingList.data ?? []).map((item) => item.ingredientId));
 
+  // Spec 0076: while the switch is on, every row is a mocktail line, so the
+  // name, amount, and pantry and shopping list actions follow the selected
+  // swap (AC-3, AC-10).
+  const rows: readonly Row[] = mocktail
+    ? mocktail.lines.map((line) => ({ line, mocktail: line }))
+    : ingredients.map((line) => ({ line, mocktail: null }));
+
   // A recipe written only in parts has nothing to convert, so no toggle (spec 0035 AC-4).
-  const hasConvertible = hasVolumeIngredient(ingredients);
+  const hasConvertible = hasVolumeIngredient(rows.map((row) => row.line));
 
   return (
     <div className="flex flex-col gap-two">
@@ -82,26 +82,56 @@ export function IngredientList({ ingredients, unit, onUnitChange }: IngredientLi
         </div>
       )}
       <ul className="flex flex-col gap-one">
-        {ingredients.map((ingredient) => {
+        {rows.map(({ line: ingredient, mocktail: mocktailLine }) => {
           const inPantry = pantryIds.has(ingredient.ingredientId);
           const onShoppingList = shoppingListIds.has(ingredient.ingredientId);
-          // Falls back to the already coalesced (possibly translated) measure
-          // text for any unparseable or part line, unaffected by the toggle.
-          const amount =
-            displayAmount(ingredient, unit, locale) ?? localizedMeasure(ingredient, locale);
+          const swapped = mocktailLine?.kind === "swapped" ? mocktailLine : null;
+          // A swapped line shows its adjusted amount (spec 0076 AC-3, AC-4).
+          const amount = swapped
+            ? swapAmountText({ ...swapped, ratio: selectedRatio(swapped) })
+            : lineAmountText(ingredient, unit, locale);
+          const visibleLine = (
+            <>
+              {amount ? `${amount} ` : ""}
+              {ingredient.name}
+            </>
+          );
           return (
             // `wrap-break-word` keeps each flex child at least one word wide, so a
             // Korean name never splits mid word at 360 px (spec 0051, AC-11).
             // Chinese wraps the buttons under the name when both do not fit,
             // with the labels kept whole by globals.css (spec 0052, AC-11).
+            // Keyed by line, never by ingredient: two lines can swap to the
+            // same ingredient (spec 0076 AC-9).
             <li
-              key={ingredient.ingredientId}
+              key={mocktailLineKey(ingredient)}
               className="flex items-center justify-between gap-two wrap-break-word [:root:lang(zh-Hans)_&]:flex-wrap"
             >
-              <Text variant="body">
-                {amount ? `${amount} ` : ""}
-                {ingredient.name}
-              </Text>
+              <div className="flex min-w-0 flex-col gap-half">
+                {swapped?.original ? (
+                  <Text variant="body">
+                    {/* AC-16: read as "{swap}, replaces {original}, {amount}". */}
+                    <span aria-hidden="true">{visibleLine}</span>
+                    <span className="sr-only">
+                      {amount
+                        ? tMocktail("swappedLineLabel", {
+                            swap: ingredient.name,
+                            original: swapped.original.name,
+                            amount,
+                          })
+                        : tMocktail("swappedLineLabelNoAmount", {
+                            swap: ingredient.name,
+                            original: swapped.original.name,
+                          })}
+                    </span>
+                  </Text>
+                ) : (
+                  <Text variant="body">{visibleLine}</Text>
+                )}
+                {mocktailLine && (
+                  <MocktailLineDetails line={mocktailLine} unit={unit} onPick={onPick} />
+                )}
+              </div>
               {/* A staple (Ice, Water) is always on hand: no pantry or shopping list actions (spec 0036, AC-10). */}
               {!ingredient.isStaple && (
                 <div className="flex items-center gap-two print:hidden [:root:lang(zh-Hans)_&]:ml-auto">

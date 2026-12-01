@@ -23,6 +23,7 @@ import {
   hasPartIngredient,
   hasScalableIngredient,
   isBatchableIngredient,
+  mocktailLineKey,
   partSizeInputForUnit,
   partSizeUnitFor,
   validateCustomDilutionPercent,
@@ -42,7 +43,8 @@ export interface BatchPanelProps {
   recipeId: string;
   /** Picks the starting dilution and its hint (spec 0054 AC-10). */
   method: RecipeMethod | null;
-  ingredients: RecipeIngredientDetail[];
+  /** The recipe lines, or the mocktail lines while that switch is on (spec 0076 AC-10). */
+  ingredients: readonly RecipeIngredientDetail[];
   /** Follows the single serving toggle until the bartender picks one (spec 0035 AC-6). */
   unit: BatchUnit;
   onUnitChange: (unit: BatchUnit) => void;
@@ -86,7 +88,7 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
   const hintMethod = dilutionHintMethod(syncedDilution);
   const [customDilutionInput, setCustomDilutionInput] = useState("");
   const [customSelectedIds, setCustomSelectedIds] = useState<Set<string>>(
-    () => new Set(ingredients.map((i) => i.ingredientId)),
+    () => new Set(ingredients.map(mocktailLineKey)),
   );
 
   // The part size input's unit family follows the batch unit; when the
@@ -139,9 +141,12 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
     if (!canCompute || servings === null) {
       return null;
     }
+    // Lines are identified by line, never by ingredient: two mocktail lines
+    // can swap to the same ingredient (spec 0076 AC-9), so the line key is
+    // the batch id, the custom selection key, and the React key.
     return computeBatch(
       ingredients.map((i) => ({
-        ingredientId: i.ingredientId,
+        ingredientId: mocktailLineKey(i),
         name: i.name,
         measure: i.measure,
         amountValue: i.amountValue,
@@ -181,7 +186,7 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
   function handleScopeChange(next: BatchScope) {
     setScope(next);
     if (next === "custom") {
-      setCustomSelectedIds(new Set(ingredients.map((i) => i.ingredientId)));
+      setCustomSelectedIds(new Set(ingredients.map(mocktailLineKey)));
     }
   }
 
@@ -235,10 +240,10 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
             <Text variant="label">{t("include")}</Text>
             <ul className="flex flex-col gap-one">
               {ingredients.filter(isBatchableIngredient).map((ingredient) => (
-                <li key={ingredient.ingredientId}>
+                <li key={mocktailLineKey(ingredient)}>
                   <Chip
-                    selected={customSelectedIds.has(ingredient.ingredientId)}
-                    onSelectedChange={() => toggleCustomIngredient(ingredient.ingredientId)}
+                    selected={customSelectedIds.has(mocktailLineKey(ingredient))}
+                    onSelectedChange={() => toggleCustomIngredient(mocktailLineKey(ingredient))}
                   >
                     {ingredient.name}
                   </Chip>

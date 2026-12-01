@@ -1113,6 +1113,20 @@
     "unavailableBody": "このページは法定飲酒年齢に達した方専用です。代わりにモクテルをご覧ください。",
     "browseLink": "モクテルを見る"
   },
+  "mocktail": {
+    "switchLabel": "モクテルにする",
+    "mocktailVersion": "モクテル版",
+    "lowerAlcoholVersion": "低アルコール版",
+    "stillContains": "まだアルコールを含みます：{names}",
+    "replaces": "{ingredient}の代わり",
+    "swappedLineLabel": "{swap}、{original}の代わり、{amount}",
+    "swappedLineLabelNoAmount": "{swap}、{original}の代わり",
+    "otherOptions": "ほかの候補",
+    "inUse": "使用中",
+    "noGoodSwap": "適した代替品なし",
+    "notCheckedYet": "未確認",
+    "instructionsNote": "手順には元の材料名が書かれています。代わりに置き換えた材料を使ってください。"
+  },
   "moreLikeThis": {
     "metaTitle": "{name}に似たドリンク",
     "metaDescription": "{name}に似たカクテルとモクテル。"

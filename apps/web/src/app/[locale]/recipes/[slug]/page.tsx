@@ -35,9 +35,21 @@ import { AllergenSection } from "@/recipes/allergen-section";
 import { buildRecipeJsonLd } from "@/recipes/recipe-json-ld";
 import { RecommendationsSection } from "@/recipe-recommendations/recommendations-section";
 import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
+import { MocktailProvider } from "@/recipes/mocktail-provider";
+import { isMocktailQuery, MOCKTAIL_QUERY } from "@/recipes/mocktail-query";
 
 interface RecipePageParams {
   slug: string;
+}
+
+interface RecipePageSearchParams {
+  mocktail?: string | string[];
+}
+
+/** A recipe redirect target, carrying only `mocktail=1` and dropping any other query (AC-2). */
+function recipeHref(slugPath: string, mocktail: boolean) {
+  const pathname = `/recipes/${slugPath}`;
+  return mocktail ? { pathname, query: MOCKTAIL_QUERY } : pathname;
 }
 
 /**
@@ -53,7 +65,7 @@ const getRecipeDetail = cache((id: string, locale: Locale) =>
  * (308) to its kept recipe in the same locale, one hop only; anything else
  * missing is a 404 (spec 0036, AC-2, AC-3).
  */
-async function resolveRecipe(slugParam: string, locale: Locale) {
+async function resolveRecipe(slugParam: string, locale: Locale, mocktail = false) {
   const id = extractIdFromRecipeSlug(slugParam);
   if (!id) {
     notFound();
@@ -76,7 +88,7 @@ async function resolveRecipe(slugParam: string, locale: Locale) {
 
   // Throws like Next's own permanentRedirect, but next-intl doesn't type it as never.
   return permanentRedirect({
-    href: `/recipes/${buildRecipeSlugPath(target.id, target.name, target.baseName)}`,
+    href: recipeHref(buildRecipeSlugPath(target.id, target.name, target.baseName), mocktail),
     locale,
   }) as never;
 }
@@ -87,14 +99,19 @@ async function resolveSlugForLocale(id: string, locale: Locale): Promise<string 
   return recipe ? buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName) : null;
 }
 
+// Spec 0076 AC-12: `?mocktail=1` changes nothing here. Title, description,
+// Open Graph, and the canonical URL stay the plain recipe's; the query is
+// read only so a redirect from here keeps it.
 export async function generateMetadata({
   params,
+  searchParams,
 }: {
   params: Promise<RecipePageParams>;
+  searchParams: Promise<RecipePageSearchParams>;
 }): Promise<Metadata> {
   const { slug } = await params;
   const locale = (await getLocale()) as Locale;
-  const recipe = await resolveRecipe(slug, locale);
+  const recipe = await resolveRecipe(slug, locale, isMocktailQuery((await searchParams).mocktail));
 
   const canonicalSlugPath = buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName);
   const canonicalPath = localizedPath(locale, `/recipes/${canonicalSlugPath}`);
@@ -143,15 +160,22 @@ export async function generateMetadata({
   };
 }
 
-export default async function RecipeDetailPage({ params }: { params: Promise<RecipePageParams> }) {
+export default async function RecipeDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<RecipePageParams>;
+  searchParams: Promise<RecipePageSearchParams>;
+}) {
   const { slug } = await params;
+  const mocktail = isMocktailQuery((await searchParams).mocktail);
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("recipe");
-  const recipe = await resolveRecipe(slug, locale);
+  const recipe = await resolveRecipe(slug, locale, mocktail);
 
   const canonicalSlugPath = buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName);
   if (slug !== canonicalSlugPath) {
-    permanentRedirect({ href: `/recipes/${canonicalSlugPath}`, locale });
+    permanentRedirect({ href: recipeHref(canonicalSlugPath, mocktail), locale });
   }
 
   const shareUrl = buildRecipeShareUrl(SITE_URL, locale, recipe);
@@ -182,33 +206,42 @@ export default async function RecipeDetailPage({ params }: { params: Promise<Rec
         <div className="contents print:hidden">
           <BackButton fallbackHref="/search" />
         </div>
-        <RecipeDetailHeader recipe={recipe} shareUrl={shareUrl} />
-
-        <div className="contents print:hidden">
-          <FlavorProfileSection heading={t("flavorProfile")} flavors={recipe.flavorProfile} />
-        </div>
-
-        <RecipeMeasures
+        {/* Spec 0076: "Make it a mocktail" state for the share action, the
+            measures, and the allergen section, reset per recipe. */}
+        <MocktailProvider
           key={recipe.id}
-          recipeId={recipe.id}
-          method={recipe.method}
+          mocktailSafe={recipe.mocktailSafe}
           ingredients={recipe.ingredients}
-          ingredientsHeading={t("ingredients")}
-          instructions={
-            <section className="flex flex-col gap-two">
-              <Text variant="heading" as="h2">
-                {t("instructions")}
-              </Text>
-              <Text variant="body" className="whitespace-pre-line">
-                {recipe.instructions}
-              </Text>
-            </section>
-          }
-        />
+          initialMocktail={mocktail}
+        >
+          <RecipeDetailHeader recipe={recipe} shareUrl={shareUrl} />
 
-        <RecipeNotesSections recipe={recipe} />
+          <div className="contents print:hidden">
+            <FlavorProfileSection heading={t("flavorProfile")} flavors={recipe.flavorProfile} />
+          </div>
 
-        <AllergenSection ingredients={recipe.ingredients} />
+          <RecipeMeasures
+            key={recipe.id}
+            recipeId={recipe.id}
+            method={recipe.method}
+            ingredients={recipe.ingredients}
+            ingredientsHeading={t("ingredients")}
+            instructions={
+              <section className="flex flex-col gap-two">
+                <Text variant="heading" as="h2">
+                  {t("instructions")}
+                </Text>
+                <Text variant="body" className="whitespace-pre-line">
+                  {recipe.instructions}
+                </Text>
+              </section>
+            }
+          />
+
+          <RecipeNotesSections recipe={recipe} />
+
+          <AllergenSection ingredients={recipe.ingredients} />
+        </MocktailProvider>
 
         <div className="contents print:hidden">
           <RecommendationsSection

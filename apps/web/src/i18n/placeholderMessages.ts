@@ -109,6 +109,12 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // Spec 0065: the 86'd heading and the allergen tag are label plus value in every locale.
   "substitutes.heading": ["ingredient"],
   "substitutes.addsAllergens": ["allergens"],
+  // Spec 0076 make it a mocktail: what still has alcohol and what a swap
+  // replaces; ru.json phrases each as label plus value ("вместо: {original}").
+  "mocktail.stillContains": ["names"],
+  "mocktail.replaces": ["ingredient"],
+  "mocktail.swappedLineLabel": ["amount", "original", "swap"],
+  "mocktail.swappedLineLabelNoAmount": ["original", "swap"],
   "admin.removePhotoLabel": ["label"],
   "admin.imageSaveFailed": ["message"],
   "admin.translationNotesHeading": ["language"],

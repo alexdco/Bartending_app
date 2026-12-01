@@ -6,20 +6,12 @@ import {
   type Locale,
   type PartsLine,
   type QuickBuildIngredient,
-  type SubstituteAmount,
   type SubstituteBannerBlock,
 } from "@bartendingapp/shared";
 import { Card } from "@/components/card";
 import { Text } from "@/components/text";
+import { useSubstituteAmountText } from "@/recipes/use-substitute-amount-text";
 import type { QuickBuildUnit } from "@/service/quick-build-unit-storage";
-
-// Counted units read with batch's plural word strings (spec 0054); other
-// units show their token, as Quick Build already does for oz and ml.
-const COUNT_KEYS = {
-  dash: "countDash",
-  splash: "countSplash",
-  drop: "countDrop",
-} as const;
 
 export interface SubstituteBannerProps {
   blocks: readonly SubstituteBannerBlock[];
@@ -43,33 +35,12 @@ export function SubstituteBanner({
   locale,
 }: SubstituteBannerProps) {
   const t = useTranslations("substitutes");
-  const tService = useTranslations("service");
-  const tBatch = useTranslations("batch");
   const tRecipe = useTranslations("recipe");
+  const { amountText } = useSubstituteAmountText();
 
   if (blocks.length === 0) {
     return null;
   }
-
-  const amountText = (amount: SubstituteAmount): string | null => {
-    switch (amount.kind) {
-      case "none":
-        return null;
-      case "ratio_phrase":
-        return amount.approximate ? t(`ratioApprox.${amount.key}`) : t(`ratio.${amount.key}`);
-      case "amount":
-        if (amount.unit === "part") {
-          return tService("partsAmount", { parts: amount.text });
-        }
-        if (amount.unit === "each") {
-          return amount.text;
-        }
-        if (amount.unit === "dash" || amount.unit === "splash" || amount.unit === "drop") {
-          return tBatch(COUNT_KEYS[amount.unit], { count: amount.count, value: amount.text });
-        }
-        return `${amount.text} ${amount.unit}`;
-    }
-  };
 
   return (
     <section aria-label={t("bannerLabel")} className="flex flex-col gap-three">

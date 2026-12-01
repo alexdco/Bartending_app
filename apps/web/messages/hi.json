@@ -1113,6 +1113,20 @@
     "unavailableBody": "यह पेज सिर्फ़ शराब पीने की कानूनी उम्र वाले लोगों के लिए है। इसके बजाय मॉकटेल देखें।",
     "browseLink": "मॉकटेल देखें"
   },
+  "mocktail": {
+    "switchLabel": "इसे मॉकटेल बनाएं",
+    "mocktailVersion": "मॉकटेल वर्शन",
+    "lowerAlcoholVersion": "कम अल्कोहल वाला वर्शन",
+    "stillContains": "इसमें अब भी अल्कोहल है: {names}",
+    "replaces": "{ingredient} की जगह",
+    "swappedLineLabel": "{swap}, {original} की जगह, {amount}",
+    "swappedLineLabelNoAmount": "{swap}, {original} की जगह",
+    "otherOptions": "दूसरे विकल्प",
+    "inUse": "इस्तेमाल में",
+    "noGoodSwap": "कोई अच्छा विकल्प नहीं",
+    "notCheckedYet": "अभी जांचा नहीं गया",
+    "instructionsNote": "इन चरणों में मूल सामग्री के नाम हैं। उनकी जगह अपने विकल्प इस्तेमाल करें।"
+  },
   "moreLikeThis": {
     "metaTitle": "इसके जैसे और: {name}",
     "metaDescription": "मिलते जुलते कॉकटेल और मॉकटेल: {name}।"

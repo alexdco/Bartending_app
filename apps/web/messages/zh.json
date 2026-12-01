@@ -1113,6 +1113,20 @@
     "unavailableBody": "此页面仅供达到法定饮酒年龄的人士浏览。请改为浏览无酒精饮品。",
     "browseLink": "浏览无酒精饮品"
   },
+  "mocktail": {
+    "switchLabel": "改成无酒精版",
+    "mocktailVersion": "无酒精版",
+    "lowerAlcoholVersion": "低酒精版",
+    "stillContains": "仍含酒精：{names}",
+    "replaces": "替代{ingredient}",
+    "swappedLineLabel": "{swap}，替代{original}，{amount}",
+    "swappedLineLabelNoAmount": "{swap}，替代{original}",
+    "otherOptions": "其他选项",
+    "inUse": "使用中",
+    "noGoodSwap": "没有合适的替代品",
+    "notCheckedYet": "尚未核查",
+    "instructionsNote": "这些步骤写的是原始配料。请用你的替代品代替它们。"
+  },
   "moreLikeThis": {
     "metaTitle": "更多类似{name}的饮品",
     "metaDescription": "与{name}相似的鸡尾酒和无酒精鸡尾酒。"

@@ -15,3 +15,37 @@ _Steps derived from spec 0076 acceptance criteria. `/check verify` runs these; `
 - AC-13: SQL check lines 1 to 3 (seed and translations owed by the finish milestone)
 - AC-14: SQL check lines 4 to 9, the localized detail call
 - AC-2, AC-10 to AC-12, AC-15 to AC-17: owed by later milestones
+
+## Web (milestone 2) · added 2026-12-01
+
+Negroni: `/en/recipes/negroni-b7e87815-6316-4b9e-988c-6b3d4dfb44fe`. Manhattan: `/en/recipes/manhattan-2b4c085a-02fe-4cc0-8994-8a700a5b7f9d`. Until the seed runs, only gin, Campari, and sweet vermouth have swaps, one each. For the "Other options" steps, you can add a second gin swap in the SQL editor first (for example Non alcoholic gin at rank 6 and Non alcoholic white rum at rank 7), then delete it when you're done.
+
+### UI / manual
+
+- [ ] Open the Negroni → "Make it a mocktail" switch shows under the Ingredients heading, off → AC-1, AC-2
+- [ ] Flip it on → header reads "Mocktail version", the three lines read "Non alcoholic gin / bitter aperitif / sweet vermouth" each with "replaces …" under it, the URL gains `?mocktail=1`, Back does not return to the unswitched URL, and the page does not scroll → AC-2, AC-3, AC-7
+- [ ] With it on, pick ml, then cl → the swapped amounts convert like every other line (ratio 1 lines read exactly like the originals) → AC-3
+- [ ] A note above Instructions reads "These steps name the original ingredients. Use your swaps in their place."; the instruction text is unchanged → AC-11
+- [ ] Reload with `?mocktail=1` → the mocktail version is there on first paint (view source shows "Mocktail version" and `aria-checked="true"`) → AC-2
+- [ ] `?mocktail=2`, and `?mocktail=1` on a mocktail safe recipe → the original renders; the mocktail safe recipe has no switch → AC-1, AC-2
+- [ ] Open the Manhattan with it on → "Lower alcohol version" and "Still contains alcohol: Bourbon, Angostura Bitters"; both say "Not checked yet" (their review was reset), never "No good swap" → AC-6, AC-7
+- [ ] On a swapped line, click Add to shopping list → the list gains Non alcoholic sweet vermouth, not Sweet Vermouth; the pantry button acts on the swap too → AC-10
+- [ ] Batch panel with the switch on, 8 servings → lines show the swap names; Custom scope lists each line once, keyed per line → AC-10
+- [ ] Allergen section with the switch on → it is computed from the swapped lines (the swaps have null allergens, so the "incomplete" line shows); each swapped line shows "Check allergens" → AC-8
+- [ ] With a second gin swap added: "Other options" lists both in rank order with the selected one marked "in use"; picking the other updates the line, the batch panel, and the allergen section; turning the switch off and on resets the pick; a reload resets it too → AC-5
+- [ ] Print preview with the switch on → the header, swapped names, "replaces" lines, labels, and the instructions note print; the switch and "Other options" do not → AC-10
+- [ ] Share with the switch on → the copied or shared URL ends in `?mocktail=1`; with it off, the plain URL → AC-10
+- [ ] Screen reader on a swapped line → reads "Non alcoholic gin, replaces Gin, 1 oz"; the switch reads as a switch with its on or off state; turning it on announces the header → AC-16
+- [ ] In mocktails only mode, open the Negroni with `?mocktail=1` → only the notice shows; no switch, no mocktail version → AC-12
+- [ ] Open a Spanish page (`/es/recipes/…?mocktail=1`) → every new string is Spanish; swap names fall back to English until `translate-catalog` runs → AC-16 (value sourcing: swap name localized by `p_locale`)
+
+### Commands
+
+- [ ] `curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "http://localhost:3000/en/recipes/old-name-b7e87815-6316-4b9e-988c-6b3d4dfb44fe?mocktail=1&utm=x"` → `308 …/negroni-b7e87815-…?mocktail=1` (utm dropped) → AC-2
+- [ ] Same with the hidden duplicate `x-e47055b1-309b-418e-acc6-e32e85306775?mocktail=1&a=b` → `308 …/long-island-iced-tea-e8e95129-…?mocktail=1` → AC-2
+- [ ] `curl -s ".../negroni-…?mocktail=1" | grep -o '<link rel="canonical"[^>]*>'` → the plain recipe URL with no query; title and `og:` tags match the plain page → AC-12
+- [ ] `npx vitest run apps/web packages/shared` → all pass, including `placeholderMessages.test.ts` with the four new `mocktail.*` entries → AC-16
+
+### Acceptance-criteria coverage (web)
+
+- AC-1, AC-2: switch, query, and redirect steps · AC-3, AC-4: unit toggle step (an unparseable "top up" line is owed until the seed adds sparkling wine swaps) · AC-5: Other options step · AC-6, AC-7: Manhattan step · AC-8, AC-9: allergen step (the overlap label is owed until a swap points at another line's ingredient) · AC-10: line action, batch, print, and share steps · AC-11: note step · AC-12: mocktails only and canonical steps · AC-16: screen reader and Spanish steps · AC-15 (analytics): owed by the finish milestone

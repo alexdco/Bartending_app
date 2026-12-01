@@ -8,6 +8,8 @@ import {
 } from "@bartendingapp/shared";
 import { track } from "@/analytics/posthog-client";
 import { ShareNoticeView, useShareLink } from "@/share/use-share-link";
+import { useMocktail } from "./mocktail-context";
+import { withMocktailQuery } from "./mocktail-query";
 
 // Spec 0071: the Share and Print icons on the recipe hero (AC-1 to AC-4,
 // AC-6, AC-12). The share URL arrives as a prop, built on the server, so
@@ -30,8 +32,9 @@ function trackShared(recipeId: string, method: RecipeShareMethod) {
 
 export function RecipeShareActions({ recipeId, recipeName, shareUrl }: RecipeShareActionsProps) {
   const t = useTranslations("recipe");
+  const url = withMocktailQuery(shareUrl, useMocktail()?.enabled ?? false);
   const { notice, share: handleShare } = useShareLink({
-    url: shareUrl,
+    url,
     title: recipeName,
     onShared: (method) => trackShared(recipeId, method),
   });
@@ -64,7 +67,7 @@ export function RecipeShareActions({ recipeId, recipeName, shareUrl }: RecipeSha
       </div>
 
       {/* One polite live region for both notices (AC-2, AC-3). */}
-      <ShareNoticeView notice={notice} url={shareUrl} />
+      <ShareNoticeView notice={notice} url={url} />
     </div>
   );
 }

@@ -1353,7 +1353,7 @@ On an alcoholic recipe, show a non alcoholic version that swaps each spirit and 
 - [x] Design it (spec): [0076](../specs/0076-make-it-mocktail/index.md)
 - [ ] Build it: `/develop make it a mocktail`
   - [x] Data and thread: classify the null category ingredients, migration (12 non alcoholic ingredients, rank 1 to 8, review reset, `fetch_recipe_detail` with `na_swaps`, hand written Negroni swaps, SQL check), shared `mocktailVersion.ts` with tests, satisfies AC-1, AC-3 to AC-9, AC-13, AC-14
-  - [ ] Web: `MocktailProvider`, switch and `?mocktail=1` with redirects, swapped lines, labels, header, instructions note, alternatives, line actions, batch, allergens, print, share, satisfies AC-1 to AC-12
+  - [x] Web: `MocktailProvider`, switch and `?mocktail=1` with redirects, swapped lines, labels, header, instructions note, alternatives, line actions, batch, allergens, print, share, satisfies AC-1 to AC-12
   - [ ] Mobile parity on the recipe screen with the route param, satisfies AC-1 to AC-11
   - [ ] Seed and finish: propose and apply scripts for 5 bar plus 3 non alcoholic swaps, your review, translations, analytics, strings in every locale, accessibility, mocktails only mode check, satisfies AC-12, AC-13, AC-15 to AC-17
 - [ ] Verify it: `/check verify make it a mocktail`

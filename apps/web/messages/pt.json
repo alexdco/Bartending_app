@@ -1113,6 +1113,20 @@
     "unavailableBody": "Esta página é apenas para pessoas com idade legal para beber. Explore os mocktails.",
     "browseLink": "Explorar mocktails"
   },
+  "mocktail": {
+    "switchLabel": "Transformar em mocktail",
+    "mocktailVersion": "Versão mocktail",
+    "lowerAlcoholVersion": "Versão com menos álcool",
+    "stillContains": "Ainda contém álcool: {names}",
+    "replaces": "substitui {ingredient}",
+    "swappedLineLabel": "{swap}, substitui {original}, {amount}",
+    "swappedLineLabelNoAmount": "{swap}, substitui {original}",
+    "otherOptions": "Outras opções",
+    "inUse": "em uso",
+    "noGoodSwap": "Sem bom substituto",
+    "notCheckedYet": "Ainda não verificado",
+    "instructionsNote": "Estes passos indicam os ingredientes originais. Use os seus substitutos no lugar deles."
+  },
   "moreLikeThis": {
     "metaTitle": "Parecidos com {name}",
     "metaDescription": "Coquetéis e mocktails parecidos com {name}."
