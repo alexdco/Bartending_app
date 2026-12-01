@@ -118,6 +118,14 @@ export function isGearSet(gear: UserGear | null | undefined): boolean {
 }
 
 /**
+ * AC-7, AC-8: whether the "only my gear" filter hides anything: the toggle is
+ * on and tools are set (null tools would hide nothing).
+ */
+export function isGearFilterOn(gear: UserGear | null | undefined): boolean {
+  return gear != null && gear.onlyMyGear && gear.tools !== null;
+}
+
+/**
  * AC-13: the gear part of a list query key. "off" while loading, with no
  * row, or with both groups null; else the row's updated_at.
  */

@@ -8,6 +8,7 @@ import {
   allowedMethods,
   gearKey,
   glassFamilyOf,
+  isGearFilterOn,
   isGearSet,
   ownsTool,
   requiredToolOf,
@@ -100,6 +101,13 @@ describe("gear state", () => {
     expect(isGearSet(UNSET_USER_GEAR)).toBe(false);
     expect(isGearSet({ ...UNSET_USER_GEAR, tools: [] })).toBe(true);
     expect(isGearSet({ ...UNSET_USER_GEAR, glassFamilies: ["mug"] })).toBe(true);
+  });
+
+  it("filters only with the toggle on and tools set (AC-7, AC-8)", () => {
+    expect(isGearFilterOn(undefined)).toBe(false);
+    expect(isGearFilterOn({ ...UNSET_USER_GEAR, onlyMyGear: true })).toBe(false);
+    expect(isGearFilterOn({ ...UNSET_USER_GEAR, tools: [] })).toBe(false);
+    expect(isGearFilterOn({ ...UNSET_USER_GEAR, tools: [], onlyMyGear: true })).toBe(true);
   });
 
   it("keys lists by updated_at only when gear is set", () => {

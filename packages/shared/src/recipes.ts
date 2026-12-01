@@ -119,6 +119,26 @@ export async function searchRecipes(
   }));
 }
 
+/**
+ * Spec 0075 AC-11: whether the gear filter hid every match. When the gear
+ * filtered page 1 is empty, the function returns no rows to carry
+ * `hidden_by_gear`, so this probes the same search without gear (one row).
+ * Any row back means gear hid at least one match. Call it only for an empty
+ * page 1 with the filter on. Throws like `searchRecipes`.
+ */
+export async function searchHiddenByGear(
+  client: SupabaseClient<Database>,
+  params: Omit<RecipeSearchParams, "pageLimit" | "pageOffset" | "useGear">,
+): Promise<boolean> {
+  const rows = await searchRecipes(client, {
+    ...params,
+    pageLimit: 1,
+    pageOffset: 0,
+    useGear: false,
+  });
+  return rows.length > 0;
+}
+
 export interface RecipeSitemapEntry {
   id: string;
   /** Locale resolved name per supported locale, falling back to the English name (AC-2). */

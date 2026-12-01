@@ -1,9 +1,10 @@
 "use client";
 
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import {
   RECIPE_SEARCH_PAGE_SIZE,
+  searchHiddenByGear,
   searchRecipes,
   type AlcoholicStatusFilter,
   type GearLabelledSearchResult,
@@ -84,5 +85,42 @@ export function useRecipeSearch({
       initialData !== undefined && gearKey === "off"
         ? { pages: [initialData.map(withoutGear)], pageParams: [0] }
         : undefined,
+  });
+}
+
+export interface UseGearHiddenProbeParams {
+  query: string;
+  statusFilter: AlcoholicStatusFilter | null;
+  sort: SearchSort;
+  mocktailsOnly: boolean;
+  gearKey: string;
+  /** Only for an empty page 1 with the gear filter on. */
+  enabled: boolean;
+}
+
+/**
+ * Spec 0075 AC-11: whether the gear filter hid every match on an empty page
+ * 1 (the empty page carries no hidden_by_gear row). Keyed under the search
+ * prefix, so a gear save invalidates it with the lists.
+ */
+export function useGearHiddenProbe({
+  query,
+  statusFilter,
+  sort,
+  mocktailsOnly,
+  gearKey,
+  enabled,
+}: UseGearHiddenProbeParams) {
+  const locale = useLocale() as Locale;
+  return useQuery({
+    queryKey: [
+      "recipes",
+      "search",
+      "gearProbe",
+      { query, statusFilter, locale, sort, mocktailsOnly, gearKey },
+    ] as const,
+    queryFn: () =>
+      searchHiddenByGear(supabase, { query, statusFilter, locale, sort, mocktailsOnly }),
+    enabled,
   });
 }

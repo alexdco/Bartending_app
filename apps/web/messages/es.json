@@ -1316,6 +1316,10 @@
       "mixing_glass": "Necesita vaso mezclador",
       "blender": "Necesita licuadora"
     },
-    "saveFailed": "No pudimos guardar tu equipo. Revisa tu conexión e inténtalo de nuevo."
+    "saveFailed": "No pudimos guardar tu equipo. Revisa tu conexión e inténtalo de nuevo.",
+    "onlyMyGear": "Solo bebidas que puedo hacer con mi equipo",
+    "switchHint": "Primero marca tus herramientas",
+    "emptyTitle": "Ninguna bebida coincide con tu equipo",
+    "showAll": "Mostrar todas las bebidas"
   }
 }

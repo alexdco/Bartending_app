@@ -1,11 +1,13 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useSyncExternalStore } from "react";
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
+  createGearSaveQueue,
   fetchUserGear,
   saveUserGear,
+  type GearSaveQueue,
   type UserGear,
-  type UserGearPatch,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/auth/use-session";
@@ -33,44 +35,65 @@ export function useUserGear() {
   });
 }
 
-interface SaveContext {
-  readonly previous: UserGear | undefined;
-}
-
 /**
- * Optimistic gear save: the UI changes at once and rolls back on failure
- * (AC-18). Saving invalidates gear, search, and drink ideas so no list keeps
- * stale labels (AC-13).
+ * One save queue per query client, so My gear, the filter chip, and the
+ * empty state button all go through the same serialized queue (AC-18).
  */
-export function useSaveGear() {
-  const queryClient = useQueryClient();
+const queues = new WeakMap<QueryClient, GearSaveQueue>();
 
-  return useMutation({
-    mutationFn: async (patch: UserGearPatch): Promise<UserGear> => {
-      const result = await saveUserGear(supabase, patch);
-      if (!result.ok) throw result.cause ?? new Error(result.error);
-      return result.value;
-    },
-    onMutate: async (patch): Promise<SaveContext> => {
-      await queryClient.cancelQueries({ queryKey: gearQueryKey });
-      const previous = queryClient.getQueryData<UserGear>(gearQueryKey);
-      if (previous) {
-        queryClient.setQueryData<UserGear>(gearQueryKey, { ...previous, ...patch });
-      }
-      return { previous };
-    },
-    onError: (_error, _patch, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(gearQueryKey, context.previous);
-      }
-    },
-    onSuccess: (saved) => {
+function queueFor(queryClient: QueryClient): GearSaveQueue {
+  const existing = queues.get(queryClient);
+  if (existing) return existing;
+  const queue = createGearSaveQueue({
+    save: (patch) => saveUserGear(supabase, patch),
+    onSaved: (saved) => {
       queryClient.setQueryData(gearQueryKey, saved);
+      // AC-13: no list keeps stale labels or filtering.
+      void queryClient.invalidateQueries({ queryKey: recipeSearchQueryKeyPrefix });
+      void queryClient.invalidateQueries({ queryKey: drinkIdeasQueryKeyPrefix });
     },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: gearQueryKey });
-      queryClient.invalidateQueries({ queryKey: recipeSearchQueryKeyPrefix });
-      queryClient.invalidateQueries({ queryKey: drinkIdeasQueryKeyPrefix });
+    onFailed: (confirmed) => {
+      queryClient.setQueryData(gearQueryKey, confirmed);
     },
   });
+  queues.set(queryClient, queue);
+  return queue;
+}
+
+export interface GearEditor {
+  /**
+   * Applies `update` to the current gear at once (optimistic) and queues the
+   * save. Checkbox changes are debounced; pass `immediate` for the toggle.
+   */
+  readonly change: (update: (gear: UserGear) => UserGear, immediate?: boolean) => void;
+  /** Turns `only_my_gear` on or off, saved at once (AC-8, AC-18). */
+  readonly setOnlyMyGear: (enabled: boolean) => void;
+  /** The last settled save failed; the UI has rolled back (AC-18). */
+  readonly failed: boolean;
+}
+
+export function useGearEditor(): GearEditor {
+  const queryClient = useQueryClient();
+  const queue = queueFor(queryClient);
+  const failed = useSyncExternalStore(queue.subscribe, queue.failed, () => false);
+
+  const change = useCallback(
+    (update: (gear: UserGear) => UserGear, immediate = false) => {
+      const current = queryClient.getQueryData<UserGear>(gearQueryKey);
+      if (!current) return;
+      const next = update(current);
+      // A gear refetch landing now would overwrite the optimistic state.
+      void queryClient.cancelQueries({ queryKey: gearQueryKey });
+      queryClient.setQueryData(gearQueryKey, next);
+      queue.change(current, next, { immediate });
+    },
+    [queryClient, queue],
+  );
+
+  const setOnlyMyGear = useCallback(
+    (enabled: boolean) => change((gear) => ({ ...gear, onlyMyGear: enabled }), true),
+    [change],
+  );
+
+  return { change, setOnlyMyGear, failed };
 }

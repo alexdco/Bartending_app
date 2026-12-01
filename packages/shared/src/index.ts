@@ -22,6 +22,7 @@ export * from "./blocks";
 export * from "./recipeImages";
 export * from "./drinkIdeas";
 export * from "./gear";
+export * from "./gearSaveQueue";
 export * from "./unlockIngredients";
 export * from "./generateDrinkIdea";
 export * from "./shelfScan";

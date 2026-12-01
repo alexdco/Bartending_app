@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
-import { DEFAULT_SEARCH_SORT, SEARCH_SORTS, parseSearchSort, searchRecipes } from "./recipes";
+import {
+  DEFAULT_SEARCH_SORT,
+  SEARCH_SORTS,
+  parseSearchSort,
+  searchHiddenByGear,
+  searchRecipes,
+} from "./recipes";
 
 describe("parseSearchSort (spec 0061 AC-8, AC-14)", () => {
   it("reads exactly 'az' as A to Z", () => {
@@ -54,5 +60,46 @@ describe("searchRecipes sort (spec 0061 AC-3, AC-14)", () => {
     const rpc = vi.fn(() => Promise.resolve({ data: null, error }));
     const client = { rpc } as unknown as SupabaseClient<Database>;
     await expect(searchRecipes(client, { sort: "az" })).rejects.toBe(error);
+  });
+});
+
+describe("searchHiddenByGear (spec 0075 AC-11)", () => {
+  const row = {
+    id: "r1",
+    name: "Daiquiri",
+    image_url: null,
+    alcoholic_status: "alcoholic",
+    base_name: "Daiquiri",
+    missing_tool: null,
+    missing_glass_family: null,
+    hidden_by_gear: 0,
+  };
+
+  it("probes the same search without gear, one row", async () => {
+    const rpc = vi.fn(() => Promise.resolve({ data: [row], error: null }));
+    const client = { rpc } as unknown as SupabaseClient<Database>;
+    await expect(
+      searchHiddenByGear(client, {
+        query: "daiquiri",
+        locale: "en",
+        sort: "az",
+        mocktailsOnly: true,
+      }),
+    ).resolves.toBe(true);
+    expect(rpc).toHaveBeenCalledWith("search_recipes", {
+      query: "daiquiri",
+      status_filter: undefined,
+      page_limit: 1,
+      page_offset: 0,
+      locale: "en",
+      sort_order: "az",
+      mocktails_only: true,
+    });
+  });
+
+  it("is false when nothing matches even without gear", async () => {
+    const rpc = vi.fn(() => Promise.resolve({ data: [], error: null }));
+    const client = { rpc } as unknown as SupabaseClient<Database>;
+    await expect(searchHiddenByGear(client, { query: "xyznope" })).resolves.toBe(false);
   });
 });

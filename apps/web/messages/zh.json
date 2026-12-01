@@ -1316,6 +1316,10 @@
       "mixing_glass": "需要调酒杯",
       "blender": "需要搅拌机"
     },
-    "saveFailed": "无法保存你的器具。请检查网络连接后重试。"
+    "saveFailed": "无法保存你的器具。请检查网络连接后重试。",
+    "onlyMyGear": "只看我的器具能做的饮品",
+    "switchHint": "请先设置你的工具",
+    "emptyTitle": "没有符合你器具的饮品",
+    "showAll": "显示全部饮品"
   }
 }

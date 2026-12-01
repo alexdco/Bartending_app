@@ -1316,6 +1316,10 @@
       "mixing_glass": "Precisa de copo misturador",
       "blender": "Precisa de liquidificador"
     },
-    "saveFailed": "Não foi possível salvar seu equipamento. Verifique sua conexão e tente novamente."
+    "saveFailed": "Não foi possível salvar seu equipamento. Verifique sua conexão e tente novamente.",
+    "onlyMyGear": "Só drinks que consigo fazer com meu equipamento",
+    "switchHint": "Marque seus utensílios primeiro",
+    "emptyTitle": "Nenhum drink combina com seu equipamento",
+    "showAll": "Mostrar todos os drinks"
   }
 }

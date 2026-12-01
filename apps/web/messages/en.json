@@ -1316,6 +1316,10 @@
       "mixing_glass": "Needs a mixing glass",
       "blender": "Needs a blender"
     },
-    "saveFailed": "Couldn't save your gear. Check your connection and try again."
+    "saveFailed": "Couldn't save your gear. Check your connection and try again.",
+    "onlyMyGear": "Only drinks I can make with my gear",
+    "switchHint": "Set your tools first",
+    "emptyTitle": "No drinks match your gear",
+    "showAll": "Show all drinks"
   }
 }

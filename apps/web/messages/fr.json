@@ -1316,6 +1316,10 @@
       "mixing_glass": "Nécessite un verre à mélange",
       "blender": "Nécessite un blender"
     },
-    "saveFailed": "Impossible d'enregistrer votre matériel. Vérifiez votre connexion et réessayez."
+    "saveFailed": "Impossible d'enregistrer votre matériel. Vérifiez votre connexion et réessayez.",
+    "onlyMyGear": "Seulement les boissons faisables avec mon matériel",
+    "switchHint": "Indiquez d'abord vos ustensiles",
+    "emptyTitle": "Aucune boisson ne correspond à votre matériel",
+    "showAll": "Afficher toutes les boissons"
   }
 }

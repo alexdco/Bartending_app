@@ -1392,7 +1392,7 @@ Users mark what they own (shaker, mixing glass, coupe, highball); search and dri
 **Done when:** glass names are normalized, and a user's owned tools filter or label results in search and drink ideas.
 - [x] Design it (spec): [0075](../specs/0075-filter-glassware-tools/index.md)
 - [ ] Build it: `/develop filter by glassware and tools`
-  - [ ] Thread and web search: glass backfill, `glass_family_of` and `required_tool_of`, `user_gear` with RLS, `search_recipes` with `use_gear`, shared `gear.ts`, web My gear tools, tool chip, toggle, gear empty state, cache keys, debounced saves, satisfies AC-1 to AC-3, AC-5 to AC-8, AC-11 to AC-14, AC-18
+  - [x] Thread and web search: glass backfill, `glass_family_of` and `required_tool_of`, `user_gear` with RLS, `search_recipes` with `use_gear`, shared `gear.ts`, web My gear tools, tool chip, toggle, gear empty state, cache keys, debounced saves, satisfies AC-1 to AC-3, AC-5 to AC-8, AC-11 to AC-14, AC-18
   - [ ] Web drink ideas and glass families: `match_recipes_to_pantry` with `use_gear`, labels on drink ideas, family checkboxes, "none" choices, glass notes, satisfies AC-4 to AC-7, AC-9, AC-11
   - [ ] AI drink ideas: owned tools in the prompt, `method` in the output, `tool_mismatch` check and retry hint, satisfies AC-10
   - [ ] Mobile: My gear on Pantry, chips, notes, toggle, and empty state on search and drink ideas, satisfies AC-4 to AC-9, AC-11, AC-13, AC-18
