@@ -82,3 +82,41 @@ _Steps for the second milestone (web review states). `/check verify` runs these;
 - AC-2: guest step · AC-3: Not sure step, locale step · AC-4: in pantry step, owned mapping step
 - AC-5: the three unmatched steps, unit tests · AC-7: limit step · AC-9: empty wall step · AC-10: mocktails step, value sourcing step
 - Still owed by later milestones: AC-1 to AC-10 on mobile, AC-14 analytics, AC-15 full accessibility pass
+
+# Verify: Snap your bottles, mobile · spec 0074 · updated 2026-11-30
+
+_Needs a fresh native build (EAS or `pnpm --filter mobile ios` / `android`), because `app.json` permission text changed. Sign in as the test account unless a step says guest._
+
+## UI / manual (mobile)
+- [ ] Open the pantry tab → "Scan your shelf" is greyed out until the pantry list loads, then opens the "Bottles on your shelf" screen with tips, "Take a photo", and "Choose a photo" → AC-1
+- [ ] Tap "Take a photo" on a fresh install → the system prompt shows the new general text (comments or scan your shelf), not the recipe comment text → AC-1
+- [ ] Deny camera access, tap "Take a photo" again → "Allow camera access in Settings to take a photo." and no request → AC-1
+- [ ] "Choose a photo" with a shelf photo → "Preparing your photo..." then "Reading your bottles..." with no back button; in the dev network log one `scan-shelf` POST whose image is a JPEG at most 1600 px on its long edge → AC-1, AC-7
+- [ ] Double tap "Choose a photo" quickly → one picker and at most one `scan-shelf` request → AC-7
+- [ ] Review: confident rows checked, unsure rows unchecked with a "Not sure" badge, each row shows the localized name and the label text underneath → AC-3
+- [ ] A bottle you already own shows "In your pantry", its checkbox is dimmed and does nothing → AC-4
+- [ ] An unmatched row reads "Not in our catalog: <label>" with the search prefilled; pick a result → it becomes a checked match; map one to an owned ingredient → it shows "In your pantry" → AC-4, AC-5
+- [ ] Tap "Cancel" from the review → back on the pantry, nothing added → AC-6
+- [ ] Tap "Add N to pantry" → "N bottles added to your pantry", tap "Done" → the pantry list shows the new rows, existing rows untouched → AC-6
+- [ ] A photo with no bottles (a wall) → "No bottles found in this photo." with tips and the two pick buttons → AC-9
+- [ ] Mocktails only mode on, scan a shelf with spirits → spirits are left off and "N bottles not shown in mocktails mode" shows → AC-10
+- [ ] Use up the day's 10 AI slots, then scan → "You've reached today's AI limit. Scan again after <local time>." and only a Close button → AC-7
+- [ ] Airplane mode during the scan (or a forced 502) → "Couldn't read the photo, try again." and "Try another photo" returns to the pick buttons → AC-8
+- [ ] Sign out to a guest, open the pantry, tap "Scan your shelf" → "Sign in to scan your shelf." with a Sign in button that opens Account, and no `scan-shelf` request → AC-2
+- [ ] Switch the app language to Spanish and Russian → every scan string is translated, Russian counts read «2 бутылки», «5 бутылок» → AC-3, AC-14
+- [ ] VoiceOver / TalkBack: each review row reads "Add <ingredient>, checkbox, checked/unchecked", and status changes (preparing, reading, empty, errors, added) are announced → AC-15 (partial, full pass in Finish)
+
+## Commands
+- [ ] `pnpm --filter mobile typecheck` and `pnpm --filter mobile lint` → no errors → AC-1
+- [ ] `pnpm exec vitest run apps/mobile/src/i18n` → locale parity, plural forms, and placeholder review pass with the new `pantry.scan` keys → AC-14
+
+## Value sourcing
+- [ ] `locale`: with the app in Japanese, the request body's `locale` is `ja` and matched names are Japanese → `locale` row
+- [ ] `mocktailsOnly`: the request body carries the age gate state; toggling mocktails mode changes it → `mocktailsOnly` row
+- [ ] "In your pantry" mark: add an ingredient by hand, rescan the same shelf → that bottle now shows "In your pantry" → pantry mark row
+- [ ] Initial checked state: only confident, not owned rows start checked; the Add count matches → initial checked row
+
+## Acceptance criteria coverage
+- AC-1: pantry button, permission, camera denied, shrink steps · AC-2: guest step · AC-3: review and locale steps · AC-4: in pantry steps
+- AC-5: unmatched step · AC-6: cancel and add steps · AC-7: double tap and limit steps · AC-8: failure step · AC-9: empty step · AC-10: mocktails step
+- Still owed by Finish: AC-14 analytics events, AC-15 full accessibility pass, the privacy policy line, integration checks
