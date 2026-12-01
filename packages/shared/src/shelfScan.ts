@@ -132,6 +132,8 @@ export type ShelfScanReviewRow =
       readonly confident: boolean;
       /** Initial state: confident and not already owned (AC-3). */
       readonly checked: boolean;
+      /** True when the user mapped an unmatched bottle to this ingredient (AC-5). */
+      readonly mapped: boolean;
     }
   | {
       readonly kind: "in_pantry";
@@ -172,6 +174,7 @@ export function buildShelfScanReview(
       seen: match.seen,
       confident: match.confident,
       checked: match.confident,
+      mapped: false,
     })),
     ...owned.map((match): ShelfScanReviewRow => ({
       kind: "in_pantry",
@@ -197,4 +200,66 @@ export function initialShelfScanSelection(
   return new Set(
     rows.flatMap((row) => (row.kind === "match" && row.checked ? [row.ingredientId] : [])),
   );
+}
+
+/** A catalog ingredient the user picked for an unmatched bottle (AC-5). */
+export interface ShelfScanMapping {
+  readonly ingredientId: string;
+  readonly name: string;
+}
+
+export interface ShelfScanReviewState {
+  readonly rows: readonly ShelfScanReviewRow[];
+  readonly selected: ReadonlySet<string>;
+}
+
+/**
+ * Turns the unmatched row `key` into a match for the picked ingredient (AC-5).
+ * An ingredient already in the pantry becomes an "In your pantry" row and is
+ * never selected (AC-4). One already listed absorbs the row and is checked,
+ * so the same ingredient never shows twice. Any other key changes nothing.
+ */
+export function mapUnmatchedShelfScanRow(
+  { rows, selected }: ShelfScanReviewState,
+  key: string,
+  ingredient: ShelfScanMapping,
+  pantryIds: ReadonlySet<string>,
+): ShelfScanReviewState {
+  const target = rows.find((row) => row.key === key);
+  if (target === undefined || target.kind !== "unmatched") return { rows, selected };
+
+  const owned = pantryIds.has(ingredient.ingredientId);
+  const nextSelected = owned ? selected : new Set([...selected, ingredient.ingredientId]);
+  const alreadyListed = rows.some(
+    (row) => row.kind !== "unmatched" && row.ingredientId === ingredient.ingredientId,
+  );
+
+  if (alreadyListed) {
+    return { rows: rows.filter((row) => row.key !== key), selected: nextSelected };
+  }
+
+  const replacement: ShelfScanReviewRow = owned
+    ? {
+        kind: "in_pantry",
+        key: `in_pantry:${ingredient.ingredientId}`,
+        ingredientId: ingredient.ingredientId,
+        name: ingredient.name,
+        seen: target.seen,
+        checked: false,
+      }
+    : {
+        kind: "match",
+        key: `match:${ingredient.ingredientId}`,
+        ingredientId: ingredient.ingredientId,
+        name: ingredient.name,
+        seen: target.seen,
+        confident: true,
+        checked: true,
+        mapped: true,
+      };
+
+  return {
+    rows: rows.map((row) => (row.key === key ? replacement : row)),
+    selected: nextSelected,
+  };
 }

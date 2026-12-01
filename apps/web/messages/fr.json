@@ -326,7 +326,16 @@
       "processFailed": "Impossible de traiter cette photo, essayez-en une autre.",
       "signIn": "<link>Connectez-vous</link> pour scanner votre étagère.",
       "tryAgain": "Essayer une autre photo",
-      "close": "Fermer"
+      "close": "Fermer",
+      "notSure": "Pas sûr",
+      "notInCatalog": "Absent de notre catalogue : {label}",
+      "unmatchedSearchLabel": "Rechercher l’ingrédient",
+      "unmatchedNoResults": "Aucun ingrédient trouvé, essayez un nom plus court",
+      "hiddenMocktails": "{count, plural, one {# bouteille masquée en mode sans alcool} other {# bouteilles masquées en mode sans alcool}}",
+      "tipsTitle": "Conseils pour un meilleur scan :",
+      "tipLight": "Prenez la photo avec un bon éclairage.",
+      "tipLabels": "Tournez les étiquettes vers l’appareil.",
+      "tipOneShelf": "Une étagère à la fois."
     },
     "title": "Votre garde-manger",
     "addIngredient": "Ajouter un ingrédient",

@@ -6,6 +6,7 @@ import { addPantryItems, MAX_PANTRY_BATCH } from "./pantry";
 import {
   buildShelfScanReview,
   initialShelfScanSelection,
+  mapUnmatchedShelfScanRow,
   parseShelfScanResult,
   scanShelf,
   type ShelfScanResult,
@@ -128,6 +129,82 @@ describe("buildShelfScanReview", () => {
     expect(buildShelfScanReview({ matches: [], unmatched: [], hiddenCount: 0 }, new Set())).toEqual(
       [],
     );
+  });
+});
+
+// covers: spec 0074 AC-4, AC-5
+describe("mapUnmatchedShelfScanRow", () => {
+  const pantry = new Set(["campari"]);
+  const start = () => {
+    const rows = buildShelfScanReview(RESULT, pantry);
+    return { rows, selected: initialShelfScanSelection(rows) };
+  };
+
+  it("turns the unmatched row into a checked, mapped match in place", () => {
+    const next = mapUnmatchedShelfScanRow(
+      start(),
+      "unmatched:0",
+      { ingredientId: "cynar", name: "Cynar" },
+      pantry,
+    );
+    expect(next.rows.at(-1)).toEqual({
+      kind: "match",
+      key: "match:cynar",
+      ingredientId: "cynar",
+      name: "Cynar",
+      seen: "Cynar",
+      confident: true,
+      checked: true,
+      mapped: true,
+    });
+    expect([...next.selected].sort()).toEqual(["cynar", "gin"]);
+  });
+
+  it("shows an ingredient already in the pantry as in pantry, never selected", () => {
+    const next = mapUnmatchedShelfScanRow(
+      { rows: buildShelfScanReview({ ...RESULT, matches: [] }, pantry), selected: new Set() },
+      "unmatched:0",
+      { ingredientId: "campari", name: "Campari" },
+      pantry,
+    );
+    expect(next.rows.map((row) => row.key)).toEqual(["in_pantry:campari"]);
+    expect(next.selected.size).toBe(0);
+  });
+
+  it("drops the row when the pantry ingredient is already listed", () => {
+    const next = mapUnmatchedShelfScanRow(
+      start(),
+      "unmatched:0",
+      { ingredientId: "campari", name: "Campari" },
+      pantry,
+    );
+    expect(next.rows.map((row) => row.key)).toEqual([
+      "match:gin",
+      "match:vodka",
+      "in_pantry:campari",
+    ]);
+    expect([...next.selected]).toEqual(["gin"]);
+  });
+
+  it("merges into a listed match and checks it", () => {
+    const next = mapUnmatchedShelfScanRow(
+      start(),
+      "unmatched:0",
+      { ingredientId: "vodka", name: "Vodka" },
+      pantry,
+    );
+    expect(next.rows.filter((row) => row.kind !== "in_pantry").map((row) => row.key)).toEqual([
+      "match:gin",
+      "match:vodka",
+    ]);
+    expect([...next.selected].sort()).toEqual(["gin", "vodka"]);
+  });
+
+  it("ignores a key that is not an unmatched row", () => {
+    const state = start();
+    expect(
+      mapUnmatchedShelfScanRow(state, "match:gin", { ingredientId: "x", name: "X" }, pantry),
+    ).toEqual(state);
   });
 });
 

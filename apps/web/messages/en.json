@@ -326,7 +326,16 @@
       "processFailed": "Couldn't process this photo, try another.",
       "signIn": "<link>Sign in</link> to scan your shelf.",
       "tryAgain": "Try another photo",
-      "close": "Close"
+      "close": "Close",
+      "notSure": "Not sure",
+      "notInCatalog": "Not in our catalog: {label}",
+      "unmatchedSearchLabel": "Search for the ingredient",
+      "unmatchedNoResults": "No ingredient found, try a shorter name",
+      "hiddenMocktails": "{count, plural, one {# bottle not shown in mocktails mode} other {# bottles not shown in mocktails mode}}",
+      "tipsTitle": "Tips for a better scan:",
+      "tipLight": "Use good light.",
+      "tipLabels": "Turn the labels toward the camera.",
+      "tipOneShelf": "Take one shelf at a time."
     },
     "title": "Your pantry",
     "addIngredient": "Add an ingredient",

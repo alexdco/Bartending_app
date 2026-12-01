@@ -326,7 +326,16 @@
       "processFailed": "이 사진을 처리하지 못했어요. 다른 사진을 사용해 보세요.",
       "signIn": "선반을 스캔하려면 <link>로그인</link>하세요.",
       "tryAgain": "다른 사진 사용하기",
-      "close": "닫기"
+      "close": "닫기",
+      "notSure": "확실하지 않음",
+      "notInCatalog": "카탈로그에 없음: {label}",
+      "unmatchedSearchLabel": "재료 검색",
+      "unmatchedNoResults": "재료를 찾지 못했어요. 더 짧은 이름으로 검색해 보세요",
+      "hiddenMocktails": "{count, plural, other {무알코올 모드에서 병 #개를 숨겼어요}}",
+      "tipsTitle": "더 잘 스캔하는 팁:",
+      "tipLight": "밝은 곳에서 찍어 주세요.",
+      "tipLabels": "라벨이 카메라를 향하게 해 주세요.",
+      "tipOneShelf": "한 번에 한 칸씩 찍어 주세요."
     },
     "title": "내 재료",
     "addIngredient": "재료 추가",

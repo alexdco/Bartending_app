@@ -326,7 +326,16 @@
       "processFailed": "No pudimos procesar esta foto, prueba con otra.",
       "signIn": "<link>Inicia sesión</link> para escanear tu estante.",
       "tryAgain": "Probar otra foto",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "notSure": "No estamos seguros",
+      "notInCatalog": "No está en nuestro catálogo: {label}",
+      "unmatchedSearchLabel": "Busca el ingrediente",
+      "unmatchedNoResults": "No encontramos ningún ingrediente, prueba con un nombre más corto",
+      "hiddenMocktails": "{count, plural, one {# botella oculta en el modo sin alcohol} other {# botellas ocultas en el modo sin alcohol}}",
+      "tipsTitle": "Consejos para escanear mejor:",
+      "tipLight": "Usa buena luz.",
+      "tipLabels": "Gira las etiquetas hacia la cámara.",
+      "tipOneShelf": "Fotografía un estante a la vez."
     },
     "title": "Tu despensa",
     "addIngredient": "Agrega un ingrediente",

@@ -326,7 +326,16 @@
       "processFailed": "この写真を処理できませんでした。別の写真をお試しください。",
       "signIn": "棚をスキャンするには<link>ログイン</link>してください。",
       "tryAgain": "別の写真を試す",
-      "close": "閉じる"
+      "close": "閉じる",
+      "notSure": "自信なし",
+      "notInCatalog": "カタログにありません：{label}",
+      "unmatchedSearchLabel": "材料を検索",
+      "unmatchedNoResults": "材料が見つかりません。短い名前で試してください",
+      "hiddenMocktails": "{count, plural, other {モクテルモードで#本を非表示にしています}}",
+      "tipsTitle": "うまくスキャンするコツ：",
+      "tipLight": "明るい場所で撮影してください。",
+      "tipLabels": "ラベルをカメラに向けてください。",
+      "tipOneShelf": "棚は1段ずつ撮影してください。"
     },
     "title": "あなたのパントリー",
     "addIngredient": "材料を追加",

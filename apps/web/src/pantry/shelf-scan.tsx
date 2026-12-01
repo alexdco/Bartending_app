@@ -7,7 +7,9 @@ import {
   COMMENT_PHOTO_ACCEPTED_TYPES,
   GenerateDrinkIdeaError,
   initialShelfScanSelection,
+  mapUnmatchedShelfScanRow,
   type Locale,
+  type ShelfScanMapping,
   type ShelfScanReviewRow,
 } from "@bartendingapp/shared";
 import { Link } from "@/i18n/navigation";
@@ -15,6 +17,7 @@ import { Button } from "@/components/button";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { useSession } from "@/auth/use-session";
+import { ShelfScanUnmatchedRow } from "./shelf-scan-unmatched-row";
 import { shrinkPhoto, useAddPantryItems, useScanShelf } from "./use-shelf-scan";
 
 const ACCEPT = [...COMMENT_PHOTO_ACCEPTED_TYPES, ".heic", ".heif"].join(",");
@@ -29,8 +32,10 @@ type ScanState =
       readonly step: "review";
       readonly rows: readonly ShelfScanReviewRow[];
       readonly selected: ReadonlySet<string>;
+      /** Matches left off in mocktails only mode (AC-10). */
+      readonly hiddenCount: number;
     }
-  | { readonly step: "empty" }
+  | { readonly step: "empty"; readonly hiddenCount: number }
   | { readonly step: "limited"; readonly resetsAt: string | undefined }
   | { readonly step: "error" }
   | { readonly step: "bad_image" }
@@ -122,10 +127,11 @@ export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
       try {
         const result = await scan.mutateAsync(photo.data);
         const rows = buildShelfScanReview(result, pantryIds);
+        const { hiddenCount } = result;
         setState(
           rows.length === 0
-            ? { step: "empty" }
-            : { step: "review", rows, selected: initialShelfScanSelection(rows) },
+            ? { step: "empty", hiddenCount }
+            : { step: "review", rows, selected: initialShelfScanSelection(rows), hiddenCount },
         );
       } catch (error) {
         setState(failureState(error));
@@ -141,6 +147,11 @@ export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
     if (selected.has(ingredientId)) selected.delete(ingredientId);
     else selected.add(ingredientId);
     setState({ ...state, selected });
+  };
+
+  const map = (key: string, ingredient: ShelfScanMapping) => {
+    if (state.step !== "review") return;
+    setState({ ...state, ...mapUnmatchedShelfScanRow(state, key, ingredient, pantryIds) });
   };
 
   const add = () => {
@@ -239,9 +250,34 @@ export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
 
             {state.step === "empty" && (
               <>
-                <Text variant="body" role="status">
-                  {t("empty")}
+                <div role="status" className="flex flex-col gap-two">
+                  <Text variant="body">{t("empty")}</Text>
+                  {state.hiddenCount > 0 && (
+                    <Text variant="bodySmall" muted>
+                      {t("hiddenMocktails", { count: state.hiddenCount })}
+                    </Text>
+                  )}
+                </div>
+                <Text variant="bodySmall" as="p">
+                  {t("tipsTitle")}
                 </Text>
+                <ul className="flex list-disc flex-col gap-one pl-five">
+                  <li>
+                    <Text variant="bodySmall" as="span">
+                      {t("tipLight")}
+                    </Text>
+                  </li>
+                  <li>
+                    <Text variant="bodySmall" as="span">
+                      {t("tipLabels")}
+                    </Text>
+                  </li>
+                  <li>
+                    <Text variant="bodySmall" as="span">
+                      {t("tipOneShelf")}
+                    </Text>
+                  </li>
+                </ul>
                 <div className="flex gap-two self-end">
                   <Button variant="secondary" onClick={close}>
                     {t("close")}
@@ -267,9 +303,21 @@ export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
 
             {state.step === "review" && (
               <>
+                {state.hiddenCount > 0 && (
+                  <Text variant="bodySmall" muted role="status">
+                    {t("hiddenMocktails", { count: state.hiddenCount })}
+                  </Text>
+                )}
                 <ul className="flex flex-col gap-one overflow-y-auto">
                   {state.rows.map((row) =>
-                    row.kind === "unmatched" ? null : (
+                    row.kind === "unmatched" ? (
+                      <ShelfScanUnmatchedRow
+                        key={row.key}
+                        seen={row.seen}
+                        disabled={addItems.isPending}
+                        onMap={(ingredient) => map(row.key, ingredient)}
+                      />
+                    ) : (
                       <li
                         key={row.key}
                         className="rounded-medium border border-border px-three py-two"
@@ -290,6 +338,15 @@ export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
                             {row.seen !== "" && (
                               <Text variant="bodySmall" as="span" muted>
                                 {row.seen}
+                              </Text>
+                            )}
+                            {row.kind === "match" && !row.confident && (
+                              <Text
+                                variant="bodySmall"
+                                as="span"
+                                className="self-start rounded-full bg-surface-selected px-two font-medium"
+                              >
+                                {t("notSure")}
                               </Text>
                             )}
                             {row.kind === "in_pantry" && (

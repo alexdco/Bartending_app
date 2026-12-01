@@ -12,6 +12,8 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // phrases both as label plus value.
   "pantry.scan.checkboxLabel": ["ingredient"],
   "pantry.scan.limit": ["time"],
+  // The label text the model read for a bottle not in the catalog.
+  "pantry.scan.notInCatalog": ["label"],
   "recipe.metaDescription": ["ingredients", "name"],
   "recipe.missingIngredients": ["names"],
   // Spec 0064 AC-16: the credit is label plus name in every locale.

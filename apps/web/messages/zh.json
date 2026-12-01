@@ -326,7 +326,16 @@
       "processFailed": "无法处理这张照片，请换一张。",
       "signIn": "<link>登录</link>后即可扫描酒架。",
       "tryAgain": "换一张照片",
-      "close": "关闭"
+      "close": "关闭",
+      "notSure": "不确定",
+      "notInCatalog": "不在我们的目录中：{label}",
+      "unmatchedSearchLabel": "搜索原料",
+      "unmatchedNoResults": "没有找到原料，试试更短的名称",
+      "hiddenMocktails": "{count, plural, other {无酒精模式下隐藏了 # 瓶}}",
+      "tipsTitle": "让扫描更准确的建议：",
+      "tipLight": "在光线充足的地方拍摄。",
+      "tipLabels": "让酒标朝向镜头。",
+      "tipOneShelf": "一次只拍一层。"
     },
     "title": "你的原料柜",
     "addIngredient": "添加原料",

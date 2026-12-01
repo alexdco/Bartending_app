@@ -326,7 +326,16 @@
       "processFailed": "Não foi possível processar esta foto, tente outra.",
       "signIn": "<link>Entre</link> para escanear sua prateleira.",
       "tryAgain": "Tentar outra foto",
-      "close": "Fechar"
+      "close": "Fechar",
+      "notSure": "Não temos certeza",
+      "notInCatalog": "Fora do nosso catálogo: {label}",
+      "unmatchedSearchLabel": "Busque o ingrediente",
+      "unmatchedNoResults": "Nenhum ingrediente encontrado, tente um nome mais curto",
+      "hiddenMocktails": "{count, plural, one {# garrafa oculta no modo sem álcool} other {# garrafas ocultas no modo sem álcool}}",
+      "tipsTitle": "Dicas para escanear melhor:",
+      "tipLight": "Use boa iluminação.",
+      "tipLabels": "Vire os rótulos para a câmera.",
+      "tipOneShelf": "Fotografe uma prateleira de cada vez."
     },
     "title": "Sua despensa",
     "addIngredient": "Adicionar um ingrediente",
