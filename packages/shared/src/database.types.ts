@@ -2775,14 +2775,18 @@ export type Database = {
           mocktails_only?: boolean;
           page_limit?: number;
           page_offset?: number;
+          use_gear?: boolean;
         };
         Returns: {
           alcoholic_status: string;
           base_name: string;
+          hidden_by_gear: number;
           id: string;
           image_url: string;
+          missing_glass_family: string;
           missing_ingredients: Json;
           missing_ratio: number;
+          missing_tool: string;
           name: string;
         }[];
       };

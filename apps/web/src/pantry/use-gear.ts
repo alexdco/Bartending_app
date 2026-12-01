@@ -5,13 +5,15 @@ import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-quer
 import {
   createGearSaveQueue,
   fetchUserGear,
+  gearKey,
+  isGearFilterOn,
   saveUserGear,
   type GearSaveQueue,
   type UserGear,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/auth/use-session";
-import { drinkIdeasQueryKeyPrefix } from "@/drink-ideas/use-drink-ideas";
+import { drinkIdeasQueryKeyPrefix } from "@/drink-ideas/query-keys";
 
 /** Spec 0075: the caller's gear. One row per user, owner only under RLS. */
 export const gearQueryKey = ["gear"] as const;
@@ -33,6 +35,25 @@ export function useUserGear() {
     },
     enabled: session !== null,
   });
+}
+
+/**
+ * What a gear aware list needs (spec 0075 AC-12, AC-13): the key part, whether
+ * to pass `use_gear` (always in step with the key, so an optimistic change
+ * never fetches gear under the "off" key), whether the filter is on, and
+ * whether the gear query has settled (lists without a server render wait for
+ * it; a disabled query, with no session yet, counts as settled).
+ */
+export function useGearListState() {
+  const query = useUserGear();
+  const key = gearKey(query.data);
+  return {
+    gear: query.data,
+    gearKey: key,
+    useGear: key !== "off",
+    filterOn: isGearFilterOn(query.data),
+    settled: !(query.isPending && query.fetchStatus !== "idle"),
+  };
 }
 
 /**

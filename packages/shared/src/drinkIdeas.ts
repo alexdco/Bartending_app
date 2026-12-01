@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
+import type { GearTool, GlassFamily } from "./gear";
 import { DEFAULT_LOCALE, type Locale } from "./locale";
 
 export interface MissingIngredient {
@@ -16,6 +17,12 @@ export interface DrinkIdeaMatch {
   alcoholicStatus: string;
   missingRatio: number;
   missingIngredients: MissingIngredient[];
+  /** Spec 0075 AC-6: the tool the user lacks; null without gear. */
+  missingTool: GearTool | null;
+  /** Spec 0075 AC-6: the glass family the user lacks; null without gear. */
+  missingGlassFamily: GlassFamily | null;
+  /** Spec 0075 AC-11: rows the gear filter removed, before paging. */
+  hiddenByGear: number;
 }
 
 export interface DrinkIdeaMatchParams {
@@ -25,6 +32,8 @@ export interface DrinkIdeaMatchParams {
   locale?: Locale;
   /** Mocktails only mode (spec 0063): safe recipes only, matched on visible pantry rows. */
   mocktailsOnly?: boolean;
+  /** Spec 0075: label and filter by the caller's gear (read in SQL). */
+  useGear?: boolean;
 }
 
 export const DRINK_IDEAS_PAGE_SIZE = 20;
@@ -38,6 +47,7 @@ export async function fetchDrinkIdeaMatches(
     pageOffset = 0,
     locale = DEFAULT_LOCALE,
     mocktailsOnly = false,
+    useGear = false,
   }: DrinkIdeaMatchParams = {},
 ): Promise<DrinkIdeaMatch[]> {
   const { data, error } = await client.rpc("match_recipes_to_pantry", {
@@ -47,6 +57,8 @@ export async function fetchDrinkIdeaMatches(
     locale,
     // Omitted when false, so adult calls are unchanged (spec 0063 AC-17).
     ...(mocktailsOnly ? { mocktails_only: true } : {}),
+    // Spec 0075: omitted when false, so default calls are unchanged (AC-5).
+    ...(useGear ? { use_gear: true } : {}),
   });
 
   if (error) {
@@ -61,7 +73,29 @@ export async function fetchDrinkIdeaMatches(
     baseName: row.base_name,
     missingRatio: row.missing_ratio,
     missingIngredients: (row.missing_ingredients as MissingIngredient[] | null) ?? [],
+    missingTool: (row.missing_tool as GearTool | null) ?? null,
+    missingGlassFamily: (row.missing_glass_family as GlassFamily | null) ?? null,
+    hiddenByGear: row.hidden_by_gear ?? 0,
   }));
+}
+
+/**
+ * Spec 0075 AC-11: whether the gear filter hid every drink idea. An empty
+ * gear filtered page 1 carries no hidden_by_gear row, so this probes the same
+ * match without gear (one row). Call it only for an empty page 1 with the
+ * filter on. Throws like `fetchDrinkIdeaMatches`.
+ */
+export async function drinkIdeasHiddenByGear(
+  client: SupabaseClient<Database>,
+  params: Omit<DrinkIdeaMatchParams, "pageLimit" | "pageOffset" | "useGear">,
+): Promise<boolean> {
+  const rows = await fetchDrinkIdeaMatches(client, {
+    ...params,
+    pageLimit: 1,
+    pageOffset: 0,
+    useGear: false,
+  });
+  return rows.length > 0;
 }
 
 const MISSING_INGREDIENTS_DISPLAY_CAP = 3;

@@ -9,7 +9,9 @@ import { Input } from "@/components/input";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { RecipeCard } from "@/recipes/recipe-card";
-import { useDrinkIdeas } from "@/drink-ideas/use-drink-ideas";
+import { useDrinkIdeas, useDrinkIdeasGearEmpty } from "@/drink-ideas/use-drink-ideas";
+import { GearEmptyState } from "./gear-empty-state";
+import { GearFilterChip } from "./gear-filter-chip";
 import { useIngredientSearch } from "./use-ingredient-search";
 import { usePantry } from "./use-pantry";
 import { useAddPantryItem, useRemovePantryItem } from "./use-pantry-mutations";
@@ -49,6 +51,10 @@ export function PantryPageClient() {
 
   const drinkIdeaMatches = useMemo(() => drinkIdeas.data?.pages.flat() ?? [], [drinkIdeas.data]);
   const hasPantryItems = (pantry.data ?? []).length > 0;
+  // Spec 0075 AC-11: an empty page 1 with the gear filter on.
+  const gearEmpty = useDrinkIdeasGearEmpty(
+    !drinkIdeas.isPending && !drinkIdeas.error && drinkIdeaMatches.length === 0,
+  );
 
   return (
     <div className="flex flex-col gap-four p-six">
@@ -183,6 +189,7 @@ export function PantryPageClient() {
           <Text variant="heading" as="h2">
             {t("drinkIdeas")}
           </Text>
+          <GearFilterChip />
 
           {drinkIdeas.error ? (
             <EmptyState
@@ -190,10 +197,12 @@ export function PantryPageClient() {
               description={t("drinkIdeasLoadError")}
               action={<Button onClick={() => drinkIdeas.refetch()}>{tCommon("retry")}</Button>}
             />
-          ) : drinkIdeas.isPending ? (
+          ) : drinkIdeas.isPending || gearEmpty.pending ? (
             <div className="flex justify-center py-six">
               <Spinner label={t("drinkIdeasLoading")} />
             </div>
+          ) : gearEmpty.hidEverything ? (
+            <GearEmptyState />
           ) : drinkIdeaMatches.length === 0 ? (
             <EmptyState
               title={t("drinkIdeasEmptyTitle")}
@@ -210,6 +219,8 @@ export function PantryPageClient() {
                     baseName: match.baseName,
                     imageUrl: match.imageUrl,
                     alcoholicStatus: match.alcoholicStatus,
+                    missingTool: match.missingTool,
+                    missingGlassFamily: match.missingGlassFamily,
                   }}
                   missingIngredientNames={match.missingIngredients.map(
                     (ingredient) => ingredient.name,

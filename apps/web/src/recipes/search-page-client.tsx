@@ -15,14 +15,14 @@ import { Text } from "@/components/text";
 import {
   buildSearchPerformedEvent,
   buildSearchSortChangedEvent,
-  gearKey,
-  isGearFilterOn,
   parseSearchSort,
   type AlcoholicStatusFilter,
   type RecipeSearchResult,
   type SearchSort,
 } from "@bartendingapp/shared";
-import { useGearEditor, useUserGear } from "@/pantry/use-gear";
+import { useGearListState } from "@/pantry/use-gear";
+import { GearEmptyState } from "@/pantry/gear-empty-state";
+import { GearFilterChip } from "@/pantry/gear-filter-chip";
 import { track } from "@/analytics/posthog-client";
 import { useMocktailsState } from "@/age-gate/age-gate-store";
 import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
@@ -50,7 +50,6 @@ export interface SearchPageClientProps {
 export function SearchPageClient({ initialResults, initialSort }: SearchPageClientProps) {
   const t = useTranslations("search");
   const tStatus = useTranslations("alcoholicStatus");
-  const tGear = useTranslations("gear");
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") ?? "";
@@ -123,10 +122,7 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
   // set, the key moves off "off" and the labelled list replaces it.
   // The list key follows the saved row (its updated_at), so an optimistic
   // change refetches only once the save lands and invalidates (AC-13).
-  const { data: gear } = useUserGear();
-  const gearEditor = useGearEditor();
-  const listGearKey = gearKey(gear);
-  const listUsesGear = listGearKey !== "off";
+  const gear = useGearListState();
 
   const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } =
     useRecipeSearch({
@@ -134,8 +130,8 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
       statusFilter,
       sort,
       mocktailsOnly,
-      useGear: listUsesGear,
-      gearKey: listGearKey,
+      useGear: gear.useGear,
+      gearKey: gear.gearKey,
       enabled: mocktailsReady,
       // The server list is never the mocktails list (AC-14).
       initialData: isDefaultQuery && !mocktailsOnly ? initialResults : undefined,
@@ -150,14 +146,13 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
     statusFilter,
     sort,
     mocktailsOnly,
-    gearKey: listGearKey,
-    enabled: mocktailsReady && firstPageEmpty && listUsesGear && isGearFilterOn(gear),
+    gearKey: gear.gearKey,
+    enabled: mocktailsReady && firstPageEmpty && gear.useGear && gear.filterOn,
   });
   // Not gated on the (optimistic) toggle: the probe is keyed to the saved row,
   // so after "Show all drinks" this state holds until the refetch replaces it.
-  const gearHidEverything = firstPageEmpty && listUsesGear && gearProbe.data === true;
-  const gearProbePending =
-    firstPageEmpty && listUsesGear && isGearFilterOn(gear) && gearProbe.isPending;
+  const gearHidEverything = firstPageEmpty && gear.useGear && gearProbe.data === true;
+  const gearProbePending = firstPageEmpty && gear.useGear && gear.filterOn && gearProbe.isPending;
 
   const lastFiredQueryRef = useRef<string | null>(null);
 
@@ -245,20 +240,7 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
         onValueChange={handleSortChange}
       />
       {/* Spec 0075 AC-8: shown once tools are set; works in mocktails mode too (AC-15). */}
-      {gear !== undefined && gear.tools !== null && (
-        <div className="flex flex-col gap-one">
-          <div className="flex flex-wrap gap-two">
-            <Chip selected={gear.onlyMyGear} onSelectedChange={gearEditor.setOnlyMyGear}>
-              {tGear("onlyMyGear")}
-            </Chip>
-          </div>
-          {gearEditor.failed && (
-            <Text variant="bodySmall" className="text-danger" role="alert">
-              {tGear("saveFailed")}
-            </Text>
-          )}
-        </div>
-      )}
+      <GearFilterChip />
 
       <div
         className="flex flex-col gap-four"
@@ -277,12 +259,7 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
           </div>
         ) : gearHidEverything ? (
           // Spec 0075 AC-11: gear hid every match.
-          <EmptyState
-            title={tGear("emptyTitle")}
-            action={
-              <Button onClick={() => gearEditor.setOnlyMyGear(false)}>{tGear("showAll")}</Button>
-            }
-          />
+          <GearEmptyState />
         ) : results.length === 0 ? (
           <>
             <EmptyState

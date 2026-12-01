@@ -18,7 +18,9 @@ import {
   type Locale,
 } from "@bartendingapp/shared";
 import { track } from "@/analytics/posthog-client";
-import { useDrinkIdeas } from "./use-drink-ideas";
+import { useDrinkIdeas, useDrinkIdeasGearEmpty } from "./use-drink-ideas";
+import { GearEmptyState } from "@/pantry/gear-empty-state";
+import { GearFilterChip } from "@/pantry/gear-filter-chip";
 import { useGenerateDrinkIdea } from "./use-generate-drink-idea";
 import { useMocktailsOnly } from "@/age-gate/age-gate-store";
 import { GeneratedRecipeCard } from "./generated-recipe-card";
@@ -101,6 +103,8 @@ export function DrinkIdeasPageClient() {
   const matches = useMemo(() => data?.pages.flat() ?? [], [data]);
   const canMakeNow = useMemo(() => matches.filter((match) => match.missingRatio === 0), [matches]);
   const almostThere = useMemo(() => matches.filter((match) => match.missingRatio > 0), [matches]);
+  // Spec 0075 AC-11: an empty page 1 with the gear filter on.
+  const gearEmpty = useDrinkIdeasGearEmpty(!isPending && !error && matches.length === 0);
   const canGenerate = (pantryItems?.length ?? 0) >= MIN_PANTRY_INGREDIENTS_FOR_GENERATION;
 
   const firstPage = data?.pages[0];
@@ -170,6 +174,7 @@ export function DrinkIdeasPageClient() {
       <Text variant="display" as="h1">
         {t("title")}
       </Text>
+      {pantry.isSuccess && pantry.data.length > 0 && <GearFilterChip />}
 
       {pantry.isError || error ? (
         <EmptyState
@@ -188,10 +193,15 @@ export function DrinkIdeasPageClient() {
           description={t("emptyPantryDescription")}
           action={<LinkButton href="/pantry">{t("addIngredients")}</LinkButton>}
         />
-      ) : pantry.isPending || isPending ? (
+      ) : pantry.isPending || isPending || gearEmpty.pending ? (
         <div className="flex justify-center py-six">
           <Spinner label={t("loading")} />
         </div>
+      ) : gearEmpty.hidEverything ? (
+        <>
+          <GearEmptyState />
+          {generateSection}
+        </>
       ) : matches.length === 0 ? (
         <>
           <EmptyState
@@ -218,6 +228,8 @@ export function DrinkIdeasPageClient() {
                       baseName: match.baseName,
                       imageUrl: match.imageUrl,
                       alcoholicStatus: match.alcoholicStatus,
+                      missingTool: match.missingTool,
+                      missingGlassFamily: match.missingGlassFamily,
                     }}
                   />
                 ))}
@@ -240,6 +252,8 @@ export function DrinkIdeasPageClient() {
                       baseName: match.baseName,
                       imageUrl: match.imageUrl,
                       alcoholicStatus: match.alcoholicStatus,
+                      missingTool: match.missingTool,
+                      missingGlassFamily: match.missingGlassFamily,
                     }}
                     missingIngredientNames={match.missingIngredients.map(
                       (ingredient) => ingredient.name,
