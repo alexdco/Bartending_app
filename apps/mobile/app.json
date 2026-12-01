@@ -44,8 +44,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow access to your photos so you can attach them to recipe comments.",
-          "cameraPermission": "Allow camera access so you can take a photo for a recipe comment.",
+          "photosPermission": "Allow access to your photos so you can attach them to comments or scan your shelf.",
+          "cameraPermission": "Allow camera access so you can take photos for comments or scan your shelf.",
           "microphonePermission": false
         }
       ]

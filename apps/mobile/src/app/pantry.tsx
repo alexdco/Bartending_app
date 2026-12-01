@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AccessibilityInfo, FlatList, SafeAreaView, StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { formatNumber } from "@bartendingapp/shared";
 
@@ -27,6 +28,7 @@ export default function PantryScreen() {
   const [unlockedCount, setUnlockedCount] = useState<number | null>(null);
   const { t } = useTranslation();
   const locale = useActiveLocale();
+  const router = useRouter();
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedQuery(inputValue.trim()), DEBOUNCE_MS);
@@ -55,6 +57,16 @@ export default function PantryScreen() {
       <View style={styles.header}>
         <BackButton />
         <Text variant="display">Your pantry</Text>
+        {/* Spec 0074 AC-1: waits for the pantry so the review can mark owned bottles. */}
+        <Button
+          variant="secondary"
+          onPress={() => router.push("/pantry-scan")}
+          disabled={!pantry.isSuccess}
+          accessibilityLabel={t("pantry.scan.buttonLabel")}
+          style={styles.scanButton}
+        >
+          {t("pantry.scan.button")}
+        </Button>
         <Input
           label="Add an ingredient"
           placeholder="Lime, gin, simple syrup..."
@@ -206,6 +218,9 @@ const styles = StyleSheet.create({
   },
   status: {
     paddingTop: Spacing.four,
+  },
+  scanButton: {
+    alignSelf: "flex-start",
   },
   centered: {
     alignItems: "center",

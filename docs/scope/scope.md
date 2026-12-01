@@ -1366,7 +1366,7 @@ Photograph a shelf, Haiku identifies the bottles and proposes pantry entries for
 - [ ] Build it: `/develop snap your bottles`
   - [x] Thread: shared quota constants in `_shared/ai-quota.ts`, the `scan-shelf` function with matching and tests, `shelfScan.ts` and `addPantryItems` in shared, web pantry button and basic review, satisfies AC-1 (web), AC-2, AC-3, AC-6, AC-7, AC-8, AC-11, AC-12, AC-13
   - [x] Web review states: not sure, in your pantry, unmatched with search mapping, mocktails note, empty tips, limit copy, guest prompt, satisfies AC-2 to AC-5, AC-9, AC-10
-  - [ ] Mobile: camera or library, `pantry-scan` review screen with every state, general camera permission text (needs a native build), satisfies AC-1 to AC-10
+  - [x] Mobile: camera or library, `pantry-scan` review screen with every state, general camera permission text (needs a native build), satisfies AC-1 to AC-10
   - [ ] Finish: analytics, strings in every locale, accessibility, privacy policy line, integration checks, satisfies AC-14, AC-15
 - [ ] Verify it: `/check verify snap your bottles`
 - [ ] Test it: `/test snap your bottles`
