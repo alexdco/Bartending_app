@@ -74,3 +74,25 @@ Milestones covered so far: **Thread and web search** and **Web drink ideas and g
 - [ ] Mobile: whether `use_gear` is sent, the chip, the switch, and query keys follow the same sources as web (`useGearListState` in `apps/mobile/src/pantry/use-gear.ts`); check the RPC body in the dev client network inspector with gear unset vs set
 - [ ] AI prompt tools, methods, and glass hint → come from the caller's own `user_gear` row (read with their JWT); change the row and the next idea follows it
 - [ ] AI idea check → uses the model's `method` field; the retry hint lists the methods `allowedMethods(tools)` gives
+
+## Finish: analytics, locales, accessibility, mocktails (updated 2026-12-01)
+
+### UI / manual
+- [ ] Web, consent given, PostHog live events open: on Pantry, tick shaker, then mixing glass, then a glass family within the debounce window → exactly one `gear_updated` arrives, with `tools_count` 2 and `glass_families_count` 1 (null for a group still unset) → AC-16
+- [ ] Turn the My gear switch on → one `only_my_gear_toggled` with `enabled: true`, `surface: "my_gear"`, and no `gear_updated` (only the toggle changed) → AC-16
+- [ ] Toggle the filter chip on search → `surface: "search"`; on drink ideas and on the Pantry drink ideas list → `surface: "drink_ideas"`; press "Show all drinks" on the gear empty state → `enabled: false`, `surface: "empty_state"` → AC-16
+- [ ] Force a gear save to fail (offline) → the UI rolls back and no `gear_updated` is sent → AC-16
+- [ ] Before consent, and in mocktails only mode, repeat the ticks and toggles → no gear event reaches PostHog → AC-16
+- [ ] Mobile, age gate confirmed: repeat the tick and toggle steps on Pantry, search, and drink ideas → the same events and surfaces; in mocktails mode nothing is sent → AC-16
+- [ ] Mocktails only mode with tools set to just a mixing glass and the filter on: search and drink ideas show only mocktail safe recipes that need no shaker or blender → AC-15
+- [ ] Switch the app to each of the nine locales: the My gear section, chips, notes, switch hint, unset hints, and gear empty state show translated text, never a raw key → AC-17
+- [ ] Screen reader (VoiceOver or TalkBack, and a desktop reader on web): each gear group is announced with its heading, every checkbox and the switch have a spoken label, and the disabled switch reads its hint → AC-17
+
+### Commands
+- [ ] `pnpm vitest run packages/shared/src/gearAnalytics.test.ts packages/shared/src/gearSaveQueue.test.ts` → all pass (events carry counts only; one `onSaved` per settled save, with the baseline) → AC-16
+- [ ] Key parity script: every `gear.*` key in `en.json` exists and is non empty in all nine files under `apps/web/messages` and `apps/mobile/src/i18n/locales` → AC-17
+- [ ] `pnpm --filter web test:a11y` on Pantry and search → no serious or critical axe violations. Owed: this suite is spec 0058 / feature 61, not built yet; run it once that lands → AC-17
+
+### Value sourcing
+- [ ] `tools_count` and `glass_families_count` → array length of the saved row (null when that group is null); vary it by setting a group to "none" (0) versus leaving it unset (null)
+- [ ] `surface` → the control that fired it, never inferred from the route
