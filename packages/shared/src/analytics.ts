@@ -1,6 +1,7 @@
 import type { SearchSort } from "./recipes";
 import type { RecipeShareMethod } from "./recipeShare";
 import type { UserGear } from "./gear";
+import { mocktailCounts, type MocktailVersion } from "./mocktailVersion";
 
 export const ANALYTICS_EVENT_NAMES = {
   searchPerformed: "search_performed",
@@ -30,6 +31,8 @@ export const ANALYTICS_EVENT_NAMES = {
   shelfScanFailed: "shelf_scan_failed",
   gearUpdated: "gear_updated",
   onlyMyGearToggled: "only_my_gear_toggled",
+  mocktailToggled: "mocktail_toggled",
+  mocktailAlternativePicked: "mocktail_alternative_picked",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -405,4 +408,94 @@ export function buildOnlyMyGearToggledEvent({
   surface,
 }: OnlyMyGearToggledProperties): AnalyticsEvent<OnlyMyGearToggledProperties> {
   return { name: ANALYTICS_EVENT_NAMES.onlyMyGearToggled, properties: { enabled, surface } };
+}
+
+// Spec 0076 AC-15: catalog ids, counts, and the app only, nothing about the user.
+
+export type MocktailPlatform = "web" | "mobile";
+
+export interface MocktailToggledProperties {
+  recipe_id: string;
+  enabled: boolean;
+  fully_alcohol_free: boolean;
+  swapped_count: number;
+  /** Lines left alcoholic: "No good swap" and "Not checked yet" together. */
+  no_swap_count: number;
+  platform: MocktailPlatform;
+}
+
+export interface MocktailAlternativePickedProperties {
+  recipe_id: string;
+  /** The original line's ingredient. */
+  ingredient_id: string;
+  substitute_ingredient_id: string;
+  platform: MocktailPlatform;
+}
+
+/**
+ * `mocktail_toggled` for a flip of the switch. `version` is the mocktail
+ * version with the picks in place at the flip, also when turning it off, so
+ * the counts always describe the mocktail version (AC-15).
+ */
+export function buildMocktailToggledEvent({
+  recipeId,
+  enabled,
+  version,
+  platform,
+}: {
+  readonly recipeId: string;
+  readonly enabled: boolean;
+  readonly version: MocktailVersion;
+  readonly platform: MocktailPlatform;
+}): AnalyticsEvent<MocktailToggledProperties> {
+  const counts = mocktailCounts(version);
+  return {
+    name: ANALYTICS_EVENT_NAMES.mocktailToggled,
+    properties: {
+      recipe_id: recipeId,
+      enabled,
+      fully_alcohol_free: counts.fullyAlcoholFree,
+      swapped_count: counts.swappedCount,
+      no_swap_count: counts.noSwapCount,
+      platform,
+    },
+  };
+}
+
+/**
+ * `mocktail_alternative_picked` when a pick changes a line's swap (AC-5,
+ * AC-15). Null when the line is not swapped, the substitute is not one of its
+ * options, or it is already the selected one, so re-picking sends nothing.
+ */
+export function mocktailAlternativePickedEventFor({
+  recipeId,
+  version,
+  lineKey,
+  substituteIngredientId,
+  platform,
+}: {
+  readonly recipeId: string;
+  readonly version: MocktailVersion;
+  readonly lineKey: string;
+  readonly substituteIngredientId: string;
+  readonly platform: MocktailPlatform;
+}): AnalyticsEvent<MocktailAlternativePickedProperties> | null {
+  const line = version.lines.find((candidate) => candidate.lineKey === lineKey);
+  if (
+    !line ||
+    line.kind !== "swapped" ||
+    line.ingredientId === substituteIngredientId ||
+    !line.alternatives.some((option) => option.substituteIngredientId === substituteIngredientId)
+  ) {
+    return null;
+  }
+  return {
+    name: ANALYTICS_EVENT_NAMES.mocktailAlternativePicked,
+    properties: {
+      recipe_id: recipeId,
+      ingredient_id: line.originalIngredientId,
+      substitute_ingredient_id: substituteIngredientId,
+      platform,
+    },
+  };
 }

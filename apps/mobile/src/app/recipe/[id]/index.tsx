@@ -96,6 +96,7 @@ export default function RecipeDetailScreen() {
       {/* Spec 0076: keyed by recipe id, so the mocktail state and picks never carry over to another recipe. */}
       <MocktailProvider
         key={recipe.id}
+        recipeId={recipe.id}
         mocktailSafe={recipe.mocktailSafe}
         ingredients={recipe.ingredients}
       >

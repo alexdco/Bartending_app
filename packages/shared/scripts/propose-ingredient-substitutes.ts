@@ -1,7 +1,9 @@
 // Propose step for spec 0065 (ingredient substitution suggestions), AC-13.
 // Asks Claude Haiku 5.5 for up to 5 ranked one way swaps per ingredient
 // (substitute, ratio, optional note), picking only from the catalog it is
-// given, and writes a review file sorted by name. Never writes to the
+// given, and writes a review file sorted by name. For an alcoholic
+// ingredient it also asks for up to 3 non alcoholic swaps (spec 0076
+// AC-13), listed after the bar swaps; apply ranks those 6 to 8. Never writes to the
 // database; apply-ingredient-substitutes.ts turns the entries you mark
 // "reviewed": true into SQL for the SQL editor.
 //
@@ -15,6 +17,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod/v4";
 import type { Database } from "../src/database.types";
+import { isAlcoholicCategory } from "../src/ingredientCategory";
 import {
   sanitizeProposedSubstitutes,
   type CatalogIngredientRef,
@@ -38,27 +41,31 @@ const MODEL = "claude-haiku-5-5";
 const REVIEW_FILE_PATH = reviewFilePath("ingredient-substitutes-proposals.json");
 const BATCH_SIZE = 20;
 
+const PickSchema = z.object({
+  key: z.string().describe("The substitute's key from the catalog."),
+  ratio: z.number().describe("Multiply the original amount by this, 0.25 to 4."),
+  note: z
+    .string()
+    .nullable()
+    .describe("Optional, under 120 characters: what changes in the drink."),
+});
+
 const ResponseSchema = z.object({
   ingredients: z.array(
     z.object({
       key: z.string().describe("The key of the ingredient that is out, echoed exactly."),
-      substitutes: z.array(
-        z.object({
-          key: z.string().describe("The substitute's key from the catalog."),
-          ratio: z.number().describe("Multiply the original amount by this, 0.25 to 4."),
-          note: z
-            .string()
-            .nullable()
-            .describe("Optional, under 120 characters: what changes in the drink."),
-        }),
-      ),
+      substitutes: z.array(PickSchema).describe("Up to 5 bar swaps, best first."),
+      nonAlcoholicSubstitutes: z
+        .array(PickSchema)
+        .describe(
+          "Only for an alcoholic ingredient: up to 3 non alcoholic swaps, best first. Empty otherwise.",
+        ),
     }),
   ),
 });
 
 interface CatalogIngredient extends CatalogIngredientRef {
   readonly key: string;
-  readonly category: string | null;
 }
 
 const INSTRUCTIONS =
@@ -74,8 +81,20 @@ const INSTRUCTIONS =
   `1 when it is weaker), between 0.25 and 4. Add a short note (under 120 characters, plain ` +
   `English, no dashes) only when it helps, such as how the flavor changes. Return an empty ` +
   `list when no catalog item is a sensible swap: an empty list is a good answer for ` +
-  `garnishes, specific brands with no close match, and unusual ingredients. Return one ` +
+  `garnishes, specific brands with no close match, and unusual ingredients. ` +
+  `Some ingredients asked about are marked "alcoholic". For those, also fill ` +
+  `nonAlcoholicSubstitutes with up to 3 swaps someone not drinking would use to make the ` +
+  `drink without alcohol, best first, picked only from catalog items whose category is ` +
+  `citrus or other (never spirit, liqueur, wine_beer, or unknown). Prefer the matching ` +
+  `"Non alcoholic ..." item when the catalog has one, then a juice, syrup, tea, or soda ` +
+  `that plays the same role. Leave it empty when nothing non alcoholic plays that role, ` +
+  `and always leave it empty for ingredients not marked alcoholic. Return one ` +
   `entry per ingredient asked about, echoing its key exactly.`;
+
+function askedLine(ingredient: CatalogIngredient): string {
+  const label = `${ingredient.key}: ${ingredient.name} (${ingredient.category ?? "unknown"})`;
+  return isAlcoholicCategory(ingredient.category) ? `${label} alcoholic` : label;
+}
 
 function catalogText(catalog: readonly CatalogIngredient[]): string {
   return catalog
@@ -92,11 +111,7 @@ async function proposeBatch(
   byKey: ReadonlyMap<string, CatalogIngredient>,
   byId: ReadonlyMap<string, CatalogIngredientRef>,
 ): Promise<SubstituteReviewEntry[]> {
-  const asked = batch
-    .map(
-      (ingredient) => `${ingredient.key}: ${ingredient.name} (${ingredient.category ?? "unknown"})`,
-    )
-    .join("\n");
+  const asked = batch.map(askedLine).join("\n");
 
   const message = await anthropic.messages.parse({
     model: MODEL,
@@ -122,7 +137,8 @@ async function proposeBatch(
     if (!ingredient) {
       return [];
     }
-    const picks = answer.substitutes.flatMap((pick) => {
+    // Bar swaps then non alcoholic ones; sanitize sorts them by kind and caps each.
+    const picks = [...answer.substitutes, ...answer.nonAlcoholicSubstitutes].flatMap((pick) => {
       const substitute = byKey.get(pick.key);
       return substitute ? [{ id: substitute.id, ratio: pick.ratio, note: pick.note }] : [];
     });
@@ -132,7 +148,7 @@ async function proposeBatch(
         name: ingredient.name,
         category: ingredient.category,
         reviewed: false,
-        substitutes: sanitizeProposedSubstitutes(ingredient.id, picks, byId),
+        substitutes: sanitizeProposedSubstitutes(ingredient, picks, byId),
       },
     ];
   });
@@ -206,7 +222,7 @@ async function main() {
   console.log(
     `Done. ${entries.length} entries in ${REVIEW_FILE_PATH}.` +
       (dropped > 0 ? ` ${dropped} ingredients dropped; apply, then rerun to retry them.` : "") +
-      ` Edit each entry (order is rank, ratio, note), set "reviewed": true, then run apply-ingredient-substitutes.`,
+      ` Edit each entry (order is rank, ratio, note; for an alcoholic ingredient, non alcoholic swaps rank 6 to 8 after the bar swaps), set "reviewed": true, then run apply-ingredient-substitutes.`,
   );
 }
 

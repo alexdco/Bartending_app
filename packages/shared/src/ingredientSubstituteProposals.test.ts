@@ -3,6 +3,7 @@ import {
   buildSubstituteNoteTranslationsSql,
   buildSubstitutesApplySql,
   sanitizeProposedSubstitutes,
+  substituteRanks,
   validateSubstituteReviewFile,
   type SubstituteReviewEntry,
 } from "./ingredientSubstituteProposals";
@@ -10,8 +11,28 @@ import {
 const LIME = "00000000-0000-4000-8000-000000000001";
 const LEMON = "00000000-0000-4000-8000-000000000002";
 const AGAVE = "00000000-0000-4000-8000-000000000003";
+const GIN = "00000000-0000-4000-8000-000000000004";
+const VODKA = "00000000-0000-4000-8000-000000000005";
+const NA_GIN = "00000000-0000-4000-8000-000000000006";
+const TONIC = "00000000-0000-4000-8000-000000000007";
+const UNCLASSIFIED = "00000000-0000-4000-8000-000000000008";
 const UNKNOWN = "00000000-0000-4000-8000-000000000009";
-const known = new Set([LIME, LEMON, AGAVE]);
+const known = new Map<string, string | null>([
+  [LIME, "citrus"],
+  [LEMON, "citrus"],
+  [AGAVE, "other"],
+  [GIN, "spirit"],
+  [VODKA, "spirit"],
+  [NA_GIN, "other"],
+  [TONIC, "other"],
+  [UNCLASSIFIED, null],
+]);
+const sub = (id: string, ratio = 1, note: string | null = null) => ({
+  id,
+  name: id,
+  ratio,
+  note,
+});
 
 function entry(overrides: Partial<SubstituteReviewEntry> = {}): SubstituteReviewEntry {
   return {
@@ -55,12 +76,6 @@ describe("validateSubstituteReviewFile (AC-13)", () => {
   });
 
   it("rejects the whole file when a reviewed entry breaks a DB rule (AC-15)", () => {
-    const sub = (id: string, ratio = 1, note: string | null = null) => ({
-      id,
-      name: id,
-      ratio,
-      note,
-    });
     const result = validateSubstituteReviewFile(
       [
         entry({
@@ -98,21 +113,119 @@ describe("validateSubstituteReviewFile (AC-13)", () => {
     expect(validateSubstituteReviewFile([entry(), entry()], known).ok).toBe(false);
     expect(validateSubstituteReviewFile([{ id: "nope" }], known).ok).toBe(false);
   });
+
+  it("ranks an alcoholic ingredient's bar swaps 1 to 5 and non alcoholic swaps 6 to 8 (spec 0076 AC-13, AC-17)", () => {
+    const result = validateSubstituteReviewFile(
+      [
+        entry({
+          id: GIN,
+          name: "Gin",
+          category: "spirit",
+          substitutes: [sub(NA_GIN), sub(VODKA), sub(TONIC, 2)],
+        }),
+      ],
+      known,
+    );
+    expect(result.ok && result.entries[0]?.substitutes).toEqual([
+      { substituteIngredientId: VODKA, rank: 1, ratio: 1, note: null },
+      { substituteIngredientId: NA_GIN, rank: 6, ratio: 1, note: null },
+      { substituteIngredientId: TONIC, rank: 7, ratio: 2, note: null },
+    ]);
+  });
+
+  it("takes categories from the catalog, not the file, and treats unclassified as alcoholic", () => {
+    // The file claims citrus, but the catalog says spirit, so the split applies.
+    const gin = validateSubstituteReviewFile(
+      [entry({ id: GIN, name: "Gin", category: "citrus", substitutes: [sub(NA_GIN)] })],
+      known,
+    );
+    expect(gin.ok && gin.entries[0]?.substitutes[0]?.rank).toBe(6);
+    // An unclassified substitute counts as alcoholic: a bar swap, never a mocktail swap.
+    const unclassified = validateSubstituteReviewFile(
+      [entry({ id: GIN, name: "Gin", substitutes: [sub(UNCLASSIFIED)] })],
+      known,
+    );
+    expect(unclassified.ok && unclassified.entries[0]?.substitutes[0]?.rank).toBe(1);
+  });
+
+  it("rejects more than 3 non alcoholic swaps, and any alcoholic swap for a non alcoholic ingredient", () => {
+    const tooMany = validateSubstituteReviewFile(
+      [
+        entry({
+          id: GIN,
+          name: "Gin",
+          substitutes: [sub(NA_GIN), sub(TONIC), sub(LIME), sub(LEMON)],
+        }),
+      ],
+      known,
+    );
+    expect(tooMany.ok ? "" : tooMany.errors.join("\n")).toContain(
+      "4 non alcoholic substitutes, at most 3 allowed",
+    );
+    const alcoholicForLime = validateSubstituteReviewFile(
+      [entry({ substitutes: [sub(LEMON), sub(GIN)] })],
+      known,
+    );
+    expect(alcoholicForLime.ok ? "" : alcoholicForLime.errors.join("\n")).toContain(
+      "1 alcoholic substitutes for a non alcoholic ingredient",
+    );
+  });
+});
+
+describe("substituteRanks", () => {
+  it("splits only for an alcoholic ingredient", () => {
+    expect(substituteRanks("spirit", ["other", "liqueur", "citrus", "spirit"])).toEqual([
+      6, 1, 7, 2,
+    ]);
+    expect(substituteRanks(null, ["other"])).toEqual([6]);
+    expect(substituteRanks("citrus", ["citrus", "other"])).toEqual([1, 2]);
+  });
 });
 
 describe("sanitizeProposedSubstitutes", () => {
   const catalog = new Map(
     [
-      { id: LIME, name: "Lime Juice" },
-      { id: LEMON, name: "Lemon Juice" },
-      { id: AGAVE, name: "Agave Syrup" },
+      { id: LIME, name: "Lime Juice", category: "citrus" },
+      { id: LEMON, name: "Lemon Juice", category: "citrus" },
+      { id: AGAVE, name: "Agave Syrup", category: "other" },
+      { id: GIN, name: "Gin", category: "spirit" },
+      { id: VODKA, name: "Vodka", category: "spirit" },
+      { id: NA_GIN, name: "Non alcoholic gin", category: "other" },
+      { id: TONIC, name: "Tonic Water", category: "other" },
     ].map((ingredient) => [ingredient.id, ingredient]),
   );
+  const lime = { id: LIME, category: "citrus" };
+
+  it("keeps bar swaps first, then up to 3 non alcoholic swaps, for an alcoholic ingredient", () => {
+    const picks = [NA_GIN, VODKA, TONIC, LIME, LEMON, AGAVE].map((id) => ({
+      id,
+      ratio: 1,
+      note: null,
+    }));
+    expect(
+      sanitizeProposedSubstitutes({ id: GIN, category: "spirit" }, picks, catalog).map(
+        (pick) => pick.id,
+      ),
+    ).toEqual([VODKA, NA_GIN, TONIC, LIME]);
+  });
+
+  it("drops alcoholic picks for a non alcoholic ingredient", () => {
+    expect(
+      sanitizeProposedSubstitutes(
+        lime,
+        [
+          { id: GIN, ratio: 1, note: null },
+          { id: LEMON, ratio: 1, note: null },
+        ],
+        catalog,
+      ).map((pick) => pick.id),
+    ).toEqual([LEMON]);
+  });
 
   it("drops self, unknown, repeated, and out of range picks, and fills names", () => {
     expect(
       sanitizeProposedSubstitutes(
-        LIME,
+        lime,
         [
           { id: LIME, ratio: 1, note: null },
           { id: UNKNOWN, ratio: 1, note: null },
@@ -128,7 +241,7 @@ describe("sanitizeProposedSubstitutes", () => {
   it("clears an over long note so you write your own", () => {
     expect(
       sanitizeProposedSubstitutes(
-        LIME,
+        lime,
         [{ id: LEMON, ratio: 1, note: "y".repeat(130) }],
         catalog,
       )[0]?.note,

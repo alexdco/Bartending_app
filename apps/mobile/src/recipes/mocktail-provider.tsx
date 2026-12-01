@@ -1,11 +1,15 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import {
+  buildMocktailToggledEvent,
   buildMocktailVersion,
   isMocktailEligible,
+  mocktailAlternativePickedEventFor,
   type MocktailPicks,
   type RecipeIngredientDetail,
 } from "@bartendingapp/shared";
+
+import { track } from "@/analytics/posthog-client";
 
 import { MocktailContext, type MocktailState } from "./mocktail-context";
 
@@ -23,12 +27,18 @@ export function isMocktailParam(value: string | readonly string[] | undefined): 
 }
 
 export interface MocktailProviderProps {
+  recipeId: string;
   mocktailSafe: boolean;
   ingredients: readonly RecipeIngredientDetail[];
   children: ReactNode;
 }
 
-export function MocktailProvider({ mocktailSafe, ingredients, children }: MocktailProviderProps) {
+export function MocktailProvider({
+  recipeId,
+  mocktailSafe,
+  ingredients,
+  children,
+}: MocktailProviderProps) {
   const router = useRouter();
   const { mocktail } = useLocalSearchParams<{ mocktail?: string | string[] }>();
   const eligible = isMocktailEligible({ mocktailSafe, ingredients: [...ingredients] });
@@ -47,16 +57,38 @@ export function MocktailProvider({ mocktailSafe, ingredients, children }: Mockta
       enabled: on,
       version,
       setEnabled: (next) => {
+        // Only a flip sends this, never a deep link with `mocktail=1`; the
+        // counts use the picks in place at the flip, also when turning off (AC-15).
+        const event = buildMocktailToggledEvent({
+          recipeId,
+          enabled: next,
+          version: buildMocktailVersion({ ingredients, picks }),
+          platform: "mobile",
+        });
+        track(event.name, event.properties);
         if (!next) {
           setPicks({});
         }
         // Never stored on the device or the account (AC-2).
         router.setParams({ mocktail: next ? "1" : undefined });
       },
-      pick: (lineKey, substituteIngredientId) =>
-        setPicks((current) => ({ ...current, [lineKey]: substituteIngredientId })),
+      pick: (lineKey, substituteIngredientId) => {
+        const event =
+          version &&
+          mocktailAlternativePickedEventFor({
+            recipeId,
+            version,
+            lineKey,
+            substituteIngredientId,
+            platform: "mobile",
+          });
+        if (event) {
+          track(event.name, event.properties);
+        }
+        setPicks((current) => ({ ...current, [lineKey]: substituteIngredientId }));
+      },
     }),
-    [eligible, on, version, router],
+    [eligible, on, version, router, recipeId, ingredients, picks],
   );
 
   return <MocktailContext.Provider value={value}>{children}</MocktailContext.Provider>;

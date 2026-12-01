@@ -210,6 +210,7 @@ export default async function RecipeDetailPage({
             measures, and the allergen section, reset per recipe. */}
         <MocktailProvider
           key={recipe.id}
+          recipeId={recipe.id}
           mocktailSafe={recipe.mocktailSafe}
           ingredients={recipe.ingredients}
           initialMocktail={mocktail}

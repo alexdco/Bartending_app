@@ -26,14 +26,15 @@ async function main() {
     auth: { persistSession: false },
   });
 
-  const { data, error } = await supabase.from("ingredients").select("id");
+  const { data, error } = await supabase.from("ingredients").select("id, category");
   if (error) {
     console.error("Failed to read ingredients:", error);
     process.exit(1);
   }
-  const knownIds = new Set((data ?? []).map((row) => row.id));
+  // Categories decide each swap's rank (spec 0076: bar 1 to 5, non alcoholic 6 to 8).
+  const catalog = new Map((data ?? []).map((row) => [row.id, row.category]));
 
-  const validation = validateSubstituteReviewFile(readReviewFile(REVIEW_FILE_PATH), knownIds);
+  const validation = validateSubstituteReviewFile(readReviewFile(REVIEW_FILE_PATH), catalog);
   if (!validation.ok) {
     console.error("Validation failed, no SQL written:");
     for (const e of validation.errors) console.error(`  - ${e}`);

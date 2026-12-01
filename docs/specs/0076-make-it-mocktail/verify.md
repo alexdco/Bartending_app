@@ -82,3 +82,30 @@ Run these on a dev client (`pnpm --filter mobile ios` or `android`). Negroni id 
 ### Acceptance-criteria coverage (mobile)
 
 - AC-1, AC-2: switch, deep link, redirect, and other recipe steps · AC-3, AC-4: unit step (the unparseable "top up" case is owed until the seed adds sparkling wine swaps) · AC-5: Other options step · AC-6, AC-7: Manhattan step · AC-8, AC-9: allergen step (overlap owed until a swap points at another line's ingredient) · AC-10: line action, batch, and share steps (mobile has no print) · AC-11: note step · AC-12: mocktails only step · AC-16: screen reader and Spanish steps · AC-15: owed by the finish milestone
+
+## Seed and finish (milestone 4) · added 2026-12-01
+
+_Code for build plan steps 7 and 8. The seed run itself (propose, your review, apply, `translate-catalog`) is a manual step and still owed._
+
+### Commands
+
+- [ ] `npx vitest run packages/shared/src/ingredientSubstituteProposals.test.ts` → all pass: a gin entry listing Non alcoholic gin, Vodka, Tonic gets ranks 1, 6, 7; a 4th non alcoholic swap and an alcoholic swap for a non alcoholic ingredient are rejected; categories come from the catalog, not the file → AC-13, AC-14, AC-17
+- [ ] `npx vitest run packages/shared/src/mocktailAnalytics.test.ts` → all pass: `mocktail_toggled` counts are the same for on and off; picking the swap already in use sends nothing → AC-15
+- [ ] `pnpm --filter @bartendingapp/shared propose-ingredient-substitutes` (with `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`) → the review file lists, for Gin, bar swaps first and then up to 3 non alcoholic swaps such as Non alcoholic gin; Lime Juice has no alcoholic swap → AC-13
+- [ ] Review the file, set `"reviewed": true`, run `pnpm --filter @bartendingapp/shared apply-ingredient-substitutes` → the SQL file inserts Gin's non alcoholic swaps at rank 6 and up; run it in the SQL editor → succeeds (rank 1 to 8 check) → AC-13, AC-14
+- [ ] After applying, run `supabase/tests/make_it_mocktail_check.sql` in the SQL editor → no `na_swaps` entry is alcoholic → AC-14
+- [ ] `pnpm --filter @bartendingapp/shared translate-catalog` → the 12 non alcoholic names and the new notes exist in all 9 locales → AC-13
+- [ ] SQL: `select ingredient_id from ingredient_substitutes s join ingredients i on i.id = s.substitute_ingredient_id where s.rank <= 5 and not public.is_alcoholic_category(i.category) and public.is_alcoholic_category((select category from ingredients where id = s.ingredient_id))` → no rows → AC-17
+
+### UI / manual
+
+- [ ] Web, PostHog live events with consent given: open `/recipes/<negroni>?mocktail=1` → no `mocktail_toggled`; flip the switch off → one `mocktail_toggled` with `enabled: false`, `platform: "web"`, and counts matching the mocktail version; flip on → `enabled: true` → AC-15
+- [ ] Web: with the switch on, pick the second gin option → one `mocktail_alternative_picked` with `ingredient_id` = gin's id, `substitute_ingredient_id` = the picked one; pick it again → nothing more → AC-5, AC-15
+- [ ] Web with analytics consent declined → flipping and picking send nothing → AC-15
+- [ ] Mobile: the same three steps with `platform: "mobile"`; a deep link with `mocktail=1` sends nothing; a build with `EXPO_PUBLIC_DISABLE_ANALYTICS` sends nothing → AC-15
+- [ ] Quick Build: 86 Gin (3 or more bar swaps in stock) → the banner shows 3 bar swaps and no Non alcoholic gin; for an ingredient with only one usable bar swap, a non alcoholic swap fills a slot → AC-17
+- [ ] Web and mobile in mocktails only mode, open the Negroni with `?mocktail=1` → only the notice shows, no switch → AC-12
+
+### Acceptance-criteria coverage (seed and finish)
+
+- AC-12: mocktails only steps (holds by construction: web hides the whole body including the switch, mobile returns the notice first) · AC-13, AC-14: seed script tests and seed run steps · AC-15: analytics tests and PostHog steps · AC-16: strings and accessibility landed with milestones 2 and 3 (covered by their steps) · AC-17: rank tests, the rank SQL check, and the Quick Build step
