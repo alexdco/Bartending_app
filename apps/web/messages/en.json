@@ -138,6 +138,7 @@
     "guestDataBody": "If you use the app without signing in, we create an anonymous session so your pantry and favorites still work and persist on your device.",
     "aiDataTitle": "AI generated drink idea data.",
     "aiDataBody": "When you ask for a drink idea from your pantry, your pantry contents and prompt are sent to Anthropic, our AI provider, to generate a suggestion.",
+    "scanDataBody": "When you scan your shelf, the photo is sent to Anthropic to read the bottle labels. We don't keep the photo: it isn't saved to our storage, our database, or our logs.",
     "aiIpHashBody": "When a guest (not signed in) asks for an AI drink idea, we keep a one way hash of their IP address for up to 8 days, only to limit abuse of that feature. The hash can't be turned back into your IP address, and it's deleted automatically.",
     "commentDataTitle": "Comments and photos.",
     "commentDataBody": "Comments and photos you post on recipes are public. Before a new photo is shown to anyone else, it is checked by an automated service, Anthropic, to make sure it is safe. Comments and photos that other people report are reviewed by the Cocktailist admin, and the optional note on a report is visible only to the admin.",

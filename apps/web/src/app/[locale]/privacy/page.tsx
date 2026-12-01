@@ -5,7 +5,7 @@ import { BackButton } from "@/components/back-button";
 import { Text } from "@/components/text";
 import { Card } from "@/components/card";
 
-const EFFECTIVE_DATE = new Date("2026-11-19T00:00:00Z");
+const EFFECTIVE_DATE = new Date("2026-11-30T00:00:00Z");
 const CONTACT_EMAIL = "privacy@bartendingapp.example.com";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -54,7 +54,8 @@ export default async function PrivacyPage() {
           </li>
           <li>
             <Text variant="body" as="span">
-              <strong>{t("aiDataTitle")}</strong> {t("aiDataBody")} {t("aiIpHashBody")}
+              <strong>{t("aiDataTitle")}</strong> {t("aiDataBody")} {t("scanDataBody")}{" "}
+              {t("aiIpHashBody")}
             </Text>
           </li>
           <li>

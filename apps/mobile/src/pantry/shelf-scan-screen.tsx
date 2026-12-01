@@ -10,15 +10,22 @@ import {
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
+  buildShelfScanCompletedEvent,
+  buildShelfScanFailedEvent,
+  buildShelfScanItemsAddedEvent,
   buildShelfScanReview,
   GenerateDrinkIdeaError,
   initialShelfScanSelection,
   mapUnmatchedShelfScanRow,
+  shelfScanAddedCounts,
+  shelfScanCompletedCounts,
+  shelfScanFailedReason,
   type Locale,
   type ShelfScanMapping,
   type ShelfScanReviewRow,
 } from "@bartendingapp/shared";
 
+import { track } from "@/analytics/posthog-client";
 import { useSession } from "@/auth/use-session";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
@@ -72,6 +79,22 @@ function failureState(error: unknown): ScanState {
   return { step: "error" };
 }
 
+/** Spec 0074 AC-14: one event for each review, empty, or error state shown. */
+function trackShown(next: ScanState, rows: readonly ShelfScanReviewRow[]): void {
+  if (next.step === "review" || next.step === "empty") {
+    const event = buildShelfScanCompletedEvent(shelfScanCompletedCounts(rows, next.hiddenCount));
+    track(event.name, event.properties);
+  } else if (
+    next.step === "limited" ||
+    next.step === "error" ||
+    next.step === "bad_image" ||
+    next.step === "process_failed"
+  ) {
+    const event = buildShelfScanFailedEvent({ reason: shelfScanFailedReason(next.step) });
+    track(event.name, event.properties);
+  }
+}
+
 /**
  * Snap your bottles on mobile (spec 0074): take or choose a shelf photo,
  * shrink it on the device, scan it, and review the proposed bottles. The scan
@@ -88,6 +111,7 @@ export function ShelfScanScreen() {
   const scan = useScanShelf();
   const addItems = useAddPantryItems();
   const busyRef = useRef(false);
+  const addingRef = useRef(false);
   const [state, setState] = useState<ScanState>(PICKING);
 
   const isBusy = state.step === "processing" || state.step === "scanning";
@@ -137,7 +161,9 @@ export function ShelfScanScreen() {
       setState({ step: "processing" });
       const photo = await shrinkPhoto(picked.asset);
       if (photo.error !== null) {
-        setState({ step: "process_failed" });
+        const next: ScanState = { step: "process_failed" };
+        setState(next);
+        trackShown(next, []);
         return;
       }
 
@@ -146,13 +172,16 @@ export function ShelfScanScreen() {
         const result = await scan.mutateAsync(photo.data);
         const rows = buildShelfScanReview(result, pantryIds);
         const { hiddenCount } = result;
-        setState(
+        const next: ScanState =
           rows.length === 0
             ? { step: "empty", hiddenCount }
-            : { step: "review", rows, selected: initialShelfScanSelection(rows), hiddenCount },
-        );
+            : { step: "review", rows, selected: initialShelfScanSelection(rows), hiddenCount };
+        setState(next);
+        trackShown(next, rows);
       } catch (error) {
-        setState(failureState(error));
+        const next = failureState(error);
+        setState(next);
+        trackShown(next, []);
       }
     } finally {
       busyRef.current = false;
@@ -173,9 +202,21 @@ export function ShelfScanScreen() {
   };
 
   const add = () => {
-    if (state.step !== "review" || state.selected.size === 0 || addItems.isPending) return;
+    // isPending lands a render late, so a double tap is stopped by the ref.
+    if (state.step !== "review" || state.selected.size === 0 || addingRef.current) return;
+    addingRef.current = true;
     const ids = [...state.selected];
-    addItems.mutate(ids, { onSuccess: () => setState({ step: "done", count: ids.length }) });
+    const counts = shelfScanAddedCounts(state.rows, state.selected);
+    addItems.mutate(ids, {
+      onSuccess: () => {
+        const event = buildShelfScanItemsAddedEvent(counts);
+        track(event.name, event.properties);
+        setState({ step: "done", count: ids.length });
+      },
+      onSettled: () => {
+        addingRef.current = false;
+      },
+    });
   };
 
   const retry = () => {

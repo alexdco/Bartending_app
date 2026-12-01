@@ -1363,14 +1363,14 @@ On an alcoholic recipe, show a non alcoholic version that swaps each spirit and 
 Photograph a shelf, Haiku identifies the bottles and proposes pantry entries for the user to confirm, never adding without confirmation. Reuses the screening function's image pipeline and the AI quota from spec 0034 (features 40, 63) so it can't be abused (N-08).
 **Done when:** a shelf photo yields proposed pantry entries the user confirms or rejects, and each call counts against the AI quota.
 - [x] Design it (spec): [0074](../specs/0074-snap-your-bottles/index.md)
-- [ ] Build it: `/develop snap your bottles`
+- [x] Build it: `/develop snap your bottles`
   - [x] Thread: shared quota constants in `_shared/ai-quota.ts`, the `scan-shelf` function with matching and tests, `shelfScan.ts` and `addPantryItems` in shared, web pantry button and basic review, satisfies AC-1 (web), AC-2, AC-3, AC-6, AC-7, AC-8, AC-11, AC-12, AC-13
   - [x] Web review states: not sure, in your pantry, unmatched with search mapping, mocktails note, empty tips, limit copy, guest prompt, satisfies AC-2 to AC-5, AC-9, AC-10
   - [x] Mobile: camera or library, `pantry-scan` review screen with every state, general camera permission text (needs a native build), satisfies AC-1 to AC-10
-  - [ ] Finish: analytics, strings in every locale, accessibility, privacy policy line, integration checks, satisfies AC-14, AC-15
+  - [x] Finish: analytics, strings in every locale, accessibility, privacy policy line, integration checks (guest refusal run live; the signed in bad image and quota count checks are left in `verify.md`), satisfies AC-14, AC-15
 - [ ] Verify it: `/check verify snap your bottles`
 - [ ] Test it: `/test snap your bottles`
-Spec [0074](../specs/0074-snap-your-bottles/index.md) · code in `supabase/functions/scan-shelf`, `supabase/functions/_shared`, `packages/shared`, `apps/web/src/pantry`, `apps/mobile/src/pantry`, `apps/mobile/src/app/pantry-scan.tsx`
+Spec [0074](../specs/0074-snap-your-bottles/index.md) · code in `supabase/functions/scan-shelf`, `supabase/functions/_shared`, `packages/shared`, `apps/web/src/pantry`, `apps/mobile/src/pantry`, `apps/mobile/src/app/pantry-scan.tsx`, `apps/web/src/app/[locale]/privacy`
 
 ### 101. Personal recipe notes and made it log · needs a decision
 Private notes per recipe ("less syrup next time") and a dated log of drinks made, owner only RLS, separate from public comments. Can feed recommendations later (N-09).

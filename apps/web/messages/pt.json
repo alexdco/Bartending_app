@@ -138,6 +138,7 @@
     "guestDataBody": "Se você usa o app sem entrar, criamos uma sessão anônima para que sua despensa e seus favoritos funcionem e fiquem salvos no seu dispositivo.",
     "aiDataTitle": "Dados de ideias de drinks geradas por IA.",
     "aiDataBody": "Quando você pede uma ideia de drink com base na sua despensa, o conteúdo da despensa e o pedido são enviados à Anthropic, nossa provedora de IA, para gerar uma sugestão.",
+    "scanDataBody": "Quando você escaneia sua prateleira, a foto é enviada à Anthropic para ler os rótulos das garrafas. Não guardamos a foto: ela não é salva no nosso armazenamento, no nosso banco de dados nem nos nossos registros.",
     "aiIpHashBody": "Quando um visitante (sem entrar na conta) pede uma ideia de drink por IA, guardamos um hash irreversível do endereço IP dele por até 8 dias, só para limitar o abuso desse recurso. O hash não pode ser convertido de volta no seu endereço IP e é excluído automaticamente.",
     "commentDataTitle": "Comentários e fotos.",
     "commentDataBody": "Os comentários e as fotos que você publica nas receitas são públicos. Antes que outra pessoa veja uma foto nova, ela é verificada por um serviço automatizado, a Anthropic, para garantir que é segura. Os comentários e as fotos denunciados por outras pessoas são analisados pelo administrador do Cocktailist, e a observação opcional de uma denúncia fica visível apenas para o administrador.",

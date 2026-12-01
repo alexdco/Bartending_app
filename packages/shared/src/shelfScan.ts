@@ -8,6 +8,11 @@ import {
   type DrinkIdeaLimitDetails,
 } from "./generateDrinkIdea";
 import { DEFAULT_LOCALE, type Locale } from "./locale";
+import type {
+  ShelfScanCompletedProperties,
+  ShelfScanFailedReason,
+  ShelfScanItemsAddedProperties,
+} from "./analytics";
 
 export interface ShelfScanMatch {
   readonly ingredientId: string;
@@ -262,4 +267,39 @@ export function mapUnmatchedShelfScanRow(
     rows: rows.map((row) => (row.key === key ? replacement : row)),
     selected: nextSelected,
   };
+}
+
+/** `shelf_scan_completed` counts, taken from the rows the user is shown (AC-14). */
+export function shelfScanCompletedCounts(
+  rows: readonly ShelfScanReviewRow[],
+  hiddenCount: number,
+): ShelfScanCompletedProperties {
+  const count = (kind: ShelfScanReviewRow["kind"]) =>
+    rows.filter((row) => row.kind === kind).length;
+  return {
+    matched: count("match"),
+    unmatched: count("unmatched"),
+    in_pantry: count("in_pantry"),
+    hidden: hiddenCount,
+  };
+}
+
+/** `shelf_scan_items_added` counts for the ids the user added (AC-14). */
+export function shelfScanAddedCounts(
+  rows: readonly ShelfScanReviewRow[],
+  addedIds: ReadonlySet<string>,
+): ShelfScanItemsAddedProperties {
+  return {
+    added: addedIds.size,
+    mapped_from_unmatched: rows.filter(
+      (row) => row.kind === "match" && row.mapped && addedIds.has(row.ingredientId),
+    ).length,
+  };
+}
+
+/** The `shelf_scan_failed` reason for an error state the user is shown (AC-14). */
+export function shelfScanFailedReason(
+  step: "limited" | "error" | "bad_image" | "process_failed",
+): ShelfScanFailedReason {
+  return step === "limited" ? "limit" : step;
 }

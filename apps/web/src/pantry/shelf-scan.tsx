@@ -3,15 +3,22 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  buildShelfScanCompletedEvent,
+  buildShelfScanFailedEvent,
+  buildShelfScanItemsAddedEvent,
   buildShelfScanReview,
   COMMENT_PHOTO_ACCEPTED_TYPES,
   GenerateDrinkIdeaError,
   initialShelfScanSelection,
   mapUnmatchedShelfScanRow,
+  shelfScanAddedCounts,
+  shelfScanCompletedCounts,
+  shelfScanFailedReason,
   type Locale,
   type ShelfScanMapping,
   type ShelfScanReviewRow,
 } from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/button";
 import { Spinner } from "@/components/spinner";
@@ -60,6 +67,22 @@ function failureState(error: unknown): ScanState {
   return { step: "error" };
 }
 
+/** Spec 0074 AC-14: one event for each review, empty, or error state shown. */
+function trackShown(next: ScanState, rows: readonly ShelfScanReviewRow[]): void {
+  if (next.step === "review" || next.step === "empty") {
+    const event = buildShelfScanCompletedEvent(shelfScanCompletedCounts(rows, next.hiddenCount));
+    track(event.name, event.properties);
+  } else if (
+    next.step === "limited" ||
+    next.step === "error" ||
+    next.step === "bad_image" ||
+    next.step === "process_failed"
+  ) {
+    const event = buildShelfScanFailedEvent({ reason: shelfScanFailedReason(next.step) });
+    track(event.name, event.properties);
+  }
+}
+
 export interface ShelfScanProps {
   /** The user's pantry ingredient ids, for the "In your pantry" rows (AC-4). */
   readonly pantryIds: ReadonlySet<string>;
@@ -82,6 +105,7 @@ export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const busyRef = useRef(false);
+  const addingRef = useRef(false);
   const [state, setState] = useState<ScanState>({ step: "closed" });
   const scan = useScanShelf();
   const addItems = useAddPantryItems();
@@ -119,7 +143,9 @@ export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
       setState({ step: "processing" });
       const photo = await shrinkPhoto(file);
       if (photo.error !== null) {
-        setState({ step: "process_failed" });
+        const next: ScanState = { step: "process_failed" };
+        setState(next);
+        trackShown(next, []);
         return;
       }
 
@@ -128,13 +154,16 @@ export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
         const result = await scan.mutateAsync(photo.data);
         const rows = buildShelfScanReview(result, pantryIds);
         const { hiddenCount } = result;
-        setState(
+        const next: ScanState =
           rows.length === 0
             ? { step: "empty", hiddenCount }
-            : { step: "review", rows, selected: initialShelfScanSelection(rows), hiddenCount },
-        );
+            : { step: "review", rows, selected: initialShelfScanSelection(rows), hiddenCount };
+        setState(next);
+        trackShown(next, rows);
       } catch (error) {
-        setState(failureState(error));
+        const next = failureState(error);
+        setState(next);
+        trackShown(next, []);
       }
     } finally {
       busyRef.current = false;
@@ -155,13 +184,21 @@ export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
   };
 
   const add = () => {
-    if (state.step !== "review" || state.selected.size === 0 || addItems.isPending) return;
+    // isPending lands a render late, so a double click is stopped by the ref.
+    if (state.step !== "review" || state.selected.size === 0 || addingRef.current) return;
+    addingRef.current = true;
     const ids = [...state.selected];
+    const counts = shelfScanAddedCounts(state.rows, state.selected);
     addItems.mutate(ids, {
       onSuccess: () => {
+        const event = buildShelfScanItemsAddedEvent(counts);
+        track(event.name, event.properties);
         onAdded(ids.length);
         addItems.reset();
         setState({ step: "closed" });
+      },
+      onSettled: () => {
+        addingRef.current = false;
       },
     });
   };
@@ -308,7 +345,10 @@ export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
                     {t("hiddenMocktails", { count: state.hiddenCount })}
                   </Text>
                 )}
-                <ul className="flex flex-col gap-one overflow-y-auto">
+                <ul
+                  className="flex flex-col gap-one overflow-y-auto"
+                  aria-labelledby="shelf-scan-title"
+                >
                   {state.rows.map((row) =>
                     row.kind === "unmatched" ? (
                       <ShelfScanUnmatchedRow

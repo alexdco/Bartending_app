@@ -24,6 +24,9 @@ export const ANALYTICS_EVENT_NAMES = {
   collectionRecipeAdded: "collection_recipe_added",
   collectionShared: "collection_shared",
   collectionCopied: "collection_copied",
+  shelfScanCompleted: "shelf_scan_completed",
+  shelfScanItemsAdded: "shelf_scan_items_added",
+  shelfScanFailed: "shelf_scan_failed",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -294,4 +297,53 @@ export function buildCollectionCopiedEvent({
   recipe_count,
 }: CollectionCopiedProperties): AnalyticsEvent<CollectionCopiedProperties> {
   return { name: ANALYTICS_EVENT_NAMES.collectionCopied, properties: { recipe_count } };
+}
+
+// Spec 0074 AC-14: shelf scan events carry counts and a fixed reason only,
+// never label text, ingredient names, or anything from the photo.
+
+export interface ShelfScanCompletedProperties {
+  matched: number;
+  unmatched: number;
+  in_pantry: number;
+  hidden: number;
+}
+
+export interface ShelfScanItemsAddedProperties {
+  added: number;
+  mapped_from_unmatched: number;
+}
+
+export type ShelfScanFailedReason = "limit" | "error" | "bad_image" | "process_failed";
+
+export interface ShelfScanFailedProperties {
+  reason: ShelfScanFailedReason;
+}
+
+export function buildShelfScanCompletedEvent({
+  matched,
+  unmatched,
+  in_pantry,
+  hidden,
+}: ShelfScanCompletedProperties): AnalyticsEvent<ShelfScanCompletedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.shelfScanCompleted,
+    properties: { matched, unmatched, in_pantry, hidden },
+  };
+}
+
+export function buildShelfScanItemsAddedEvent({
+  added,
+  mapped_from_unmatched,
+}: ShelfScanItemsAddedProperties): AnalyticsEvent<ShelfScanItemsAddedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.shelfScanItemsAdded,
+    properties: { added, mapped_from_unmatched },
+  };
+}
+
+export function buildShelfScanFailedEvent({
+  reason,
+}: ShelfScanFailedProperties): AnalyticsEvent<ShelfScanFailedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.shelfScanFailed, properties: { reason } };
 }
