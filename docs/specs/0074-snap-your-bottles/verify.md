@@ -120,3 +120,37 @@ _Needs a fresh native build (EAS or `pnpm --filter mobile ios` / `android`), bec
 - AC-1: pantry button, permission, camera denied, shrink steps · AC-2: guest step · AC-3: review and locale steps · AC-4: in pantry steps
 - AC-5: unmatched step · AC-6: cancel and add steps · AC-7: double tap and limit steps · AC-8: failure step · AC-9: empty step · AC-10: mocktails step
 - Still owed by Finish: AC-14 analytics events, AC-15 full accessibility pass, the privacy policy line, integration checks
+
+# Verify: Snap your bottles, finish · spec 0074 · updated 2026-11-30
+
+_Steps for the last milestone (analytics, strings, accessibility, privacy line, integration checks). `/check verify` runs these; `/test` locks the durable ones. Signed in steps use the test account; ask for its password when you run them._
+
+## UI / manual
+- [ ] Web, PostHog live events: scan a shelf with 2 new bottles, 1 owned, 1 unmatched, mocktails off → one `shelf_scan_completed` with `{ matched: 2, unmatched: 1, in_pantry: 1, hidden: 0 }`, and no label text or ingredient names in the properties → AC-14
+- [ ] Map the unmatched row, tap Add → one `shelf_scan_items_added` with `{ added: 3, mapped_from_unmatched: 1 }`; double click Add fast → still one event and one `pantry_items` request → AC-6, AC-14
+- [ ] Scan an empty wall → `shelf_scan_completed` with all counts 0 (the empty state counts as completed) → AC-9, AC-14
+- [ ] Trigger each failure once: the AI limit, a corrupt file, a 502 (bad `SHELF_SCAN_MODEL`) → one `shelf_scan_failed` each with `reason` `limit`, `process_failed`, `error` → AC-14
+- [ ] Close the review without adding → no event fires → AC-14
+- [ ] Repeat the completed, added, and failed steps on mobile → the same events and counts → AC-14
+- [ ] Web keyboard only: Tab to "Scan your shelf", Enter, pick a file, then Tab through every checkbox, the unmatched search box and its results, Cancel, and Add; Space toggles a checkbox; Escape closes the review (but not while scanning) → AC-15
+- [ ] Web screen reader (NVDA or VoiceOver): "Preparing your photo" and "Reading your bottles" are announced, the list is announced under the dialog title, each checkbox reads "Add <ingredient>", the empty state and every error are announced → AC-15
+- [ ] Mobile VoiceOver and TalkBack: each row reads "Add <ingredient>, checkbox, checked/unchecked"; preparing, reading, empty, errors, and "N bottles added" are announced → AC-15
+- [ ] Open `/privacy` in each of the nine locales → the AI data bullet has the shelf scan line (photo sent to Anthropic, not kept), and the effective date reads 30 November 2026 → privacy follow up
+- [ ] Switch web and mobile through all nine locales and open each scan state → no raw keys or English left over; `ru` shows the few/many plural forms, `ja`, `ko`, `zh` show one form → AC-14
+
+## Commands
+- [x] No session: `curl -X POST $URL/functions/v1/scan-shelf -d '{"image":"x"}'` → 401 (run 2026-11-30 on the live deploy) → AC-2
+- [x] Fresh anonymous session sending a PNG → 403 `{"reason":"sign_in_required"}`, and `ai_generation_quota` has no row for that user (run 2026-11-30) → AC-2, AC-7
+- [ ] Signed in, a PNG → 400 `not_jpeg`; the user's `ai_generation_quota` count unchanged → AC-12
+- [ ] Signed in, a real shelf JPEG → 200, and the count goes up by exactly 1 → AC-7
+- [ ] `pnpm exec vitest run packages/shared/src/shelfScanAnalytics.test.ts packages/shared/src/analytics.test.ts apps/web/src/i18n apps/mobile/src/i18n` → all pass → AC-14
+- [ ] `pnpm --filter web typecheck`, `pnpm --filter mobile typecheck`, `pnpm --filter @bartendingapp/shared typecheck` → no errors
+
+## Value sourcing
+- [ ] Analytics counts: the `shelf_scan_completed` numbers equal the rows the review shows (count them on screen), not the raw response, so a match already owned counts as `in_pantry` → analytics row
+- [ ] `mapped_from_unmatched`: map a bottle, then uncheck it before Add → `mapped_from_unmatched` is 0 → analytics row
+
+## Acceptance criteria coverage
+- AC-14: the PostHog steps on web and mobile, the locale sweep, unit tests
+- AC-15: the keyboard step, the two screen reader steps
+- Re-checked here: AC-2 (both curl steps), AC-7 (anonymous quota and the signed in count), AC-12 (signed in PNG)
