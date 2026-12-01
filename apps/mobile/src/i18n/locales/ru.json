@@ -260,6 +260,20 @@
     "unavailableBody": "Эта страница только для тех, кто достиг законного возраста для употребления алкоголя. Посмотрите моктейли.",
     "browseLink": "Смотреть моктейли"
   },
+  "mocktail": {
+    "switchLabel": "Сделать моктейль",
+    "mocktailVersion": "Версия моктейля",
+    "lowerAlcoholVersion": "Версия с меньшим содержанием алкоголя",
+    "stillContains": "Всё ещё содержит алкоголь: {{names}}",
+    "replaces": "вместо: {{ingredient}}",
+    "swappedLineLabel": "{{swap}}, вместо: {{original}}, {{amount}}",
+    "swappedLineLabelNoAmount": "{{swap}}, вместо: {{original}}",
+    "otherOptions": "Другие варианты",
+    "inUse": "выбрано",
+    "noGoodSwap": "Нет хорошей замены",
+    "notCheckedYet": "Ещё не проверено",
+    "instructionsNote": "В этих шагах названы исходные ингредиенты. Используйте вместо них свои замены."
+  },
   "submissions": {
     "myRecipesTitle": "Мои рецепты",
     "submitTitle": "Предложить рецепт",

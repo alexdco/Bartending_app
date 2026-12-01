@@ -5,7 +5,6 @@ import {
   type Locale,
   type PartsLine,
   type QuickBuildIngredient,
-  type SubstituteAmount,
   type SubstituteBannerBlock,
 } from "@bartendingapp/shared";
 
@@ -13,6 +12,7 @@ import { Card } from "@/components/card";
 import { Text } from "@/components/text";
 import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { useSubstituteAmountText } from "@/recipes/use-substitute-amount-text";
 import type { QuickBuildUnit } from "@/service/quick-build-unit-storage";
 
 export interface SubstituteBannerProps {
@@ -38,34 +38,11 @@ export function SubstituteBanner({
 }: SubstituteBannerProps) {
   const theme = useTheme();
   const { t } = useTranslation();
+  const { amountText } = useSubstituteAmountText();
 
   if (blocks.length === 0) {
     return null;
   }
-
-  const amountText = (amount: SubstituteAmount): string | null => {
-    switch (amount.kind) {
-      case "none":
-        return null;
-      case "ratio_phrase":
-        return amount.approximate
-          ? t(`substitutes.ratioApprox.${amount.key}`)
-          : t(`substitutes.ratio.${amount.key}`);
-      case "amount":
-        // Parts read "pt", as Quick Build's own lines do on mobile.
-        if (amount.unit === "part") {
-          return `${amount.text} pt`;
-        }
-        if (amount.unit === "each") {
-          return amount.text;
-        }
-        // Counted units reuse batch's plural word strings (spec 0054).
-        if (amount.unit === "dash" || amount.unit === "splash" || amount.unit === "drop") {
-          return t(`batch.${amount.unit}`, { count: amount.count, value: amount.text });
-        }
-        return `${amount.text} ${amount.unit}`;
-    }
-  };
 
   return (
     <View accessibilityLabel={t("substitutes.bannerLabel")} style={styles.banner}>

@@ -250,6 +250,20 @@
     "unavailableBody": "This page is only for people of legal drinking age. Browse mocktails instead.",
     "browseLink": "Browse mocktails"
   },
+  "mocktail": {
+    "switchLabel": "Make it a mocktail",
+    "mocktailVersion": "Mocktail version",
+    "lowerAlcoholVersion": "Lower alcohol version",
+    "stillContains": "Still contains alcohol: {{names}}",
+    "replaces": "replaces {{ingredient}}",
+    "swappedLineLabel": "{{swap}}, replaces {{original}}, {{amount}}",
+    "swappedLineLabelNoAmount": "{{swap}}, replaces {{original}}",
+    "otherOptions": "Other options",
+    "inUse": "in use",
+    "noGoodSwap": "No good swap",
+    "notCheckedYet": "Not checked yet",
+    "instructionsNote": "These steps name the original ingredients. Use your swaps in their place."
+  },
   "submissions": {
     "myRecipesTitle": "My recipes",
     "submitTitle": "Submit a recipe",

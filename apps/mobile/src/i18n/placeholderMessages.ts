@@ -77,4 +77,11 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "pantry.scan.checkboxLabel": ["ingredient"],
   "pantry.scan.limit": ["time"],
   "pantry.scan.notInCatalog": ["label"],
+  // Copied from web's reviewed spec 0076 make it a mocktail strings: what
+  // still has alcohol and what a swap replaces; ru phrases each as label plus
+  // value ("вместо: {{original}}").
+  "mocktail.stillContains": ["names"],
+  "mocktail.replaces": ["ingredient"],
+  "mocktail.swappedLineLabel": ["amount", "original", "swap"],
+  "mocktail.swappedLineLabelNoAmount": ["original", "swap"],
 };

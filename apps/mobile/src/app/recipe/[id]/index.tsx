@@ -16,6 +16,8 @@ import { RecipeDetailHeader } from "@/recipes/recipe-detail-header";
 import { RecipeMeasures } from "@/recipes/recipe-measures";
 import { RecipeNotesSections } from "@/recipes/recipe-notes-sections";
 import { AllergenSection } from "@/recipes/allergen-section";
+import { MocktailInstructionsNote } from "@/recipes/mocktail-controls";
+import { isMocktailParam, MocktailProvider } from "@/recipes/mocktail-provider";
 import { useRecipeDetail } from "@/recipes/use-recipe-detail";
 import { useRecipeRedirect } from "@/recipes/use-recipe-redirect";
 import { RecommendationsSection } from "@/recipe-recommendations/recommendations-section";
@@ -24,7 +26,8 @@ import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
 import { AddToParty } from "@/party/add-to-party";
 
 export default function RecipeDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, mocktail } = useLocalSearchParams<{ id: string; mocktail?: string | string[] }>();
+  const keepMocktail = isMocktailParam(mocktail);
   const theme = useTheme();
   const { t } = useTranslation();
   const router = useRouter();
@@ -37,9 +40,13 @@ export default function RecipeDetailScreen() {
 
   useEffect(() => {
     if (redirectTarget) {
-      router.replace({ pathname: "/recipe/[id]", params: { id: redirectTarget } });
+      // Spec 0076 AC-2: the redirect keeps `mocktail=1` and nothing else.
+      router.replace({
+        pathname: "/recipe/[id]",
+        params: keepMocktail ? { id: redirectTarget, mocktail: "1" } : { id: redirectTarget },
+      });
     }
-  }, [redirectTarget, router]);
+  }, [redirectTarget, router, keepMocktail]);
 
   if (isPending || (recipe === null && (redirect.isPending || redirectTarget))) {
     return (
@@ -86,37 +93,45 @@ export default function RecipeDetailScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <BackButton />
-        <RecipeDetailHeader recipe={recipe} />
+      {/* Spec 0076: keyed by recipe id, so the mocktail state and picks never carry over to another recipe. */}
+      <MocktailProvider
+        key={recipe.id}
+        mocktailSafe={recipe.mocktailSafe}
+        ingredients={recipe.ingredients}
+      >
+        <ScrollView contentContainerStyle={styles.content}>
+          <BackButton />
+          <RecipeDetailHeader recipe={recipe} />
 
-        {/* Spec 0072 AC-4. */}
-        <AddToParty recipeId={recipe.id} />
+          {/* Spec 0072 AC-4. */}
+          <AddToParty recipeId={recipe.id} />
 
-        <FlavorProfileSection flavors={recipe.flavorProfile} />
+          <FlavorProfileSection flavors={recipe.flavorProfile} />
 
-        <RecipeMeasures
-          key={recipe.id}
-          recipeId={recipe.id}
-          method={recipe.method}
-          ingredients={recipe.ingredients}
-        />
+          <RecipeMeasures
+            key={recipe.id}
+            recipeId={recipe.id}
+            method={recipe.method}
+            ingredients={recipe.ingredients}
+          />
 
-        <View style={styles.section}>
-          <Text variant="heading" accessibilityRole="header">
-            {t("recipe.instructions")}
-          </Text>
-          <Text variant="body">{recipe.instructions}</Text>
-        </View>
+          <View style={styles.section}>
+            <Text variant="heading" accessibilityRole="header">
+              {t("recipe.instructions")}
+            </Text>
+            <MocktailInstructionsNote />
+            <Text variant="body">{recipe.instructions}</Text>
+          </View>
 
-        <RecipeNotesSections recipe={recipe} />
+          <RecipeNotesSections recipe={recipe} />
 
-        <AllergenSection ingredients={recipe.ingredients} />
+          <AllergenSection ingredients={recipe.ingredients} />
 
-        <RecommendationsSection recipeId={recipe.id} />
+          <RecommendationsSection recipeId={recipe.id} />
 
-        <CommentSection recipeId={recipe.id} />
-      </ScrollView>
+          <CommentSection recipeId={recipe.id} />
+        </ScrollView>
+      </MocktailProvider>
     </SafeAreaView>
   );
 }

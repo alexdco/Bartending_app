@@ -250,6 +250,20 @@
     "unavailableBody": "Cette page est réservée aux personnes ayant l’âge légal pour boire de l’alcool. Découvrez plutôt les mocktails.",
     "browseLink": "Découvrir les mocktails"
   },
+  "mocktail": {
+    "switchLabel": "En faire un mocktail",
+    "mocktailVersion": "Version mocktail",
+    "lowerAlcoholVersion": "Version moins alcoolisée",
+    "stillContains": "Contient encore de l’alcool : {{names}}",
+    "replaces": "remplace {{ingredient}}",
+    "swappedLineLabel": "{{swap}}, remplace {{original}}, {{amount}}",
+    "swappedLineLabelNoAmount": "{{swap}}, remplace {{original}}",
+    "otherOptions": "Autres options",
+    "inUse": "utilisé",
+    "noGoodSwap": "Pas de bon substitut",
+    "notCheckedYet": "Pas encore vérifié",
+    "instructionsNote": "Ces étapes nomment les ingrédients d’origine. Utilisez vos substituts à leur place."
+  },
   "submissions": {
     "myRecipesTitle": "Mes recettes",
     "submitTitle": "Proposer une recette",
