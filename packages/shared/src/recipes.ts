@@ -2,7 +2,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from "./locale";
 import { toRecognizedUnit, validAmountMax, type RecognizedUnit } from "./units";
-import type { IngredientCategory } from "./ingredientCategory";
+import {
+  isAlcoholicCategory,
+  isIngredientCategory,
+  type IngredientCategory,
+} from "./ingredientCategory";
 import { toAllergenList, type Allergen } from "./allergens";
 import { isDrinkStyle, type DrinkStyle } from "./drinkStyle";
 import { toRecipeCredit, type RecipeCredit } from "./submissions/credit";
@@ -193,6 +197,73 @@ export interface RecipeIngredientDetail {
   isStaple: boolean;
   /** Null = not reviewed yet, empty = reviewed, none (spec 0043, AC-6). */
   allergens: readonly Allergen[] | null;
+  /**
+   * An alcoholic line whose swaps were reviewed after non alcoholic options
+   * existed (spec 0076 AC-6, AC-14). Always false on a non alcoholic line.
+   */
+  swapsReviewed: boolean;
+  /** Up to 3 non alcoholic swaps, ascending rank; empty on a non alcoholic line (spec 0076). */
+  naSwaps: readonly NaSwap[];
+}
+
+/** One non alcoholic swap for an alcoholic recipe line (spec 0076 AC-14). */
+export interface NaSwap {
+  readonly substituteIngredientId: string;
+  /** Localized by the RPC, English fallback. */
+  readonly name: string;
+  readonly ratio: number;
+  /** Localized when its translation is current, else English; null when none. */
+  readonly note: string | null;
+  /** Never alcoholic: alcoholic or unclassified swaps are dropped when mapping. */
+  readonly category: IngredientCategory;
+  /** Null = not reviewed yet: the UI shows "check allergens". */
+  readonly allergens: readonly Allergen[] | null;
+}
+
+/** At most this many non alcoholic swaps per line (spec 0076 AC-5, AC-14). */
+export const NA_SWAP_LIMIT = 3;
+
+/**
+ * Maps a line's `na_swaps`. Fails closed (spec 0076 API surface): anything
+ * malformed maps to [], and a swap whose category is missing, unknown, or
+ * alcoholic is dropped, so the client never offers an alcoholic swap even if
+ * the RPC did.
+ */
+export function toNaSwaps(raw: unknown): NaSwap[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw
+    .flatMap((item: unknown): NaSwap[] => {
+      if (item === null || typeof item !== "object") {
+        return [];
+      }
+      const row = item as Record<string, unknown>;
+      const category = row.category;
+      const ratio = Number(row.ratio);
+      if (
+        typeof row.substitute_ingredient_id !== "string" ||
+        typeof row.name !== "string" ||
+        typeof category !== "string" ||
+        !isIngredientCategory(category) ||
+        isAlcoholicCategory(category) ||
+        !Number.isFinite(ratio) ||
+        ratio <= 0
+      ) {
+        return [];
+      }
+      return [
+        {
+          substituteIngredientId: row.substitute_ingredient_id,
+          name: row.name,
+          ratio,
+          note: typeof row.note === "string" ? row.note : null,
+          category,
+          allergens: toAllergenList(row.allergens),
+        },
+      ];
+    })
+    .slice(0, NA_SWAP_LIMIT);
 }
 
 export interface RecipeDetail {
@@ -238,6 +309,8 @@ interface RecipeDetailIngredientRow {
   category: IngredientCategory | null;
   is_staple?: boolean;
   allergens?: unknown;
+  swaps_reviewed?: unknown;
+  na_swaps?: unknown;
 }
 
 export async function fetchRecipeDetail(
@@ -269,6 +342,9 @@ export async function fetchRecipeDetail(
       category: ri.category,
       isStaple: ri.is_staple ?? false,
       allergens: toAllergenList(ri.allergens),
+      // Spec 0076: a missing field reads as false and [], so no switch shows.
+      swapsReviewed: ri.swaps_reviewed === true,
+      naSwaps: toNaSwaps(ri.na_swaps),
     }))
     .sort((a, b) => a.sortOrder - b.sortOrder);
 

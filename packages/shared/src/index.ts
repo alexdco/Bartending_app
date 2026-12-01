@@ -57,6 +57,7 @@ export * from "./bartenderRecentlyViewed";
 export * from "./parts";
 export * from "./quickBuildInstructions";
 export * from "./substitutes";
+export * from "./mocktailVersion";
 export * from "./learnArticles";
 export * from "./adminLearnArticles";
 export * from "./quizzes";

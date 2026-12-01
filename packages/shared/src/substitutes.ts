@@ -227,16 +227,30 @@ function nearestStep(ratio: number): SubstituteRatioStep {
   );
 }
 
-function ratioPhrase(ratio: number): SubstituteAmount {
+export interface SubstituteRatioPhrase {
+  readonly key: SubstituteRatioPhraseKey;
+  /** The ratio is outside ±0.01 of the step: the UI prefixes "about". */
+  readonly approximate: boolean;
+}
+
+/**
+ * The phrase for a swap ratio when the original amount can't be parsed
+ * (spec 0065 AC-4, spec 0076 AC-4): the nearest step, or null at ratio 1.
+ */
+export function substituteRatioPhrase(ratio: number): SubstituteRatioPhrase | null {
   if (Math.abs(ratio - 1) <= RATIO_TOLERANCE) {
-    return { kind: "none" };
+    return null;
   }
   const step = nearestStep(ratio);
   return {
-    kind: "ratio_phrase",
     key: SUBSTITUTE_RATIO_PHRASE_KEYS[step],
     approximate: Math.abs(step - ratio) > RATIO_TOLERANCE,
   };
+}
+
+function ratioPhrase(ratio: number): SubstituteAmount {
+  const phrase = substituteRatioPhrase(ratio);
+  return phrase === null ? { kind: "none" } : { kind: "ratio_phrase", ...phrase };
 }
 
 function roundToHundredth(value: number): number {

@@ -108,7 +108,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 95 | Party planner | Slice 40 | in-progress |
 | 96 | Named collections | Slice 40 | in-progress |
 | 97 | Drink strength estimate | Slice 40 | planned |
-| 98 | Make it a mocktail | Slice 40 | planned |
+| 98 | Make it a mocktail | Slice 40 | in-progress |
 | 99 | Home bar starter kit | Slice 40 | planned |
 | 100 | Snap your bottles | Slice 40 | in-progress |
 | 101 | Personal recipe notes and made it log | Slice 40 | planned |
@@ -1347,10 +1347,18 @@ An approximate ABV and standard drinks per serving on the recipe page, from ingr
 **Done when:** recipe pages show a labeled strength estimate from reviewed ingredient ABV data, and alcohol free recipes show none.
 - [ ] Design it (spec): `/architect drink strength estimate`
 
-### 98. Make it a mocktail · needs a decision
+### 98. Make it a mocktail · in-progress
 On an alcoholic recipe, show a non alcoholic version that swaps each spirit and liqueur for a non alcoholic substitute where one exists, and says plainly when there's no good swap. Builds on `pickSubstitutes` with `alcoholFree: true`, more non alcoholic swap seed data, and the Quick Build banner pattern (N-06, features 65, 67).
 **Done when:** an alcoholic recipe offers a mocktail version where good swaps exist, and states which lines have no swap.
-- [ ] Design it (spec): `/architect make it a mocktail`
+- [x] Design it (spec): [0076](../specs/0076-make-it-mocktail/index.md)
+- [ ] Build it: `/develop make it a mocktail`
+  - [x] Data and thread: classify the null category ingredients, migration (12 non alcoholic ingredients, rank 1 to 8, review reset, `fetch_recipe_detail` with `na_swaps`, hand written Negroni swaps, SQL check), shared `mocktailVersion.ts` with tests, satisfies AC-1, AC-3 to AC-9, AC-13, AC-14
+  - [ ] Web: `MocktailProvider`, switch and `?mocktail=1` with redirects, swapped lines, labels, header, instructions note, alternatives, line actions, batch, allergens, print, share, satisfies AC-1 to AC-12
+  - [ ] Mobile parity on the recipe screen with the route param, satisfies AC-1 to AC-11
+  - [ ] Seed and finish: propose and apply scripts for 5 bar plus 3 non alcoholic swaps, your review, translations, analytics, strings in every locale, accessibility, mocktails only mode check, satisfies AC-12, AC-13, AC-15 to AC-17
+- [ ] Verify it: `/check verify make it a mocktail`
+- [ ] Test it: `/test make it a mocktail`
+Spec [0076](../specs/0076-make-it-mocktail/index.md) · code in `supabase/migrations`, `packages/shared`, `packages/shared/scripts`, `apps/web/src/recipes`, `apps/web/src/app/[locale]/recipes/[slug]`, `apps/mobile/src/recipes`, `apps/mobile/src/app/recipe/[id]`
 
 **For home bartenders (99 to 106)**
 
@@ -1474,6 +1482,7 @@ Spec [0069](../specs/0069-admin-learn-articles/index.md) · code in `supabase/mi
 
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
+- **Mocktail version beyond the recipe page**: a search chip for recipes with a mocktail version, drink ideas that count a non alcoholic swap you own as covering a spirit line, and a mocktail option in the party planner (feature 98) · needs a decision · from spec 0076
 - **Party plan sharing with a co-host**: read only link, reusing the pattern named collections (feature 96) settles (feature 95) · needs a decision · from spec 0072
 - **Per ingredient bottle sizes**: a `bottle_size_ml` on `ingredients` with the category fallback, if users report wrong bottle counts (feature 95) · from spec 0072
 - **Citrus as a fruit count and mobile plan print**: "about 24 limes" from a juice per fruit table, and a print or share image path on mobile (feature 95) · from spec 0072

@@ -30,6 +30,8 @@ function ingredient(spec: IngredientSpec): RecipeIngredientDetail {
     category: "spirit",
     isStaple: false,
     allergens: null,
+    swapsReviewed: false,
+    naSwaps: [],
     ...spec,
   };
 }
