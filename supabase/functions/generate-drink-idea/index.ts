@@ -23,6 +23,14 @@ import { z } from "npm:zod@3.25.76/v4";
 import * as Sentry from "npm:@sentry/deno@10";
 import { clientIpFromHeaders, hashIpBucket, ipBucket } from "../_shared/ip-bucket.ts";
 import {
+  ANON_DAILY_QUOTA,
+  ANON_GLOBAL_DAILY_CAP,
+  ANON_IP_DAILY_QUOTA,
+  GLOBAL_DAILY_CAP,
+  LINKED_DAILY_QUOTA,
+  startOfNextUtcDay,
+} from "../_shared/ai-quota.ts";
+import {
   checkIdea,
   ideaPromptMocktailsRule,
   ideaPromptOpening,
@@ -35,11 +43,6 @@ import {
 } from "./idea-checks.ts";
 
 const MIN_PANTRY_INGREDIENTS = 2;
-const ANON_DAILY_QUOTA = 5;
-const LINKED_DAILY_QUOTA = 10;
-const ANON_IP_DAILY_QUOTA = 20;
-const GLOBAL_DAILY_CAP = 2000;
-const ANON_GLOBAL_DAILY_CAP = 1600;
 const ANTHROPIC_TIMEOUT_MS = 15_000;
 
 const sentryDsn = Deno.env.get("SENTRY_DSN");
@@ -443,12 +446,6 @@ function jsonResponse(body: unknown, status: number): Response {
     status,
     headers: { "Content-Type": "application/json" },
   });
-}
-
-function startOfNextUtcDay(): string {
-  const now = new Date();
-  const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-  return next.toISOString();
 }
 
 /**

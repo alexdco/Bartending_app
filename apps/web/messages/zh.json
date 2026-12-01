@@ -306,6 +306,28 @@
     "methodHintBlend": "搅打类饮品的默认值：搅拌机里的冰已经起到稀释作用。"
   },
   "pantry": {
+    "scan": {
+      "button": "扫描酒架",
+      "buttonLabel": "扫描酒架，用照片添加酒瓶",
+      "title": "你酒架上的酒瓶",
+      "processing": "正在准备照片…",
+      "scanning": "正在识别酒瓶…",
+      "inPantry": "已在你的原料柜中",
+      "checkboxLabel": "添加{ingredient}",
+      "add": "{count, plural, other {添加 # 项到原料柜}}",
+      "adding": "正在添加…",
+      "added": "{count, plural, other {已将 # 瓶添加到你的原料柜}}",
+      "addFailed": "无法添加到你的原料柜，请重试。",
+      "empty": "这张照片中没有找到酒瓶。",
+      "limit": "你已达到今天的 AI 上限。请在 {time} 之后再扫描。",
+      "limitNoTime": "你已达到今天的 AI 上限。请明天再试。",
+      "error": "无法识别照片，请重试。",
+      "badImage": "这张照片无法扫描，请换一张。",
+      "processFailed": "无法处理这张照片，请换一张。",
+      "signIn": "<link>登录</link>后即可扫描酒架。",
+      "tryAgain": "换一张照片",
+      "close": "关闭"
+    },
     "title": "你的原料柜",
     "addIngredient": "添加原料",
     "addIngredientPlaceholder": "青柠、金酒、糖浆…",

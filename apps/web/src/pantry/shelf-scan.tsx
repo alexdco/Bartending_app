@@ -1,0 +1,337 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import {
+  buildShelfScanReview,
+  COMMENT_PHOTO_ACCEPTED_TYPES,
+  GenerateDrinkIdeaError,
+  initialShelfScanSelection,
+  type Locale,
+  type ShelfScanReviewRow,
+} from "@bartendingapp/shared";
+import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/button";
+import { Spinner } from "@/components/spinner";
+import { Text } from "@/components/text";
+import { useSession } from "@/auth/use-session";
+import { shrinkPhoto, useAddPantryItems, useScanShelf } from "./use-shelf-scan";
+
+const ACCEPT = [...COMMENT_PHOTO_ACCEPTED_TYPES, ".heic", ".heif"].join(",");
+
+/** The client review flow (spec 0074 State transitions); never persisted. */
+type ScanState =
+  | { readonly step: "closed" }
+  | { readonly step: "sign_in" }
+  | { readonly step: "processing" }
+  | { readonly step: "scanning" }
+  | {
+      readonly step: "review";
+      readonly rows: readonly ShelfScanReviewRow[];
+      readonly selected: ReadonlySet<string>;
+    }
+  | { readonly step: "empty" }
+  | { readonly step: "limited"; readonly resetsAt: string | undefined }
+  | { readonly step: "error" }
+  | { readonly step: "bad_image" }
+  | { readonly step: "process_failed" };
+
+const BUSY_STEPS: ReadonlySet<ScanState["step"]> = new Set(["processing", "scanning"]);
+
+function formatResetTime(resetsAt: string | undefined, locale: Locale): string | null {
+  if (resetsAt === undefined) return null;
+  const date = new Date(resetsAt);
+  return Number.isNaN(date.getTime())
+    ? null
+    : new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
+function failureState(error: unknown): ScanState {
+  if (error instanceof GenerateDrinkIdeaError) {
+    if (error.reason === "quota_exceeded") return { step: "limited", resetsAt: error.resetsAt };
+    if (error.reason === "bad_image") return { step: "bad_image" };
+    if (error.reason === "no_session") return { step: "sign_in" };
+  }
+  return { step: "error" };
+}
+
+export interface ShelfScanProps {
+  /** The user's pantry ingredient ids, for the "In your pantry" rows (AC-4). */
+  readonly pantryIds: ReadonlySet<string>;
+  /** False until the pantry query has loaded; the button waits for it. */
+  readonly pantryReady: boolean;
+  /** Called after a successful Add with the number of ingredients added. */
+  readonly onAdded: (count: number) => void;
+}
+
+/**
+ * Snap your bottles on web (spec 0074): a "Scan your shelf" button, a file
+ * picker that offers the camera on phones, and a native modal dialog with the
+ * review. Nothing reaches the pantry until Add (AC-6).
+ */
+export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
+  const t = useTranslations("pantry.scan");
+  const tCommon = useTranslations("common");
+  const locale = useLocale() as Locale;
+  const { isLinked } = useSession();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const busyRef = useRef(false);
+  const [state, setState] = useState<ScanState>({ step: "closed" });
+  const scan = useScanShelf();
+  const addItems = useAddPantryItems();
+
+  const isBusy = BUSY_STEPS.has(state.step);
+  const isOpen = state.step !== "closed";
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (isOpen && !dialog.open) dialog.showModal();
+    else if (!isOpen && dialog.open) dialog.close();
+  }, [isOpen]);
+
+  const close = () => {
+    if (busyRef.current) return;
+    addItems.reset();
+    setState({ step: "closed" });
+  };
+
+  const pick = () => {
+    if (busyRef.current) return;
+    if (!isLinked) {
+      setState({ step: "sign_in" });
+      return;
+    }
+    inputRef.current?.click();
+  };
+
+  const runScan = async (file: File) => {
+    // A second pick or tap while one is running sends nothing (AC-7 guard).
+    if (busyRef.current) return;
+    busyRef.current = true;
+    try {
+      setState({ step: "processing" });
+      const photo = await shrinkPhoto(file);
+      if (photo.error !== null) {
+        setState({ step: "process_failed" });
+        return;
+      }
+
+      setState({ step: "scanning" });
+      try {
+        const result = await scan.mutateAsync(photo.data);
+        const rows = buildShelfScanReview(result, pantryIds);
+        setState(
+          rows.length === 0
+            ? { step: "empty" }
+            : { step: "review", rows, selected: initialShelfScanSelection(rows) },
+        );
+      } catch (error) {
+        setState(failureState(error));
+      }
+    } finally {
+      busyRef.current = false;
+    }
+  };
+
+  const toggle = (ingredientId: string) => {
+    if (state.step !== "review") return;
+    const selected = new Set(state.selected);
+    if (selected.has(ingredientId)) selected.delete(ingredientId);
+    else selected.add(ingredientId);
+    setState({ ...state, selected });
+  };
+
+  const add = () => {
+    if (state.step !== "review" || state.selected.size === 0 || addItems.isPending) return;
+    const ids = [...state.selected];
+    addItems.mutate(ids, {
+      onSuccess: () => {
+        onAdded(ids.length);
+        addItems.reset();
+        setState({ step: "closed" });
+      },
+    });
+  };
+
+  const resetTime = state.step === "limited" ? formatResetTime(state.resetsAt, locale) : null;
+
+  const failureMessage =
+    state.step === "limited"
+      ? resetTime === null
+        ? t("limitNoTime")
+        : t("limit", { time: resetTime })
+      : state.step === "error"
+        ? t("error")
+        : state.step === "bad_image"
+          ? t("badImage")
+          : state.step === "process_failed"
+            ? t("processFailed")
+            : null;
+
+  return (
+    <>
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={pick}
+        disabled={!pantryReady || isBusy}
+        aria-label={t("buttonLabel")}
+        className="self-start"
+      >
+        {t("button")}
+      </Button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={ACCEPT}
+        capture="environment"
+        className="hidden"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          // Cleared so the same photo can be picked again after a retry.
+          event.target.value = "";
+          if (file) void runScan(file);
+        }}
+      />
+
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="shelf-scan-title"
+        onCancel={(event) => {
+          // Scanning can't be cancelled: the slot is already spent.
+          event.preventDefault();
+          close();
+        }}
+        className="m-auto w-[min(92vw,520px)] rounded-medium bg-surface p-0 text-text backdrop:bg-black/60"
+      >
+        {isOpen && (
+          <div className="flex max-h-[85vh] flex-col gap-three p-four">
+            <Text variant="subheading" as="h2" id="shelf-scan-title">
+              {t("title")}
+            </Text>
+
+            {state.step === "sign_in" && (
+              <>
+                <Text variant="body">
+                  {t.rich("signIn", {
+                    link: (chunks) => (
+                      <Link href="/account" className="underline">
+                        {chunks}
+                      </Link>
+                    ),
+                  })}
+                </Text>
+                <Button variant="secondary" onClick={close} className="self-end">
+                  {t("close")}
+                </Button>
+              </>
+            )}
+
+            {isBusy && (
+              <div className="flex justify-center py-six">
+                <Spinner label={state.step === "processing" ? t("processing") : t("scanning")} />
+              </div>
+            )}
+
+            {state.step === "empty" && (
+              <>
+                <Text variant="body" role="status">
+                  {t("empty")}
+                </Text>
+                <div className="flex gap-two self-end">
+                  <Button variant="secondary" onClick={close}>
+                    {t("close")}
+                  </Button>
+                  <Button onClick={pick}>{t("tryAgain")}</Button>
+                </div>
+              </>
+            )}
+
+            {failureMessage !== null && (
+              <>
+                <Text variant="body" role="alert">
+                  {failureMessage}
+                </Text>
+                <div className="flex gap-two self-end">
+                  <Button variant="secondary" onClick={close}>
+                    {t("close")}
+                  </Button>
+                  {state.step !== "limited" && <Button onClick={pick}>{t("tryAgain")}</Button>}
+                </div>
+              </>
+            )}
+
+            {state.step === "review" && (
+              <>
+                <ul className="flex flex-col gap-one overflow-y-auto">
+                  {state.rows.map((row) =>
+                    row.kind === "unmatched" ? null : (
+                      <li
+                        key={row.key}
+                        className="rounded-medium border border-border px-three py-two"
+                      >
+                        <label className="flex items-start gap-two">
+                          <input
+                            type="checkbox"
+                            className="mt-one"
+                            checked={row.kind === "match" && state.selected.has(row.ingredientId)}
+                            disabled={row.kind === "in_pantry" || addItems.isPending}
+                            onChange={() => toggle(row.ingredientId)}
+                            aria-label={t("checkboxLabel", { ingredient: row.name })}
+                          />
+                          <span className="flex flex-col">
+                            <Text variant="body" as="span">
+                              {row.name}
+                            </Text>
+                            {row.seen !== "" && (
+                              <Text variant="bodySmall" as="span" muted>
+                                {row.seen}
+                              </Text>
+                            )}
+                            {row.kind === "in_pantry" && (
+                              <Text variant="bodySmall" as="span" muted>
+                                {t("inPantry")}
+                              </Text>
+                            )}
+                          </span>
+                        </label>
+                      </li>
+                    ),
+                  )}
+                </ul>
+
+                {addItems.isError && (
+                  <Text variant="bodySmall" className="text-danger" role="alert">
+                    {t("addFailed")}
+                  </Text>
+                )}
+
+                <div className="flex gap-two self-end">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={close}
+                    disabled={addItems.isPending}
+                  >
+                    {tCommon("cancel")}
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={add}
+                    disabled={state.selected.size === 0 || addItems.isPending}
+                  >
+                    {addItems.isPending ? t("adding") : t("add", { count: state.selected.size })}
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </dialog>
+    </>
+  );
+}

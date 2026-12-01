@@ -306,6 +306,28 @@
     "methodHintBlend": "블렌드 음료의 기본값: 블렌더 얼음이 이미 희석해요."
   },
   "pantry": {
+    "scan": {
+      "button": "선반 스캔하기",
+      "buttonLabel": "선반을 스캔해 사진으로 병 추가하기",
+      "title": "선반에 있는 병",
+      "processing": "사진을 준비하고 있어요...",
+      "scanning": "병을 읽고 있어요...",
+      "inPantry": "내 재료에 있어요",
+      "checkboxLabel": "{ingredient} 추가",
+      "add": "{count, plural, other {내 재료에 #개 추가}}",
+      "adding": "추가하고 있어요...",
+      "added": "{count, plural, other {내 재료에 병 #개를 추가했어요}}",
+      "addFailed": "내 재료에 추가하지 못했어요. 다시 시도해 보세요.",
+      "empty": "이 사진에서 병을 찾지 못했어요.",
+      "limit": "오늘 AI 한도에 도달했어요. {time} 이후에 다시 스캔해 보세요.",
+      "limitNoTime": "오늘 AI 한도에 도달했어요. 내일 다시 시도해 보세요.",
+      "error": "사진을 읽지 못했어요. 다시 시도해 보세요.",
+      "badImage": "이 사진은 스캔할 수 없어요. 다른 사진을 사용해 보세요.",
+      "processFailed": "이 사진을 처리하지 못했어요. 다른 사진을 사용해 보세요.",
+      "signIn": "선반을 스캔하려면 <link>로그인</link>하세요.",
+      "tryAgain": "다른 사진 사용하기",
+      "close": "닫기"
+    },
     "title": "내 재료",
     "addIngredient": "재료 추가",
     "addIngredientPlaceholder": "라임, 진, 심플 시럽...",

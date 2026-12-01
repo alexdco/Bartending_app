@@ -73,8 +73,9 @@ export function parseGeneratedDrinkIdea(body: unknown): GeneratedDrinkIdea | nul
   };
 }
 
+/** `bad_image` is only thrown by `scanShelf` (spec 0074 AC-12). */
 export type GenerateDrinkIdeaErrorReason =
-  "no_session" | "pantry_too_small" | "quota_exceeded" | "generation_failed";
+  "no_session" | "pantry_too_small" | "quota_exceeded" | "generation_failed" | "bad_image";
 
 /** Which daily limit refused a 429 (spec 0034 AC-5). */
 export type DrinkIdeaLimitReason = "user_limit" | "ip_limit" | "global_limit";

@@ -306,6 +306,28 @@
     "methodHintBlend": "Predeterminado para un cóctel licuado: el hielo de la licuadora ya lo diluye."
   },
   "pantry": {
+    "scan": {
+      "button": "Escanea tu estante",
+      "buttonLabel": "Escanea tu estante para agregar botellas desde una foto",
+      "title": "Botellas en tu estante",
+      "processing": "Preparando tu foto...",
+      "scanning": "Leyendo tus botellas...",
+      "inPantry": "En tu despensa",
+      "checkboxLabel": "Agregar {ingredient}",
+      "add": "{count, plural, one {Agregar # a la despensa} other {Agregar # a la despensa}}",
+      "adding": "Agregando...",
+      "added": "{count, plural, one {Se agregó # botella a tu despensa} other {Se agregaron # botellas a tu despensa}}",
+      "addFailed": "No se pudieron agregar a tu despensa. Inténtalo de nuevo.",
+      "empty": "No encontramos botellas en esta foto.",
+      "limit": "Llegaste al límite de IA de hoy. Vuelve a escanear después de {time}.",
+      "limitNoTime": "Llegaste al límite de IA de hoy. Inténtalo mañana.",
+      "error": "No pudimos leer la foto, inténtalo de nuevo.",
+      "badImage": "Esta foto no se puede escanear. Prueba con otra.",
+      "processFailed": "No pudimos procesar esta foto, prueba con otra.",
+      "signIn": "<link>Inicia sesión</link> para escanear tu estante.",
+      "tryAgain": "Probar otra foto",
+      "close": "Cerrar"
+    },
     "title": "Tu despensa",
     "addIngredient": "Agrega un ingrediente",
     "addIngredientPlaceholder": "Lima, gin, jarabe simple...",

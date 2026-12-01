@@ -15,6 +15,7 @@ import { usePantry } from "./use-pantry";
 import { useAddPantryItem, useRemovePantryItem } from "./use-pantry-mutations";
 import { PantryShoppingSwitcher } from "./pantry-shopping-switcher";
 import { UnlockIngredientsSection } from "./unlock-ingredients-section";
+import { ShelfScan } from "./shelf-scan";
 
 const DEBOUNCE_MS = 300;
 
@@ -25,6 +26,9 @@ export function PantryPageClient() {
   const [debouncedQuery, setDebouncedQuery] = useState("");
   // Spec 0070 AC-7: lives outside the section so it survives the last row leaving.
   const [unlockedCount, setUnlockedCount] = useState<number | null>(null);
+  // Spec 0074 AC-6: announced after a shelf scan's Add lands.
+  const [scanAddedCount, setScanAddedCount] = useState<number | null>(null);
+  const tScan = useTranslations("pantry.scan");
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedQuery(inputValue.trim()), DEBOUNCE_MS);
@@ -62,6 +66,18 @@ export function PantryPageClient() {
           value={inputValue}
           onChange={(event) => setInputValue(event.target.value)}
         />
+        <ShelfScan
+          pantryIds={pantryIds}
+          pantryReady={pantry.isSuccess}
+          onAdded={setScanAddedCount}
+        />
+        <Text
+          variant="bodySmall"
+          role="status"
+          className={scanAddedCount === null ? "sr-only" : ""}
+        >
+          {scanAddedCount === null ? "" : tScan("added", { count: scanAddedCount })}
+        </Text>
         {debouncedQuery !== "" && (
           <div className="flex flex-col gap-one rounded-medium border border-border bg-surface p-two">
             {ingredientSearch.isPending ? (

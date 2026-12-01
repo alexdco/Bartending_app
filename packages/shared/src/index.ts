@@ -23,6 +23,7 @@ export * from "./recipeImages";
 export * from "./drinkIdeas";
 export * from "./unlockIngredients";
 export * from "./generateDrinkIdea";
+export * from "./shelfScan";
 export * from "./drinkIdeaLimitMessage";
 export * from "./auth";
 export * from "./preferences";

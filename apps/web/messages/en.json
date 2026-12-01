@@ -306,6 +306,28 @@
     "methodHintBlend": "Default for a blended drink: the ice in the blender already dilutes it."
   },
   "pantry": {
+    "scan": {
+      "button": "Scan your shelf",
+      "buttonLabel": "Scan your shelf to add bottles from a photo",
+      "title": "Bottles on your shelf",
+      "processing": "Preparing your photo...",
+      "scanning": "Reading your bottles...",
+      "inPantry": "In your pantry",
+      "checkboxLabel": "Add {ingredient}",
+      "add": "{count, plural, one {Add # to pantry} other {Add # to pantry}}",
+      "adding": "Adding...",
+      "added": "{count, plural, one {# bottle added to your pantry} other {# bottles added to your pantry}}",
+      "addFailed": "Couldn't add these to your pantry. Try again.",
+      "empty": "No bottles found in this photo.",
+      "limit": "You've reached today's AI limit. Scan again after {time}.",
+      "limitNoTime": "You've reached today's AI limit. Try again tomorrow.",
+      "error": "Couldn't read the photo, try again.",
+      "badImage": "This photo can't be scanned. Try a different one.",
+      "processFailed": "Couldn't process this photo, try another.",
+      "signIn": "<link>Sign in</link> to scan your shelf.",
+      "tryAgain": "Try another photo",
+      "close": "Close"
+    },
     "title": "Your pantry",
     "addIngredient": "Add an ingredient",
     "addIngredientPlaceholder": "Lime, gin, simple syrup...",

@@ -306,6 +306,28 @@
     "methodHintBlend": "Padrão para um drinque batido no liquidificador: o gelo do liquidificador já dilui a bebida."
   },
   "pantry": {
+    "scan": {
+      "button": "Escaneie sua prateleira",
+      "buttonLabel": "Escaneie sua prateleira para adicionar garrafas a partir de uma foto",
+      "title": "Garrafas na sua prateleira",
+      "processing": "Preparando sua foto...",
+      "scanning": "Lendo suas garrafas...",
+      "inPantry": "Na sua despensa",
+      "checkboxLabel": "Adicionar {ingredient}",
+      "add": "{count, plural, one {Adicionar # à despensa} other {Adicionar # à despensa}}",
+      "adding": "Adicionando...",
+      "added": "{count, plural, one {# garrafa adicionada à sua despensa} other {# garrafas adicionadas à sua despensa}}",
+      "addFailed": "Não foi possível adicionar à sua despensa. Tente de novo.",
+      "empty": "Nenhuma garrafa encontrada nesta foto.",
+      "limit": "Você chegou ao limite de IA de hoje. Escaneie de novo depois de {time}.",
+      "limitNoTime": "Você chegou ao limite de IA de hoje. Tente de novo amanhã.",
+      "error": "Não foi possível ler a foto, tente de novo.",
+      "badImage": "Esta foto não pode ser escaneada. Tente outra.",
+      "processFailed": "Não foi possível processar esta foto, tente outra.",
+      "signIn": "<link>Entre</link> para escanear sua prateleira.",
+      "tryAgain": "Tentar outra foto",
+      "close": "Fechar"
+    },
     "title": "Sua despensa",
     "addIngredient": "Adicionar um ingrediente",
     "addIngredientPlaceholder": "Limão, gim, xarope simples...",

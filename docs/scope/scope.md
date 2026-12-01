@@ -110,7 +110,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 97 | Drink strength estimate | Slice 40 | planned |
 | 98 | Make it a mocktail | Slice 40 | planned |
 | 99 | Home bar starter kit | Slice 40 | planned |
-| 100 | Snap your bottles | Slice 40 | planned |
+| 100 | Snap your bottles | Slice 40 | in-progress |
 | 101 | Personal recipe notes and made it log | Slice 40 | planned |
 | 102 | Save my version of a recipe | Slice 40 | planned |
 | 103 | Guided make it mode | Slice 40 | planned |
@@ -1359,10 +1359,18 @@ On an alcoholic recipe, show a non alcoholic version that swaps each spirit and 
 **Done when:** a user gets an ordered bottle list with the running drink count, and it changes when their pantry does.
 - [ ] Design it (spec): `/architect home bar starter kit`
 
-### 100. Snap your bottles · needs a decision
+### 100. Snap your bottles · in-progress
 Photograph a shelf, Haiku identifies the bottles and proposes pantry entries for the user to confirm, never adding without confirmation. Reuses the screening function's image pipeline and the AI quota from spec 0034 (features 40, 63) so it can't be abused (N-08).
 **Done when:** a shelf photo yields proposed pantry entries the user confirms or rejects, and each call counts against the AI quota.
-- [ ] Design it (spec): `/architect snap your bottles`
+- [x] Design it (spec): [0074](../specs/0074-snap-your-bottles/index.md)
+- [ ] Build it: `/develop snap your bottles`
+  - [x] Thread: shared quota constants in `_shared/ai-quota.ts`, the `scan-shelf` function with matching and tests, `shelfScan.ts` and `addPantryItems` in shared, web pantry button and basic review, satisfies AC-1 (web), AC-2, AC-3, AC-6, AC-7, AC-8, AC-11, AC-12, AC-13
+  - [ ] Web review states: not sure, in your pantry, unmatched with search mapping, mocktails note, empty tips, limit copy, guest prompt, satisfies AC-2 to AC-5, AC-9, AC-10
+  - [ ] Mobile: camera or library, `pantry-scan` review screen with every state, general camera permission text (needs a native build), satisfies AC-1 to AC-10
+  - [ ] Finish: analytics, strings in every locale, accessibility, privacy policy line, integration checks, satisfies AC-14, AC-15
+- [ ] Verify it: `/check verify snap your bottles`
+- [ ] Test it: `/test snap your bottles`
+Spec [0074](../specs/0074-snap-your-bottles/index.md) · code in `supabase/functions/scan-shelf`, `supabase/functions/_shared`, `packages/shared`, `apps/web/src/pantry`, `apps/mobile/src/pantry`, `apps/mobile/src/app/pantry-scan.tsx`
 
 ### 101. Personal recipe notes and made it log · needs a decision
 Private notes per recipe ("less syrup next time") and a dated log of drinks made, owner only RLS, separate from public comments. Can feed recommendations later (N-09).
@@ -1494,6 +1502,9 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Swap editing admin page**: edit, add, and reorder swaps in the admin UI if review files get painful (feature 65) · from spec 0065
 - **Swaps for home users**: show substitutes on recipe pages and in pantry drink ideas, reusing the swap table (feature 65) · needs a decision · from spec 0065
 - **Flag unreviewed new ingredients**: have the import job or freshness checks surface ingredients with no swap review (features 59, 65) · from spec 0065
+- **Shared photo shrink helpers**: move `process-photo.ts` out of `comments/` into a neutral `photos/` folder in each app once a third feature needs it (feature 100) · from spec 0074
+- **Haiku 5.5 for drink ideas**: move `generate-drink-idea` off Haiku 4.5 so both AI functions share a model (features 54, 100) · from spec 0074
+- **Shelf scan quality review**: a month after launch, check the unmatched share in `shelf_scan_completed`; a high share means missing catalog ingredients or prompt tuning (feature 100) · from spec 0074
 
 ## Legend
 

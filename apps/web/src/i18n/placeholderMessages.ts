@@ -8,6 +8,10 @@
 export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly string[]>> = {
   "privacy.effectiveDate": ["date"],
   "home.popularIn": ["region"],
+  // Spec 0074 shelf scan: the reviewed ingredient and the reset time; ru.json
+  // phrases both as label plus value.
+  "pantry.scan.checkboxLabel": ["ingredient"],
+  "pantry.scan.limit": ["time"],
   "recipe.metaDescription": ["ingredients", "name"],
   "recipe.missingIngredients": ["names"],
   // Spec 0064 AC-16: the credit is label plus name in every locale.

@@ -306,6 +306,28 @@
     "methodHintBlend": "Par défaut pour un cocktail mixé : la glace du blender le dilue déjà."
   },
   "pantry": {
+    "scan": {
+      "button": "Scanner votre étagère",
+      "buttonLabel": "Scanner votre étagère pour ajouter des bouteilles à partir d’une photo",
+      "title": "Bouteilles sur votre étagère",
+      "processing": "Préparation de votre photo...",
+      "scanning": "Lecture de vos bouteilles...",
+      "inPantry": "Dans votre garde-manger",
+      "checkboxLabel": "Ajouter {ingredient}",
+      "add": "{count, plural, one {Ajouter # au garde-manger} other {Ajouter # au garde-manger}}",
+      "adding": "Ajout...",
+      "added": "{count, plural, one {# bouteille ajoutée à votre garde-manger} other {# bouteilles ajoutées à votre garde-manger}}",
+      "addFailed": "Impossible de les ajouter à votre garde-manger. Réessayez.",
+      "empty": "Aucune bouteille trouvée sur cette photo.",
+      "limit": "Vous avez atteint la limite d’IA du jour. Scannez de nouveau après {time}.",
+      "limitNoTime": "Vous avez atteint la limite d’IA du jour. Réessayez demain.",
+      "error": "Impossible de lire la photo, réessayez.",
+      "badImage": "Cette photo ne peut pas être scannée. Essayez-en une autre.",
+      "processFailed": "Impossible de traiter cette photo, essayez-en une autre.",
+      "signIn": "<link>Connectez-vous</link> pour scanner votre étagère.",
+      "tryAgain": "Essayer une autre photo",
+      "close": "Fermer"
+    },
     "title": "Votre garde-manger",
     "addIngredient": "Ajouter un ingrédient",
     "addIngredientPlaceholder": "Citron vert, gin, sirop de sucre...",
