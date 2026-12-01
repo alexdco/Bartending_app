@@ -1302,5 +1302,20 @@
     "chooserFull": "Cheio",
     "adding": "Adicionando ao seu plano de festa",
     "addedToPlan": "Adicionado ao seu plano de festa. <link>Abrir plano</link>"
+  },
+  "gear": {
+    "title": "Meu equipamento",
+    "tools": "Utensílios",
+    "tool": {
+      "shaker": "Coqueteleira",
+      "mixing_glass": "Copo misturador",
+      "blender": "Liquidificador"
+    },
+    "needs": {
+      "shaker": "Precisa de coqueteleira",
+      "mixing_glass": "Precisa de copo misturador",
+      "blender": "Precisa de liquidificador"
+    },
+    "saveFailed": "Não foi possível salvar seu equipamento. Verifique sua conexão e tente novamente."
   }
 }

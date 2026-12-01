@@ -1302,5 +1302,20 @@
     "chooserFull": "Full",
     "adding": "Adding to your party plan",
     "addedToPlan": "Added to your party plan. <link>Open plan</link>"
+  },
+  "gear": {
+    "title": "My gear",
+    "tools": "Tools",
+    "tool": {
+      "shaker": "Shaker",
+      "mixing_glass": "Mixing glass",
+      "blender": "Blender"
+    },
+    "needs": {
+      "shaker": "Needs a shaker",
+      "mixing_glass": "Needs a mixing glass",
+      "blender": "Needs a blender"
+    },
+    "saveFailed": "Couldn't save your gear. Check your connection and try again."
   }
 }

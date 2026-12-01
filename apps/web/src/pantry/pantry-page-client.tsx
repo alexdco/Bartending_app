@@ -16,6 +16,7 @@ import { useAddPantryItem, useRemovePantryItem } from "./use-pantry-mutations";
 import { PantryShoppingSwitcher } from "./pantry-shopping-switcher";
 import { UnlockIngredientsSection } from "./unlock-ingredients-section";
 import { ShelfScan } from "./shelf-scan";
+import { MyGearSection } from "./my-gear-section";
 
 const DEBOUNCE_MS = 300;
 
@@ -164,6 +165,8 @@ export function PantryPageClient() {
           </ul>
         )}
       </section>
+
+      <MyGearSection />
 
       <Text variant="bodySmall" role="status" className={unlockedCount === null ? "sr-only" : ""}>
         {unlockedCount === null ? "" : t("unlockedDrinks", { count: unlockedCount })}

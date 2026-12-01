@@ -1302,5 +1302,20 @@
     "chooserFull": "満杯",
     "adding": "パーティープランに追加中",
     "addedToPlan": "パーティープランに追加しました。<link>プランを開く</link>"
+  },
+  "gear": {
+    "title": "マイ道具",
+    "tools": "道具",
+    "tool": {
+      "shaker": "シェイカー",
+      "mixing_glass": "ミキシンググラス",
+      "blender": "ブレンダー"
+    },
+    "needs": {
+      "shaker": "シェイカーが必要",
+      "mixing_glass": "ミキシンググラスが必要",
+      "blender": "ブレンダーが必要"
+    },
+    "saveFailed": "道具を保存できませんでした。接続を確認して、もう一度お試しください。"
   }
 }

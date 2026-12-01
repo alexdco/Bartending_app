@@ -1302,5 +1302,20 @@
     "chooserFull": "Lleno",
     "adding": "Agregando a tu plan de fiesta",
     "addedToPlan": "Se agregó a tu plan de fiesta. <link>Abrir plan</link>"
+  },
+  "gear": {
+    "title": "Mi equipo",
+    "tools": "Herramientas",
+    "tool": {
+      "shaker": "Coctelera",
+      "mixing_glass": "Vaso mezclador",
+      "blender": "Licuadora"
+    },
+    "needs": {
+      "shaker": "Necesita coctelera",
+      "mixing_glass": "Necesita vaso mezclador",
+      "blender": "Necesita licuadora"
+    },
+    "saveFailed": "No pudimos guardar tu equipo. Revisa tu conexión e inténtalo de nuevo."
   }
 }

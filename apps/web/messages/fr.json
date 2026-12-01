@@ -1302,5 +1302,20 @@
     "chooserFull": "Complet",
     "adding": "Ajout à votre plan de soirée",
     "addedToPlan": "Ajoutée à votre plan de soirée. <link>Ouvrir le plan</link>"
+  },
+  "gear": {
+    "title": "Mon matériel",
+    "tools": "Ustensiles",
+    "tool": {
+      "shaker": "Shaker",
+      "mixing_glass": "Verre à mélange",
+      "blender": "Blender"
+    },
+    "needs": {
+      "shaker": "Nécessite un shaker",
+      "mixing_glass": "Nécessite un verre à mélange",
+      "blender": "Nécessite un blender"
+    },
+    "saveFailed": "Impossible d'enregistrer votre matériel. Vérifiez votre connexion et réessayez."
   }
 }

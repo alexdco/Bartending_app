@@ -1302,5 +1302,20 @@
     "chooserFull": "가득 참",
     "adding": "파티 플랜에 추가하는 중",
     "addedToPlan": "파티 플랜에 추가했어요. <link>플랜 열기</link>"
+  },
+  "gear": {
+    "title": "내 도구",
+    "tools": "도구",
+    "tool": {
+      "shaker": "셰이커",
+      "mixing_glass": "믹싱 글라스",
+      "blender": "블렌더"
+    },
+    "needs": {
+      "shaker": "셰이커 필요",
+      "mixing_glass": "믹싱 글라스 필요",
+      "blender": "블렌더 필요"
+    },
+    "saveFailed": "도구를 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요."
   }
 }

@@ -1992,6 +1992,30 @@ export type Database = {
         };
         Relationships: [];
       };
+      user_gear: {
+        Row: {
+          glass_families: string[] | null;
+          only_my_gear: boolean;
+          tools: string[] | null;
+          updated_at: string;
+          user_id: string;
+        };
+        Insert: {
+          glass_families?: string[] | null;
+          only_my_gear?: boolean;
+          tools?: string[] | null;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          glass_families?: string[] | null;
+          only_my_gear?: boolean;
+          tools?: string[] | null;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       user_preferences: {
         Row: {
           bartender_mode_enabled: boolean;
@@ -2678,6 +2702,7 @@ export type Database = {
         }[];
       };
       get_my_display_name: { Args: never; Returns: Json };
+      glass_family_of: { Args: { glass: string }; Returns: string };
       has_cjk: { Args: { t: string }; Returns: boolean };
       import_catalog: {
         Args: {
@@ -2877,6 +2902,7 @@ export type Database = {
         Returns: Json;
       };
       require_comment_author: { Args: never; Returns: string };
+      required_tool_of: { Args: { method: string }; Returns: string };
       reserve_ai_generation_quota: {
         Args: { p_day: string; p_limit: number; p_user_id: string };
         Returns: boolean;
@@ -2960,12 +2986,16 @@ export type Database = {
           query?: string;
           sort_order?: string;
           status_filter?: string;
+          use_gear?: boolean;
         };
         Returns: {
           alcoholic_status: string;
           base_name: string;
+          hidden_by_gear: number;
           id: string;
           image_url: string;
+          missing_glass_family: string;
+          missing_tool: string;
           name: string;
         }[];
       };

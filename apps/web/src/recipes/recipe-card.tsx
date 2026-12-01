@@ -13,17 +13,20 @@ import {
   isRecipeImageBucketUrl,
   recipeImageUrl,
   splitMissingIngredients,
+  type RecipeGearLabels,
   type RecipeSearchResult,
 } from "@bartendingapp/shared";
 
 export interface RecipeCardProps {
-  recipe: RecipeSearchResult;
+  /** Gear labels (spec 0075) are present only on lists fetched with gear. */
+  recipe: RecipeSearchResult & Partial<RecipeGearLabels>;
   missingIngredientNames?: string[];
 }
 
 export function RecipeCard({ recipe, missingIngredientNames }: RecipeCardProps) {
   const t = useTranslations("recipe");
   const tStatus = useTranslations("alcoholicStatus");
+  const tGear = useTranslations("gear");
   const { data: favoriteIds } = useFavoriteRecipeIds();
   const { toggle, isPending } = useToggleFavorite();
   const isFavorited = favoriteIds?.includes(recipe.id) ?? false;
@@ -71,6 +74,13 @@ export function RecipeCard({ recipe, missingIngredientNames }: RecipeCardProps) 
         </Link>
       </Text>
       <Chip>{tStatus(alcoholicStatusKey(recipe.alcoholicStatus))}</Chip>
+      {recipe.missingTool && (
+        // Spec 0075 AC-6: a static text chip (not a toggle), so it reads as
+        // a label and is never only color.
+        <span className="inline-flex w-fit items-center rounded-full border border-border bg-surface px-three py-one text-label text-text">
+          {tGear(`needs.${recipe.missingTool}`)}
+        </span>
+      )}
       {missingIngredientNames && missingIngredientNames.length > 0 && (
         <Text variant="bodySmall" muted>
           {missingText(missingIngredientNames)}

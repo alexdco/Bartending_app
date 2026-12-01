@@ -15,11 +15,14 @@ import { Text } from "@/components/text";
 import {
   buildSearchPerformedEvent,
   buildSearchSortChangedEvent,
+  gearKey,
+  isGearSet,
   parseSearchSort,
   type AlcoholicStatusFilter,
   type RecipeSearchResult,
   type SearchSort,
 } from "@bartendingapp/shared";
+import { useUserGear } from "@/pantry/use-gear";
 import { track } from "@/analytics/posthog-client";
 import { useMocktailsState } from "@/age-gate/age-gate-store";
 import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
@@ -115,12 +118,18 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
 
   const isDefaultQuery = debouncedQuery === "" && statusFilter === null && sort === initialSort;
 
+  // Spec 0075 AC-12: the server list renders first; once gear loads and is
+  // set, the key moves off "off" and the labelled list replaces it.
+  const { data: gear } = useUserGear();
+
   const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } =
     useRecipeSearch({
       query: debouncedQuery,
       statusFilter,
       sort,
       mocktailsOnly,
+      useGear: isGearSet(gear),
+      gearKey: gearKey(gear),
       enabled: mocktailsReady,
       // The server list is never the mocktails list (AC-14).
       initialData: isDefaultQuery && !mocktailsOnly ? initialResults : undefined,

@@ -1302,5 +1302,20 @@
     "chooserFull": "已满",
     "adding": "正在加入你的派对计划",
     "addedToPlan": "已加入你的派对计划。<link>打开计划</link>"
+  },
+  "gear": {
+    "title": "我的器具",
+    "tools": "工具",
+    "tool": {
+      "shaker": "摇酒壶",
+      "mixing_glass": "调酒杯",
+      "blender": "搅拌机"
+    },
+    "needs": {
+      "shaker": "需要摇酒壶",
+      "mixing_glass": "需要调酒杯",
+      "blender": "需要搅拌机"
+    },
+    "saveFailed": "无法保存你的器具。请检查网络连接后重试。"
   }
 }

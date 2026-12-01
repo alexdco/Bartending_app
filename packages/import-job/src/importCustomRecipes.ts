@@ -3,15 +3,13 @@ import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import type { Database, Json } from "@bartendingapp/shared";
-import { canonicalGlass, canonicalIngredientName } from "@bartendingapp/shared/catalog-names";
-import { parseMeasure } from "@bartendingapp/shared/units";
 import { translateCatalog } from "@bartendingapp/shared/catalog-translation";
 import { classifyIngredients } from "@bartendingapp/shared/ingredient-classification";
 import { parseCustomRecipes } from "./customRecipesSchema";
 import { parseCatalogOverrides } from "./catalogOverridesSchema";
 import { FAME_TAIL_LIMIT, scoreUnscoredRecipes } from "@bartendingapp/shared/fame-scoring";
 import { formatFameReport, formatFreshnessReport, parseImportReport } from "./freshnessReport";
-import { sourceHash } from "./sourceHash";
+import { toCustomRecipePayload } from "./customRecipePayload";
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -37,34 +35,7 @@ async function main(): Promise<void> {
   // Spec 0066 AC-8: read up front so a bad file fails before any write.
   const overrides = parseCatalogOverrides(JSON.parse(readFileSync(OVERRIDES_PATH, "utf-8")));
 
-  const payload = recipes.map((recipe) => {
-    const fields = {
-      sourceId: `custom:${recipe.slug}`,
-      name: recipe.name,
-      instructions: recipe.instructions,
-      imageUrl: recipe.imageUrl,
-      imageOrigin: recipe.imageUrl ? "external_hotlink" : null,
-      // Same casing as the catalog import and admin saves (spec 0036), so the
-      // shared ingredient rows never flip names between imports.
-      glass: canonicalGlass(recipe.glass),
-      alcoholicStatus: recipe.alcoholicStatus,
-      ingredients: recipe.ingredients.map((ingredient, index) => {
-        const parsed = parseMeasure(ingredient.measure);
-        return {
-          ingredientName: canonicalIngredientName(ingredient.ingredientName),
-          measure: ingredient.measure,
-          sortOrder: index + 1,
-          amountValue: parsed?.value ?? null,
-          amountMaxValue: parsed?.maxValue ?? null,
-          amountUnit: parsed?.unit ?? null,
-        };
-      }),
-      tags: recipe.tags.map((tagName) => ({ tagName })),
-    };
-    // Spec 0056 AC-5: the custom import always writes instructions, so they
-    // are hashed; custom recipes have no IBA.
-    return { ...fields, sourceHash: sourceHash(fields) };
-  });
+  const payload = recipes.map(toCustomRecipePayload);
 
   const { data: rawReport, error } = await supabase.rpc("import_custom_recipes", {
     recipes: payload as unknown as Json,

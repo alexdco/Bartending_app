@@ -6,6 +6,7 @@ import type { IngredientCategory } from "./ingredientCategory";
 import { toAllergenList, type Allergen } from "./allergens";
 import { isDrinkStyle, type DrinkStyle } from "./drinkStyle";
 import { toRecipeCredit, type RecipeCredit } from "./submissions/credit";
+import type { GearTool, GlassFamily } from "./gear";
 
 export type AlcoholicStatusFilter = "alcoholic" | "non_alcoholic" | "optional";
 
@@ -32,6 +33,18 @@ export interface RecipeSearchResult {
   alcoholicStatus: string;
 }
 
+/** Spec 0075: what a list function says about the caller's gear for one row. */
+export interface RecipeGearLabels {
+  /** The tool the recipe needs and the user lacks (AC-6), else null. */
+  readonly missingTool: GearTool | null;
+  /** The recipe's glass family when the user lacks it (AC-6), else null. */
+  readonly missingGlassFamily: GlassFamily | null;
+  /** Rows the gear filter removed from the whole result (AC-11); 0 when off. */
+  readonly hiddenByGear: number;
+}
+
+export type GearLabelledSearchResult = RecipeSearchResult & RecipeGearLabels;
+
 /**
  * Search result order (spec 0061). "popular": best match, then famous drinks
  * first. "az": match group, then the displayed name in the locale's alphabet.
@@ -57,6 +70,8 @@ export interface RecipeSearchParams {
   sort?: SearchSort;
   /** Mocktails only mode (spec 0063): only mocktail safe recipes, filtered in SQL. */
   mocktailsOnly?: boolean;
+  /** Spec 0075: label and filter by the caller's gear (read in SQL). */
+  useGear?: boolean;
 }
 
 export const RECIPE_SEARCH_PAGE_SIZE = 20;
@@ -71,8 +86,9 @@ export async function searchRecipes(
     locale = DEFAULT_LOCALE,
     sort = DEFAULT_SEARCH_SORT,
     mocktailsOnly = false,
+    useGear = false,
   }: RecipeSearchParams = {},
-): Promise<RecipeSearchResult[]> {
+): Promise<GearLabelledSearchResult[]> {
   const { data, error } = await client.rpc("search_recipes", {
     query,
     status_filter: statusFilter ?? undefined,
@@ -83,6 +99,8 @@ export async function searchRecipes(
     // Omitted when false, so adult calls send exactly the arguments they did
     // before spec 0063 (AC-17).
     ...(mocktailsOnly ? { mocktails_only: true } : {}),
+    // Spec 0075: omitted when false, so default calls are unchanged (AC-5).
+    ...(useGear ? { use_gear: true } : {}),
   });
 
   if (error) {
@@ -95,6 +113,9 @@ export async function searchRecipes(
     imageUrl: row.image_url,
     alcoholicStatus: row.alcoholic_status,
     baseName: row.base_name,
+    missingTool: (row.missing_tool as GearTool | null) ?? null,
+    missingGlassFamily: (row.missing_glass_family as GlassFamily | null) ?? null,
+    hiddenByGear: row.hidden_by_gear ?? 0,
   }));
 }
 

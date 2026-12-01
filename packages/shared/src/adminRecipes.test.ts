@@ -233,6 +233,12 @@ describe("saveAdminRecipe method (spec 0054 AC-11)", () => {
     expect((await saveAdminRecipe(c, values)).error?.reason).toBe("validation");
     expect(rpc).not.toHaveBeenCalled();
   });
+
+  it("sends the canonical glass name (spec 0075 AC-1)", async () => {
+    const { rpc, client: c } = client();
+    await saveAdminRecipe(c, { ...formValues, glass: " HIGHBALL Glass " });
+    expect(upsertArgs(rpc)).toMatchObject({ p_glass: "Highball glass" });
+  });
 });
 
 describe("toTranslationNotesByLocale (spec 0045 AC-11)", () => {

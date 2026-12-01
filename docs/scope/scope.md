@@ -114,7 +114,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 101 | Personal recipe notes and made it log | Slice 40 | planned |
 | 102 | Save my version of a recipe | Slice 40 | planned |
 | 103 | Guided make it mode | Slice 40 | planned |
-| 104 | Filter by glassware and tools | Slice 40 | planned |
+| 104 | Filter by glassware and tools | Slice 40 | in-progress |
 | 105 | Homemade syrup tracker | Slice 40 | planned |
 | 106 | Taste based discovery | Slice 40 | planned |
 | 107 | Drink of the day and seasonal picks | Slice 40 | planned |
@@ -1387,10 +1387,19 @@ Step by step instructions in large type, ingredient checkboxes, a shake and stir
 **Done when:** any recipe opens a guided mode on web and mobile with steps, checkboxes, a timer, and the screen kept awake.
 - [ ] Design it (spec): `/architect guided make it mode`
 
-### 104. Filter by glassware and tools · needs a decision
+### 104. Filter by glassware and tools · in-progress
 Users mark what they own (shaker, mixing glass, coupe, highball); search and drink ideas then hide drinks they can't make properly, or show "needs a shaker." Normalize the catalog's free text glass names first ("Highball glass" vs "Highball Glass") (N-12).
 **Done when:** glass names are normalized, and a user's owned tools filter or label results in search and drink ideas.
-- [ ] Design it (spec): `/architect filter by glassware and tools`
+- [x] Design it (spec): [0075](../specs/0075-filter-glassware-tools/index.md)
+- [ ] Build it: `/develop filter by glassware and tools`
+  - [ ] Thread and web search: glass backfill, `glass_family_of` and `required_tool_of`, `user_gear` with RLS, `search_recipes` with `use_gear`, shared `gear.ts`, web My gear tools, tool chip, toggle, gear empty state, cache keys, debounced saves, satisfies AC-1 to AC-3, AC-5 to AC-8, AC-11 to AC-14, AC-18
+  - [ ] Web drink ideas and glass families: `match_recipes_to_pantry` with `use_gear`, labels on drink ideas, family checkboxes, "none" choices, glass notes, satisfies AC-4 to AC-7, AC-9, AC-11
+  - [ ] AI drink ideas: owned tools in the prompt, `method` in the output, `tool_mismatch` check and retry hint, satisfies AC-10
+  - [ ] Mobile: My gear on Pantry, chips, notes, toggle, and empty state on search and drink ideas, satisfies AC-4 to AC-9, AC-11, AC-13, AC-18
+  - [ ] Finish: PostHog events, strings in every locale, accessibility, mocktails mode check, satisfies AC-15 to AC-17
+- [ ] Verify it: `/check verify filter by glassware and tools`
+- [ ] Test it: `/test filter by glassware and tools`
+Spec [0075](../specs/0075-filter-glassware-tools/index.md) · code in `supabase/migrations`, `supabase/functions/generate-drink-idea`, `packages/shared/src/gear.ts`, `apps/web/src/pantry`, `apps/web/src/recipes`, `apps/web/src/drink-ideas`, `apps/mobile/src/pantry`, `apps/mobile/src/recipes`, `apps/mobile/src/drink-ideas`
 
 ### 105. Homemade syrup tracker · needs a decision
 When a user adds simple syrup, grenadine, or orgeat to the pantry, record the date made and remind them when it's past a safe window. Follows up the Learn article that once claimed syrup keeps indefinitely (N-13, feature 39).
@@ -1498,6 +1507,9 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Screen comment text**: run the Haiku check on comment text too, if text abuse shows up (feature 63) · needs a decision · from spec 0062
 - **Comment photo sweep cron key**: move the spec 0032 orphan photo sweep cron to the `secret_key` on `apikey` pattern; it still sends the legacy Bearer key (feature 34) · from spec 0062
 - **Bartender search 86'd marker**: the search result part of spec 0023 AC-10, still unbuilt (feature 26) · from spec 0065
+- **Classify recipes with no method**: run the method classifier on the 42 recipes with a null method so they get a tool requirement (feature 104) · from spec 0075
+- **Gear on the recipe page**: "Needs a shaker, you don't have one" on recipe pages, reusing `required_tool_of` and `glass_family_of` (feature 104) · needs a decision · from spec 0075
+- **Strainer and muddler as gear**: more ownable tools, needing classification of straining and instructions (feature 104) · needs a decision · from spec 0075
 - **Bar specific swaps**: an owner adds or hides a swap for their bar, once catalog swaps fall short in real use (feature 65) · needs a decision · from spec 0065
 - **Swap editing admin page**: edit, add, and reorder swaps in the admin UI if review files get painful (feature 65) · from spec 0065
 - **Swaps for home users**: show substitutes on recipe pages and in pantry drink ideas, reusing the swap table (feature 65) · needs a decision · from spec 0065
