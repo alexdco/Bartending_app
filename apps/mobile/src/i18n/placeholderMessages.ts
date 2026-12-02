@@ -21,6 +21,17 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "pantry.unlockCount": ["value"],
   "pantry.unlockMoreDrinks": ["value"],
   "pantry.unlockedDrinks": ["value"],
+  // The starter kit's counts (spec 0077 AC-4, AC-6, AC-7, AC-8, AC-17): same
+  // pattern, `count` picks the plural form and `value` is the formatted number.
+  "starterKit.baseline": ["value"],
+  "starterKit.mocktailBaseline": ["value"],
+  "starterKit.added": ["value"],
+  "starterKit.runningTotal": ["value"],
+  "starterKit.closer": ["value"],
+  "starterKit.moreDrinks": ["value"],
+  "starterKit.sizeValue": ["value"],
+  "starterKit.sizeValueItems": ["value"],
+  "starterKit.addedAll": ["value"],
   // Copied from web's reviewed batch.partSizeError; ru keeps the unit as a
   // label in parentheses, and min and max arrive preformatted (spec 0055 AC-12).
   "batch.partSizeError": ["max", "min", "unit"],

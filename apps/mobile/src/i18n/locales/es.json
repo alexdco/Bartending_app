@@ -436,7 +436,9 @@
       "choosePhoto": "Elegir una foto",
       "cameraDenied": "Permite el acceso a la cámara en Ajustes para tomar una foto.",
       "done": "Listo"
-    }
+    },
+    "starterKitLink": "Arma un kit de inicio",
+    "emptyStarterKit": "¿No sabes por dónde empezar? Mira un kit de inicio"
   },
   "party": {
     "title": "Planes de fiesta",
@@ -617,5 +619,52 @@
       "mug": "Mejor en taza",
       "beer": "Mejor en vaso de cerveza"
     }
+  },
+  "starterKit": {
+    "title": "Kit de inicio",
+    "mocktailTitle": "Kit de inicio de mocktails",
+    "metaTitle": "Kit de inicio para tu bar en casa",
+    "metaDescription": "Las pocas botellas que desbloquean más bebidas, en orden de compra, a partir de lo que ya tienes.",
+    "intro": "Las botellas que desbloquean más bebidas, en orden de compra, a partir de lo que ya tienes. Damos por hecho que tienes jugos, jarabes y otros mezcladores.",
+    "mocktailIntro": "Los ingredientes que desbloquean más mocktails, en orden de compra, a partir de lo que ya tienes.",
+    "pantryLink": "Actualiza tu despensa",
+    "loading": "Preparando tu kit",
+    "loadError": "No pudimos preparar tu kit. Revisa tu conexión e inténtalo de nuevo.",
+    "sizeLabel": "Botellas en tu kit",
+    "sizeLabelItems": "Ingredientes en tu kit",
+    "fewer": "Menos botellas",
+    "more": "Más botellas",
+    "fewerItems": "Menos ingredientes",
+    "moreItems": "Más ingredientes",
+    "addToList": "Añadir a la lista de compras",
+    "onList": "En tu lista",
+    "addAll": "Añadir todo a la lista de compras",
+    "addFailed": "No se pudo añadir a tu lista de compras. Inténtalo de nuevo.",
+    "addAllFailed": "No se pudieron añadir a tu lista de compras, así que no se añadió nada. Inténtalo de nuevo.",
+    "addedOne": "Añadido a tu lista de compras",
+    "showDrinks": "Ver bebidas",
+    "hideDrinks": "Ocultar bebidas",
+    "everyDrinkCovered": "Con esto cubres todas las bebidas.",
+    "completeBar": "Ya puedes preparar todas las bebidas del catálogo",
+    "completeMocktail": "Ya puedes preparar todos los mocktails del catálogo",
+    "noDrinks": "Todavía no hay bebidas para planear un kit",
+    "baseline_one": "Con tus botellas puedes preparar {{value}} bebida",
+    "baseline_other": "Con tus botellas puedes preparar {{value}} bebidas",
+    "mocktailBaseline_one": "Ya puedes preparar {{value}} mocktail",
+    "mocktailBaseline_other": "Ya puedes preparar {{value}} mocktails",
+    "added_one": "+{{value}} bebida",
+    "added_other": "+{{value}} bebidas",
+    "runningTotal_one": "{{value}} bebida en total",
+    "runningTotal_other": "{{value}} bebidas en total",
+    "closer_one": "Te acerca a {{value}} bebida",
+    "closer_other": "Te acerca a {{value}} bebidas",
+    "moreDrinks_one": "y {{value}} más",
+    "moreDrinks_other": "y {{value}} más",
+    "sizeValue_one": "{{value}} botella",
+    "sizeValue_other": "{{value}} botellas",
+    "sizeValueItems_one": "{{value}} ingrediente",
+    "sizeValueItems_other": "{{value}} ingredientes",
+    "addedAll_one": "Se añadió {{value}} ingrediente a tu lista de compras",
+    "addedAll_other": "Se añadieron {{value}} ingredientes a tu lista de compras"
   }
 }

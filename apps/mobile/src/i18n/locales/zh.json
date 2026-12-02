@@ -425,7 +425,9 @@
       "choosePhoto": "选择照片",
       "cameraDenied": "请在设置中允许访问相机以拍照。",
       "done": "完成"
-    }
+    },
+    "starterKitLink": "生成入门套装",
+    "emptyStarterKit": "不知从何开始？看看入门套装"
   },
   "party": {
     "title": "派对计划",
@@ -602,5 +604,43 @@
       "mug": "最适合用马克杯",
       "beer": "最适合用啤酒杯"
     }
+  },
+  "starterKit": {
+    "title": "入门套装",
+    "mocktailTitle": "无酒精饮品入门套装",
+    "metaTitle": "家庭酒吧入门套装",
+    "metaDescription": "从你已有的原料出发，按购买顺序列出能解锁最多饮品的几瓶酒。",
+    "intro": "从你已有的原料出发，按购买顺序列出能解锁最多饮品的酒。果汁、糖浆等调配料默认你已备好。",
+    "mocktailIntro": "从你已有的原料出发，按购买顺序列出能解锁最多无酒精饮品的原料。",
+    "pantryLink": "更新原料柜",
+    "loading": "正在生成套装",
+    "loadError": "无法生成套装。请检查网络连接后重试。",
+    "sizeLabel": "套装瓶数",
+    "sizeLabelItems": "套装原料数",
+    "fewer": "减少瓶数",
+    "more": "增加瓶数",
+    "fewerItems": "减少原料",
+    "moreItems": "增加原料",
+    "addToList": "加入购物清单",
+    "onList": "已在清单中",
+    "addAll": "全部加入购物清单",
+    "addFailed": "未能加入购物清单，请重试。",
+    "addAllFailed": "未能加入购物清单，因此没有添加任何原料。请重试。",
+    "addedOne": "已加入购物清单",
+    "showDrinks": "查看饮品",
+    "hideDrinks": "隐藏饮品",
+    "everyDrinkCovered": "所有饮品都能做了。",
+    "completeBar": "你已经能做目录中的所有饮品",
+    "completeMocktail": "你已经能做目录中的所有无酒精饮品",
+    "noDrinks": "暂时没有可用来规划套装的饮品",
+    "baseline_other": "用你的酒可以做 {{value}} 款饮品",
+    "mocktailBaseline_other": "现在可以做 {{value}} 款无酒精饮品",
+    "added_other": "+{{value}} 款饮品",
+    "runningTotal_other": "共 {{value}} 款饮品",
+    "closer_other": "离 {{value}} 款饮品更近一步",
+    "moreDrinks_other": "另有 {{value}} 款",
+    "sizeValue_other": "{{value}} 瓶",
+    "sizeValueItems_other": "{{value}} 种",
+    "addedAll_other": "已将 {{value}} 种原料加入购物清单"
   }
 }

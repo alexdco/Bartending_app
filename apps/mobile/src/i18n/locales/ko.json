@@ -425,7 +425,9 @@
       "choosePhoto": "사진 선택",
       "cameraDenied": "사진을 찍으려면 설정에서 카메라 접근을 허용하세요.",
       "done": "완료"
-    }
+    },
+    "starterKitLink": "스타터 키트 만들기",
+    "emptyStarterKit": "어디서 시작할지 모르겠다면 스타터 키트를 보세요"
   },
   "party": {
     "title": "파티 플랜",
@@ -602,5 +604,43 @@
       "mug": "머그에 가장 좋아요",
       "beer": "맥주잔에 가장 좋아요"
     }
+  },
+  "starterKit": {
+    "title": "스타터 키트",
+    "mocktailTitle": "목테일 스타터 키트",
+    "metaTitle": "홈 바 스타터 키트",
+    "metaDescription": "가장 많은 드링크를 만들 수 있는 몇 병을, 이미 가진 재료부터 시작해 살 순서대로 보여줘요.",
+    "intro": "가장 많은 드링크를 만들 수 있는 병을, 이미 가진 재료부터 시작해 살 순서대로 보여줘요. 주스, 시럽 같은 믹서는 이미 있다고 가정해요.",
+    "mocktailIntro": "가장 많은 목테일을 만들 수 있는 재료를, 이미 가진 재료부터 시작해 살 순서대로 보여줘요.",
+    "pantryLink": "내 재료 업데이트하기",
+    "loading": "키트를 만드는 중",
+    "loadError": "키트를 만들지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
+    "sizeLabel": "키트의 병 수",
+    "sizeLabelItems": "키트의 재료 수",
+    "fewer": "병 줄이기",
+    "more": "병 늘리기",
+    "fewerItems": "재료 줄이기",
+    "moreItems": "재료 늘리기",
+    "addToList": "장보기 목록에 추가",
+    "onList": "목록에 있음",
+    "addAll": "모두 장보기 목록에 추가",
+    "addFailed": "장보기 목록에 추가하지 못했어요. 다시 시도해 주세요.",
+    "addAllFailed": "장보기 목록에 추가하지 못해서 아무것도 추가되지 않았어요. 다시 시도해 주세요.",
+    "addedOne": "장보기 목록에 추가했어요",
+    "showDrinks": "드링크 보기",
+    "hideDrinks": "드링크 숨기기",
+    "everyDrinkCovered": "이제 모든 드링크를 만들 수 있어요.",
+    "completeBar": "카탈로그의 모든 드링크를 이미 만들 수 있어요",
+    "completeMocktail": "카탈로그의 모든 목테일을 이미 만들 수 있어요",
+    "noDrinks": "아직 키트를 계획할 드링크가 없어요",
+    "baseline_other": "가진 병으로 {{value}}잔을 만들 수 있어요",
+    "mocktailBaseline_other": "지금 목테일 {{value}}잔을 만들 수 있어요",
+    "added_other": "+{{value}}잔",
+    "runningTotal_other": "모두 {{value}}잔",
+    "closer_other": "{{value}}잔에 더 가까워져요",
+    "moreDrinks_other": "외 {{value}}잔",
+    "sizeValue_other": "{{value}}병",
+    "sizeValueItems_other": "{{value}}개",
+    "addedAll_other": "장보기 목록에 {{value}}개를 추가했어요"
   }
 }

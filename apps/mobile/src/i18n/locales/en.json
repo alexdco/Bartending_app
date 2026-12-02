@@ -436,7 +436,9 @@
       "choosePhoto": "Choose a photo",
       "cameraDenied": "Allow camera access in Settings to take a photo.",
       "done": "Done"
-    }
+    },
+    "starterKitLink": "Build a starter kit",
+    "emptyStarterKit": "Not sure where to start? See a starter kit"
   },
   "party": {
     "title": "Party plans",
@@ -617,5 +619,52 @@
       "mug": "Best in a mug",
       "beer": "Best in a beer glass"
     }
+  },
+  "starterKit": {
+    "title": "Starter kit",
+    "mocktailTitle": "Mocktail starter kit",
+    "metaTitle": "Home bar starter kit",
+    "metaDescription": "The few bottles that unlock the most drinks, in buying order, starting from what you already own.",
+    "intro": "The bottles that unlock the most drinks, in buying order, starting from what you already own. Juices, syrups, and other mixers are assumed on hand.",
+    "mocktailIntro": "The items that unlock the most mocktails, in buying order, starting from what you already have.",
+    "pantryLink": "Update your pantry",
+    "loading": "Building your kit",
+    "loadError": "We couldn't build your kit. Check your connection and try again.",
+    "sizeLabel": "Bottles in your kit",
+    "sizeLabelItems": "Items in your kit",
+    "fewer": "Fewer bottles",
+    "more": "More bottles",
+    "fewerItems": "Fewer items",
+    "moreItems": "More items",
+    "addToList": "Add to shopping list",
+    "onList": "On your list",
+    "addAll": "Add all to shopping list",
+    "addFailed": "Couldn't add this to your shopping list. Try again.",
+    "addAllFailed": "Couldn't add these to your shopping list, so nothing was added. Try again.",
+    "addedOne": "Added to your shopping list",
+    "showDrinks": "Show drinks",
+    "hideDrinks": "Hide drinks",
+    "everyDrinkCovered": "That's every drink covered.",
+    "completeBar": "You can already make every drink in the catalog",
+    "completeMocktail": "You can already make every mocktail in the catalog",
+    "noDrinks": "No drinks to plan a kit from yet",
+    "baseline_one": "With your bottles you can make {{value}} drink",
+    "baseline_other": "With your bottles you can make {{value}} drinks",
+    "mocktailBaseline_one": "You can make {{value}} mocktail now",
+    "mocktailBaseline_other": "You can make {{value}} mocktails now",
+    "added_one": "+{{value}} drink",
+    "added_other": "+{{value}} drinks",
+    "runningTotal_one": "{{value}} drink in total",
+    "runningTotal_other": "{{value}} drinks in total",
+    "closer_one": "Gets you closer to {{value}} drink",
+    "closer_other": "Gets you closer to {{value}} drinks",
+    "moreDrinks_one": "and {{value}} more",
+    "moreDrinks_other": "and {{value}} more",
+    "sizeValue_one": "{{value}} bottle",
+    "sizeValue_other": "{{value}} bottles",
+    "sizeValueItems_one": "{{value}} item",
+    "sizeValueItems_other": "{{value}} items",
+    "addedAll_one": "Added {{value}} item to your shopping list",
+    "addedAll_other": "Added {{value}} items to your shopping list"
   }
 }

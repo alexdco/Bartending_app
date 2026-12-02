@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, FlatList, SafeAreaView, StyleSheet, View } from "react-native";
+import {
+  AccessibilityInfo,
+  FlatList,
+  Pressable,
+  SafeAreaView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { formatNumber } from "@bartendingapp/shared";
@@ -68,6 +75,17 @@ export default function PantryScreen() {
         >
           {t("pantry.scan.button")}
         </Button>
+        {/* Spec 0077 AC-1. */}
+        <Pressable
+          accessibilityRole="link"
+          hitSlop={8}
+          onPress={() => router.push("/starter-kit")}
+          style={styles.starterKitLink}
+        >
+          <Text variant="bodySmall" style={{ color: theme.accent }}>
+            {t("pantry.starterKitLink")}
+          </Text>
+        </Pressable>
         <Input
           label="Add an ingredient"
           placeholder="Lime, gin, simple syrup..."
@@ -176,6 +194,17 @@ export default function PantryScreen() {
             <EmptyState
               title="Your pantry is empty"
               description="Search for an ingredient above to add it to your pantry."
+              action={
+                <Pressable
+                  accessibilityRole="link"
+                  hitSlop={8}
+                  onPress={() => router.push("/starter-kit")}
+                >
+                  <Text variant="body" style={{ color: theme.accent }}>
+                    {t("pantry.emptyStarterKit")}
+                  </Text>
+                </Pressable>
+              }
             />
           }
         />
@@ -221,6 +250,9 @@ const styles = StyleSheet.create({
   },
   status: {
     paddingTop: Spacing.four,
+  },
+  starterKitLink: {
+    alignSelf: "flex-start",
   },
   scanButton: {
     alignSelf: "flex-start",

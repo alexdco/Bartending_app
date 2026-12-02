@@ -436,7 +436,9 @@
       "choosePhoto": "Choisir une photo",
       "cameraDenied": "Autorisez l’accès à l’appareil photo dans les Réglages pour prendre une photo.",
       "done": "Terminé"
-    }
+    },
+    "starterKitLink": "Composer un kit de départ",
+    "emptyStarterKit": "Vous ne savez pas par où commencer ? Voir un kit de départ"
   },
   "party": {
     "title": "Plans de soirée",
@@ -617,5 +619,52 @@
       "mug": "Idéal dans un mug",
       "beer": "Idéal dans un verre à bière"
     }
+  },
+  "starterKit": {
+    "title": "Kit de départ",
+    "mocktailTitle": "Kit de départ mocktails",
+    "metaTitle": "Kit de départ pour votre bar maison",
+    "metaDescription": "Les quelques bouteilles qui débloquent le plus de boissons, dans l'ordre d'achat, à partir de ce que vous avez déjà.",
+    "intro": "Les bouteilles qui débloquent le plus de boissons, dans l'ordre d'achat, à partir de ce que vous avez déjà. Jus, sirops et autres diluants sont supposés disponibles.",
+    "mocktailIntro": "Les ingrédients qui débloquent le plus de mocktails, dans l'ordre d'achat, à partir de ce que vous avez déjà.",
+    "pantryLink": "Mettre à jour votre garde-manger",
+    "loading": "Préparation de votre kit",
+    "loadError": "Impossible de préparer votre kit. Vérifiez votre connexion et réessayez.",
+    "sizeLabel": "Bouteilles dans votre kit",
+    "sizeLabelItems": "Ingrédients dans votre kit",
+    "fewer": "Moins de bouteilles",
+    "more": "Plus de bouteilles",
+    "fewerItems": "Moins d'ingrédients",
+    "moreItems": "Plus d'ingrédients",
+    "addToList": "Ajouter à la liste de courses",
+    "onList": "Dans votre liste",
+    "addAll": "Tout ajouter à la liste de courses",
+    "addFailed": "Impossible d'ajouter à votre liste de courses. Réessayez.",
+    "addAllFailed": "Impossible d'ajouter à votre liste de courses, rien n'a été ajouté. Réessayez.",
+    "addedOne": "Ajouté à votre liste de courses",
+    "showDrinks": "Voir les boissons",
+    "hideDrinks": "Masquer les boissons",
+    "everyDrinkCovered": "Toutes les boissons sont couvertes.",
+    "completeBar": "Vous pouvez déjà préparer toutes les boissons du catalogue",
+    "completeMocktail": "Vous pouvez déjà préparer tous les mocktails du catalogue",
+    "noDrinks": "Pas encore de boissons pour planifier un kit",
+    "baseline_one": "Avec vos bouteilles, vous pouvez préparer {{value}} boisson",
+    "baseline_other": "Avec vos bouteilles, vous pouvez préparer {{value}} boissons",
+    "mocktailBaseline_one": "Vous pouvez préparer {{value}} mocktail dès maintenant",
+    "mocktailBaseline_other": "Vous pouvez préparer {{value}} mocktails dès maintenant",
+    "added_one": "+{{value}} boisson",
+    "added_other": "+{{value}} boissons",
+    "runningTotal_one": "{{value}} boisson au total",
+    "runningTotal_other": "{{value}} boissons au total",
+    "closer_one": "Vous rapproche de {{value}} boisson",
+    "closer_other": "Vous rapproche de {{value}} boissons",
+    "moreDrinks_one": "et {{value}} de plus",
+    "moreDrinks_other": "et {{value}} de plus",
+    "sizeValue_one": "{{value}} bouteille",
+    "sizeValue_other": "{{value}} bouteilles",
+    "sizeValueItems_one": "{{value}} ingrédient",
+    "sizeValueItems_other": "{{value}} ingrédients",
+    "addedAll_one": "{{value}} ingrédient ajouté à votre liste de courses",
+    "addedAll_other": "{{value}} ingrédients ajoutés à votre liste de courses"
   }
 }

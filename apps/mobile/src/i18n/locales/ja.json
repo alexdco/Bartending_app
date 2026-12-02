@@ -425,7 +425,9 @@
       "choosePhoto": "写真を選ぶ",
       "cameraDenied": "写真を撮るには、設定でカメラへのアクセスを許可してください。",
       "done": "完了"
-    }
+    },
+    "starterKitLink": "スターターキットを作る",
+    "emptyStarterKit": "何から始めればいいか迷ったら、スターターキットを見てみましょう"
   },
   "party": {
     "title": "パーティープラン",
@@ -602,5 +604,43 @@
       "mug": "マグがおすすめ",
       "beer": "ビアグラスがおすすめ"
     }
+  },
+  "starterKit": {
+    "title": "スターターキット",
+    "mocktailTitle": "モクテルのスターターキット",
+    "metaTitle": "ホームバーのスターターキット",
+    "metaDescription": "いちばん多くのドリンクが作れる数本のボトルを、手持ちの材料をもとに買う順番で紹介します。",
+    "intro": "いちばん多くのドリンクが作れるボトルを、手持ちの材料をもとに買う順番で紹介します。ジュースやシロップなどの割り材は手元にあるものとします。",
+    "mocktailIntro": "いちばん多くのモクテルが作れる材料を、手持ちの材料をもとに買う順番で紹介します。",
+    "pantryLink": "パントリーを更新する",
+    "loading": "キットを作成中",
+    "loadError": "キットを作成できませんでした。接続を確認して、もう一度お試しください。",
+    "sizeLabel": "キットのボトル数",
+    "sizeLabelItems": "キットの材料数",
+    "fewer": "ボトルを減らす",
+    "more": "ボトルを増やす",
+    "fewerItems": "材料を減らす",
+    "moreItems": "材料を増やす",
+    "addToList": "買い物リストに追加",
+    "onList": "リストに追加済み",
+    "addAll": "すべて買い物リストに追加",
+    "addFailed": "買い物リストに追加できませんでした。もう一度お試しください。",
+    "addAllFailed": "買い物リストに追加できなかったため、何も追加されていません。もう一度お試しください。",
+    "addedOne": "買い物リストに追加しました",
+    "showDrinks": "ドリンクを見る",
+    "hideDrinks": "ドリンクを隠す",
+    "everyDrinkCovered": "これですべてのドリンクが作れます。",
+    "completeBar": "カタログのドリンクはすべて作れます",
+    "completeMocktail": "カタログのモクテルはすべて作れます",
+    "noDrinks": "キットを考えるためのドリンクがまだありません",
+    "baseline_other": "手持ちのボトルで{{value}}杯作れます",
+    "mocktailBaseline_other": "今すぐ{{value}}杯のモクテルが作れます",
+    "added_other": "+{{value}}杯",
+    "runningTotal_other": "合計{{value}}杯",
+    "closer_other": "{{value}}杯に近づきます",
+    "moreDrinks_other": "ほか{{value}}杯",
+    "sizeValue_other": "{{value}}本",
+    "sizeValueItems_other": "{{value}}品",
+    "addedAll_other": "{{value}}品を買い物リストに追加しました"
   }
 }
