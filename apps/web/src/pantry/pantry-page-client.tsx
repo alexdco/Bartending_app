@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -65,6 +66,10 @@ export function PantryPageClient() {
         </Text>
         <PantryShoppingSwitcher />
       </div>
+      {/* Spec 0077 AC-1. */}
+      <Link href="/starter-kit" className="self-start text-body-small text-accent underline">
+        {t("starterKitLink")}
+      </Link>
 
       <div className="flex flex-col gap-two">
         <Input
@@ -151,7 +156,15 @@ export function PantryPageClient() {
             <Spinner label={t("loading")} />
           </div>
         ) : (pantry.data ?? []).length === 0 ? (
-          <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
+          <EmptyState
+            title={t("emptyTitle")}
+            description={t("emptyDescription")}
+            action={
+              <Link href="/starter-kit" className="text-body text-accent underline">
+                {t("emptyStarterKit")}
+              </Link>
+            }
+          />
         ) : (
           <ul className="flex flex-col gap-one">
             {(pantry.data ?? []).map((item) => (

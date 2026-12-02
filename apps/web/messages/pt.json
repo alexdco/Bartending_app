@@ -366,7 +366,9 @@
     "unlockShowMore": "Ver mais",
     "unlockAddFailed": "Não foi possível adicionar à sua lista de compras. Tente novamente.",
     "unlockOwnedFailed": "Não foi possível adicionar à sua despensa. Tente novamente.",
-    "unlockedDrinks": "{count, plural, one {# drink desbloqueado} other {# drinks desbloqueados}}"
+    "unlockedDrinks": "{count, plural, one {# drink desbloqueado} other {# drinks desbloqueados}}",
+    "starterKitLink": "Monte um kit inicial",
+    "emptyStarterKit": "Não sabe por onde começar? Veja um kit inicial"
   },
   "shoppingList": {
     "title": "Lista de compras",
@@ -1365,5 +1367,43 @@
       "mug": "Melhor em caneca",
       "beer": "Melhor em copo de cerveja"
     }
+  },
+  "starterKit": {
+    "title": "Kit inicial",
+    "mocktailTitle": "Kit inicial de mocktails",
+    "metaTitle": "Kit inicial para o seu bar em casa",
+    "metaDescription": "As poucas garrafas que liberam mais drinks, na ordem de compra, a partir do que você já tem.",
+    "intro": "As garrafas que liberam mais drinks, na ordem de compra, a partir do que você já tem. Consideramos que você já tem sucos, xaropes e outros complementos.",
+    "mocktailIntro": "Os itens que liberam mais mocktails, na ordem de compra, a partir do que você já tem.",
+    "pantryLink": "Atualize sua despensa",
+    "loading": "Montando seu kit",
+    "loadError": "Não conseguimos montar seu kit. Verifique sua conexão e tente de novo.",
+    "sizeLabel": "Garrafas no seu kit",
+    "sizeLabelItems": "Itens no seu kit",
+    "fewer": "Menos garrafas",
+    "more": "Mais garrafas",
+    "fewerItems": "Menos itens",
+    "moreItems": "Mais itens",
+    "addToList": "Adicionar à lista de compras",
+    "onList": "Na sua lista",
+    "addAll": "Adicionar tudo à lista de compras",
+    "addFailed": "Não foi possível adicionar à sua lista de compras. Tente de novo.",
+    "addAllFailed": "Não foi possível adicionar à sua lista de compras, então nada foi adicionado. Tente de novo.",
+    "addedOne": "Adicionado à sua lista de compras",
+    "showDrinks": "Ver drinks",
+    "hideDrinks": "Ocultar drinks",
+    "everyDrinkCovered": "Com isso você cobre todos os drinks.",
+    "completeBar": "Você já pode fazer todos os drinks do catálogo",
+    "completeMocktail": "Você já pode fazer todos os mocktails do catálogo",
+    "noDrinks": "Ainda não há drinks para planejar um kit",
+    "baseline": "{count, plural, one {Com suas garrafas você pode fazer # drink} other {Com suas garrafas você pode fazer # drinks}}",
+    "mocktailBaseline": "{count, plural, one {Você já pode fazer # mocktail} other {Você já pode fazer # mocktails}}",
+    "added": "{count, plural, one {+# drink} other {+# drinks}}",
+    "runningTotal": "{count, plural, one {# drink no total} other {# drinks no total}}",
+    "closer": "{count, plural, one {Deixa você mais perto de # drink} other {Deixa você mais perto de # drinks}}",
+    "moreDrinks": "{count, plural, one {e mais #} other {e mais #}}",
+    "sizeValue": "{count, plural, one {# garrafa} other {# garrafas}}",
+    "sizeValueItems": "{count, plural, one {# item} other {# itens}}",
+    "addedAll": "{count, plural, one {# item adicionado à sua lista de compras} other {# itens adicionados à sua lista de compras}}"
   }
 }

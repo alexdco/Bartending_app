@@ -366,7 +366,9 @@
     "unlockShowMore": "显示更多",
     "unlockAddFailed": "无法加入购物清单。请重试。",
     "unlockOwnedFailed": "无法加入你的原料柜。请重试。",
-    "unlockedDrinks": "{count, plural, other {解锁了 # 款饮品}}"
+    "unlockedDrinks": "{count, plural, other {解锁了 # 款饮品}}",
+    "starterKitLink": "生成入门套装",
+    "emptyStarterKit": "不知从何开始？看看入门套装"
   },
   "shoppingList": {
     "title": "购物清单",
@@ -1365,5 +1367,43 @@
       "mug": "最适合用马克杯",
       "beer": "最适合用啤酒杯"
     }
+  },
+  "starterKit": {
+    "title": "入门套装",
+    "mocktailTitle": "无酒精饮品入门套装",
+    "metaTitle": "家庭酒吧入门套装",
+    "metaDescription": "从你已有的原料出发，按购买顺序列出能解锁最多饮品的几瓶酒。",
+    "intro": "从你已有的原料出发，按购买顺序列出能解锁最多饮品的酒。果汁、糖浆等调配料默认你已备好。",
+    "mocktailIntro": "从你已有的原料出发，按购买顺序列出能解锁最多无酒精饮品的原料。",
+    "pantryLink": "更新原料柜",
+    "loading": "正在生成套装",
+    "loadError": "无法生成套装。请检查网络连接后重试。",
+    "sizeLabel": "套装瓶数",
+    "sizeLabelItems": "套装原料数",
+    "fewer": "减少瓶数",
+    "more": "增加瓶数",
+    "fewerItems": "减少原料",
+    "moreItems": "增加原料",
+    "addToList": "加入购物清单",
+    "onList": "已在清单中",
+    "addAll": "全部加入购物清单",
+    "addFailed": "未能加入购物清单，请重试。",
+    "addAllFailed": "未能加入购物清单，因此没有添加任何原料。请重试。",
+    "addedOne": "已加入购物清单",
+    "showDrinks": "查看饮品",
+    "hideDrinks": "隐藏饮品",
+    "everyDrinkCovered": "所有饮品都能做了。",
+    "completeBar": "你已经能做目录中的所有饮品",
+    "completeMocktail": "你已经能做目录中的所有无酒精饮品",
+    "noDrinks": "暂时没有可用来规划套装的饮品",
+    "baseline": "{count, plural, other {用你的酒可以做 # 款饮品}}",
+    "mocktailBaseline": "{count, plural, other {现在可以做 # 款无酒精饮品}}",
+    "added": "{count, plural, other {+# 款饮品}}",
+    "runningTotal": "{count, plural, other {共 # 款饮品}}",
+    "closer": "{count, plural, other {离 # 款饮品更近一步}}",
+    "moreDrinks": "{count, plural, other {另有 # 款}}",
+    "sizeValue": "{count, plural, other {# 瓶}}",
+    "sizeValueItems": "{count, plural, other {# 种}}",
+    "addedAll": "{count, plural, other {已将 # 种原料加入购物清单}}"
   }
 }

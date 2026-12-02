@@ -366,7 +366,9 @@
     "unlockShowMore": "Show more",
     "unlockAddFailed": "Couldn't add that to your shopping list. Try again.",
     "unlockOwnedFailed": "Couldn't add that to your pantry. Try again.",
-    "unlockedDrinks": "{count, plural, one {Unlocked # drink} other {Unlocked # drinks}}"
+    "unlockedDrinks": "{count, plural, one {Unlocked # drink} other {Unlocked # drinks}}",
+    "starterKitLink": "Build a starter kit",
+    "emptyStarterKit": "Not sure where to start? See a starter kit"
   },
   "shoppingList": {
     "title": "Shopping list",
@@ -1365,5 +1367,43 @@
       "mug": "Best in a mug",
       "beer": "Best in a beer glass"
     }
+  },
+  "starterKit": {
+    "title": "Starter kit",
+    "mocktailTitle": "Mocktail starter kit",
+    "metaTitle": "Home bar starter kit",
+    "metaDescription": "The few bottles that unlock the most drinks, in buying order, starting from what you already own.",
+    "intro": "The bottles that unlock the most drinks, in buying order, starting from what you already own. Juices, syrups, and other mixers are assumed on hand.",
+    "mocktailIntro": "The items that unlock the most mocktails, in buying order, starting from what you already have.",
+    "pantryLink": "Update your pantry",
+    "loading": "Building your kit",
+    "loadError": "We couldn't build your kit. Check your connection and try again.",
+    "sizeLabel": "Bottles in your kit",
+    "sizeLabelItems": "Items in your kit",
+    "fewer": "Fewer bottles",
+    "more": "More bottles",
+    "fewerItems": "Fewer items",
+    "moreItems": "More items",
+    "addToList": "Add to shopping list",
+    "onList": "On your list",
+    "addAll": "Add all to shopping list",
+    "addFailed": "Couldn't add this to your shopping list. Try again.",
+    "addAllFailed": "Couldn't add these to your shopping list, so nothing was added. Try again.",
+    "addedOne": "Added to your shopping list",
+    "showDrinks": "Show drinks",
+    "hideDrinks": "Hide drinks",
+    "everyDrinkCovered": "That's every drink covered.",
+    "completeBar": "You can already make every drink in the catalog",
+    "completeMocktail": "You can already make every mocktail in the catalog",
+    "noDrinks": "No drinks to plan a kit from yet",
+    "baseline": "{count, plural, one {With your bottles you can make # drink} other {With your bottles you can make # drinks}}",
+    "mocktailBaseline": "{count, plural, one {You can make # mocktail now} other {You can make # mocktails now}}",
+    "added": "{count, plural, one {+# drink} other {+# drinks}}",
+    "runningTotal": "{count, plural, one {# drink in total} other {# drinks in total}}",
+    "closer": "{count, plural, one {Gets you closer to # drink} other {Gets you closer to # drinks}}",
+    "moreDrinks": "{count, plural, one {and # more} other {and # more}}",
+    "sizeValue": "{count, plural, one {# bottle} other {# bottles}}",
+    "sizeValueItems": "{count, plural, one {# item} other {# items}}",
+    "addedAll": "{count, plural, one {Added # item to your shopping list} other {Added # items to your shopping list}}"
   }
 }

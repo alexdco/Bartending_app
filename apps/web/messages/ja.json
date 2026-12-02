@@ -366,7 +366,9 @@
     "unlockShowMore": "もっと見る",
     "unlockAddFailed": "買い物リストに追加できませんでした。もう一度お試しください。",
     "unlockOwnedFailed": "パントリーに追加できませんでした。もう一度お試しください。",
-    "unlockedDrinks": "{count, plural, other {#杯のドリンクが作れるようになりました}}"
+    "unlockedDrinks": "{count, plural, other {#杯のドリンクが作れるようになりました}}",
+    "starterKitLink": "スターターキットを作る",
+    "emptyStarterKit": "何から始めればいいか迷ったら、スターターキットを見てみましょう"
   },
   "shoppingList": {
     "title": "買い物リスト",
@@ -1365,5 +1367,43 @@
       "mug": "マグがおすすめ",
       "beer": "ビアグラスがおすすめ"
     }
+  },
+  "starterKit": {
+    "title": "スターターキット",
+    "mocktailTitle": "モクテルのスターターキット",
+    "metaTitle": "ホームバーのスターターキット",
+    "metaDescription": "いちばん多くのドリンクが作れる数本のボトルを、手持ちの材料をもとに買う順番で紹介します。",
+    "intro": "いちばん多くのドリンクが作れるボトルを、手持ちの材料をもとに買う順番で紹介します。ジュースやシロップなどの割り材は手元にあるものとします。",
+    "mocktailIntro": "いちばん多くのモクテルが作れる材料を、手持ちの材料をもとに買う順番で紹介します。",
+    "pantryLink": "パントリーを更新する",
+    "loading": "キットを作成中",
+    "loadError": "キットを作成できませんでした。接続を確認して、もう一度お試しください。",
+    "sizeLabel": "キットのボトル数",
+    "sizeLabelItems": "キットの材料数",
+    "fewer": "ボトルを減らす",
+    "more": "ボトルを増やす",
+    "fewerItems": "材料を減らす",
+    "moreItems": "材料を増やす",
+    "addToList": "買い物リストに追加",
+    "onList": "リストに追加済み",
+    "addAll": "すべて買い物リストに追加",
+    "addFailed": "買い物リストに追加できませんでした。もう一度お試しください。",
+    "addAllFailed": "買い物リストに追加できなかったため、何も追加されていません。もう一度お試しください。",
+    "addedOne": "買い物リストに追加しました",
+    "showDrinks": "ドリンクを見る",
+    "hideDrinks": "ドリンクを隠す",
+    "everyDrinkCovered": "これですべてのドリンクが作れます。",
+    "completeBar": "カタログのドリンクはすべて作れます",
+    "completeMocktail": "カタログのモクテルはすべて作れます",
+    "noDrinks": "キットを考えるためのドリンクがまだありません",
+    "baseline": "{count, plural, other {手持ちのボトルで#杯作れます}}",
+    "mocktailBaseline": "{count, plural, other {今すぐ#杯のモクテルが作れます}}",
+    "added": "{count, plural, other {+#杯}}",
+    "runningTotal": "{count, plural, other {合計#杯}}",
+    "closer": "{count, plural, other {#杯に近づきます}}",
+    "moreDrinks": "{count, plural, other {ほか#杯}}",
+    "sizeValue": "{count, plural, other {#本}}",
+    "sizeValueItems": "{count, plural, other {#品}}",
+    "addedAll": "{count, plural, other {#品を買い物リストに追加しました}}"
   }
 }

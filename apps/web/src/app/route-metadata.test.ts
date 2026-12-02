@@ -65,6 +65,11 @@ const ROUTES: Record<string, RouteMeta> = {
   "pantry/page.tsx": { title: ["pantry", "title"], description: null },
   "favorites/page.tsx": { title: ["favorites", "title"], description: null },
   "shopping-list/page.tsx": { title: ["shoppingList", "title"], description: null },
+  // Spec 0077 AC-16: noindex, but titled and described.
+  "starter-kit/page.tsx": {
+    title: ["starterKit", "metaTitle"],
+    description: ["starterKit", "metaDescription"],
+  },
   "party/page.tsx": { title: ["party", "title"], description: null },
   "party/[id]/page.tsx": { title: ["party", "planMetaTitle"], description: null },
   "saved/page.tsx": { title: ["saved", "title"], description: null },
