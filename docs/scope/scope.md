@@ -1351,11 +1351,11 @@ An approximate ABV and standard drinks per serving on the recipe page, from ingr
 On an alcoholic recipe, show a non alcoholic version that swaps each spirit and liqueur for a non alcoholic substitute where one exists, and says plainly when there's no good swap. Builds on `pickSubstitutes` with `alcoholFree: true`, more non alcoholic swap seed data, and the Quick Build banner pattern (N-06, features 65, 67).
 **Done when:** an alcoholic recipe offers a mocktail version where good swaps exist, and states which lines have no swap.
 - [x] Design it (spec): [0076](../specs/0076-make-it-mocktail/index.md)
-- [ ] Build it: `/develop make it a mocktail`
+- [x] Build it: `/develop make it a mocktail`
   - [x] Data and thread: classify the null category ingredients, migration (12 non alcoholic ingredients, rank 1 to 8, review reset, `fetch_recipe_detail` with `na_swaps`, hand written Negroni swaps, SQL check), shared `mocktailVersion.ts` with tests, satisfies AC-1, AC-3 to AC-9, AC-13, AC-14
   - [x] Web: `MocktailProvider`, switch and `?mocktail=1` with redirects, swapped lines, labels, header, instructions note, alternatives, line actions, batch, allergens, print, share, satisfies AC-1 to AC-12
   - [x] Mobile parity on the recipe screen with the route param, satisfies AC-1 to AC-11
-  - [ ] Seed and finish: propose and apply scripts for 5 bar plus 3 non alcoholic swaps, your review, translations, analytics, strings in every locale, accessibility, mocktails only mode check, satisfies AC-12, AC-13, AC-15 to AC-17
+  - [x] Seed and finish: propose and apply scripts for 5 bar plus 3 non alcoholic swaps, your review, translations, analytics, strings in every locale, accessibility, mocktails only mode check, satisfies AC-12, AC-13, AC-15 to AC-17
 - [ ] Verify it: `/check verify make it a mocktail`
 - [ ] Test it: `/test make it a mocktail`
 Spec [0076](../specs/0076-make-it-mocktail/index.md) · code in `supabase/migrations`, `packages/shared`, `packages/shared/scripts`, `apps/web/src/recipes`, `apps/web/src/app/[locale]/recipes/[slug]`, `apps/mobile/src/recipes`, `apps/mobile/src/app/recipe/[id]`
