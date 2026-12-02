@@ -109,7 +109,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 96 | Named collections | Slice 40 | in-progress |
 | 97 | Drink strength estimate | Slice 40 | planned |
 | 98 | Make it a mocktail | Slice 40 | in-progress |
-| 99 | Home bar starter kit | Slice 40 | planned |
+| 99 | Home bar starter kit | Slice 40 | in-progress |
 | 100 | Snap your bottles | Slice 40 | in-progress |
 | 101 | Personal recipe notes and made it log | Slice 40 | planned |
 | 102 | Save my version of a recipe | Slice 40 | planned |
@@ -1362,10 +1362,18 @@ Spec [0076](../specs/0076-make-it-mocktail/index.md) · code in `supabase/migrat
 
 **For home bartenders (99 to 106)**
 
-### 99. Home bar starter kit · needs a decision
+### 99. Home bar starter kit · in-progress
 "Which 6 bottles unlock the most drinks?" A greedy set cover over the catalog, optionally seeded with the user's pantry and a budget tier, showing the drink count after each bottle. A pure function beside `pantryMatching.ts` (N-07).
 **Done when:** a user gets an ordered bottle list with the running drink count, and it changes when their pantry does.
-- [ ] Design it (spec): `/architect home bar starter kit`
+- [x] Design it (spec): [0077](../specs/0077-home-bar-starter-kit/index.md)
+- [x] Build it: `/develop home bar starter kit`
+  - [x] Thread: `starter_kit_catalog` migration with rollback and checks, shared `starterKit.ts` (catalog fetch, `buildStarterKit`, `parseStarterKitSize`) with tests, web `/starter-kit` page with baseline and bar kit rows from the real pantry, satisfies AC-2, AC-4 to AC-7, AC-10
+  - [x] Web thicken: size control and `?size`, previews, per row and Add all shopping list actions, every state, the mocktail kit, pantry and empty state links, `noindex`, satisfies AC-1, AC-3, AC-8, AC-9, AC-11 to AC-13, AC-16
+  - [x] Mobile parity: hidden `starter-kit` screen with the `size` route param, every state and action, pantry links, satisfies AC-1 to AC-13
+  - [x] Finish: analytics, strings in every locale, accessibility on both apps, satisfies AC-14, AC-15, AC-17
+- [ ] Verify it: `/check verify home bar starter kit`
+- [ ] Test it: `/test home bar starter kit`
+Spec [0077](../specs/0077-home-bar-starter-kit/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/starter-kit`, `apps/web/src/app/[locale]/starter-kit`, `apps/mobile/src/starter-kit`, `apps/mobile/src/app/starter-kit.tsx`
 
 ### 100. Snap your bottles · in-progress
 Photograph a shelf, Haiku identifies the bottles and proposes pantry entries for the user to confirm, never adding without confirmation. Reuses the screening function's image pipeline and the AI quota from spec 0034 (features 40, 63) so it can't be abused (N-08).
@@ -1520,6 +1528,9 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Gear on the recipe page**: "Needs a shaker, you don't have one" on recipe pages, reusing `required_tool_of` and `glass_family_of` (feature 104) · needs a decision · from spec 0075
 - **Strainer and muddler as gear**: more ownable tools, needing classification of straining and instructions (feature 104) · needs a decision · from spec 0075
 - **Bar specific swaps**: an owner adds or hides a swap for their bar, once catalog swaps fall short in real use (feature 65) · needs a decision · from spec 0065
+- **Starter kit budget tier**: per ingredient price tiers (seeded by a propose and review script) so the kit can respect a budget (feature 99) · needs a decision · from spec 0077
+- **Gear aware starter kit**: count only drinks the user's tools allow, using `user_gear` (feature 99) · needs a decision · from spec 0077
+- **Public starter kit page**: a server rendered, indexed "best starter bottles" page, if analytics show interest (feature 99) · needs a decision · from spec 0077
 - **Swap editing admin page**: edit, add, and reorder swaps in the admin UI if review files get painful (feature 65) · from spec 0065
 - **Swaps for home users**: show substitutes on recipe pages and in pantry drink ideas, reusing the swap table (feature 65) · needs a decision · from spec 0065
 - **Flag unreviewed new ingredients**: have the import job or freshness checks surface ingredients with no swap review (features 59, 65) · from spec 0065
