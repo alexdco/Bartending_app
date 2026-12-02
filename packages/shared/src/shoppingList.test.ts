@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import {
   addShoppingListItem,
+  addShoppingListItems,
   buyShoppingListItem,
   fetchShoppingListItems,
   plainShoppingListItem,
@@ -163,6 +164,45 @@ describe("addShoppingListItem", () => {
     const { client } = stubSupabase({ writeResult: { data: null, error: new Error("fk") } });
 
     await expect(addShoppingListItem(client, "missing")).rejects.toThrow("fk");
+  });
+});
+
+describe("addShoppingListItems (spec 0077 AC-11)", () => {
+  it("sends one deduplicated multi row upsert for the session user", async () => {
+    const { client, mocks } = stubSupabase({ sessionUserId: "user-7" });
+
+    await addShoppingListItems(client, ["i-1", "i-2", "i-1"]);
+
+    expect(mocks.tableBuilder.upsert).toHaveBeenCalledTimes(1);
+    expect(mocks.tableBuilder.upsert).toHaveBeenCalledWith(
+      [
+        { user_id: "user-7", ingredient_id: "i-1" },
+        { user_id: "user-7", ingredient_id: "i-2" },
+      ],
+      { onConflict: "user_id,ingredient_id", ignoreDuplicates: true },
+    );
+  });
+
+  it("is a no op for an empty list", async () => {
+    const { client, mocks } = stubSupabase();
+
+    await addShoppingListItems(client, []);
+
+    expect(mocks.auth.getSession).not.toHaveBeenCalled();
+    expect(mocks.tableBuilder.upsert).not.toHaveBeenCalled();
+  });
+
+  it("throws without writing when there is no session", async () => {
+    const { client, mocks } = stubSupabase({ sessionUserId: null });
+
+    await expect(addShoppingListItems(client, ["i-1"])).rejects.toThrow("No active session");
+    expect(mocks.tableBuilder.upsert).not.toHaveBeenCalled();
+  });
+
+  it("throws the write error, so nothing is added", async () => {
+    const { client } = stubSupabase({ writeResult: { data: null, error: new Error("rls") } });
+
+    await expect(addShoppingListItems(client, ["i-1", "i-2"])).rejects.toThrow("rls");
   });
 });
 

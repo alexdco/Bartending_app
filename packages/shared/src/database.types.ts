@@ -3026,6 +3026,10 @@ export type Database = {
         Returns: string;
       };
       set_display_name: { Args: { p_name: string }; Returns: Json };
+      starter_kit_catalog: {
+        Args: { locale?: string; mocktails_only?: boolean };
+        Returns: Json;
+      };
       submit_quiz_attempt: {
         Args: { p_quiz_id: string; p_score: number; p_total: number };
         Returns: {

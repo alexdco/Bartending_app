@@ -108,6 +108,41 @@ export async function addShoppingListItem(
   }
 }
 
+/**
+ * Adds several ingredients in one multi row upsert, so it adds them all or
+ * none (spec 0077 AC-11). Ids are deduplicated; an empty list is a no op.
+ */
+export async function addShoppingListItems(
+  client: SupabaseClient<Database>,
+  ingredientIds: readonly string[],
+): Promise<void> {
+  const unique = [...new Set(ingredientIds)];
+  if (unique.length === 0) {
+    return;
+  }
+
+  const { data: sessionData, error: sessionError } = await client.auth.getSession();
+
+  if (sessionError) {
+    throw sessionError;
+  }
+
+  const userId = sessionData.session?.user.id;
+
+  if (!userId) {
+    throw new Error("No active session; cannot add shopping list items.");
+  }
+
+  const { error } = await client.from("shopping_list_items").upsert(
+    unique.map((ingredientId) => ({ user_id: userId, ingredient_id: ingredientId })),
+    { onConflict: "user_id,ingredient_id", ignoreDuplicates: true },
+  );
+
+  if (error) {
+    throw error;
+  }
+}
+
 export async function removeShoppingListItem(
   client: SupabaseClient<Database>,
   ingredientId: string,

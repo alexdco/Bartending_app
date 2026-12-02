@@ -22,6 +22,9 @@ import {
   buildCollectionRecipeAddedEvent,
   buildCollectionSharedEvent,
   parseRecipeSubmissionFormEntry,
+  buildStarterKitAddedToListEvent,
+  buildStarterKitSizeChangedEvent,
+  buildStarterKitViewedEvent,
 } from "./analytics";
 
 describe("collection events (spec 0073 AC-14)", () => {
@@ -194,5 +197,80 @@ describe("party plan events (spec 0072 AC-18)", () => {
       line_count: number;
     });
     expect(event).toEqual({ name: "party_list_sent", properties: { line_count: 4 } });
+  });
+});
+
+// covers: AC-14 (spec 0077)
+describe("starter kit events (spec 0077 AC-14)", () => {
+  it("starter_kit_viewed carries exactly kit_size, mode, owned_count, row_count, platform", () => {
+    const event = buildStarterKitViewedEvent({
+      kit_size: 6,
+      mode: "bar",
+      owned_count: 2,
+      row_count: 6,
+      platform: "web",
+      ...({ user_id: "u1" } as object),
+    });
+    expect(event.name).toBe("starter_kit_viewed");
+    expect(event.properties).toEqual({
+      kit_size: 6,
+      mode: "bar",
+      owned_count: 2,
+      row_count: 6,
+      platform: "web",
+    });
+  });
+
+  it("starter_kit_size_changed carries exactly from_size, to_size, mode, platform", () => {
+    const event = buildStarterKitSizeChangedEvent({
+      from_size: 6,
+      to_size: 7,
+      mode: "mocktail",
+      platform: "mobile",
+    });
+    expect(event.name).toBe("starter_kit_size_changed");
+    expect(event.properties).toEqual({
+      from_size: 6,
+      to_size: 7,
+      mode: "mocktail",
+      platform: "mobile",
+    });
+  });
+
+  it("starter_kit_added_to_list keeps ingredient_id and rank for one", () => {
+    const event = buildStarterKitAddedToListEvent({
+      scope: "one",
+      ingredient_id: "gin",
+      rank: 2,
+      count: 1,
+      mode: "bar",
+      platform: "web",
+    });
+    expect(event.name).toBe("starter_kit_added_to_list");
+    expect(event.properties).toEqual({
+      scope: "one",
+      ingredient_id: "gin",
+      rank: 2,
+      count: 1,
+      mode: "bar",
+      platform: "web",
+    });
+  });
+
+  it("starter_kit_added_to_list nulls ingredient_id and rank for all", () => {
+    const event = buildStarterKitAddedToListEvent({
+      scope: "all",
+      ingredient_id: "gin",
+      rank: 1,
+      count: 5,
+      mode: "bar",
+      platform: "web",
+    });
+    expect(event.properties).toMatchObject({
+      scope: "all",
+      ingredient_id: null,
+      rank: null,
+      count: 5,
+    });
   });
 });

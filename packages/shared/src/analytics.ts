@@ -33,6 +33,9 @@ export const ANALYTICS_EVENT_NAMES = {
   onlyMyGearToggled: "only_my_gear_toggled",
   mocktailToggled: "mocktail_toggled",
   mocktailAlternativePicked: "mocktail_alternative_picked",
+  starterKitViewed: "starter_kit_viewed",
+  starterKitSizeChanged: "starter_kit_size_changed",
+  starterKitAddedToList: "starter_kit_added_to_list",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -495,6 +498,83 @@ export function mocktailAlternativePickedEventFor({
       recipe_id: recipeId,
       ingredient_id: line.originalIngredientId,
       substitute_ingredient_id: substituteIngredientId,
+      platform,
+    },
+  };
+}
+
+// Spec 0077 AC-14: the starter kit events. Nothing about the user beyond these.
+export type StarterKitMode = "bar" | "mocktail";
+export type StarterKitPlatform = "web" | "mobile";
+
+export interface StarterKitViewedProperties {
+  kit_size: number;
+  mode: StarterKitMode;
+  owned_count: number;
+  /** Rows shown; 0 in the "every drink" and "no drinks" states. */
+  row_count: number;
+  platform: StarterKitPlatform;
+}
+
+export interface StarterKitSizeChangedProperties {
+  from_size: number;
+  to_size: number;
+  mode: StarterKitMode;
+  platform: StarterKitPlatform;
+}
+
+export interface StarterKitAddedToListProperties {
+  scope: "one" | "all";
+  /** Set for "one", null for "all". */
+  ingredient_id: string | null;
+  rank: number | null;
+  /** Ingredient ids sent. */
+  count: number;
+  mode: StarterKitMode;
+  platform: StarterKitPlatform;
+}
+
+export function buildStarterKitViewedEvent({
+  kit_size,
+  mode,
+  owned_count,
+  row_count,
+  platform,
+}: StarterKitViewedProperties): AnalyticsEvent<StarterKitViewedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.starterKitViewed,
+    properties: { kit_size, mode, owned_count, row_count, platform },
+  };
+}
+
+export function buildStarterKitSizeChangedEvent({
+  from_size,
+  to_size,
+  mode,
+  platform,
+}: StarterKitSizeChangedProperties): AnalyticsEvent<StarterKitSizeChangedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.starterKitSizeChanged,
+    properties: { from_size, to_size, mode, platform },
+  };
+}
+
+export function buildStarterKitAddedToListEvent({
+  scope,
+  ingredient_id,
+  rank,
+  count,
+  mode,
+  platform,
+}: StarterKitAddedToListProperties): AnalyticsEvent<StarterKitAddedToListProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.starterKitAddedToList,
+    properties: {
+      scope,
+      ingredient_id: scope === "one" ? ingredient_id : null,
+      rank: scope === "one" ? rank : null,
+      count,
+      mode,
       platform,
     },
   };

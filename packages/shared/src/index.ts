@@ -24,6 +24,7 @@ export * from "./drinkIdeas";
 export * from "./gear";
 export * from "./gearSaveQueue";
 export * from "./unlockIngredients";
+export * from "./starterKit";
 export * from "./generateDrinkIdea";
 export * from "./shelfScan";
 export * from "./drinkIdeaLimitMessage";
