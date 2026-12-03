@@ -8,7 +8,9 @@
 -- exception, so every seeded user, note, and entry is rolled back (and the
 -- temporary soft delete of a recipe is undone with it).
 -- The exception message IS the report: a PASS/FAIL line per check.
--- Errors come back as ERR:<sqlstate>:<message>.
+-- Errors come back as ERR:<sqlstate>:<message>. Every statement has a
+-- returning clause: run_as reads a row with execute ... into, and a
+-- statement with none fails with 42601 before it is tested.
 -- Not covered here: two truly concurrent logs (one SQL editor session cannot
 -- race itself); the advisory lock in made_it_entries_enforce_rules is what
 -- serializes them, the same pattern as the collections limit.
@@ -84,10 +86,10 @@ begin
 
   -- AC-11: note body rules.
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-    format($q$insert into public.recipe_notes (recipe_id, body) values (%L, ' padded ')$q$, v_safe));
+    format($q$insert into public.recipe_notes (recipe_id, body) values (%L, ' padded ') returning 'ok'$q$, v_safe));
   v_report := v_report || pg_temp.line(v_res like 'ERR:23514:%', 'AC-11 untrimmed note', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-    format('insert into public.recipe_notes (recipe_id, body) values (%L, %L)', v_safe, repeat('x', 1001)));
+    format('insert into public.recipe_notes (recipe_id, body) values (%L, %L) returning %L', v_safe, repeat('x', 1001), 'ok'));
   v_report := v_report || pg_temp.line(v_res like 'ERR:23514:%', 'AC-11 1001 character note', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
     format('insert into public.recipe_notes (recipe_id, body) values (%L, %L) returning %L',
@@ -96,17 +98,17 @@ begin
 
   -- AC-10: column grants.
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-    format('insert into public.recipe_notes (recipe_id, body, user_id) values (%L, %L, %L)',
-      v_safe, 'spoof', v_b));
+    format('insert into public.recipe_notes (recipe_id, body, user_id) values (%L, %L, %L) returning %L',
+      v_safe, 'spoof', v_b, 'ok'));
   v_report := v_report || pg_temp.line(v_res like 'ERR:42501:%', 'AC-10 insert user_id denied', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-    format('update public.recipe_notes set recipe_id = %L where recipe_id = %L', v_safe, v_unsafe));
+    format('update public.recipe_notes set recipe_id = %L where recipe_id = %L returning %L', v_safe, v_unsafe, 'ok'));
   v_report := v_report || pg_temp.line(v_res like 'ERR:42501:%', 'AC-10 update recipe_id denied', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
     format($q$update public.recipe_notes set body = 'more lime' where recipe_id = %L returning body$q$, v_unsafe));
   v_report := v_report || pg_temp.line(v_res = 'more lime', 'AC-2 update body (last save wins)', v_res);
   v_res := pg_temp.run_as('anon', null,
-    format($q$insert into public.made_it_entries (recipe_id, made_on) values (%L, current_date)$q$, v_safe));
+    format($q$insert into public.made_it_entries (recipe_id, made_on) values (%L, current_date) returning 'ok'$q$, v_safe));
   v_report := v_report || pg_temp.line(v_res like 'ERR:42501:%', 'AC-10 anon role cannot write', v_res);
 
   -- AC-3, AC-11: log, with the date bounds.
@@ -119,29 +121,32 @@ begin
       v_unsafe, v_today + 1, 'ok'));
   v_report := v_report || pg_temp.line(v_res = 'ok', 'AC-11 UTC today plus 1 allowed (UTC+14)', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-    format('insert into public.made_it_entries (recipe_id, made_on) values (%L, %L)', v_unsafe, v_today + 2));
+    format('insert into public.made_it_entries (recipe_id, made_on) values (%L, %L) returning %L', v_unsafe, v_today + 2, 'ok'));
   v_report := v_report || pg_temp.line(v_res like 'ERR:P0001:made_on_in_future%', 'AC-11 two days ahead rejected', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-    format('insert into public.made_it_entries (recipe_id, made_on) values (%L, %L)', v_unsafe, '1999-12-31'));
+    format('insert into public.made_it_entries (recipe_id, made_on) values (%L, %L) returning %L', v_unsafe, '1999-12-31', 'ok'));
   v_report := v_report || pg_temp.line(v_res like 'ERR:23514:%', 'AC-11 before 2000 rejected', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-    format($q$update public.made_it_entries set comment = ' x' where id = %L$q$, v_entry));
+    format($q$update public.made_it_entries set comment = ' x' where id = %L returning 'ok'$q$, v_entry));
   v_report := v_report || pg_temp.line(v_res like 'ERR:23514:%', 'AC-11 untrimmed comment', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-    format('update public.made_it_entries set comment = %L where id = %L', repeat('x', 141), v_entry));
+    format('update public.made_it_entries set comment = %L where id = %L returning %L', repeat('x', 141), v_entry, 'ok'));
   v_report := v_report || pg_temp.line(v_res like 'ERR:23514:%', 'AC-11 141 character comment', v_res);
 
   -- AC-3, AC-5, AC-11: 20 makes per user, recipe, and day.
   for i in 1..18 loop
     perform pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-      format('insert into public.made_it_entries (recipe_id, made_on) values (%L, %L)', v_unsafe, v_today));
+      format('insert into public.made_it_entries (recipe_id, made_on) values (%L, %L) returning %L', v_unsafe, v_today, 'ok'));
   end loop;
+  v_report := v_report || pg_temp.line(
+    (select count(*) from public.made_it_entries where user_id = v_a and made_on = v_today) = 19,
+    'setup 19 makes today', (select count(*)::text from public.made_it_entries where user_id = v_a and made_on = v_today));
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
     format('insert into public.made_it_entries (recipe_id, made_on) values (%L, %L) returning %L',
       v_unsafe, v_today, 'ok'));
   v_report := v_report || pg_temp.line(v_res = 'ok', 'AC-11 20th make of the day allowed', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-    format('insert into public.made_it_entries (recipe_id, made_on) values (%L, %L)', v_unsafe, v_today));
+    format('insert into public.made_it_entries (recipe_id, made_on) values (%L, %L) returning %L', v_unsafe, v_today, 'ok'));
   v_report := v_report || pg_temp.line(v_res like 'ERR:P0001:made_it_limit%', 'AC-3 21st make rejected', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
     format($q$update public.made_it_entries set comment = 'great' where id = %L returning 'ok'$q$, v_entry));
@@ -149,7 +154,7 @@ begin
   select id into v_other_day from public.made_it_entries
   where user_id = v_a and made_on = v_today + 1;
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-    format('update public.made_it_entries set made_on = %L where id = %L', v_today, v_other_day));
+    format('update public.made_it_entries set made_on = %L where id = %L returning %L', v_today, v_other_day, 'ok'));
   v_report := v_report || pg_temp.line(v_res like 'ERR:P0001:made_it_limit%', 'AC-5 move onto a full day rejected', v_res);
 
   -- AC-4: the panel read.
@@ -186,8 +191,9 @@ begin
   end if;
 
   -- AC-7, AC-8: history totals and the mocktail filter.
-  perform pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-    format('insert into public.made_it_entries (recipe_id, made_on) values (%L, %L)', v_safe, v_today - 40));
+  v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
+    format('insert into public.made_it_entries (recipe_id, made_on) values (%L, %L) returning %L', v_safe, v_today - 40, 'ok'));
+  v_report := v_report || pg_temp.line(v_res = 'ok', 'setup mocktail safe make', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
     $q$select (select make_count || '/' || drink_count from public.fetch_made_it_summary(false)) || '|'
        || (select make_count || '/' || drink_count from public.fetch_made_it_summary(true)) || '|'
@@ -221,8 +227,8 @@ begin
       split_part(v_res, '|', 4), split_part(v_res, '|', 5)));
   v_report := v_report || pg_temp.line(v_res not like 'ERR:%', 'AC-6 undo restores the same row', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
-    format('insert into public.made_it_entries (id, recipe_id, made_on) values (%L, %L, %L)',
-      v_entry, v_unsafe, v_today - 1));
+    format('insert into public.made_it_entries (id, recipe_id, made_on) values (%L, %L, %L) returning %L',
+      v_entry, v_unsafe, v_today - 1, 'ok'));
   v_report := v_report || pg_temp.line(v_res like 'ERR:23505:%', 'AC-6 double restore is a duplicate', v_res);
 
   -- AC-9: account delete cascades.
