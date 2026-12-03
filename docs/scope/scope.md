@@ -1400,7 +1400,7 @@ Spec [0074](../specs/0074-snap-your-bottles/index.md) · code in `supabase/funct
 Private notes per recipe ("less syrup next time") and a dated log of drinks made, owner only RLS, separate from public comments. Can feed recommendations later (N-09).
 **Done when:** a signed in user can add a private note and log a drink on any recipe, and no one else can read either.
 - [x] Design it (spec): [0079](../specs/0079-recipe-notes-made-it-log/index.md)
-- [ ] Build it: `/develop personal recipe notes and made it log` (built 2026-12-02 on `feat/recipe-notes-made-it-log`; both migrations applied to `BartendingAppWeb` and checked live 2026-12-03 (tables, RLS, grants, trigger, functions), types regenerated, advisor shows nothing new; mobile waits on a dev client rebuild and an EAS build for the date picker)
+- [ ] Build it: `/develop personal recipe notes and made it log` (built 2026-12-02 on `feat/recipe-notes-made-it-log`; both migrations applied to `BartendingAppWeb` and checked live 2026-12-03 (tables, RLS, grants, trigger, functions), types regenerated, advisor shows nothing new, `recipe_journal_check.sql` all 32 PASS on 2026-12-03; mobile waits on a dev client rebuild and an EAS build for the date picker)
   - [x] Thread and web panel: tables, RLS, column grants, limit trigger, `fetch_recipe_journal`, shared `recipeJournal.ts`, web panel with note, one tap log, latest 3, edit, Remove with Undo, satisfies AC-1 to AC-6, AC-10, AC-11
   - [x] Web history: `fetch_made_it_summary` and `fetch_made_it_entries`, `/saved/made-it` page, pinned Saved row, mocktail and visibility hiding, satisfies AC-7 to AC-9
   - [ ] Mobile: date picker dependency and new build, panel, `saved/made-it` screen, Saved row, satisfies AC-1 to AC-9 on mobile
