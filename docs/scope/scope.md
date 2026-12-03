@@ -111,7 +111,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 98 | Make it a mocktail | Slice 40 | in-progress |
 | 99 | Home bar starter kit | Slice 40 | in-progress |
 | 100 | Snap your bottles | Slice 40 | in-progress |
-| 101 | Personal recipe notes and made it log | Slice 40 | planned |
+| 101 | Personal recipe notes and made it log | Slice 40 | in-progress |
 | 102 | Save my version of a recipe | Slice 40 | planned |
 | 103 | Guided make it mode | Slice 40 | planned |
 | 104 | Filter by glassware and tools | Slice 40 | in-progress |
@@ -1396,10 +1396,18 @@ Photograph a shelf, Haiku identifies the bottles and proposes pantry entries for
 - [ ] Test it: `/test snap your bottles`
 Spec [0074](../specs/0074-snap-your-bottles/index.md) · code in `supabase/functions/scan-shelf`, `supabase/functions/_shared`, `packages/shared`, `apps/web/src/pantry`, `apps/mobile/src/pantry`, `apps/mobile/src/app/pantry-scan.tsx`, `apps/web/src/app/[locale]/privacy`
 
-### 101. Personal recipe notes and made it log · needs a decision
+### 101. Personal recipe notes and made it log · in-progress
 Private notes per recipe ("less syrup next time") and a dated log of drinks made, owner only RLS, separate from public comments. Can feed recommendations later (N-09).
 **Done when:** a signed in user can add a private note and log a drink on any recipe, and no one else can read either.
-- [ ] Design it (spec): `/architect personal recipe notes and made it log`
+- [x] Design it (spec): [0079](../specs/0079-recipe-notes-made-it-log/index.md)
+- [ ] Build it: `/develop personal recipe notes and made it log` (built 2026-12-02 on `feat/recipe-notes-made-it-log`; both migrations applied to `BartendingAppWeb` and checked live 2026-12-03 (tables, RLS, grants, trigger, functions), types regenerated, advisor shows nothing new; mobile waits on a dev client rebuild and an EAS build for the date picker)
+  - [x] Thread and web panel: tables, RLS, column grants, limit trigger, `fetch_recipe_journal`, shared `recipeJournal.ts`, web panel with note, one tap log, latest 3, edit, Remove with Undo, satisfies AC-1 to AC-6, AC-10, AC-11
+  - [x] Web history: `fetch_made_it_summary` and `fetch_made_it_entries`, `/saved/made-it` page, pinned Saved row, mocktail and visibility hiding, satisfies AC-7 to AC-9
+  - [ ] Mobile: date picker dependency and new build, panel, `saved/made-it` screen, Saved row, satisfies AC-1 to AC-9 on mobile
+  - [x] Finish: analytics events, strings in every locale, accessibility, `recipe_journal_check.sql`, helper unit tests, satisfies AC-10 to AC-13
+- [ ] Verify it: `/check verify personal recipe notes and made it log`
+- [ ] Test it: `/test personal recipe notes and made it log`
+Spec [0079](../specs/0079-recipe-notes-made-it-log/index.md) · code in `supabase/migrations`, `supabase/tests/recipe_journal_check.sql`, `packages/shared/src/recipeJournal.ts`, `apps/web/src/recipe-journal`, `apps/web/src/app/[locale]/saved/made-it`, `apps/web/src/collections`, `apps/mobile/src/recipe-journal`, `apps/mobile/src/app/saved/made-it.tsx`, `apps/mobile/src/collections`
 
 ### 102. Save my version of a recipe · needs a decision
 Fork a catalog recipe into a private copy with adjusted amounts, keeping the original's id for credit, with an option to submit the variant through the submissions flow (N-10, features 32, 68).
