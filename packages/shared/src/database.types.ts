@@ -13,6 +13,7 @@ export type Database = {
           day: string;
           total_count: number;
         };
+        ComputedFields: never;
         Insert: {
           day: string;
           total_count?: number;
@@ -29,6 +30,7 @@ export type Database = {
           day: string;
           ip_hash: string;
         };
+        ComputedFields: never;
         Insert: {
           count?: number;
           day: string;
@@ -47,6 +49,7 @@ export type Database = {
           day: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           count?: number;
           day?: string;
@@ -67,6 +70,7 @@ export type Database = {
           updated_at: string;
           updated_by: string;
         };
+        ComputedFields: never;
         Insert: {
           bar_id: string;
           ingredient_id: string;
@@ -109,6 +113,7 @@ export type Database = {
           invited_by: string;
           status: string;
         };
+        ComputedFields: never;
         Insert: {
           accepted_by?: string | null;
           bar_id: string;
@@ -146,6 +151,7 @@ export type Database = {
           role: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           bar_id: string;
           joined_at?: string;
@@ -176,6 +182,7 @@ export type Database = {
           id: string;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
           active?: boolean;
           bar_id: string;
@@ -215,6 +222,7 @@ export type Database = {
           ingredient_id: string;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
           amount_unit?: string | null;
           amount_value?: number | null;
@@ -263,6 +271,7 @@ export type Database = {
           straining: string | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           bar_id: string;
           base_recipe_id?: string | null;
@@ -333,6 +342,7 @@ export type Database = {
           id: string;
           name: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           created_by: string;
@@ -353,6 +363,7 @@ export type Database = {
           collection_id: string;
           recipe_id: string;
         };
+        ComputedFields: never;
         Insert: {
           added_at?: string;
           collection_id: string;
@@ -404,6 +415,7 @@ export type Database = {
           updated_at: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -443,6 +455,7 @@ export type Database = {
           user_id: string;
           width: number;
         };
+        ComputedFields: never;
         Insert: {
           alt_text?: string | null;
           comment_id: string;
@@ -501,6 +514,7 @@ export type Database = {
           updated_at: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           body?: string | null;
           created_at?: string;
@@ -563,6 +577,7 @@ export type Database = {
           resolved_by: string | null;
           target_kind: Database["public"]["Enums"]["report_target_kind"];
         };
+        ComputedFields: never;
         Insert: {
           comment_id?: string | null;
           content_author_id?: string | null;
@@ -615,6 +630,7 @@ export type Database = {
           count: number;
           day: string;
         };
+        ComputedFields: never;
         Insert: {
           count?: number;
           day: string;
@@ -631,6 +647,7 @@ export type Database = {
           recipe_id: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           recipe_id: string;
@@ -675,6 +692,7 @@ export type Database = {
           substitute_ingredient_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           ingredient_id: string;
@@ -721,11 +739,12 @@ export type Database = {
           substitute_ingredient_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           ingredient_id: string;
           note?: string | null;
-          note_hash?: string | null;
+          note_hash?: never;
           rank: number;
           ratio?: number;
           substitute_ingredient_id: string;
@@ -735,7 +754,7 @@ export type Database = {
           created_at?: string;
           ingredient_id?: string;
           note?: string | null;
-          note_hash?: string | null;
+          note_hash?: never;
           rank?: number;
           ratio?: number;
           substitute_ingredient_id?: string;
@@ -767,6 +786,7 @@ export type Database = {
           source_name_hash: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           ingredient_id: string;
@@ -817,6 +837,7 @@ export type Database = {
           updated_at: string;
           volume_role: string | null;
         };
+        ComputedFields: never;
         Insert: {
           abv?: number | null;
           allergens?: string[] | null;
@@ -827,7 +848,7 @@ export type Database = {
           image_url?: string | null;
           is_staple?: boolean;
           name: string;
-          normalized_name?: string | null;
+          normalized_name?: never;
           strength_reviewed_at?: string | null;
           substitutes_reviewed_at?: string | null;
           updated_at?: string;
@@ -843,7 +864,7 @@ export type Database = {
           image_url?: string | null;
           is_staple?: boolean;
           name?: string;
-          normalized_name?: string | null;
+          normalized_name?: never;
           strength_reviewed_at?: string | null;
           substitutes_reviewed_at?: string | null;
           updated_at?: string;
@@ -864,6 +885,7 @@ export type Database = {
           title: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           body_markdown: string;
           category: string;
@@ -890,12 +912,66 @@ export type Database = {
         };
         Relationships: [];
       };
+      made_it_entries: {
+        Row: {
+          comment: string | null;
+          created_at: string;
+          id: string;
+          made_on: string;
+          recipe_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          comment?: string | null;
+          created_at?: string;
+          id?: string;
+          made_on: string;
+          recipe_id: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          comment?: string | null;
+          created_at?: string;
+          id?: string;
+          made_on?: string;
+          recipe_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "made_it_entries_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "mocktail_safe_recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "made_it_entries_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "made_it_entries_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes_localized";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       pantry_items: {
         Row: {
           created_at: string;
           ingredient_id: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           ingredient_id: string;
@@ -925,6 +1001,7 @@ export type Database = {
           recipe_id: string;
           servings_override: number | null;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           custom_dilution_percent?: number | null;
@@ -984,6 +1061,7 @@ export type Database = {
           updated_at: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           drinks_per_guest?: number;
@@ -1013,6 +1091,7 @@ export type Database = {
           calls: number;
           day: string;
         };
+        ComputedFields: never;
         Insert: {
           calls?: number;
           day: string;
@@ -1032,6 +1111,7 @@ export type Database = {
           sort_order: number;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           bar_recipe_id?: string | null;
           id?: string;
@@ -1088,6 +1168,7 @@ export type Database = {
           total: number;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           completed_at?: string;
           id?: string;
@@ -1119,7 +1200,7 @@ export type Database = {
           correct_option_index: number;
           explanation: string | null;
           id: string;
-          options: Json;
+          options: NonNullable<Json>;
           prompt: string;
           question_type: string;
           quiz_id: string;
@@ -1128,11 +1209,12 @@ export type Database = {
           source_article_id: string | null;
           source_recipe_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           correct_option_index: number;
           explanation?: string | null;
           id?: string;
-          options: Json;
+          options: NonNullable<Json>;
           prompt: string;
           question_type: string;
           quiz_id: string;
@@ -1145,7 +1227,7 @@ export type Database = {
           correct_option_index?: number;
           explanation?: string | null;
           id?: string;
-          options?: Json;
+          options?: NonNullable<Json>;
           prompt?: string;
           question_type?: string;
           quiz_id?: string;
@@ -1203,6 +1285,7 @@ export type Database = {
           title: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
@@ -1233,6 +1316,7 @@ export type Database = {
           updated_at: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           recipe_id: string;
@@ -1279,6 +1363,7 @@ export type Database = {
           recipe_id: string;
           source: string;
         };
+        ComputedFields: never;
         Insert: {
           alias: string;
           created_at?: string;
@@ -1324,6 +1409,7 @@ export type Database = {
           measure: string | null;
           recipe_id: string;
         };
+        ComputedFields: never;
         Insert: {
           ingredient_id: string;
           locale: string;
@@ -1363,6 +1449,7 @@ export type Database = {
           recipe_id: string;
           sort_order: number;
         };
+        ComputedFields: never;
         Insert: {
           amount_max_value?: number | null;
           amount_unit?: string | null;
@@ -1412,11 +1499,59 @@ export type Database = {
           },
         ];
       };
+      recipe_notes: {
+        Row: {
+          body: string;
+          created_at: string;
+          recipe_id: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          recipe_id: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          recipe_id?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_notes_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "mocktail_safe_recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipe_notes_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipe_notes_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes_localized";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       recipe_screening_daily_total: {
         Row: {
           count: number;
           day: string;
         };
+        ComputedFields: never;
         Insert: {
           count?: number;
           day: string;
@@ -1433,6 +1568,7 @@ export type Database = {
           day: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           count: number;
           day: string;
@@ -1453,7 +1589,7 @@ export type Database = {
           created_at: string;
           glass: string | null;
           id: string;
-          ingredients: Json;
+          ingredients: NonNullable<Json>;
           instructions: string;
           locale: string;
           name: string;
@@ -1470,6 +1606,7 @@ export type Database = {
           text_screening: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           alcoholic_status: string;
           approved_recipe_id?: string | null;
@@ -1477,7 +1614,7 @@ export type Database = {
           created_at?: string;
           glass?: string | null;
           id?: string;
-          ingredients: Json;
+          ingredients: NonNullable<Json>;
           instructions: string;
           locale: string;
           name: string;
@@ -1501,7 +1638,7 @@ export type Database = {
           created_at?: string;
           glass?: string | null;
           id?: string;
-          ingredients?: Json;
+          ingredients?: NonNullable<Json>;
           instructions?: string;
           locale?: string;
           name?: string;
@@ -1554,6 +1691,7 @@ export type Database = {
           recipe_id: string;
           tag_id: string;
         };
+        ComputedFields: never;
         Insert: {
           recipe_id: string;
           tag_id: string;
@@ -1608,6 +1746,7 @@ export type Database = {
           source_name_hash: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           bartender_tip?: string | null;
           created_at?: string;
@@ -1704,6 +1843,7 @@ export type Database = {
           submitted_by: string | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           admin_locked_at?: string | null;
           alcoholic_status?: string;
@@ -1729,7 +1869,7 @@ export type Database = {
           method_source?: string | null;
           method_source_name_hash?: string | null;
           name: string;
-          name_search?: unknown;
+          name_search?: never;
           popularity_rank?: number | null;
           presentation_tip?: string | null;
           region?: string | null;
@@ -1765,7 +1905,7 @@ export type Database = {
           method_source?: string | null;
           method_source_name_hash?: string | null;
           name?: string;
-          name_search?: unknown;
+          name_search?: never;
           popularity_rank?: number | null;
           presentation_tip?: string | null;
           region?: string | null;
@@ -1812,6 +1952,7 @@ export type Database = {
           party_plan_id: string | null;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           amount_ml?: number | null;
           amount_unit?: string | null;
@@ -1856,6 +1997,7 @@ export type Database = {
           code: string;
           text_search_config: string;
         };
+        ComputedFields: never;
         Insert: {
           code: string;
           text_search_config: string;
@@ -1874,6 +2016,7 @@ export type Database = {
           tag_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           locale: string;
@@ -1914,12 +2057,13 @@ export type Database = {
           normalized_name: string | null;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           id?: string;
           kind?: string;
           name: string;
-          normalized_name?: string | null;
+          normalized_name?: never;
           updated_at?: string;
         };
         Update: {
@@ -1927,7 +2071,7 @@ export type Database = {
           id?: string;
           kind?: string;
           name?: string;
-          normalized_name?: string | null;
+          normalized_name?: never;
           updated_at?: string;
         };
         Relationships: [];
@@ -1938,6 +2082,7 @@ export type Database = {
           blocker_id: string;
           created_at: string;
         };
+        ComputedFields: never;
         Insert: {
           blocked_id: string;
           blocker_id?: string;
@@ -1967,6 +2112,7 @@ export type Database = {
           updated_at: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           candidate_count?: number;
           candidate_window_started_at?: string | null;
@@ -2009,6 +2155,7 @@ export type Database = {
           updated_at: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           glass_families?: string[] | null;
           only_my_gear?: boolean;
@@ -2036,6 +2183,7 @@ export type Database = {
           updated_at: string;
           user_id: string;
         };
+        ComputedFields: never;
         Insert: {
           bartender_mode_enabled?: boolean;
           display_name?: string | null;
@@ -2072,6 +2220,7 @@ export type Database = {
         Row: {
           id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           id?: string | null;
         };
@@ -2084,6 +2233,7 @@ export type Database = {
         Row: {
           id: string | null;
         };
+        ComputedFields: never;
         Relationships: [];
       };
       pinned_recipes_visible: {
@@ -2095,6 +2245,7 @@ export type Database = {
           sort_order: number | null;
           user_id: string | null;
         };
+        ComputedFields: never;
         Insert: {
           bar_recipe_id?: string | null;
           id?: string | null;
@@ -2157,6 +2308,7 @@ export type Database = {
           source_id: string | null;
           updated_at: string | null;
         };
+        ComputedFields: never;
         Relationships: [];
       };
     };
@@ -2238,7 +2390,7 @@ export type Database = {
       };
       admin_delete_recipe: { Args: { p_recipe_id: string }; Returns: undefined };
       admin_display_name_review_candidates: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           label: string;
           submitted_at: string;
@@ -2319,14 +2471,14 @@ export type Database = {
         Returns: undefined;
       };
       admin_review_candidates: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           comment_id: string;
           review_group: number;
           sort_at: string;
         }[];
       };
-      admin_review_count: { Args: never; Returns: number };
+      admin_review_count: { Args: Record<PropertyKey, never>; Returns: number };
       admin_review_queue: {
         Args: {
           p_cursor_group?: number;
@@ -2482,7 +2634,10 @@ export type Database = {
       };
       collection_id_for_token: { Args: { p_token: string }; Returns: string };
       comment_own_visible: { Args: { p_comment_id: string }; Returns: boolean };
-      comment_photo_uploads_last_24h: { Args: never; Returns: number };
+      comment_photo_uploads_last_24h: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       comment_with_photos_json: {
         Args: { p_comment_id: string };
         Returns: Json;
@@ -2583,6 +2738,33 @@ export type Database = {
           visible_count: number;
         }[];
       };
+      fetch_made_it_entries: {
+        Args: {
+          p_locale?: string;
+          p_mocktails_only?: boolean;
+          p_page_limit?: number;
+          p_page_offset?: number;
+        };
+        Returns: {
+          alcoholic_status: string;
+          base_name: string;
+          comment: string;
+          created_at: string;
+          id: string;
+          image_url: string;
+          made_on: string;
+          name: string;
+          recipe_id: string;
+        }[];
+      };
+      fetch_made_it_summary: {
+        Args: { p_mocktails_only?: boolean };
+        Returns: {
+          cover_image_url: string;
+          drink_count: number;
+          make_count: number;
+        }[];
+      };
       fetch_my_recipe_submission: {
         Args: { p_id?: string };
         Returns: {
@@ -2659,6 +2841,15 @@ export type Database = {
           taste_tags: string[];
         }[];
       };
+      fetch_recipe_journal: {
+        Args: { p_recipe_id: string };
+        Returns: {
+          last_made_on: string;
+          latest: Json;
+          make_count: number;
+          note_body: string;
+        }[];
+      };
       fetch_recipes_by_ids: {
         Args: { p_ids: string[]; p_locale?: string; p_mocktails_only?: boolean };
         Returns: {
@@ -2699,18 +2890,21 @@ export type Database = {
       fetch_shopping_list_items: {
         Args: { p_locale?: string; p_mocktails_only?: boolean };
         Returns: {
-          amount_ml: number | null;
-          amount_unit: string | null;
-          bottle_ml: number | null;
-          count: number | null;
-          count_unit: string | null;
+          amount_ml: number;
+          amount_unit: string;
+          bottle_ml: number;
+          count: number;
+          count_unit: string;
           ingredient_id: string;
           name: string;
-          party_plan_id: string | null;
-          party_plan_name: string | null;
+          party_plan_id: string;
+          party_plan_name: string;
         }[];
       };
-      flag_stale_pending_photos: { Args: never; Returns: number };
+      flag_stale_pending_photos: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       get_display_names: {
         Args: { p_user_ids: string[] };
         Returns: {
@@ -2718,7 +2912,7 @@ export type Database = {
           user_id: string;
         }[];
       };
-      get_my_display_name: { Args: never; Returns: Json };
+      get_my_display_name: { Args: Record<PropertyKey, never>; Returns: Json };
       glass_family_of: { Args: { glass: string }; Returns: string };
       has_cjk: { Args: { t: string }; Returns: boolean };
       import_catalog: {
@@ -2751,10 +2945,13 @@ export type Database = {
         Args: { p_name: string };
         Returns: boolean;
       };
-      is_current_user_admin: { Args: never; Returns: boolean };
+      is_current_user_admin: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       is_recipe_image_referenced: { Args: { p_name: string }; Returns: boolean };
       list_my_pending_invites: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           bar_id: string;
           bar_name: string;
@@ -2922,7 +3119,10 @@ export type Database = {
         };
         Returns: Json;
       };
-      require_comment_author: { Args: never; Returns: string };
+      require_comment_author: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
       required_tool_of: { Args: { method: string }; Returns: string };
       reserve_ai_generation_quota: {
         Args: { p_day: string; p_limit: number; p_user_id: string };
@@ -2948,7 +3148,10 @@ export type Database = {
         Args: { p_cap?: number };
         Returns: boolean;
       };
-      reserve_photo_screening: { Args: never; Returns: boolean };
+      reserve_photo_screening: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       reserve_recipe_screening: { Args: { p_cap?: number }; Returns: boolean };
       resolve_locale: { Args: { p_locale: string }; Returns: string };
       resolve_recipe_redirect: {
@@ -3029,7 +3232,7 @@ export type Database = {
         }[];
       };
       select_idle_anonymous_accounts: {
-        Args: never;
+        Args: Record<PropertyKey, never>;
         Returns: {
           id: string;
         }[];

@@ -38,6 +38,8 @@ export const ANALYTICS_EVENT_NAMES = {
   starterKitSizeChanged: "starter_kit_size_changed",
   starterKitAddedToList: "starter_kit_added_to_list",
   strengthInfoOpened: "strength_info_opened",
+  recipeNoteSaved: "recipe_note_saved",
+  drinkLogged: "drink_logged",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -617,4 +619,34 @@ export function buildStarterKitAddedToListEvent({
       platform,
     },
   };
+}
+
+// Spec 0079 AC-12: sent after the write succeeds. A recipe id and a fixed
+// action or source only; never note text or a comment.
+
+export interface RecipeNoteSavedProperties {
+  action: "created" | "updated" | "deleted";
+  recipe_id: string;
+}
+
+export function buildRecipeNoteSavedEvent({
+  action,
+  recipe_id,
+}: RecipeNoteSavedProperties): AnalyticsEvent<RecipeNoteSavedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.recipeNoteSaved, properties: { action, recipe_id } };
+}
+
+/** Where a make was logged; guided make it mode (feature 103) may add one later. */
+export type DrinkLoggedSource = "recipe_page";
+
+export interface DrinkLoggedProperties {
+  recipe_id: string;
+  source: DrinkLoggedSource;
+}
+
+export function buildDrinkLoggedEvent({
+  recipe_id,
+  source,
+}: DrinkLoggedProperties): AnalyticsEvent<DrinkLoggedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.drinkLogged, properties: { recipe_id, source } };
 }
