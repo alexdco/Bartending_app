@@ -77,3 +77,32 @@ _The thread step "no line for a recipe with no reviewed ABV" is replaced below: 
 ## Acceptance-criteria coverage (after tasks 2 and 3)
 - AC-1, AC-4, AC-5, AC-6, AC-8: the web and mobile steps above (the drinksOnly, blend, range, and part steps need the task 4 seed)
 - AC-12, AC-13 (full contrast check), AC-10, AC-11, AC-14: later tasks
+
+## Seed, admin, and finish (build plan tasks 4 to 6) · updated 2026-12-02
+
+### Commands
+- [ ] SQL editor: `supabase/tests/strength_coverage_check.sql` Part 1 → `0, 0`; Part 2 → no rows; Part 3 → `ice` and `water` both PASS → AC-14
+- [ ] Copy the review file, set an `abv` on a citrus row, run `apply-ingredient-strength` against the copy → "Validation failed, no writes made", nothing changes → AC-10
+- [ ] `pnpm exec vitest run packages/shared/src/ingredientStrengthProposals.test.ts packages/shared/src/adminIngredients.test.ts packages/shared/src/strengthAnalytics.test.ts` → pass → AC-10, AC-11, AC-12
+
+### UI / manual, web admin (`/admin/ingredients`, signed in as the admin test account)
+- [ ] Gin shows an ABV box with its value; Lime shows Liquid selected; Ice shows Garnish selected → AC-11
+- [ ] Type `40.25` → inline error, Save disabled; type `43.5` on Goldschlager and save → "Saved"; reload → 43.5 → AC-11
+- [ ] Clear an ABV and save → value cleared; a recipe using it shows "Not enough data to estimate strength" → AC-11, AC-2
+- [ ] An uncategorized ingredient → "Classify this ingredient first", Save disabled → AC-11
+- [ ] Same page in `/ru` → Strength labels in Russian; a screen reader names the group "Крепость: <name>" → AC-13
+
+### Analytics
+- [ ] Open ⓘ on the Negroni (web) → PostHog `strength_info_opened {recipe_id, state: "full", platform: "web"}`; closing sends nothing → AC-12
+- [ ] Same on an iOS or Android build → `platform: "ios"` or `"android"`; on a top up recipe → `state: "drinks_only"` → AC-12
+
+### Value sourcing
+- [ ] SQL editor: move a test ingredient from `other` to `liqueur`, then change the admin filter so the list refetches → the row shows the ABV box, not Liquid / Garnish (the field follows the live category) → AC-11
+
+## Acceptance-criteria coverage (all tasks)
+- AC-1 to AC-9: tasks 1 to 3 sections above
+- AC-10: the apply validation command and the proposals vitest
+- AC-11: the admin steps, the admin vitest, the RPC steps in the thread section, and the value sourcing step
+- AC-12: the analytics steps and the analytics vitest
+- AC-13: the i18n vitest (tasks 2 and 3), the `/ru` admin step, and the token contrast pairs in `tokens.test.ts` (`textMuted` at 4.5:1 or better on `bg` and `surface`, both themes)
+- AC-14: the coverage check
