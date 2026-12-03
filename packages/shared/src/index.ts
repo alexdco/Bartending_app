@@ -40,6 +40,7 @@ export * from "./seo";
 export * from "./recipeShare";
 export * from "./analytics";
 export * from "./homepage";
+export * from "./seasonal";
 export * from "./initials";
 export * from "./locale";
 export * from "./frenchTypography";

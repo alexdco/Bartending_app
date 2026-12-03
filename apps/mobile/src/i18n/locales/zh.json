@@ -99,7 +99,8 @@
     "mocktailsButton": "仅浏览无酒精饮品继续"
   },
   "home": {
-    "classicsTitle": "从经典开始"
+    "classicsTitle": "从经典开始",
+    "drinkOfTheDay": "每日一杯"
   },
   "popular": {
     "emptyTitle": "暂无热门饮品",

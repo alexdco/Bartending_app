@@ -99,7 +99,8 @@
     "mocktailsButton": "モクテルのみで続ける"
   },
   "home": {
-    "classicsTitle": "まずはこの定番から"
+    "classicsTitle": "まずはこの定番から",
+    "drinkOfTheDay": "今日の一杯"
   },
   "popular": {
     "emptyTitle": "人気のドリンクはまだありません",

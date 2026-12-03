@@ -2660,6 +2660,16 @@ export type Database = {
         Args: { p_dry_run?: boolean };
         Returns: number;
       };
+      drink_of_the_day: {
+        Args: { local_date?: string; locale?: string; mocktails_only?: boolean };
+        Returns: {
+          alcoholic_status: string;
+          base_name: string;
+          id: string;
+          image_url: string;
+          name: string;
+        }[];
+      };
       edit_comment: {
         Args: { p_body: string; p_comment_id: string; p_photos: Json };
         Returns: Json;
@@ -3230,6 +3240,11 @@ export type Database = {
           name: string;
           score: number;
         }[];
+      };
+      seasonal_clamp_date: { Args: { local_date: string }; Returns: string };
+      seasonal_pick_for_date: {
+        Args: { mocktails_only: boolean; on_date: string };
+        Returns: string;
       };
       select_idle_anonymous_accounts: {
         Args: Record<PropertyKey, never>;

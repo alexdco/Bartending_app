@@ -6,6 +6,8 @@ import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { Hero } from "@/homepage/hero";
+import { DrinkOfTheDayCard } from "@/homepage/drink-of-the-day-card";
+import { useLocalDate } from "@/homepage/use-local-date";
 import { RegionShortcutRow } from "@/homepage/region-shortcut-row";
 import { DrinkIdeasCarousel } from "@/homepage/drink-ideas-carousel";
 import { RecentlyViewedCarousel } from "@/homepage/recently-viewed-carousel";
@@ -22,6 +24,7 @@ export default function HomeScreen() {
   const regionsQuery = useHomePopularRegions();
   const regions = regionsQuery.data ?? [];
   const firstRegion = regions[0] ?? null;
+  const localDate = useLocalDate();
 
   const onSessionError = () => setSessionErrorCount((count) => count + 1);
   const showBanner = sessionErrorCount > 0 && !dismissed;
@@ -48,6 +51,9 @@ export default function HomeScreen() {
         )}
 
         <Hero />
+
+        {/* Spec 0080 AC-1: directly under the hero. */}
+        <DrinkOfTheDayCard localDate={localDate} />
 
         {regions.length > 0 && <RegionShortcutRow regions={regions} />}
 

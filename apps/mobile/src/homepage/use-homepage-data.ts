@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   CLASSICS_ROW_SIZE,
   fetchClassicRecipes,
+  fetchDrinkOfTheDay,
   fetchPopularByRegion,
   fetchRecipeRecommendations,
   fetchRecipesByIds,
@@ -103,5 +104,20 @@ export function useHomeClassics() {
       fetchClassicRecipes(supabase, { locale, limit: CLASSICS_ROW_SIZE, mocktailsOnly }),
     enabled: ready,
     staleTime: CLASSICS_STALE_TIME_MS,
+  });
+}
+
+// Spec 0080 AC-1, AC-2: the daily card. The result depends only on the key
+// (date, locale, mode), so it never goes stale; a new local date is a new key.
+export function useHomeDrinkOfTheDay(localDate: string | null) {
+  const locale = useActiveLocale();
+  const { mocktailsOnly, ready } = useMocktailsQuery();
+
+  return useQuery({
+    queryKey: ["home", "drinkOfTheDay", localDate, locale, { mocktailsOnly }] as const,
+    queryFn: () =>
+      fetchDrinkOfTheDay(supabase, { localDate: localDate as string, locale, mocktailsOnly }),
+    enabled: localDate !== null && ready,
+    staleTime: Infinity,
   });
 }

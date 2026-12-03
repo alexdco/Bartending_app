@@ -99,7 +99,8 @@
     "mocktailsButton": "목테일만 보고 계속하기"
   },
   "home": {
-    "classicsTitle": "처음 만들어 볼 클래식"
+    "classicsTitle": "처음 만들어 볼 클래식",
+    "drinkOfTheDay": "오늘의 드링크"
   },
   "popular": {
     "emptyTitle": "아직 인기 드링크가 없어요",

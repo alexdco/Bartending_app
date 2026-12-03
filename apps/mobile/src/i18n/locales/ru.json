@@ -99,7 +99,8 @@
     "mocktailsButton": "Продолжить только с моктейлями"
   },
   "home": {
-    "classicsTitle": "Классика для начала"
+    "classicsTitle": "Классика для начала",
+    "drinkOfTheDay": "Напиток дня"
   },
   "popular": {
     "emptyTitle": "Популярных напитков пока нет",

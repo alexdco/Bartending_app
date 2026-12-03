@@ -4,12 +4,14 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/button";
 import { Hero } from "./hero";
+import { DrinkOfTheDayCard } from "./drink-of-the-day-card";
 import { RegionShortcutRow } from "./region-shortcut-row";
 import { DrinkIdeasCarousel } from "./drink-ideas-carousel";
 import { RecentlyViewedCarousel } from "./recently-viewed-carousel";
 import { RecommendationsCarousel } from "./recommendations-carousel";
 import { PopularByRegionCarousel } from "./popular-by-region-carousel";
 import { useHomePopularRegions } from "./use-homepage-data";
+import { useLocalDate } from "./use-local-date";
 
 export function HomePageClient() {
   const t = useTranslations("home");
@@ -17,6 +19,7 @@ export function HomePageClient() {
   const [dismissed, setDismissed] = useState(false);
   const { data: regions } = useHomePopularRegions();
   const firstRegion = regions?.[0] ?? null;
+  const localDate = useLocalDate();
 
   const onSessionError = () => setSessionErrorCount((count) => count + 1);
   const showBanner = sessionErrorCount > 0 && !dismissed;
@@ -44,6 +47,9 @@ export function HomePageClient() {
       )}
 
       <Hero />
+
+      {/* Spec 0080 AC-1: directly under the hero. */}
+      <DrinkOfTheDayCard localDate={localDate} />
 
       {regions && regions.length > 0 && <RegionShortcutRow regions={regions} />}
 

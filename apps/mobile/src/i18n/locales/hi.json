@@ -99,7 +99,8 @@
     "mocktailsButton": "सिर्फ़ मॉकटेल के साथ आगे बढ़ें"
   },
   "home": {
-    "classicsTitle": "शुरुआत के लिए क्लासिक ड्रिंक"
+    "classicsTitle": "शुरुआत के लिए क्लासिक ड्रिंक",
+    "drinkOfTheDay": "आज की ड्रिंक"
   },
   "popular": {
     "emptyTitle": "अभी कोई लोकप्रिय ड्रिंक नहीं",

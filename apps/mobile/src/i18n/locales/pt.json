@@ -99,7 +99,8 @@
     "mocktailsButton": "Continuar só com mocktails"
   },
   "home": {
-    "classicsTitle": "Clássicos para começar"
+    "classicsTitle": "Clássicos para começar",
+    "drinkOfTheDay": "Drink do dia"
   },
   "popular": {
     "emptyTitle": "Ainda não há drinks populares",
