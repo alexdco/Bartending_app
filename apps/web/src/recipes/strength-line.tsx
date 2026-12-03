@@ -3,6 +3,7 @@
 import { useId, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  buildStrengthInfoOpenedEvent,
   DEFAULT_PART_SIZE,
   estimateStrength,
   formatNumber,
@@ -12,6 +13,7 @@ import {
   type RecipeDetail,
   type StrengthWords,
 } from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 import { Text } from "@/components/text";
 import { useMocktail } from "./mocktail-context";
 
@@ -75,7 +77,18 @@ export function StrengthLine({ recipe }: StrengthLineProps) {
           aria-label={t("infoLabel")}
           aria-expanded={open}
           aria-controls={panelId}
-          onClick={() => setOpen(!open)}
+          onClick={() => {
+            if (!open) {
+              // AC-12: only opening sends the event, never closing.
+              const event = buildStrengthInfoOpenedEvent({
+                recipeId: recipe.id,
+                state: estimate.state,
+                platform: "web",
+              });
+              if (event) track(event.name, event.properties);
+            }
+            setOpen(!open);
+          }}
           className="inline-flex size-six shrink-0 items-center justify-center rounded-full text-label text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus print:hidden"
         >
           <span aria-hidden="true">ⓘ</span>

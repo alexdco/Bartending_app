@@ -6,19 +6,29 @@ import {
   ADMIN_INGREDIENTS_PAGE_SIZE,
   ALLERGENS,
   canSaveSelection,
+  parseAbvInput,
   selectionFromAllergens,
+  strengthFieldKind,
   toggleAllergen,
   toggleNone,
   type AdminIngredient,
+  type VolumeRole,
 } from "@bartendingapp/shared";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/input";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
-import { useAdminIngredients, useSetIngredientAllergens } from "./use-admin-ingredients";
+import {
+  useAdminIngredients,
+  useSetIngredientAllergens,
+  useSetIngredientStrength,
+} from "./use-admin-ingredients";
 
-/** Ingredient allergen editor (spec 0043 AC-11): search, "not reviewed" filter, pages of 50. */
+/**
+ * Ingredient allergen editor (spec 0043 AC-11): search, "not reviewed" filter,
+ * pages of 50. Each row also carries the Strength field (spec 0078 AC-11).
+ */
 export function AdminIngredientList() {
   const t = useTranslations("admin");
   const [query, setQuery] = useState("");
@@ -76,9 +86,20 @@ export function AdminIngredientList() {
           </Text>
           <ul className={`flex flex-col gap-three ${isPlaceholderData ? "opacity-60" : ""}`}>
             {data.ingredients.map((ingredient) => (
-              // Keyed by the stored list too, so fresh data resets the row's state.
-              <li key={`${ingredient.id}:${ingredient.allergens?.join(",") ?? "null"}`}>
+              // Keyed by the stored values too, so fresh data (a new category
+              // included) resets the row's state and its Strength field.
+              <li
+                key={[
+                  ingredient.id,
+                  ingredient.allergens?.join(",") ?? "null",
+                  ingredient.category ?? "null",
+                  ingredient.abv ?? "null",
+                  ingredient.volumeRole ?? "null",
+                ].join(":")}
+                className="flex flex-col gap-three rounded-medium border border-border p-three"
+              >
                 <AdminIngredientRow ingredient={ingredient} />
+                <AdminIngredientStrength ingredient={ingredient} />
               </li>
             ))}
           </ul>
@@ -129,7 +150,7 @@ function AdminIngredientRow({ ingredient }: { ingredient: AdminIngredient }) {
   }
 
   return (
-    <fieldset className="flex flex-col gap-two rounded-medium border border-border p-three">
+    <fieldset className="flex flex-col gap-two">
       <legend className="sr-only">{t("allergensFor", { name: ingredient.name })}</legend>
       <div className="flex items-center gap-two">
         <Text variant="label">{ingredient.name}</Text>
@@ -176,6 +197,104 @@ function AdminIngredientRow({ ingredient }: { ingredient: AdminIngredient }) {
             role="status"
             className={result?.error ? "text-danger" : ""}
             muted={!result?.error}
+          >
+            {status}
+          </Text>
+        ) : null}
+      </div>
+    </fieldset>
+  );
+}
+
+/**
+ * The Strength field (spec 0078 AC-11): an ABV box for alcoholic categories,
+ * Liquid or Garnish for the others, disabled until the ingredient has a
+ * category. Which one shows comes from the row's live category.
+ */
+function AdminIngredientStrength({ ingredient }: { ingredient: AdminIngredient }) {
+  const t = useTranslations("admin");
+  const kind = strengthFieldKind(ingredient.category);
+  const [abvText, setAbvText] = useState(() =>
+    ingredient.abv === null ? "" : String(ingredient.abv),
+  );
+  const [role, setRole] = useState<VolumeRole | null>(ingredient.volumeRole);
+  const [isDirty, setIsDirty] = useState(false);
+  const save = useSetIngredientStrength(ingredient.id);
+
+  const parsedAbv = parseAbvInput(abvText);
+  const canSave =
+    !save.isPending &&
+    (kind === "abv" ? parsedAbv.ok : kind === "volumeRole" ? role !== null : false);
+
+  const result = save.data;
+  const status = save.isPending
+    ? t("savingAllergens")
+    : result && !result.ok
+      ? t(`strengthSaveFailed.${result.reason}`)
+      : result && !isDirty
+        ? t("savedAllergens")
+        : null;
+
+  function submit() {
+    if (kind === "abv" && parsedAbv.ok) {
+      setIsDirty(false);
+      save.mutate({ abv: parsedAbv.abv });
+    } else if (kind === "volumeRole" && role !== null) {
+      setIsDirty(false);
+      save.mutate({ volumeRole: role });
+    }
+  }
+
+  return (
+    <fieldset className="flex flex-col gap-two border-t border-border pt-three">
+      <legend className="sr-only">{t("strengthFor", { name: ingredient.name })}</legend>
+      <Text variant="label" aria-hidden="true">
+        {t("strength")}
+      </Text>
+      {kind === "unclassified" ? (
+        <Text variant="bodySmall" muted>
+          {t("strengthClassifyFirst")}
+        </Text>
+      ) : kind === "abv" ? (
+        <Input
+          label={t("strengthAbv")}
+          inputMode="decimal"
+          value={abvText}
+          error={parsedAbv.ok ? undefined : t("strengthAbvError")}
+          onChange={(event) => {
+            setAbvText(event.target.value);
+            setIsDirty(true);
+          }}
+          className="max-w-sm"
+        />
+      ) : (
+        <div className="flex flex-wrap gap-x-four gap-y-two">
+          {(["liquid", "garnish"] as const).map((option) => (
+            <label key={option} className="flex items-center gap-one text-body-small text-text">
+              <input
+                type="radio"
+                name={`volume-role-${ingredient.id}`}
+                checked={role === option}
+                onChange={() => {
+                  setRole(option);
+                  setIsDirty(true);
+                }}
+              />
+              {t(option === "liquid" ? "strengthLiquid" : "strengthGarnish")}
+            </label>
+          ))}
+        </div>
+      )}
+      <div className="flex items-center gap-three">
+        <Button variant="secondary" disabled={!canSave} onClick={submit}>
+          {t("saveStrength")}
+        </Button>
+        {status ? (
+          <Text
+            variant="bodySmall"
+            role="status"
+            className={result && !result.ok ? "text-danger" : ""}
+            muted={!(result && !result.ok)}
           >
             {status}
           </Text>

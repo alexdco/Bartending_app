@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import {
+  buildStrengthInfoOpenedEvent,
   DEFAULT_PART_SIZE,
   estimateStrength,
   formatNumber,
@@ -11,6 +12,7 @@ import {
   type StrengthWords,
 } from "@bartendingapp/shared";
 
+import { track } from "@/analytics/posthog-client";
 import { Text } from "@/components/text";
 import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
@@ -96,7 +98,18 @@ export function StrengthLine({ recipe }: StrengthLineProps) {
           accessibilityLabel={t("recipe.strength.infoLabel")}
           accessibilityState={{ expanded: open }}
           hitSlop={12}
-          onPress={() => setOpen(!open)}
+          onPress={() => {
+            if (!open) {
+              // AC-12: only opening sends the event, never closing.
+              const event = buildStrengthInfoOpenedEvent({
+                recipeId: recipe.id,
+                state: estimate.state,
+                platform: Platform.OS === "android" ? "android" : "ios",
+              });
+              if (event) track(event.name, event.properties);
+            }
+            setOpen(!open);
+          }}
           style={(state) => [styles.infoButton, { opacity: state.pressed ? 0.6 : 1 }]}
         >
           <Text variant="label" muted>

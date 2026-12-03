@@ -2,6 +2,7 @@ import type { SearchSort } from "./recipes";
 import type { RecipeShareMethod } from "./recipeShare";
 import type { UserGear } from "./gear";
 import { mocktailCounts, type MocktailVersion } from "./mocktailVersion";
+import type { StrengthState } from "./strength";
 
 export const ANALYTICS_EVENT_NAMES = {
   searchPerformed: "search_performed",
@@ -36,6 +37,7 @@ export const ANALYTICS_EVENT_NAMES = {
   starterKitViewed: "starter_kit_viewed",
   starterKitSizeChanged: "starter_kit_size_changed",
   starterKitAddedToList: "starter_kit_added_to_list",
+  strengthInfoOpened: "strength_info_opened",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -500,6 +502,43 @@ export function mocktailAlternativePickedEventFor({
       substitute_ingredient_id: substituteIngredientId,
       platform,
     },
+  };
+}
+
+// Spec 0078 AC-12: the strength info panel opened. A recipe id, the state, and the platform.
+export type StrengthInfoState = "full" | "drinks_only" | "insufficient";
+
+export interface StrengthInfoOpenedProperties {
+  recipe_id: string;
+  state: StrengthInfoState;
+  platform: "web" | "ios" | "android";
+}
+
+const STRENGTH_INFO_STATES: Readonly<Record<Exclude<StrengthState, "none">, StrengthInfoState>> = {
+  full: "full",
+  drinksOnly: "drinks_only",
+  insufficient: "insufficient",
+};
+
+/**
+ * `strength_info_opened` when the panel opens (never on close). Null for the
+ * `none` state, which renders no line and so no button.
+ */
+export function buildStrengthInfoOpenedEvent({
+  recipeId,
+  state,
+  platform,
+}: {
+  readonly recipeId: string;
+  readonly state: StrengthState;
+  readonly platform: StrengthInfoOpenedProperties["platform"];
+}): AnalyticsEvent<StrengthInfoOpenedProperties> | null {
+  if (state === "none") {
+    return null;
+  }
+  return {
+    name: ANALYTICS_EVENT_NAMES.strengthInfoOpened,
+    properties: { recipe_id: recipeId, state: STRENGTH_INFO_STATES[state], platform },
   };
 }
 

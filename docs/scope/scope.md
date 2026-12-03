@@ -1346,11 +1346,11 @@ Spec [0073](../specs/0073-named-collections/index.md) · code in `supabase/migra
 An approximate ABV and standard drinks per serving on the recipe page, from ingredient ABV and volume after dilution, clearly labeled as an estimate. Fits the age gate and mocktails mode posture. Needs feature 84 first so wine and beer count (N-05).
 **Done when:** recipe pages show a labeled strength estimate from reviewed ingredient ABV data, and alcohol free recipes show none.
 - [x] Design it (spec): [0078](../specs/0078-drink-strength-estimate/index.md)
-- [ ] Build it: `/develop drink strength estimate`
+- [x] Build it: `/develop drink strength estimate`
   - [x] Thread: one migration (abv, volume_role, strength_reviewed_at, `fetch_recipe_detail` with both per line, apply and admin RPCs, Negroni tracer values), shared `strength.ts` with tests, web header line on the Negroni, satisfies AC-1 to AC-4, AC-7, AC-9
   - [x] Web and mobile: every state, ranges, info panel, mocktail and community hiding, print, mobile parity, satisfies AC-1, AC-4 to AC-6, AC-8
   - [x] Reviewed seed: propose and apply scripts with validation, your review of the proposal file, apply, coverage check returning zeros, satisfies AC-9, AC-10, AC-14
-  - [ ] Admin and finish: Strength field on the admin ingredient list, analytics, strings in every locale, accessibility, satisfies AC-11 to AC-13
+  - [x] Admin and finish: Strength field on the admin ingredient list, analytics, strings in every locale, accessibility, satisfies AC-11 to AC-13
 - [ ] Verify it: `/check verify drink strength estimate`
 - [ ] Test it: `/test drink strength estimate`
 Spec [0078](../specs/0078-drink-strength-estimate/index.md) · code in `supabase/migrations`, `supabase/tests`, `packages/shared/src`, `packages/shared/scripts`, `apps/web/src/recipes`, `apps/web/src/admin`, `apps/mobile/src/recipes`
