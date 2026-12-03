@@ -210,7 +210,28 @@
       "mustard": "からし"
     },
     "submittedBy": "投稿者: {{name}}",
-    "submittedByCommunity": "投稿者: コミュニティメンバー"
+    "submittedByCommunity": "投稿者: コミュニティメンバー",
+    "strength": {
+      "label": "推定アルコール度数",
+      "full_other": "≈ 度数 {{abv}}・標準ドリンク {{drinks}} 杯（純アルコール {{grams}} g）",
+      "under": "{{value}}未満",
+      "range": "{{low}}〜{{high}}",
+      "percent": "{{value}}%",
+      "drinksOnly_other": "≈ 標準ドリンク {{drinks}} 杯（純アルコール {{grams}} g）",
+      "topUpNote": "度数は注ぎ足す量によって変わります",
+      "blendNote": "度数はブレンドする氷の量によって変わります",
+      "insufficient": "度数を推定するためのデータが足りません",
+      "infoLabel": "この推定度数について",
+      "infoEstimate": "これは推定値です。実際の度数は注ぐ量、氷、使う銘柄によって変わります。",
+      "dilutionStir": "氷とステアして約 {{percent}} の水が加わると想定",
+      "dilutionShake": "氷とシェイクして約 {{percent}} の水が加わると想定",
+      "dilutionNone": "氷による水の追加は想定していません",
+      "standardDrink": "標準ドリンク 1 杯 = 純アルコール {{grams}} g",
+      "partSize": "1 パート = {{ml}} ml と想定",
+      "noAbvTopUp": "材料の一部をお好みで注ぐため、度数は表示していません。",
+      "noAbvBlend": "氷とブレンドすると加わる水の量が読めないため、度数は表示していません。",
+      "insufficientInfo": "推定値は、アルコールを含むすべての材料に分量と確認済みの度数がある場合にのみ表示されます。"
+    }
   },
   "batch": {
     "dash_other": "{{value}} ダッシュ",

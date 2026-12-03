@@ -39,3 +39,41 @@ _Steps derived from spec 0078 acceptance criteria. `/check verify` runs these; `
 - AC-9: the column, RPC, and type steps
 - AC-10, AC-11: the RPC permission and rule steps (the scripts and admin field come in tasks 4 and 5)
 - AC-6, AC-8, AC-12, AC-13, AC-14: later tasks
+
+## Web and mobile (build plan tasks 2 and 3) · updated 2026-12-02
+_The thread step "no line for a recipe with no reviewed ABV" is replaced below: that recipe now shows the muted `insufficient` line._
+
+### UI / manual, web
+- [ ] Open `/en/recipes/margarita-f9a79773-01f7-4009-b1ec-037240f290af` (not reviewed yet) → muted "Not enough data to estimate strength" with an ⓘ button after it → AC-2, AC-4
+- [ ] On the Negroni, click ⓘ → `aria-expanded` turns true and a panel opens below the chips: the estimate disclaimer, "Assumes about 20% water from stirring with ice", "1 standard drink = 14 g of alcohol", and no part size line → AC-6
+- [ ] Tab to ⓘ and press Enter, then Space → the panel opens and closes; the focus ring shows → AC-6, AC-13
+- [ ] On the Margarita, open ⓘ → only "The estimate shows only when every alcoholic ingredient has a measured amount and a reviewed strength." → AC-6
+- [ ] Open the Negroni panel, then go to another recipe → that recipe's panel starts closed → AC-6
+- [ ] Print preview the Negroni → the strength line prints as on screen; the ⓘ button and the panel do not → AC-8
+- [ ] Print preview the Margarita → no strength text at all → AC-8
+- [ ] Share the Negroni (text and image) → neither includes the strength → AC-8
+- [ ] After the seed (task 4): open the Cuba Libre (built, cola as a top up) → "≈ N standard drinks (N g alcohol) · ABV depends on how much you top up"; its panel adds "The ABV is left out because a mixer is poured to taste." and "Assumes no extra water from ice" → AC-2, AC-4, AC-6
+- [ ] After the seed: a blended recipe → the suffix reads "ABV depends on how much ice you blend" and the panel gives the blending reason → AC-4, AC-6
+- [ ] After the seed: a recipe with a "1 to 2 oz" line → the drinks figure shows "low to high", a single value where both ends round the same → AC-5
+- [ ] After the seed: a recipe measured in parts → the panel adds "Assumes 1 part = 30 ml" → AC-6
+
+### UI / manual, mobile
+- [ ] Open the Negroni in the app → the same line sits in the chip row after the status and glass chips → AC-1, AC-4
+- [ ] Tap ⓘ → the panel expands inline (no modal); VoiceOver or TalkBack reads "About this strength estimate, button, collapsed" and then "expanded" → AC-6, AC-13
+- [ ] Switch the app to French in Account → "1,9 verre standard (19 g d’alcool)" → AC-7
+- [ ] Turn on "Make it a mocktail" → the line and panel disappear → AC-1
+- [ ] Open the Margarita → muted "Not enough data to estimate strength" → AC-2, AC-4
+- [ ] Open a community recipe → no line → AC-1
+
+### Commands
+- [ ] `pnpm --filter @bartendingapp/shared exec vitest run src/strength.test.ts` → 21 pass, including the five `strengthInfo` cases (stir, shake with part note, top up with no dilution, blend reason, no part note when insufficient) → AC-6
+- [ ] `pnpm --filter web exec vitest run src/i18n` and `pnpm --filter mobile exec vitest run src/i18n` → pass: every strength key in all nine locales, plural forms per locale, placeholder lists match → AC-13
+
+### Value sourcing
+- [ ] Dilution note: a stirred recipe says 20%, a shaken one 25%, a built or null method one "no extra water" → the sentence follows `strengthInfo`, which reads the estimate's `dilutionPercent` → AC-6
+- [ ] Grams per drink in the panel: `en` says 14 g, `fr` and `ja` say 10 g → AC-6, AC-7
+- [ ] Locale on mobile comes from the app language (`useActiveLocale`), not the device: change the app language without changing the device → the figures reformat → AC-4, AC-7
+
+## Acceptance-criteria coverage (after tasks 2 and 3)
+- AC-1, AC-4, AC-5, AC-6, AC-8: the web and mobile steps above (the drinksOnly, blend, range, and part steps need the task 4 seed)
+- AC-12, AC-13 (full contrast check), AC-10, AC-11, AC-14: later tasks

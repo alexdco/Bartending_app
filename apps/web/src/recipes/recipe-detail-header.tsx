@@ -63,11 +63,12 @@ export function RecipeDetailHeader({ recipe, shareUrl }: RecipeDetailHeaderProps
       <Text variant="display" as="h1">
         {recipe.name}
       </Text>
-      <div className="flex flex-wrap gap-two">
+      <div className="flex flex-wrap items-center gap-two">
         <Chip>{tStatus(alcoholicStatusKey(recipe.alcoholicStatus))}</Chip>
         {recipe.glass && <Chip>{recipe.glass}</Chip>}
-        {/* Spec 0078 AC-1: the strength estimate follows the status and glass chips. */}
-        <StrengthLine recipe={recipe} />
+        {/* Spec 0078 AC-1: the strength estimate follows the status and glass chips.
+            Keyed by recipe so its info panel closes when the recipe changes (AC-6). */}
+        <StrengthLine key={recipe.id} recipe={recipe} />
       </div>
       {/* Spec 0072 AC-4: add this drink to a party plan. */}
       <AddToParty recipeId={recipe.id} />

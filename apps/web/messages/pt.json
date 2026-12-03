@@ -254,7 +254,21 @@
       "full": "≈ {abv} de álcool · {drinks} {count, plural, one {dose padrão} other {doses padrão}} ({grams} g de álcool)",
       "under": "menos de {value}",
       "range": "{low} a {high}",
-      "percent": "{value}%"
+      "percent": "{value}%",
+      "drinksOnly": "≈ {drinks} {count, plural, one {dose padrão} other {doses padrão}} ({grams} g de álcool)",
+      "topUpNote": "O teor alcoólico depende de quanto você completa",
+      "blendNote": "O teor alcoólico depende de quanto gelo você bate",
+      "insufficient": "Não há dados suficientes para estimar o teor alcoólico",
+      "infoLabel": "Sobre este teor alcoólico estimado",
+      "infoEstimate": "Isto é uma estimativa. O teor real depende da sua dose, do gelo e das marcas que você usa.",
+      "dilutionStir": "Considera cerca de {percent} de água ao mexer com gelo",
+      "dilutionShake": "Considera cerca de {percent} de água ao bater na coqueteleira com gelo",
+      "dilutionNone": "Não considera água extra do gelo",
+      "standardDrink": "1 dose padrão = {grams} g de álcool",
+      "partSize": "Considera 1 parte = {ml} ml",
+      "noAbvTopUp": "O teor alcoólico fica de fora porque um ingrediente é servido a gosto.",
+      "noAbvBlend": "O teor alcoólico fica de fora porque bater com gelo adiciona uma quantidade imprevisível de água.",
+      "insufficientInfo": "A estimativa só aparece quando todo ingrediente alcoólico tem uma quantidade medida e um teor revisado."
     }
   },
   "search": {

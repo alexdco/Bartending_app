@@ -254,7 +254,21 @@
       "full": "≈ {abv} vol. · {drinks} {count, plural, one {bebida estándar} other {bebidas estándar}} ({grams} g de alcohol)",
       "under": "menos de {value}",
       "range": "{low} a {high}",
-      "percent": "{value} %"
+      "percent": "{value} %",
+      "drinksOnly": "≈ {drinks} {count, plural, one {bebida estándar} other {bebidas estándar}} ({grams} g de alcohol)",
+      "topUpNote": "La graduación depende de cuánto añadas para completar",
+      "blendNote": "La graduación depende de cuánto hielo licúes",
+      "insufficient": "No hay datos suficientes para estimar la graduación",
+      "infoLabel": "Acerca de esta graduación estimada",
+      "infoEstimate": "Es una estimación. La graduación real depende de cuánto sirvas, del hielo y de las marcas que uses.",
+      "dilutionStir": "Supone cerca de {percent} de agua al remover con hielo",
+      "dilutionShake": "Supone cerca de {percent} de agua al agitar con hielo",
+      "dilutionNone": "No supone agua extra del hielo",
+      "standardDrink": "1 bebida estándar = {grams} g de alcohol",
+      "partSize": "Supone 1 parte = {ml} ml",
+      "noAbvTopUp": "La graduación no se muestra porque un ingrediente se añade al gusto.",
+      "noAbvBlend": "La graduación no se muestra porque licuar con hielo añade una cantidad de agua imprevisible.",
+      "insufficientInfo": "La estimación solo aparece cuando cada ingrediente con alcohol tiene una cantidad medida y una graduación revisada."
     }
   },
   "search": {

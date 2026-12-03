@@ -210,7 +210,28 @@
       "mustard": "芥末"
     },
     "submittedBy": "提交者：{{name}}",
-    "submittedByCommunity": "提交者：社区成员"
+    "submittedByCommunity": "提交者：社区成员",
+    "strength": {
+      "label": "估算酒精强度",
+      "full_other": "≈ 酒精度 {{abv}} · {{drinks}} 标准杯（酒精 {{grams}} 克）",
+      "under": "不到 {{value}}",
+      "range": "{{low}}至{{high}}",
+      "percent": "{{value}}%",
+      "drinksOnly_other": "≈ {{drinks}} 标准杯（酒精 {{grams}} 克）",
+      "topUpNote": "酒精度取决于你补加多少",
+      "blendNote": "酒精度取决于你加多少冰搅打",
+      "insufficient": "数据不足，无法估算酒精强度",
+      "infoLabel": "关于此酒精强度估算",
+      "infoEstimate": "这只是估算。实际强度取决于你的倒量、冰块和所用品牌。",
+      "dilutionStir": "假设加冰搅拌带来约 {{percent}} 的水",
+      "dilutionShake": "假设加冰摇和带来约 {{percent}} 的水",
+      "dilutionNone": "不计入冰块带来的额外水分",
+      "standardDrink": "1 标准杯 = {{grams}} 克酒精",
+      "partSize": "假设 1 份 = {{ml}} 毫升",
+      "noAbvTopUp": "由于有一种配料按口味添加，未显示酒精度。",
+      "noAbvBlend": "由于加冰搅打会带入难以预估的水量，未显示酒精度。",
+      "insufficientInfo": "只有当每种含酒精配料都有测量用量和已核实的酒精度时，才会显示估算。"
+    }
   },
   "batch": {
     "dash_other": "{{value}} 抖",

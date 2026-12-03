@@ -210,7 +210,28 @@
       "mustard": "겨자"
     },
     "submittedBy": "제출: {{name}}",
-    "submittedByCommunity": "제출: 커뮤니티 회원"
+    "submittedByCommunity": "제출: 커뮤니티 회원",
+    "strength": {
+      "label": "예상 알코올 도수",
+      "full_other": "≈ 도수 {{abv}} · 표준 잔 {{drinks}}잔 (알코올 {{grams}}g)",
+      "under": "{{value}} 미만",
+      "range": "{{low}}~{{high}}",
+      "percent": "{{value}}%",
+      "drinksOnly_other": "≈ 표준 잔 {{drinks}}잔 (알코올 {{grams}}g)",
+      "topUpNote": "도수는 얼마나 채워 붓는지에 따라 달라요",
+      "blendNote": "도수는 얼음을 얼마나 넣고 가는지에 따라 달라요",
+      "insufficient": "도수를 추정할 데이터가 부족해요",
+      "infoLabel": "이 예상 도수에 대해",
+      "infoEstimate": "추정치예요. 실제 도수는 따르는 양, 얼음, 사용하는 브랜드에 따라 달라요.",
+      "dilutionStir": "얼음과 저으면서 물이 약 {{percent}} 더해진다고 가정해요",
+      "dilutionShake": "얼음과 흔들면서 물이 약 {{percent}} 더해진다고 가정해요",
+      "dilutionNone": "얼음으로 더해지는 물은 계산하지 않아요",
+      "standardDrink": "표준 잔 1잔 = 알코올 {{grams}}g",
+      "partSize": "1파트 = {{ml}}ml로 가정해요",
+      "noAbvTopUp": "재료 하나를 취향껏 붓기 때문에 도수는 표시하지 않아요.",
+      "noAbvBlend": "얼음과 함께 갈면 더해지는 물의 양을 예측할 수 없어서 도수는 표시하지 않아요.",
+      "insufficientInfo": "알코올이 든 모든 재료에 계량된 양과 확인된 도수가 있을 때만 추정치가 표시돼요."
+    }
   },
   "batch": {
     "dash_other": "{{value}} 대시",

@@ -1,0 +1,168 @@
+import { useMemo, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import {
+  DEFAULT_PART_SIZE,
+  estimateStrength,
+  formatNumber,
+  formatStrength,
+  strengthInfo,
+  type RecipeDetail,
+  type StrengthWords,
+} from "@bartendingapp/shared";
+
+import { Text } from "@/components/text";
+import { Radii, Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
+import { useActiveLocale } from "@/i18n";
+import { useMocktail } from "./mocktail-context";
+
+export interface StrengthLineProps {
+  recipe: RecipeDetail;
+}
+
+/**
+ * The recipe header's strength estimate and its inline info panel (spec 0078
+ * AC-1, AC-4 to AC-6). Catalog and admin recipes only, hidden while the
+ * mocktail view is on. The estimate, every rounding, and which notes the
+ * panel shows come from the shared estimator. The header keys this by recipe
+ * id, so the panel closes again when the recipe changes.
+ */
+export function StrengthLine({ recipe }: StrengthLineProps) {
+  const { t } = useTranslation();
+  const theme = useTheme();
+  const locale = useActiveLocale();
+  const mocktail = useMocktail();
+  const [open, setOpen] = useState(false);
+
+  const estimate = useMemo(
+    () => estimateStrength(recipe.ingredients, recipe.method, locale),
+    [recipe.ingredients, recipe.method, locale],
+  );
+  const words = useMemo<StrengthWords>(
+    () => ({
+      under: (value) => t("recipe.strength.under", { value }),
+      range: (low, high) => t("recipe.strength.range", { low, high }),
+      percent: (value) => t("recipe.strength.percent", { value }),
+    }),
+    [t],
+  );
+
+  if (recipe.credit !== null || mocktail?.enabled === true || estimate.state === "none") {
+    return null;
+  }
+
+  const display = formatStrength(estimate, locale, words);
+  const info = strengthInfo(estimate, recipe.method);
+  const figures = {
+    drinks: display.drinks ?? "",
+    grams: display.grams ?? "",
+    count: display.drinksPluralValue,
+  };
+  const insufficient = estimate.state === "insufficient";
+  const text =
+    estimate.state === "full"
+      ? t("recipe.strength.full", { ...figures, abv: display.abv ?? "" })
+      : estimate.state === "drinksOnly"
+        ? `${t("recipe.strength.drinksOnly", figures)} · ${t(
+            info.noAbvReason === "blend"
+              ? "recipe.strength.blendNote"
+              : "recipe.strength.topUpNote",
+          )}`
+        : t("recipe.strength.insufficient");
+  const dilution =
+    info.dilution === "none"
+      ? t("recipe.strength.dilutionNone")
+      : t(
+          info.dilution === "shake"
+            ? "recipe.strength.dilutionShake"
+            : "recipe.strength.dilutionStir",
+          { percent: words.percent(formatNumber(estimate.dilutionPercent, locale, 0)) },
+        );
+
+  return (
+    <>
+      <View style={styles.line}>
+        <Text
+          variant="bodySmall"
+          muted={insufficient}
+          style={styles.lineText}
+          accessibilityLabel={`${t("recipe.strength.label")}: ${text}`}
+        >
+          {text}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t("recipe.strength.infoLabel")}
+          accessibilityState={{ expanded: open }}
+          hitSlop={12}
+          onPress={() => setOpen(!open)}
+          style={(state) => [styles.infoButton, { opacity: state.pressed ? 0.6 : 1 }]}
+        >
+          <Text variant="label" muted>
+            ⓘ
+          </Text>
+        </Pressable>
+      </View>
+      {open && (
+        <View style={[styles.panel, { borderColor: theme.border }]}>
+          {insufficient ? (
+            <Text variant="bodySmall">{t("recipe.strength.insufficientInfo")}</Text>
+          ) : (
+            <>
+              <Text variant="bodySmall">{t("recipe.strength.infoEstimate")}</Text>
+              {info.noAbvReason && (
+                <Text variant="bodySmall">
+                  {t(
+                    info.noAbvReason === "blend"
+                      ? "recipe.strength.noAbvBlend"
+                      : "recipe.strength.noAbvTopUp",
+                  )}
+                </Text>
+              )}
+              <Text variant="bodySmall">{`• ${dilution}`}</Text>
+              <Text variant="bodySmall">
+                {`• ${t("recipe.strength.standardDrink", {
+                  grams: formatNumber(estimate.gramsPerDrink, locale, 0),
+                })}`}
+              </Text>
+              {info.showPartSize && (
+                <Text variant="bodySmall">
+                  {`• ${t("recipe.strength.partSize", {
+                    ml: formatNumber(DEFAULT_PART_SIZE.ml, locale, 0),
+                  })}`}
+                </Text>
+              )}
+            </>
+          )}
+        </View>
+      )}
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  line: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.one,
+    flexShrink: 1,
+    maxWidth: "100%",
+  },
+  lineText: {
+    flexShrink: 1,
+  },
+  infoButton: {
+    minWidth: 24,
+    minHeight: 24,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  panel: {
+    width: "100%",
+    gap: Spacing.one,
+    padding: Spacing.three,
+    borderWidth: 1,
+    borderRadius: Radii.medium,
+  },
+});

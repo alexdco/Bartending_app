@@ -13,6 +13,18 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "drinkIdeas.optionalGarnish": ["name"],
   // A batch amount in parentheses, label free in every locale (spec 0054 AC-13).
   "batch.approx": ["amount"],
+  // Spec 0078 AC-4, AC-6: the strength estimate. Each value is an already
+  // formatted number or range; ru.json keeps every one standing alone after
+  // its label.
+  "recipe.strength.full": ["abv", "drinks", "grams"],
+  "recipe.strength.drinksOnly": ["drinks", "grams"],
+  "recipe.strength.under": ["value"],
+  "recipe.strength.range": ["high", "low"],
+  "recipe.strength.percent": ["value"],
+  "recipe.strength.dilutionStir": ["percent"],
+  "recipe.strength.dilutionShake": ["percent"],
+  "recipe.strength.standardDrink": ["grams"],
+  "recipe.strength.partSize": ["ml"],
   "batch.dash": ["value"],
   "batch.drop": ["value"],
   "batch.splash": ["value"],

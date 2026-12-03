@@ -4,6 +4,7 @@ import {
   STANDARD_DRINK_GRAMS,
   estimateStrength,
   formatStrength,
+  strengthInfo,
   usableVolume,
   type StrengthLine,
   type StrengthWords,
@@ -219,5 +220,61 @@ describe("usableVolume", () => {
     expect(usableVolume(line({ amountUnit: null }))).toBeNull();
     expect(usableVolume(line({ amountValue: null }))).toBeNull();
     expect(usableVolume(line({ amountValue: 0 }))).toBeNull();
+  });
+});
+
+describe("strengthInfo", () => {
+  const soda = line({
+    category: "other",
+    abv: null,
+    volumeRole: "liquid",
+    amountValue: null,
+    amountUnit: null,
+  });
+
+  it("names the stir dilution and no ABV reason for a full Negroni (AC-6)", () => {
+    const estimate = estimateStrength([gin, campari, vermouth, orangePeel], "stir", "en");
+    expect(strengthInfo(estimate, "stir")).toEqual({
+      dilution: "stir",
+      showPartSize: false,
+      noAbvReason: null,
+    });
+  });
+
+  it("names the shake dilution and notes the part size when a part line exists (AC-6)", () => {
+    const estimate = estimateStrength(
+      [
+        line({ amountUnit: "part", amountValue: 2 }),
+        line({ category: "citrus", abv: null, volumeRole: "liquid", amountUnit: "part" }),
+      ],
+      "shake",
+      "en",
+    );
+    expect(strengthInfo(estimate, "shake")).toEqual({
+      dilution: "shake",
+      showPartSize: true,
+      noAbvReason: null,
+    });
+  });
+
+  it("gives the top up reason and no dilution for a built highball (AC-6)", () => {
+    const estimate = estimateStrength([line({ amountValue: 2 }), soda], "build", "en");
+    expect(estimate.state).toBe("drinksOnly");
+    expect(strengthInfo(estimate, "build")).toEqual({
+      dilution: "none",
+      showPartSize: false,
+      noAbvReason: "topUp",
+    });
+  });
+
+  it("gives the blend reason for a blended drink (AC-6)", () => {
+    const estimate = estimateStrength([gin], "blend", "en");
+    expect(strengthInfo(estimate, "blend").noAbvReason).toBe("blend");
+  });
+
+  it("hides the part size note when the estimate is insufficient (AC-6)", () => {
+    const estimate = estimateStrength([line({ amountUnit: "part", abv: null })], "stir", "en");
+    expect(estimate.state).toBe("insufficient");
+    expect(strengthInfo(estimate, "stir").showPartSize).toBe(false);
   });
 });

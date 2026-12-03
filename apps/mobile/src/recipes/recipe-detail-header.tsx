@@ -14,6 +14,7 @@ import { ExternalLink } from "@/components/external-link";
 import { alcoholicStatusLabel } from "./format";
 import { RecipeImage } from "./recipe-image";
 import { RecipeShareButton } from "./recipe-share-button";
+import { StrengthLine } from "./strength-line";
 
 export interface RecipeDetailHeaderProps {
   recipe: RecipeDetail;
@@ -53,6 +54,9 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
       <View style={styles.chips}>
         <Chip>{alcoholicStatusLabel(recipe.alcoholicStatus)}</Chip>
         {recipe.glass && <Chip>{recipe.glass}</Chip>}
+        {/* Spec 0078 AC-1: the strength estimate follows the status and glass chips.
+            Keyed by recipe so its info panel closes when the recipe changes (AC-6). */}
+        <StrengthLine key={recipe.id} recipe={recipe} />
       </View>
       <RecipeRating recipeId={recipe.id} />
       {/* Spec 0064 AC-16: the name is plain text, read live from the author's profile. */}
@@ -99,6 +103,7 @@ const styles = StyleSheet.create({
   chips: {
     flexDirection: "row",
     flexWrap: "wrap",
+    alignItems: "center",
     gap: Spacing.two,
   },
 });

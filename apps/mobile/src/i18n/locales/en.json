@@ -212,7 +212,30 @@
       "mustard": "Mustard"
     },
     "submittedBy": "Submitted by {{name}}",
-    "submittedByCommunity": "Submitted by a community member"
+    "submittedByCommunity": "Submitted by a community member",
+    "strength": {
+      "label": "Estimated strength",
+      "full_one": "≈ {{abv}} ABV · {{drinks}} standard drink ({{grams}} g alcohol)",
+      "full_other": "≈ {{abv}} ABV · {{drinks}} standard drinks ({{grams}} g alcohol)",
+      "under": "under {{value}}",
+      "range": "{{low}} to {{high}}",
+      "percent": "{{value}}%",
+      "drinksOnly_one": "≈ {{drinks}} standard drink ({{grams}} g alcohol)",
+      "drinksOnly_other": "≈ {{drinks}} standard drinks ({{grams}} g alcohol)",
+      "topUpNote": "ABV depends on how much you top up",
+      "blendNote": "ABV depends on how much ice you blend",
+      "insufficient": "Not enough data to estimate strength",
+      "infoLabel": "About this strength estimate",
+      "infoEstimate": "This is an estimate. The real strength depends on your pour, your ice, and the brands you use.",
+      "dilutionStir": "Assumes about {{percent}} water from stirring with ice",
+      "dilutionShake": "Assumes about {{percent}} water from shaking with ice",
+      "dilutionNone": "Assumes no extra water from ice",
+      "standardDrink": "1 standard drink = {{grams}} g of alcohol",
+      "partSize": "Assumes 1 part = {{ml}} ml",
+      "noAbvTopUp": "The ABV is left out because a mixer is poured to taste.",
+      "noAbvBlend": "The ABV is left out because blending with ice adds an unpredictable amount of water.",
+      "insufficientInfo": "The estimate shows only when every alcoholic ingredient has a measured amount and a reviewed strength."
+    }
   },
   "batch": {
     "dash_one": "{{value}} dash",

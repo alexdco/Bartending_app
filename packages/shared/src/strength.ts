@@ -251,3 +251,32 @@ export function formatStrength(
     drinksPluralValue: estimate.drinks ? roundToTenth(estimate.drinks.high) : 0,
   };
 }
+
+/** Which dilution sentence the info panel uses (spec 0078 AC-6). */
+export type StrengthDilutionNote = "stir" | "shake" | "none";
+
+/** Why the ABV is left out in the drinksOnly state (spec 0078 AC-6). */
+export type StrengthNoAbvReason = "topUp" | "blend";
+
+/** What the info panel says, beyond the fixed estimate disclaimer (spec 0078 AC-6). */
+export interface StrengthInfo {
+  readonly dilution: StrengthDilutionNote;
+  /** "Assumes 1 part = 30 ml", only when a part line exists. */
+  readonly showPartSize: boolean;
+  /** Set only in the drinksOnly state. */
+  readonly noAbvReason: StrengthNoAbvReason | null;
+}
+
+/** The info panel's notes for an estimate, so both apps say the same thing. */
+export function strengthInfo(
+  estimate: StrengthEstimate,
+  method: RecipeMethod | null,
+): StrengthInfo {
+  const dilution: StrengthDilutionNote =
+    estimate.dilutionPercent === 0 ? "none" : method === "shake" ? "shake" : "stir";
+  return {
+    dilution,
+    showPartSize: estimate.state !== "insufficient" && estimate.hasPartLine,
+    noAbvReason: estimate.state === "drinksOnly" ? (estimate.isBlend ? "blend" : "topUp") : null,
+  };
+}

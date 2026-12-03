@@ -1348,7 +1348,7 @@ An approximate ABV and standard drinks per serving on the recipe page, from ingr
 - [x] Design it (spec): [0078](../specs/0078-drink-strength-estimate/index.md)
 - [ ] Build it: `/develop drink strength estimate`
   - [x] Thread: one migration (abv, volume_role, strength_reviewed_at, `fetch_recipe_detail` with both per line, apply and admin RPCs, Negroni tracer values), shared `strength.ts` with tests, web header line on the Negroni, satisfies AC-1 to AC-4, AC-7, AC-9
-  - [ ] Web and mobile: every state, ranges, info panel, mocktail and community hiding, print, mobile parity, satisfies AC-1, AC-4 to AC-6, AC-8
+  - [x] Web and mobile: every state, ranges, info panel, mocktail and community hiding, print, mobile parity, satisfies AC-1, AC-4 to AC-6, AC-8
   - [ ] Reviewed seed: propose and apply scripts with validation, your review of the proposal file, apply, coverage check returning zeros, satisfies AC-9, AC-10, AC-14
   - [ ] Admin and finish: Strength field on the admin ingredient list, analytics, strings in every locale, accessibility, satisfies AC-11 to AC-13
 - [ ] Verify it: `/check verify drink strength estimate`

@@ -28,6 +28,11 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "recipe.strength.under": ["value"],
   "recipe.strength.range": ["high", "low"],
   "recipe.strength.percent": ["value"],
+  "recipe.strength.drinksOnly": ["drinks", "grams"],
+  "recipe.strength.dilutionStir": ["percent"],
+  "recipe.strength.dilutionShake": ["percent"],
+  "recipe.strength.standardDrink": ["grams"],
+  "recipe.strength.partSize": ["ml"],
   // Spec 0064 submit form: a row number and a character or row limit.
   "submissions.ingredientName": ["number"],
   "submissions.measure": ["number"],
