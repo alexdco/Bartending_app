@@ -27,6 +27,7 @@ import { supabasePublic } from "@/lib/supabase-public";
 import { SITE_URL } from "@/lib/site-url";
 import { permanentRedirect } from "@/i18n/navigation";
 import { CommentSection } from "@/comments/comment-section";
+import { RecipeJournalPanel } from "@/recipe-journal/recipe-journal-panel";
 import { FlavorProfileSection } from "@/recipes/flavor-profile-section";
 import { RecipeDetailHeader } from "@/recipes/recipe-detail-header";
 import { RecipeMeasures } from "@/recipes/recipe-measures";
@@ -238,6 +239,9 @@ export default async function RecipeDetailPage({
               </section>
             }
           />
+
+          {/* Spec 0079: private notes and made it log, client only, never printed. */}
+          <RecipeJournalPanel recipeId={recipe.id} drinkName={recipe.name} />
 
           <RecipeNotesSections recipe={recipe} />
 

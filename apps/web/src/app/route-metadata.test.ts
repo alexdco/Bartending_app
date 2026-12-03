@@ -77,6 +77,8 @@ const ROUTES: Record<string, RouteMeta> = {
   // drink counts depend on the viewer's mocktails mode.
   "c/[token]/page.tsx": { title: "data", description: null },
   "saved/[id]/page.tsx": { title: ["saved", "collectionMetaTitle"], description: null },
+  // Spec 0079 AC-7: owner private, never indexed.
+  "saved/made-it/page.tsx": { title: ["recipeJournal", "historyTitle"], description: null },
   "account/page.tsx": { title: ["account", "metaTitle"], description: null },
   "account/reset-password/page.tsx": {
     title: ["account", "resetPasswordMetaTitle"],

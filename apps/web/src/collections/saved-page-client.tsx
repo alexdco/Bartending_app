@@ -12,11 +12,13 @@ import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { Link, useRouter } from "@/i18n/navigation";
 import { CollectionNameForm } from "./collection-name-form";
+import { useMadeItSummary } from "@/recipe-journal/use-recipe-journal";
 import { useCollections, useCreateCollection, useFavoritesSummary } from "./use-collections";
 
 // Spec 0073 AC-1 and AC-2: the Saved screen. Favorites is pinned first and
 // opens the existing Favorites page; collections follow, most recently
 // updated first. New collection opens the new collection's page.
+// Spec 0079 AC-7: Made it is pinned directly under Favorites and always shows.
 
 export function SavedPageClient() {
   const t = useTranslations("saved");
@@ -24,13 +26,15 @@ export function SavedPageClient() {
   const router = useRouter();
   const collections = useCollections();
   const favorites = useFavoritesSummary();
+  const madeIt = useMadeItSummary();
   const createCollection = useCreateCollection();
   const [creating, setCreating] = useState(false);
 
-  const error = collections.error ?? favorites.error;
+  const error = collections.error ?? favorites.error ?? madeIt.error;
   const retry = () => {
     void collections.refetch();
     void favorites.refetch();
+    void madeIt.refetch();
   };
 
   return (
@@ -46,7 +50,9 @@ export function SavedPageClient() {
           description={t("loadError")}
           action={<Button onClick={retry}>{tCommon("retry")}</Button>}
         />
-      ) : collections.data === undefined || favorites.data === undefined ? (
+      ) : collections.data === undefined ||
+        favorites.data === undefined ||
+        madeIt.data === undefined ? (
         <div className="flex justify-center py-six">
           <Spinner label={t("loading")} />
         </div>
@@ -85,15 +91,21 @@ export function SavedPageClient() {
             <SavedRow
               href="/favorites"
               name={t("favorites")}
-              count={favorites.data.visibleCount}
+              countLabel={t("drinkCount", { count: favorites.data.visibleCount })}
               coverImageUrl={favorites.data.coverImageUrl}
+            />
+            <SavedRow
+              href="/saved/made-it"
+              name={t("madeIt")}
+              countLabel={t("makeCount", { count: madeIt.data.makeCount })}
+              coverImageUrl={madeIt.data.coverImageUrl}
             />
             {collections.data.map((collection) => (
               <SavedRow
                 key={collection.id}
                 href={`/saved/${collection.id}`}
                 name={collection.name}
-                count={collection.visibleCount}
+                countLabel={t("drinkCount", { count: collection.visibleCount })}
                 coverImageUrl={collection.coverImageUrl}
               />
             ))}
@@ -107,12 +119,11 @@ export function SavedPageClient() {
 interface SavedRowProps {
   href: string;
   name: string;
-  count: number;
+  countLabel: string;
   coverImageUrl: string | null;
 }
 
-function SavedRow({ href, name, count, coverImageUrl }: SavedRowProps) {
-  const t = useTranslations("saved");
+function SavedRow({ href, name, countLabel, coverImageUrl }: SavedRowProps) {
   const cardImageUrl = recipeImageUrl(coverImageUrl, "card");
   return (
     <li>
@@ -135,7 +146,7 @@ function SavedRow({ href, name, count, coverImageUrl }: SavedRowProps) {
             {name}
           </Text>
           <Text variant="bodySmall" as="span" muted>
-            {t("drinkCount", { count })}
+            {countLabel}
           </Text>
         </span>
       </Link>
