@@ -39,7 +39,9 @@
     "propose-ingredient-allergens": "tsx scripts/propose-ingredient-allergens.ts",
     "apply-ingredient-allergens": "tsx scripts/apply-ingredient-allergens.ts",
     "propose-ingredient-substitutes": "tsx scripts/propose-ingredient-substitutes.ts",
-    "apply-ingredient-substitutes": "tsx scripts/apply-ingredient-substitutes.ts"
+    "apply-ingredient-substitutes": "tsx scripts/apply-ingredient-substitutes.ts",
+    "propose-ingredient-strength": "tsx scripts/propose-ingredient-strength.ts",
+    "apply-ingredient-strength": "tsx scripts/apply-ingredient-strength.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",
