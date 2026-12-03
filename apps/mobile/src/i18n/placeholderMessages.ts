@@ -107,4 +107,19 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "mocktail.replaces": ["ingredient"],
   "mocktail.swappedLineLabel": ["amount", "original", "swap"],
   "mocktail.swappedLineLabelNoAmount": ["original", "swap"],
+  // Copied from web's spec 0079 notes and made it log strings: a drink name,
+  // an entry date, or a formatted count; ru quotes the drink in «» or phrases
+  // it as label plus value.
+  "recipeJournal.counter": ["value"],
+  "recipeJournal.differentDrinks": ["value"],
+  "recipeJournal.editEntryLabel": ["date"],
+  "recipeJournal.entryLimit": ["drink"],
+  "recipeJournal.historyTotals": ["drinks", "makes"],
+  "recipeJournal.logFailed": ["drink"],
+  "recipeJournal.logLimit": ["drink"],
+  "recipeJournal.madeCount": ["date", "value"],
+  "recipeJournal.madeThisLabel": ["drink"],
+  "recipeJournal.makes": ["value"],
+  "recipeJournal.removeEntryLabel": ["date"],
+  "saved.makeCount": ["value"],
 };

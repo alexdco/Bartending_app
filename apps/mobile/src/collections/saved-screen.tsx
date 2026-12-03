@@ -15,11 +15,13 @@ import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
 import { RecipeImage } from "@/recipes/recipe-image";
 import { CollectionNameForm } from "./collection-name-form";
+import { useMadeItSummary } from "@/recipe-journal/use-recipe-journal";
 import { useCollections, useCreateCollection, useFavoritesSummary } from "./use-collections";
 
 // Spec 0073 AC-1 and AC-2: Favorites pinned first, then the user's
 // collections, most recently updated first, plus New collection. Opened from
-// the Account screen's "Saved" button.
+// the Account screen's "Saved" button. Spec 0079 AC-7: Made it is pinned
+// directly under Favorites and always shows.
 
 export function SavedScreen() {
   const { t } = useTranslation();
@@ -27,13 +29,15 @@ export function SavedScreen() {
   const router = useRouter();
   const collections = useCollections();
   const favorites = useFavoritesSummary();
+  const madeIt = useMadeItSummary();
   const createCollection = useCreateCollection();
   const [creating, setCreating] = useState(false);
 
-  const error = collections.error ?? favorites.error;
+  const error = collections.error ?? favorites.error ?? madeIt.error;
   const retry = () => {
     void collections.refetch();
     void favorites.refetch();
+    void madeIt.refetch();
   };
 
   const title = (
@@ -60,7 +64,7 @@ export function SavedScreen() {
     );
   }
 
-  if (collections.data === undefined || favorites.data === undefined) {
+  if (collections.data === undefined || favorites.data === undefined || madeIt.data === undefined) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
         <View style={styles.list}>
@@ -74,6 +78,7 @@ export function SavedScreen() {
   }
 
   const favoritesSummary = favorites.data;
+  const madeItSummary = madeIt.data;
 
   const header = (
     <View style={styles.header}>
@@ -109,7 +114,15 @@ export function SavedScreen() {
         href="/favorites"
         name={t("saved.favorites")}
         count={favoritesSummary.visibleCount}
+        countKey="saved.drinkCount"
         coverImageUrl={favoritesSummary.coverImageUrl}
+      />
+      <SavedRow
+        href="/saved/made-it"
+        name={t("saved.madeIt")}
+        count={madeItSummary.makeCount}
+        countKey="saved.makeCount"
+        coverImageUrl={madeItSummary.coverImageUrl}
       />
     </View>
   );
@@ -127,6 +140,7 @@ export function SavedScreen() {
             href={{ pathname: "/saved/[id]", params: { id: collection.id } }}
             name={collection.name}
             count={collection.visibleCount}
+            countKey="saved.drinkCount"
             coverImageUrl={collection.coverImageUrl}
           />
         )}
@@ -139,16 +153,17 @@ interface SavedRowProps {
   href: Href;
   name: string;
   count: number;
+  countKey: "saved.drinkCount" | "saved.makeCount";
   coverImageUrl: string | null;
 }
 
 /** AC-1: one thumbnail (or the placeholder glass), the name, and the visible count. */
-function SavedRow({ href, name, count, coverImageUrl }: SavedRowProps) {
+function SavedRow({ href, name, count, countKey, coverImageUrl }: SavedRowProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useActiveLocale();
   const router = useRouter();
-  const countText = t("saved.drinkCount", { count, value: formatNumber(count, locale, 0) });
+  const countText = t(countKey, { count, value: formatNumber(count, locale, 0) });
 
   return (
     <Pressable

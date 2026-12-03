@@ -48,7 +48,8 @@
           "cameraPermission": "Allow camera access so you can take photos for comments or scan your shelf.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,

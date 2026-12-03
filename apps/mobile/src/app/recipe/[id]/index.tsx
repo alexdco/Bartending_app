@@ -15,6 +15,7 @@ import { FlavorProfileSection } from "@/recipes/flavor-profile-section";
 import { RecipeDetailHeader } from "@/recipes/recipe-detail-header";
 import { RecipeMeasures } from "@/recipes/recipe-measures";
 import { RecipeNotesSections } from "@/recipes/recipe-notes-sections";
+import { RecipeJournalPanel } from "@/recipe-journal/recipe-journal-panel";
 import { AllergenSection } from "@/recipes/allergen-section";
 import { MocktailInstructionsNote } from "@/recipes/mocktail-controls";
 import { isMocktailParam, MocktailProvider } from "@/recipes/mocktail-provider";
@@ -123,6 +124,9 @@ export default function RecipeDetailScreen() {
             <MocktailInstructionsNote />
             <Text variant="body">{recipe.instructions}</Text>
           </View>
+
+          {/* Spec 0079: private notes and made it log. */}
+          <RecipeJournalPanel recipeId={recipe.id} drinkName={recipe.name} />
 
           <RecipeNotesSections recipe={recipe} />
 
