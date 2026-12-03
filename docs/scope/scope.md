@@ -117,7 +117,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 104 | Filter by glassware and tools | Slice 40 | in-progress |
 | 105 | Homemade syrup tracker | Slice 40 | planned |
 | 106 | Taste based discovery | Slice 40 | planned |
-| 107 | Drink of the day and seasonal picks | Slice 40 | planned |
+| 107 | Drink of the day and seasonal picks | Slice 40 | in-progress |
 | 108 | Technique glossary links | Slice 40 | planned |
 | 109 | Food pairing suggestions | Slice 40 | planned |
 | 110 | Offline web app | Slice 40 | planned |
@@ -1445,10 +1445,19 @@ A short taste quiz (sweet, sour, bitter, strong, fruity) stored as preferences, 
 
 **For everyone (107 to 111)**
 
-### 107. Drink of the day and seasonal picks · needs a decision
+### 107. Drink of the day and seasonal picks · in-progress
 A daily featured drink and seasonal or holiday collections (summer spritzes, winter warm drinks, holiday punches) chosen by tag and date, giving returning users something new and search engines fresh pages (N-15, feature 17).
 **Done when:** the homepage shows a drink that changes daily and the seasonal collection that fits the date.
-- [ ] Design it (spec): `/architect drink of the day and seasonal picks`
+- [x] Design it (spec): `/architect drink of the day and seasonal picks`
+- [ ] Build it: `/develop drink of the day and seasonal picks`
+  - [x] Thin thread: `drink_of_the_day` function, shared date helper, and the daily card under the hero on web and mobile, satisfies AC-1, AC-2, AC-3, AC-4, AC-15
+  - [ ] Collections schema and seed (four tables, RLS, 17 collections, all 9 locales reviewed before the migration runs), satisfies AC-7, AC-8, AC-13, AC-17
+  - [ ] Seasonal homepage row on both apps (`active_seasonal_collection`), satisfies AC-5, AC-6, AC-14, AC-15
+  - [ ] Web `/seasonal` index and collection pages, sitemap, plus the mobile collection screen, satisfies AC-9, AC-10, AC-11, AC-12, AC-14, AC-18
+  - [ ] Analytics events and the cross platform, mocktails mode parity check, satisfies AC-2, AC-14, AC-16, AC-18
+- [ ] Verify it: `/check verify drink of the day and seasonal picks`
+- [ ] Test it: `/test drink of the day and seasonal picks`
+Spec [0080](../specs/0080-drink-day-seasonal-picks/index.md) · code in `packages/shared/src/seasonal.ts`, `apps/web/src/{homepage,app/[locale]/seasonal}`, `apps/mobile/src/{homepage,app/seasonal}`, `supabase/migrations/`
 
 ### 108. Technique glossary links · needs a decision
 Auto link terms in instructions (muddle, dry shake, double strain, express) to short Learn entries or tooltips, with a term list per locale (N-16, feature 28).
