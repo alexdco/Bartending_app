@@ -181,6 +181,23 @@ export async function listAllRecipesForSitemap(
   });
 }
 
+/** What a non alcoholic ingredient adds to a drink's volume (spec 0078 AC-9). */
+export const VOLUME_ROLES = ["liquid", "garnish"] as const;
+export type VolumeRole = (typeof VOLUME_ROLES)[number];
+
+/** An unknown or missing role reads as null (not reviewed). */
+export function toVolumeRole(raw: unknown): VolumeRole | null {
+  return (VOLUME_ROLES as readonly unknown[]).includes(raw) ? (raw as VolumeRole) : null;
+}
+
+/** A reviewed ABV from 0 to 100, else null (not reviewed). */
+export function toAbv(raw: unknown): number | null {
+  const value = typeof raw === "string" ? Number(raw) : raw;
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100
+    ? value
+    : null;
+}
+
 export interface RecipeIngredientDetail {
   ingredientId: string;
   name: string;
@@ -204,6 +221,13 @@ export interface RecipeIngredientDetail {
   swapsReviewed: boolean;
   /** Up to 3 non alcoholic swaps, ascending rank; empty on a non alcoholic line (spec 0076). */
   naSwaps: readonly NaSwap[];
+  /**
+   * Reviewed ABV of the ingredient; null = not reviewed. Read only on
+   * alcoholic lines (spec 0078 AC-9).
+   */
+  abv: number | null;
+  /** Liquid or garnish; null = not reviewed. Read only on non alcoholic lines (spec 0078 AC-9). */
+  volumeRole: VolumeRole | null;
 }
 
 /** One non alcoholic swap for an alcoholic recipe line (spec 0076 AC-14). */
@@ -311,6 +335,8 @@ interface RecipeDetailIngredientRow {
   allergens?: unknown;
   swaps_reviewed?: unknown;
   na_swaps?: unknown;
+  abv?: unknown;
+  volume_role?: unknown;
 }
 
 export async function fetchRecipeDetail(
@@ -345,6 +371,8 @@ export async function fetchRecipeDetail(
       // Spec 0076: a missing field reads as false and [], so no switch shows.
       swapsReviewed: ri.swaps_reviewed === true,
       naSwaps: toNaSwaps(ri.na_swaps),
+      abv: toAbv(ri.abv),
+      volumeRole: toVolumeRole(ri.volume_role),
     }))
     .sort((a, b) => a.sortOrder - b.sortOrder);
 

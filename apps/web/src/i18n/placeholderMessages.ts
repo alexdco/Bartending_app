@@ -22,6 +22,12 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // label plus name ("Поделиться: {name}").
   "recipe.shareLabel": ["name"],
   "recipe.printLabel": ["name"],
+  // Spec 0078 AC-4: the strength estimate. Each value is an already formatted
+  // number or range; ru.json keeps every one standing alone after its label.
+  "recipe.strength.full": ["abv", "drinks", "grams"],
+  "recipe.strength.under": ["value"],
+  "recipe.strength.range": ["high", "low"],
+  "recipe.strength.percent": ["value"],
   // Spec 0064 submit form: a row number and a character or row limit.
   "submissions.ingredientName": ["number"],
   "submissions.measure": ["number"],

@@ -39,6 +39,8 @@ function line(
     allergens: [],
     swapsReviewed: false,
     naSwaps: [],
+    abv: null,
+    volumeRole: null,
     ...extra,
   };
 }

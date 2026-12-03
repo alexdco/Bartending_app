@@ -53,6 +53,7 @@ export * from "./numberFormat";
 export * from "./units";
 export * from "./ingredientCategory";
 export * from "./batch";
+export * from "./strength";
 export * from "./bar";
 export * from "./bartenderRecentlyViewed";
 export * from "./parts";

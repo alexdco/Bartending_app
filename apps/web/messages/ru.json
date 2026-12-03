@@ -248,7 +248,14 @@
       "mustard": "Горчица"
     },
     "submittedBy": "Автор: {name}",
-    "submittedByCommunity": "Автор: участник сообщества"
+    "submittedByCommunity": "Автор: участник сообщества",
+    "strength": {
+      "label": "Примерная крепость",
+      "full": "Крепость: ≈ {abv} · Стандартных порций: {drinks} · Алкоголь: {grams} г",
+      "under": "менее {value}",
+      "range": "{low}–{high}",
+      "percent": "{value} %"
+    }
   },
   "search": {
     "metaTitle": "Поиск рецептов",

@@ -248,7 +248,14 @@
       "mustard": "芥末"
     },
     "submittedBy": "提交者：{name}",
-    "submittedByCommunity": "提交者：社区成员"
+    "submittedByCommunity": "提交者：社区成员",
+    "strength": {
+      "label": "估算酒精强度",
+      "full": "≈ 酒精度 {abv} · {drinks} {count, plural, other {标准杯}}（酒精 {grams} 克）",
+      "under": "不到 {value}",
+      "range": "{low}至{high}",
+      "percent": "{value}%"
+    }
   },
   "search": {
     "metaTitle": "搜索配方",

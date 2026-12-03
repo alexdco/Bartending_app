@@ -248,7 +248,14 @@
       "mustard": "からし"
     },
     "submittedBy": "投稿者: {name}",
-    "submittedByCommunity": "投稿者: コミュニティメンバー"
+    "submittedByCommunity": "投稿者: コミュニティメンバー",
+    "strength": {
+      "label": "推定アルコール度数",
+      "full": "≈ 度数 {abv}・標準ドリンク {drinks} 杯（純アルコール {grams} g）",
+      "under": "{value}未満",
+      "range": "{low}〜{high}",
+      "percent": "{value}%"
+    }
   },
   "search": {
     "metaTitle": "レシピ検索",

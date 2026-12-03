@@ -32,6 +32,8 @@ function ingredient(spec: IngredientSpec): RecipeIngredientDetail {
     allergens: null,
     swapsReviewed: false,
     naSwaps: [],
+    abv: null,
+    volumeRole: null,
     ...spec,
   };
 }

@@ -248,7 +248,14 @@
       "mustard": "सरसों"
     },
     "submittedBy": "भेजने वाले: {name}",
-    "submittedByCommunity": "समुदाय के एक सदस्य ने भेजी"
+    "submittedByCommunity": "समुदाय के एक सदस्य ने भेजी",
+    "strength": {
+      "label": "अनुमानित अल्कोहल मात्रा",
+      "full": "≈ {abv} ABV · {drinks} {count, plural, one {स्टैंडर्ड ड्रिंक} other {स्टैंडर्ड ड्रिंक}} ({grams} ग्राम अल्कोहल)",
+      "under": "{value} से कम",
+      "range": "{low} से {high}",
+      "percent": "{value}%"
+    }
   },
   "search": {
     "metaTitle": "रेसिपी खोजें",

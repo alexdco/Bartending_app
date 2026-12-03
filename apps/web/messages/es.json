@@ -248,7 +248,14 @@
       "mustard": "Mostaza"
     },
     "submittedBy": "Enviada por {name}",
-    "submittedByCommunity": "Enviada por un miembro de la comunidad"
+    "submittedByCommunity": "Enviada por un miembro de la comunidad",
+    "strength": {
+      "label": "Graduación estimada",
+      "full": "≈ {abv} vol. · {drinks} {count, plural, one {bebida estándar} other {bebidas estándar}} ({grams} g de alcohol)",
+      "under": "menos de {value}",
+      "range": "{low} a {high}",
+      "percent": "{value} %"
+    }
   },
   "search": {
     "metaTitle": "Buscar recetas",

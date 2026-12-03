@@ -12,6 +12,7 @@ import { AddToParty } from "@/party/add-to-party";
 import { RecipeRating } from "@/ratings/recipe-rating";
 import { alcoholicStatusKey } from "./format";
 import { RecipeShareActions } from "./recipe-share-actions";
+import { StrengthLine } from "./strength-line";
 import { THECOCKTAILDB_CREDIT_URL, type RecipeDetail } from "@bartendingapp/shared";
 
 export interface RecipeDetailHeaderProps {
@@ -65,6 +66,8 @@ export function RecipeDetailHeader({ recipe, shareUrl }: RecipeDetailHeaderProps
       <div className="flex flex-wrap gap-two">
         <Chip>{tStatus(alcoholicStatusKey(recipe.alcoholicStatus))}</Chip>
         {recipe.glass && <Chip>{recipe.glass}</Chip>}
+        {/* Spec 0078 AC-1: the strength estimate follows the status and glass chips. */}
+        <StrengthLine recipe={recipe} />
       </div>
       {/* Spec 0072 AC-4: add this drink to a party plan. */}
       <AddToParty recipeId={recipe.id} />

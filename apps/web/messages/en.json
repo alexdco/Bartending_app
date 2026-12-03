@@ -248,7 +248,14 @@
       "mustard": "Mustard"
     },
     "submittedBy": "Submitted by {name}",
-    "submittedByCommunity": "Submitted by a community member"
+    "submittedByCommunity": "Submitted by a community member",
+    "strength": {
+      "label": "Estimated strength",
+      "full": "≈ {abv} ABV · {drinks} standard {count, plural, one {drink} other {drinks}} ({grams} g alcohol)",
+      "under": "under {value}",
+      "range": "{low} to {high}",
+      "percent": "{value}%"
+    }
   },
   "search": {
     "metaTitle": "Search recipes",

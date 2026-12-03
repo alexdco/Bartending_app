@@ -248,7 +248,14 @@
       "mustard": "Mostarda"
     },
     "submittedBy": "Enviada por {name}",
-    "submittedByCommunity": "Enviada por um membro da comunidade"
+    "submittedByCommunity": "Enviada por um membro da comunidade",
+    "strength": {
+      "label": "Teor alcoólico estimado",
+      "full": "≈ {abv} de álcool · {drinks} {count, plural, one {dose padrão} other {doses padrão}} ({grams} g de álcool)",
+      "under": "menos de {value}",
+      "range": "{low} a {high}",
+      "percent": "{value}%"
+    }
   },
   "search": {
     "metaTitle": "Buscar receitas",

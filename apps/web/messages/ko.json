@@ -248,7 +248,14 @@
       "mustard": "겨자"
     },
     "submittedBy": "제출: {name}",
-    "submittedByCommunity": "제출: 커뮤니티 회원"
+    "submittedByCommunity": "제출: 커뮤니티 회원",
+    "strength": {
+      "label": "예상 알코올 도수",
+      "full": "≈ 도수 {abv} · 표준 잔 {drinks}잔 (알코올 {grams}g)",
+      "under": "{value} 미만",
+      "range": "{low}~{high}",
+      "percent": "{value}%"
+    }
   },
   "search": {
     "metaTitle": "레시피 검색",

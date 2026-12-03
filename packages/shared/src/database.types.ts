@@ -802,6 +802,7 @@ export type Database = {
       };
       ingredients: {
         Row: {
+          abv: number | null;
           allergens: string[] | null;
           category: string | null;
           category_source_name_hash: string | null;
@@ -811,10 +812,13 @@ export type Database = {
           is_staple: boolean;
           name: string;
           normalized_name: string | null;
+          strength_reviewed_at: string | null;
           substitutes_reviewed_at: string | null;
           updated_at: string;
+          volume_role: string | null;
         };
         Insert: {
+          abv?: number | null;
           allergens?: string[] | null;
           category?: string | null;
           category_source_name_hash?: string | null;
@@ -824,10 +828,13 @@ export type Database = {
           is_staple?: boolean;
           name: string;
           normalized_name?: string | null;
+          strength_reviewed_at?: string | null;
           substitutes_reviewed_at?: string | null;
           updated_at?: string;
+          volume_role?: string | null;
         };
         Update: {
+          abv?: number | null;
           allergens?: string[] | null;
           category?: string | null;
           category_source_name_hash?: string | null;
@@ -837,8 +844,10 @@ export type Database = {
           is_staple?: boolean;
           name?: string;
           normalized_name?: string | null;
+          strength_reviewed_at?: string | null;
           substitutes_reviewed_at?: string | null;
           updated_at?: string;
+          volume_role?: string | null;
         };
         Relationships: [];
       };
@@ -2342,6 +2351,10 @@ export type Database = {
         Args: { p_allergens: string[]; p_ingredient_id: string };
         Returns: undefined;
       };
+      admin_set_ingredient_strength: {
+        Args: { p_abv?: number; p_id: string; p_volume_role?: string };
+        Returns: undefined;
+      };
       admin_set_recipe_image: {
         Args: { p_hero_url: string; p_recipe_id: string };
         Returns: undefined;
@@ -2396,6 +2409,10 @@ export type Database = {
       };
       apply_fame_on_arrival: { Args: { proposals: Json }; Returns: undefined };
       apply_ingredient_allergens: {
+        Args: { proposals: Json };
+        Returns: undefined;
+      };
+      apply_ingredient_strength: {
         Args: { proposals: Json };
         Returns: undefined;
       };

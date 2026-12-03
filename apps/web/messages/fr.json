@@ -248,7 +248,14 @@
       "mustard": "Moutarde"
     },
     "submittedBy": "Proposée par {name}",
-    "submittedByCommunity": "Proposée par un membre de la communauté"
+    "submittedByCommunity": "Proposée par un membre de la communauté",
+    "strength": {
+      "label": "Teneur en alcool estimée",
+      "full": "≈ {abv} vol. · {drinks} {count, plural, one {verre standard} other {verres standard}} ({grams} g d’alcool)",
+      "under": "moins de {value}",
+      "range": "{low} à {high}",
+      "percent": "{value} %"
+    }
   },
   "search": {
     "metaTitle": "Rechercher des recettes",

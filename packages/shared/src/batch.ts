@@ -163,7 +163,8 @@ function partSizeMl(partSize: PartSize): number {
   return partSize.unit === "oz" ? partSize.value * ML_PER_OZ : partSize.value;
 }
 
-function dilutionPercent(level: DilutionLevel, customPercent: number | null): number {
+/** The water percent a dilution level adds; also read by the strength estimate (spec 0078 AC-3). */
+export function dilutionPercent(level: DilutionLevel, customPercent: number | null): number {
   switch (level) {
     case "none":
       return 0;
