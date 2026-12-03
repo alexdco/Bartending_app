@@ -107,7 +107,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 94 | Share and print a recipe | Slice 40 | in-progress |
 | 95 | Party planner | Slice 40 | in-progress |
 | 96 | Named collections | Slice 40 | in-progress |
-| 97 | Drink strength estimate | Slice 40 | planned |
+| 97 | Drink strength estimate | Slice 40 | in-progress |
 | 98 | Make it a mocktail | Slice 40 | in-progress |
 | 99 | Home bar starter kit | Slice 40 | in-progress |
 | 100 | Snap your bottles | Slice 40 | in-progress |
@@ -1342,10 +1342,18 @@ Lists beyond one favorites list ("Summer", "Tiki night", "To try"), with an opti
 - [ ] Test it: `/test named collections`
 Spec [0073](../specs/0073-named-collections/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/collections`, `apps/mobile/src/collections`, `apps/mobile/src/app/saved`, `apps/web/src/app/[locale]/saved`, `apps/web/src/app/[locale]/c`
 
-### 97. Drink strength estimate · needs a decision
+### 97. Drink strength estimate · in-progress
 An approximate ABV and standard drinks per serving on the recipe page, from ingredient ABV and volume after dilution, clearly labeled as an estimate. Fits the age gate and mocktails mode posture. Needs feature 84 first so wine and beer count (N-05).
 **Done when:** recipe pages show a labeled strength estimate from reviewed ingredient ABV data, and alcohol free recipes show none.
-- [ ] Design it (spec): `/architect drink strength estimate`
+- [x] Design it (spec): [0078](../specs/0078-drink-strength-estimate/index.md)
+- [ ] Build it: `/develop drink strength estimate`
+  - [x] Thread: one migration (abv, volume_role, strength_reviewed_at, `fetch_recipe_detail` with both per line, apply and admin RPCs, Negroni tracer values), shared `strength.ts` with tests, web header line on the Negroni, satisfies AC-1 to AC-4, AC-7, AC-9
+  - [ ] Web and mobile: every state, ranges, info panel, mocktail and community hiding, print, mobile parity, satisfies AC-1, AC-4 to AC-6, AC-8
+  - [ ] Reviewed seed: propose and apply scripts with validation, your review of the proposal file, apply, coverage check returning zeros, satisfies AC-9, AC-10, AC-14
+  - [ ] Admin and finish: Strength field on the admin ingredient list, analytics, strings in every locale, accessibility, satisfies AC-11 to AC-13
+- [ ] Verify it: `/check verify drink strength estimate`
+- [ ] Test it: `/test drink strength estimate`
+Spec [0078](../specs/0078-drink-strength-estimate/index.md) · code in `supabase/migrations`, `supabase/tests`, `packages/shared/src`, `packages/shared/scripts`, `apps/web/src/recipes`, `apps/web/src/admin`, `apps/mobile/src/recipes`
 
 ### 98. Make it a mocktail · in-progress
 On an alcoholic recipe, show a non alcoholic version that swaps each spirit and liqueur for a non alcoholic substitute where one exists, and says plainly when there's no good swap. Builds on `pickSubstitutes` with `alcoholFree: true`, more non alcoholic swap seed data, and the Quick Build banner pattern (N-06, features 65, 67).
@@ -1536,6 +1544,8 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Flag unreviewed new ingredients**: have the import job or freshness checks surface ingredients with no swap review (features 59, 65) · from spec 0065
 - **Shared photo shrink helpers**: move `process-photo.ts` out of `comments/` into a neutral `photos/` folder in each app once a third feature needs it (feature 100) · from spec 0074
 - **Haiku 5.5 for drink ideas**: move `generate-drink-idea` off Haiku 4.5 so both AI functions share a model (features 54, 100) · from spec 0074
+- **Strength data upkeep**: clear `strength_reviewed_at` when an ingredient is reclassified across the alcoholic line, and a measure review pass for the 60 recipes with an unmeasured alcoholic line (feature 97) · from spec 0078
+- **Strength beyond the recipe page**: ABV in the batch panel and party planner, a strength badge on cards, and community recipe pages (feature 97) · needs a decision · from spec 0078
 - **Shelf scan quality review**: a month after launch, check the unmatched share in `shelf_scan_completed`; a high share means missing catalog ingredients or prompt tuning (feature 100) · from spec 0074
 
 ## Legend
