@@ -11,6 +11,7 @@ import {
 import { supabase } from "@/lib/supabase";
 import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
 import { useGearListState } from "@/pantry/use-gear";
+import { useTasteProfileState } from "@/taste-profile/use-taste-profile";
 import { drinkIdeasQueryKey, drinkIdeasQueryKeyPrefix } from "./query-keys";
 
 export { drinkIdeasQueryKey, drinkIdeasQueryKeyPrefix };
@@ -24,9 +25,11 @@ export function useDrinkIdeas({ enabled = true }: { enabled?: boolean } = {}) {
   // Spec 0063 AC-5: safe recipes only, matched on visible pantry rows.
   const { mocktailsOnly, ready } = useMocktailsQuery();
   const gear = useGearListState();
+  // Spec 0081 AC-13: drink ideas are ordered by the taste profile.
+  const taste = useTasteProfileState();
 
   return useInfiniteQuery({
-    queryKey: drinkIdeasQueryKey(locale, mocktailsOnly, gear.gearKey),
+    queryKey: drinkIdeasQueryKey(locale, mocktailsOnly, gear.gearKey, taste.tasteKey),
     queryFn: ({ pageParam }) =>
       fetchDrinkIdeaMatches(supabase, {
         pageLimit: DRINK_IDEAS_PAGE_SIZE,
@@ -38,7 +41,7 @@ export function useDrinkIdeas({ enabled = true }: { enabled?: boolean } = {}) {
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) =>
       lastPage.length < DRINK_IDEAS_PAGE_SIZE ? undefined : allPages.length * DRINK_IDEAS_PAGE_SIZE,
-    enabled: enabled && ready && gear.settled,
+    enabled: enabled && ready && gear.settled && taste.settled,
   });
 }
 

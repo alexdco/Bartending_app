@@ -1,6 +1,6 @@
 -- Hand run database checks for spec 0081 (taste based discovery), build
--- task 1. Paste into the Supabase SQL editor after applying
--- 20261204120000_taste_profile.sql.
+-- tasks 1 and 3. Paste into the Supabase SQL editor after applying
+-- 20261204120000_taste_profile.sql and 20261204130000_taste_axis_synonyms.sql.
 --
 -- Runs inside begin ... rollback. The DO block always ends by raising an
 -- exception, so every seeded user and profile is rolled back. The exception
@@ -97,6 +97,21 @@ begin
 
   select count(*) into v_bad from public.tags where kind <> 'taste' and taste_axis is not null;
   v_report := v_report || pg_temp.line(v_bad = 0, 'AC-19 no non taste tag has an axis', v_bad::text);
+
+  -- AC-19 synonym seed (20261204130000_taste_axis_synonyms.sql): the spec's
+  -- named examples map, and flavor notes stay null.
+  select count(*) into v_bad
+  from (values ('tart', 'sour'), ('tangy', 'sour'), ('spirit-forward', 'boozy'),
+               ('bittersweet', 'bitter'), ('lightly sweet', 'sweet')) e(name, axis)
+  where not exists (
+    select 1 from public.tags t
+    where t.kind = 'taste' and t.normalized_name = e.name and t.taste_axis = e.axis);
+  v_report := v_report || pg_temp.line(v_bad = 0, 'AC-19 named synonyms map (tart, tangy, spirit-forward, bittersweet, lightly sweet)', v_bad::text);
+
+  select count(*) into v_bad
+  from public.tags
+  where kind = 'taste' and normalized_name in ('vanilla', 'smoky', 'smooth') and taste_axis is not null;
+  v_report := v_report || pg_temp.line(v_bad = 0, 'AC-19 vanilla, smoky, smooth stay unmapped', v_bad::text);
 
   -- The view is readable by anon (security invoker over public catalog data).
   v_res := pg_temp.run_as('anon', null, 'select count(*)::text from public.recipe_taste_axes');

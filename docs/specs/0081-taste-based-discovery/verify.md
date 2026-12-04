@@ -45,3 +45,25 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 ### Acceptance criteria coverage (milestone 1)
 - AC-1: quiz order and steps, the check SQL value of 3 rejected · AC-2: keyboard and screen reader step · AC-3: skeleton, error, leave without save, first save · AC-4: debounce, rollback, Retry · AC-5: Reset steps · AC-6: anonymous upgrade, check SQL RLS and cascade · AC-7: card steps · AC-8: menu links, noindex, robots · AC-10: default precedence, stored Popular, fallback, order · AC-11: note · AC-15, AC-16: check SQL · AC-21: refetch after edit, query keys · AC-23: es strings (full pass in task 9)
 - Later milestones add AC-9 (UI), AC-12 to AC-14, AC-17 to AC-20, AC-22, and mobile.
+
+## Milestone 2: catalog and ranking (build plan tasks 3 and 4)
+
+### Commands
+- [ ] Paste `supabase/tests/taste_profile_check.sql` into the SQL editor → every line PASS, including "AC-19 named synonyms map" and "AC-19 vanilla, smoky, smooth stay unmapped" → AC-19
+- [ ] Paste `supabase/tests/taste_discovery_check.sql` into the SQL editor → every line PASS: no profile parity for both functions (18 and 12 calls), score = overlap + 0.5 x taste, nothing dropped, missing count grouping, cold start, mocktails boozy → AC-9, AC-12, AC-13, AC-15, AC-16
+
+### UI / manual
+- [ ] As a guest with no profile and a few pantry items, note the homepage "For you" row and the first page of pantry drink ideas; take the quiz with Sour Strongly like and Sweet Strongly dislike → back on those pages (no reload) both lists refetch, sour drinks move up and sweet ones sink → AC-12, AC-13, AC-21
+- [ ] Reset the profile → both lists return to the order noted before the quiz → AC-15, AC-21
+- [ ] As a fresh guest with an empty pantry and no history, save only Fruity Strongly like → the homepage row shows fruity drinks, not the A to Z list (Abbey..., Absolut...) → AC-12
+- [ ] On pantry drink ideas with a profile, scroll the whole list → "can make now" drinks come first, then missing 1, then missing 2; the total number of drinks equals the count with no profile → AC-13, AC-16
+- [ ] On a recipe page, "You may also like" refetches after a taste edit (TanStack devtools: the key's `tasteKey` changes to the new `updated_at`) → AC-21
+- [ ] Throttle the network, load the homepage with a profile → the recommendations row fetches once, after the profile query, never once untuned and again tuned → AC-21
+
+### Value sourcing (milestone 2)
+- [ ] A recipe's taste axes: a drink tagged `tart` but not `sour` (check `recipe_taste_axes`) rises for a Sour Strongly like profile → `tags.taste_axis` from the reviewed seed
+- [ ] Pantry "has a profile": with Strong Strongly like as the only non neutral taste and mocktails only on, drink ideas order equals the no profile order → `my_taste_weights(mocktails_only)` drops `boozy`
+- [ ] Missing count: a drink missing only a staple (ice, water) counts as missing 0 and sits with "can make now" → the existing `missing_count` excludes staples
+
+### Acceptance criteria coverage (milestone 2)
+- AC-9: mocktails boozy check SQL and value sourcing step · AC-12: check SQL formula and cold start, homepage steps · AC-13: check SQL grouping, drink ideas steps · AC-15: check SQL parity, reset step · AC-16: check SQL counts, drink idea total step · AC-19: check SQL synonym lines, tart step · AC-21: refetch and single fetch steps

@@ -57,6 +57,13 @@ export function useTasteProfileState() {
     status,
     profile: query.data ?? null,
     tasteKey: tasteKey(query.data),
+    /**
+     * The profile query finished, either way. Session only ranked lists
+     * wait for this, so a user with a profile gets one taste ranked fetch,
+     * not an untuned one followed by a reorder. A failed read counts as
+     * settled (ranked as no profile), so a list never hangs on it.
+     */
+    settled: status !== "pending",
     retry: () => void query.refetch(),
   };
 }

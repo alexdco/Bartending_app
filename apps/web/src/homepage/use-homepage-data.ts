@@ -18,14 +18,23 @@ import {
 import { supabase } from "@/lib/supabase";
 import { getRecentlyViewedRecipeIds } from "@/recipes/recently-viewed-storage";
 import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
+import { useTasteProfileState } from "@/taste-profile/use-taste-profile";
 
 export function useHomeRecommendations() {
   const [recentRecipeIds] = useState<string[]>(() => getRecentlyViewedRecipeIds());
   const locale = useLocale() as Locale;
   const { mocktailsOnly, ready } = useMocktailsQuery();
+  // Spec 0081 AC-12, AC-21: ranked by the taste profile, refetched when it changes.
+  const taste = useTasteProfileState();
 
   return useQuery({
-    queryKey: ["home", "recommendations", recentRecipeIds, locale, { mocktailsOnly }] as const,
+    queryKey: [
+      "home",
+      "recommendations",
+      recentRecipeIds,
+      locale,
+      { mocktailsOnly, tasteKey: taste.tasteKey },
+    ] as const,
     queryFn: () =>
       fetchRecipeRecommendations(supabase, {
         recentRecipeIds,
@@ -33,7 +42,7 @@ export function useHomeRecommendations() {
         locale,
         mocktailsOnly,
       }),
-    enabled: ready,
+    enabled: ready && taste.settled,
   });
 }
 
