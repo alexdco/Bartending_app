@@ -738,5 +738,18 @@
     "loadMore": "Cargar más",
     "loadingMore": "Cargando más…",
     "save": "Guardar"
+  },
+  "seasonal": {
+    "title": "Bebidas de temporada",
+    "loading": "Cargando bebidas",
+    "loadingMore": "Cargando más bebidas",
+    "errorTitle": "Algo salió mal",
+    "errorDescription": "No pudimos cargar esta colección. Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "emptyTitle": "Aún no hay bebidas sin alcohol aquí",
+    "emptyDescription": "Esta colección todavía no tiene mocktails. Vuelve la próxima temporada.",
+    "notFoundTitle": "Colección no encontrada",
+    "notFoundDescription": "Esta colección de temporada no está disponible ahora.",
+    "goHome": "Volver al inicio"
   }
 }

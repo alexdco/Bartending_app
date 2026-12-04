@@ -1481,5 +1481,22 @@
     "historyLoadError": "आपका इतिहास लोड नहीं हो सका",
     "loadMore": "और लोड करें",
     "loadingMore": "और लोड हो रहे हैं…"
+  },
+  "seasonal": {
+    "indexTitle": "मौसमी ड्रिंक्स",
+    "indexIntro": "हर मौसम और त्योहार के लिए ड्रिंक्स, साल के समय के हिसाब से चुने गए।",
+    "indexMetaTitle": "मौसमी कॉकटेल और त्योहारों के ड्रिंक्स",
+    "indexMetaDescription": "हर मौसम और त्योहार के लिए कॉकटेल और मॉकटेल देखें, गर्मियों के स्प्रिट्ज़ से लेकर क्रिसमस पंच तक।",
+    "indexEmptyTitle": "अभी कोई मौसमी कलेक्शन नहीं है",
+    "indexEmptyDescription": "मौसम के हिसाब से ड्रिंक्स के लिए जल्द ही फिर देखें।",
+    "inSeasonNow": "अभी मौसम में",
+    "inSeasonRange": "मौसम: {range}",
+    "activeLink": "अभी मौसम में: {name}",
+    "collectionMetaTitle": "{name}: ड्रिंक रेसिपी",
+    "drinkCount": "{count, plural, one {# ड्रिंक} other {# ड्रिंक्स}}",
+    "showMore": "और दिखाएँ",
+    "emptyTitle": "यहाँ अभी कोई बिना अल्कोहल वाला ड्रिंक नहीं है",
+    "emptyDescription": "इस कलेक्शन में अभी कोई मॉकटेल नहीं है। कोई और मौसमी कलेक्शन आज़माएँ।",
+    "browseAll": "सभी मौसमी ड्रिंक्स"
   }
 }

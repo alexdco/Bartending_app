@@ -707,5 +707,18 @@
     "loadMore": "さらに読み込む",
     "loadingMore": "読み込み中…",
     "save": "保存"
+  },
+  "seasonal": {
+    "title": "季節のドリンク",
+    "loading": "ドリンクを読み込み中",
+    "loadingMore": "さらに読み込み中",
+    "errorTitle": "問題が発生しました",
+    "errorDescription": "このコレクションを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "retry": "再試行",
+    "emptyTitle": "ノンアルコールのドリンクはまだありません",
+    "emptyDescription": "このコレクションにはまだモクテルがありません。次の季節をお楽しみに。",
+    "notFoundTitle": "コレクションが見つかりません",
+    "notFoundDescription": "この季節のコレクションは現在ご利用いただけません。",
+    "goHome": "ホームに戻る"
   }
 }

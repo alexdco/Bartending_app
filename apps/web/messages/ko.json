@@ -1481,5 +1481,22 @@
     "historyLoadError": "기록을 불러오지 못했어요",
     "loadMore": "더 보기",
     "loadingMore": "더 불러오는 중…"
+  },
+  "seasonal": {
+    "indexTitle": "시즌 음료",
+    "indexIntro": "계절과 기념일에 맞춰 고른 음료.",
+    "indexMetaTitle": "시즌 칵테일과 홀리데이 음료",
+    "indexMetaDescription": "여름 스프리츠부터 크리스마스 펀치까지, 계절과 기념일별 칵테일과 목테일을 둘러보세요.",
+    "indexEmptyTitle": "아직 시즌 컬렉션이 없어요",
+    "indexEmptyDescription": "곧 계절에 어울리는 음료로 찾아올게요.",
+    "inSeasonNow": "지금 제철",
+    "inSeasonRange": "시즌: {range}",
+    "activeLink": "지금 제철: {name}",
+    "collectionMetaTitle": "{name}: 음료 레시피",
+    "drinkCount": "{count, plural, other {음료 #개}}",
+    "showMore": "더 보기",
+    "emptyTitle": "아직 무알코올 음료가 없어요",
+    "emptyDescription": "이 컬렉션에는 아직 목테일이 없어요. 다른 시즌 컬렉션을 둘러보세요.",
+    "browseAll": "모든 시즌 음료"
   }
 }

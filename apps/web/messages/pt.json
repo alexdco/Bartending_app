@@ -1481,5 +1481,22 @@
     "historyLoadError": "Não foi possível carregar seu histórico",
     "loadMore": "Carregar mais",
     "loadingMore": "Carregando mais…"
+  },
+  "seasonal": {
+    "indexTitle": "Bebidas da estação",
+    "indexIntro": "Bebidas para cada estação e feriado, escolhidas pela época do ano.",
+    "indexMetaTitle": "Coquetéis da estação e bebidas para feriados",
+    "indexMetaDescription": "Explore coquetéis e mocktails para cada estação e feriado, de spritz de verão a ponches de Natal.",
+    "indexEmptyTitle": "Ainda não há coleções da estação",
+    "indexEmptyDescription": "Volte em breve para ver bebidas que combinam com a época do ano.",
+    "inSeasonNow": "Na estação agora",
+    "inSeasonRange": "Na estação: {range}",
+    "activeLink": "Na estação agora: {name}",
+    "collectionMetaTitle": "{name}: receitas de bebidas",
+    "drinkCount": "{count, plural, one {# bebida} other {# bebidas}}",
+    "showMore": "Mostrar mais",
+    "emptyTitle": "Ainda não há bebidas sem álcool aqui",
+    "emptyDescription": "Esta coleção ainda não tem mocktails. Experimente outra coleção da estação.",
+    "browseAll": "Todas as bebidas da estação"
   }
 }

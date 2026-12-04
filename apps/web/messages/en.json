@@ -1481,5 +1481,22 @@
     "historyLoadError": "Couldn't load your history",
     "loadMore": "Load more",
     "loadingMore": "Loading more…"
+  },
+  "seasonal": {
+    "indexTitle": "Seasonal drinks",
+    "indexIntro": "Drinks for every season and holiday, picked by the time of year.",
+    "indexMetaTitle": "Seasonal cocktails and holiday drinks",
+    "indexMetaDescription": "Browse cocktails and mocktails for every season and holiday, from summer spritzes to Christmas punches.",
+    "indexEmptyTitle": "No seasonal collections yet",
+    "indexEmptyDescription": "Check back soon for drinks that fit the time of year.",
+    "inSeasonNow": "In season now",
+    "inSeasonRange": "In season {range}",
+    "activeLink": "In season now: {name}",
+    "collectionMetaTitle": "{name}: drink recipes",
+    "drinkCount": "{count, plural, one {# drink} other {# drinks}}",
+    "showMore": "Show more",
+    "emptyTitle": "No alcohol free drinks here yet",
+    "emptyDescription": "This collection has no mocktails yet. Try another seasonal collection.",
+    "browseAll": "All seasonal drinks"
   }
 }

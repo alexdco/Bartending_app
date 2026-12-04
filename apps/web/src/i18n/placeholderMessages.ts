@@ -15,6 +15,11 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // The label text the model read for a bottle not in the catalog.
   "pantry.scan.notInCatalog": ["label"],
   "recipe.metaDescription": ["ingredients", "name"],
+  // Spec 0080: a formatted date range and a collection name; ru.json phrases
+  // each as label plus value ("В сезон: {range}", "{name}: рецепты напитков").
+  "seasonal.inSeasonRange": ["range"],
+  "seasonal.activeLink": ["name"],
+  "seasonal.collectionMetaTitle": ["name"],
   "recipe.missingIngredients": ["names"],
   // Spec 0064 AC-16: the credit is label plus name in every locale.
   "recipe.submittedBy": ["name"],

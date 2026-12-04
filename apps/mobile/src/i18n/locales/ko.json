@@ -707,5 +707,18 @@
     "loadMore": "더 보기",
     "loadingMore": "더 불러오는 중…",
     "save": "저장"
+  },
+  "seasonal": {
+    "title": "시즌 음료",
+    "loading": "음료를 불러오는 중",
+    "loadingMore": "음료를 더 불러오는 중",
+    "errorTitle": "문제가 발생했어요",
+    "errorDescription": "이 컬렉션을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
+    "retry": "다시 시도",
+    "emptyTitle": "아직 무알코올 음료가 없어요",
+    "emptyDescription": "이 컬렉션에는 아직 목테일이 없어요. 다음 시즌에 다시 확인해 주세요.",
+    "notFoundTitle": "컬렉션을 찾을 수 없어요",
+    "notFoundDescription": "이 시즌 컬렉션은 지금 이용할 수 없어요.",
+    "goHome": "홈으로 돌아가기"
   }
 }

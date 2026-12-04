@@ -1481,5 +1481,22 @@
     "historyLoadError": "Impossible de charger votre historique",
     "loadMore": "Charger plus",
     "loadingMore": "Chargement…"
+  },
+  "seasonal": {
+    "indexTitle": "Boissons de saison",
+    "indexIntro": "Des boissons pour chaque saison et chaque fête, choisies selon la période de l'année.",
+    "indexMetaTitle": "Cocktails de saison et boissons de fête",
+    "indexMetaDescription": "Découvrez des cocktails et des mocktails pour chaque saison et chaque fête, des spritz d'été aux punchs de Noël.",
+    "indexEmptyTitle": "Pas encore de collections de saison",
+    "indexEmptyDescription": "Revenez bientôt pour des boissons adaptées à la saison.",
+    "inSeasonNow": "De saison en ce moment",
+    "inSeasonRange": "De saison : {range}",
+    "activeLink": "De saison en ce moment : {name}",
+    "collectionMetaTitle": "{name} : recettes de boissons",
+    "drinkCount": "{count, plural, one {# boisson} other {# boissons}}",
+    "showMore": "Afficher plus",
+    "emptyTitle": "Pas encore de boissons sans alcool ici",
+    "emptyDescription": "Cette collection n'a pas encore de mocktails. Essayez une autre collection de saison.",
+    "browseAll": "Toutes les boissons de saison"
   }
 }

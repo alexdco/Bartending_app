@@ -1481,5 +1481,22 @@
     "historyLoadError": "記録を読み込めませんでした",
     "loadMore": "さらに読み込む",
     "loadingMore": "読み込み中…"
+  },
+  "seasonal": {
+    "indexTitle": "季節のドリンク",
+    "indexIntro": "季節やイベントに合わせて選んだドリンク。",
+    "indexMetaTitle": "季節のカクテルとホリデードリンク",
+    "indexMetaDescription": "夏のスプリッツからクリスマスのパンチまで、季節やイベントごとのカクテルとモクテルを探せます。",
+    "indexEmptyTitle": "季節のコレクションはまだありません",
+    "indexEmptyDescription": "季節に合ったドリンクをお楽しみに。",
+    "inSeasonNow": "今が旬",
+    "inSeasonRange": "シーズン：{range}",
+    "activeLink": "今が旬：{name}",
+    "collectionMetaTitle": "{name}：ドリンクレシピ",
+    "drinkCount": "{count, plural, other {#杯}}",
+    "showMore": "もっと見る",
+    "emptyTitle": "ノンアルコールのドリンクはまだありません",
+    "emptyDescription": "このコレクションにはまだモクテルがありません。ほかの季節のコレクションをお試しください。",
+    "browseAll": "季節のドリンク一覧"
   }
 }

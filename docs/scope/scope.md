@@ -1453,7 +1453,7 @@ A daily featured drink and seasonal or holiday collections (summer spritzes, win
   - [x] Thin thread: `drink_of_the_day` function, shared date helper, and the daily card under the hero on web and mobile, satisfies AC-1, AC-2, AC-3, AC-4, AC-15
   - [x] Collections schema and seed (four tables, RLS, 17 collections, all 9 locales reviewed before the migration runs), satisfies AC-7, AC-8, AC-13, AC-17
   - [x] Seasonal homepage row on both apps (`active_seasonal_collection`), satisfies AC-5, AC-6, AC-14, AC-15
-  - [ ] Web `/seasonal` index and collection pages, sitemap, plus the mobile collection screen, satisfies AC-9, AC-10, AC-11, AC-12, AC-14, AC-18
+  - [x] Web `/seasonal` index and collection pages, sitemap, plus the mobile collection screen, satisfies AC-9, AC-10, AC-11, AC-12, AC-14, AC-18
   - [ ] Analytics events and the cross platform, mocktails mode parity check, satisfies AC-2, AC-14, AC-16, AC-18
 - [ ] Verify it: `/check verify drink of the day and seasonal picks`
 - [ ] Test it: `/test drink of the day and seasonal picks`

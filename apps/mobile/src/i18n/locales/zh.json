@@ -707,5 +707,18 @@
     "loadMore": "加载更多",
     "loadingMore": "正在加载…",
     "save": "保存"
+  },
+  "seasonal": {
+    "title": "应季饮品",
+    "loading": "正在加载饮品",
+    "loadingMore": "正在加载更多饮品",
+    "errorTitle": "出错了",
+    "errorDescription": "无法加载此合集。请检查网络连接后重试。",
+    "retry": "重试",
+    "emptyTitle": "这里还没有无酒精饮品",
+    "emptyDescription": "这个合集还没有无酒精鸡尾酒。下个季节再来看看吧。",
+    "notFoundTitle": "未找到合集",
+    "notFoundDescription": "这个应季合集目前不可用。",
+    "goHome": "返回首页"
   }
 }

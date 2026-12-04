@@ -738,5 +738,18 @@
     "loadMore": "Carregar mais",
     "loadingMore": "Carregando mais…",
     "save": "Salvar"
+  },
+  "seasonal": {
+    "title": "Bebidas da estação",
+    "loading": "Carregando bebidas",
+    "loadingMore": "Carregando mais bebidas",
+    "errorTitle": "Algo deu errado",
+    "errorDescription": "Não foi possível carregar esta coleção. Verifique sua conexão e tente novamente.",
+    "retry": "Tentar novamente",
+    "emptyTitle": "Ainda não há bebidas sem álcool aqui",
+    "emptyDescription": "Esta coleção ainda não tem mocktails. Volte na próxima estação.",
+    "notFoundTitle": "Coleção não encontrada",
+    "notFoundDescription": "Esta coleção da estação não está disponível agora.",
+    "goHome": "Voltar ao início"
   }
 }

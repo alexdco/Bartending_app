@@ -1481,5 +1481,22 @@
     "historyLoadError": "无法加载你的记录",
     "loadMore": "加载更多",
     "loadingMore": "正在加载…"
+  },
+  "seasonal": {
+    "indexTitle": "应季饮品",
+    "indexIntro": "按季节和节日挑选的饮品。",
+    "indexMetaTitle": "应季鸡尾酒与节日饮品",
+    "indexMetaDescription": "浏览各个季节和节日的鸡尾酒与无酒精鸡尾酒，从夏日气泡酒到圣诞潘趣。",
+    "indexEmptyTitle": "暂无应季合集",
+    "indexEmptyDescription": "敬请期待应季饮品。",
+    "inSeasonNow": "当季推荐",
+    "inSeasonRange": "当季：{range}",
+    "activeLink": "当季推荐：{name}",
+    "collectionMetaTitle": "{name}：饮品配方",
+    "drinkCount": "{count, plural, other {# 款饮品}}",
+    "showMore": "显示更多",
+    "emptyTitle": "这里还没有无酒精饮品",
+    "emptyDescription": "这个合集还没有无酒精鸡尾酒。试试其他应季合集吧。",
+    "browseAll": "全部应季饮品"
   }
 }

@@ -3402,9 +3402,53 @@ export type Database = {
         }[];
       };
       seasonal_clamp_date: { Args: { local_date: string }; Returns: string };
+      seasonal_collection_members: {
+        Args: { collection_id: string; mocktails_only: boolean };
+        Returns: string[];
+      };
+      seasonal_collection_recipes: {
+        Args: {
+          collection_slug: string;
+          locale?: string;
+          mocktails_only?: boolean;
+          page_limit?: number;
+          page_offset?: number;
+        };
+        Returns: {
+          alcoholic_status: string;
+          base_name: string;
+          collection_description: string;
+          collection_name: string;
+          id: string;
+          image_url: string;
+          name: string;
+          total_count: number;
+        }[];
+      };
+      seasonal_collections_list: {
+        Args: { locale?: string; on_date?: string };
+        Returns: {
+          description: string;
+          drink_count: number;
+          is_active: boolean;
+          kind: string;
+          name: string;
+          slug: string;
+          window_ends_on: string | null;
+          window_starts_on: string | null;
+        }[];
+      };
+      seasonal_month_day: {
+        Args: { day: number; month: number; year: number };
+        Returns: string;
+      };
       seasonal_pick_for_date: {
         Args: { mocktails_only: boolean; on_date: string };
         Returns: string;
+      };
+      seasonal_window_for_date: {
+        Args: { collection_id: string; on_date: string };
+        Returns: { ends_on: string; starts_on: string }[];
       };
       select_idle_anonymous_accounts: {
         Args: Record<PropertyKey, never>;

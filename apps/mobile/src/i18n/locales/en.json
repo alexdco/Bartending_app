@@ -738,5 +738,18 @@
     "loadMore": "Load more",
     "loadingMore": "Loading more…",
     "save": "Save"
+  },
+  "seasonal": {
+    "title": "Seasonal drinks",
+    "loading": "Loading drinks",
+    "loadingMore": "Loading more drinks",
+    "errorTitle": "Something went wrong",
+    "errorDescription": "We couldn't load this collection. Check your connection and try again.",
+    "retry": "Retry",
+    "emptyTitle": "No alcohol free drinks here yet",
+    "emptyDescription": "This collection has no mocktails yet. Check back next season.",
+    "notFoundTitle": "Collection not found",
+    "notFoundDescription": "This seasonal collection isn't available right now.",
+    "goHome": "Back to home"
   }
 }
