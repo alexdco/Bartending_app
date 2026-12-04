@@ -1,7 +1,7 @@
 # Verify: drink of the day and seasonal picks · spec 0080 · updated 2026-12-04
 _Steps derived from spec 0080 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
 
-Already confirmed during `/develop` (2026-12-04) on the dev server and the live database: the steps marked **(done in build)**. Run them again if the code changed since. Analytics (AC-16) and the full parity pass (task 7) are not built yet.
+Already confirmed during `/develop` (2026-12-04) on the dev server and the live database: the steps marked **(done in build)**. Run them again if the code changed since. Analytics (AC-16) and parity (task 7) landed the same day; the device side checks for both are below.
 
 ## UI / manual: homepage (tasks 1 and 3)
 - [ ] Open `/en` on web → a "Drink of the day" card sits directly under the hero with photo, name, and base spirit line; tap it → the recipe page opens → AC-1
@@ -29,6 +29,21 @@ Already confirmed during `/develop` (2026-12-04) on the dev server and the live 
 - [ ] Deep link to `seasonal/no-such-slug` → "Collection not found" → AC-12
 - [ ] In mocktails only mode, open Christmas → the empty state, not "not found" → AC-14
 
+## Analytics (task 6)
+With consent accepted, open the PostHog live events view (or the browser network tab, filtered on the PostHog host).
+- [ ] Web: tap the daily card → one `drink_of_the_day_opened` with `recipe_id` of that drink → AC-16
+- [ ] Web: click the seasonal row's title → one `seasonal_collection_opened` with `slug: christmas`, `source: home_row` → AC-16
+- [ ] Web: on `/en/seasonal`, click a collection → one `seasonal_collection_opened` with that `slug`, `source: index` → AC-16
+- [ ] Web: tap a drink card inside the seasonal row or on a collection page → neither event is sent → AC-16
+- [ ] Mobile: tap the daily card, then the seasonal row title → the same two events with the same properties → AC-16
+- [ ] Decline consent (or enter mocktails only mode) and repeat the taps → no request to the PostHog host → AC-16
+
+## Parity (task 7)
+Confirmed in build (2026-12-04) at the code and database level: both apps send identical arguments and query keys to the same shared fetchers. None of the four seasonal functions reads the caller (`auth.uid`), so guests and signed in users get the same result. On the live database for 2026-12-04, the pick is Sweet Tooth (repeatable), Chocolate Drink in mocktails mode, and Brigadier on 2026-12-05; the row is Christmas with 12 drinks, and none in mocktails mode.
+- [ ] Web and mobile side by side on the same date, as a guest → same daily drink and same seasonal row → AC-2
+- [ ] Sign in on one of them → still the same drink and row → AC-2
+- [ ] Both in mocktails only mode → the same mocktail pick on both, and no seasonal row (Christmas has no safe drinks) → AC-2, AC-14
+
 ## Value sources (vary the input, check the output)
 - [ ] Locale: open `/fr/seasonal/christmas` and the French mobile app → French collection name and blurb; delete a translation row inside a transaction → falls back to English **(done in build: database check)** → AC-13
 - [ ] Local date: put the device in a time zone where it is already tomorrow → the homepage daily drink and row follow the device date, while `/seasonal` "In season now" follows the server's UTC date → AC-2, AC-9
@@ -41,6 +56,7 @@ Already confirmed during `/develop` (2026-12-04) on the dev server and the live 
 - [ ] Paste `supabase/tests/seasonal_collection_pages_check.sql` into the SQL editor → every line PASS **(done in build: 26 of 26)** → AC-9, AC-10, AC-13, AC-14, AC-18
 - [ ] Paste `supabase/tests/active_seasonal_collection_check.sql` into the SQL editor → every line PASS → AC-5, AC-6, AC-7, AC-8, AC-14
 - [ ] `pnpm vitest run packages/shared/src/seasonal.test.ts apps/web/src/seasonal` → all pass → AC-2, AC-10, AC-14, AC-15
+- [ ] `pnpm vitest run packages/shared/src/seasonalAnalytics.test.ts` → all pass **(done in build)** → AC-16
 - [ ] `pnpm typecheck` and `pnpm lint` → clean
 
 ## Acceptance-criteria coverage
@@ -51,6 +67,6 @@ Already confirmed during `/develop` (2026-12-04) on the dev server and the live 
 - AC-13: locale source step
 - AC-14: mocktails steps on web and mobile, mode source step
 - AC-15: homepage step 7
-- AC-16: not built yet (task 6)
+- AC-16: analytics steps, the builder tests
 - AC-17: task 2 database check (write denial)
 - AC-18: the switch off step, the task 4 database check
