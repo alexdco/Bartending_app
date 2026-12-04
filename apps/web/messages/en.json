@@ -26,6 +26,7 @@
     "popular": "Popular",
     "favorites": "Favorites",
     "saved": "Saved",
+    "tasteProfile": "Taste profile",
     "service": "Service",
     "bartenderMode": "Bartender Mode",
     "learn": "Learn",
@@ -284,6 +285,9 @@
     "sortLabel": "Sort",
     "sortPopular": "Popular",
     "sortAz": "A to Z",
+    "sortForYou": "For you",
+    "forYouNote": "Sorted by your taste profile ·",
+    "forYouNoteEdit": "Edit",
     "errorTitle": "Something went wrong",
     "errorDescription": "We couldn't load recipes. Check your connection and try again.",
     "retry": "Retry",
@@ -1498,5 +1502,69 @@
     "emptyTitle": "No alcohol free drinks here yet",
     "emptyDescription": "This collection has no mocktails yet. Try another seasonal collection.",
     "browseAll": "All seasonal drinks"
+  },
+  "tasteProfile": {
+    "metaTitle": "Taste profile",
+    "title": "Your taste profile",
+    "intro": "Tell us what you like and we'll put drinks that fit your taste first. Nothing is ever hidden.",
+    "loading": "Loading your taste profile",
+    "loadErrorTitle": "Couldn't load your taste profile",
+    "loadErrorDescription": "Check your connection and try again.",
+    "retry": "Retry",
+    "stepStronglyDislike": "Strongly dislike",
+    "stepDislike": "Dislike",
+    "stepNeutral": "Neutral",
+    "stepLike": "Like",
+    "stepStronglyLike": "Strongly like",
+    "stepAccessibleName": "{taste}, {step}",
+    "saveFirst": "Save my tastes",
+    "saving": "Saving…",
+    "saveError": "Couldn't save your tastes. Try again.",
+    "savedTitle": "Saved. Your results now lean toward your taste.",
+    "savedSearchLink": "Search drinks for you",
+    "savedHomeLink": "Go to the homepage",
+    "autosaveNote": "Changes save automatically.",
+    "autosaveError": "Couldn't save that change, so it was undone.",
+    "reset": "Reset my tastes",
+    "resetConfirm": "Reset your taste profile? Results go back to the usual order.",
+    "resetError": "Couldn't reset your tastes. Try again.",
+    "cardTitle": "Tell us what you like",
+    "cardDescription": "A quick taste quiz puts drinks you'll love first.",
+    "cardAction": "Take the quiz",
+    "cardDismiss": "Dismiss",
+    "taste": {
+      "sweet": {
+        "name": "Sweet",
+        "description": "Sugar, syrups, and liqueurs up front"
+      },
+      "sour": {
+        "name": "Sour",
+        "description": "Tart and bright, like lemon or lime"
+      },
+      "bitter": {
+        "name": "Bitter",
+        "description": "Bitter edges, like Campari or amaro"
+      },
+      "boozy": {
+        "name": "Strong",
+        "description": "Spirit forward, with little to soften it"
+      },
+      "fruity": {
+        "name": "Fruity",
+        "description": "Juicy fruit flavors, like berry or pineapple"
+      },
+      "refreshing": {
+        "name": "Refreshing",
+        "description": "Light, crisp, and easy to sip"
+      },
+      "creamy": {
+        "name": "Creamy",
+        "description": "Rich and smooth, with cream, milk, or egg"
+      },
+      "spicy": {
+        "name": "Spicy",
+        "description": "Heat or warm spice, like chili or ginger"
+      }
+    }
   }
 }

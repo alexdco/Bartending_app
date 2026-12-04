@@ -115,6 +115,7 @@ const ROUTES: Record<string, RouteMeta> = {
     description: null,
   },
   "my-recipes/page.tsx": { title: ["submissions", "myRecipesMetaTitle"], description: null },
+  "taste-profile/page.tsx": { title: ["tasteProfile", "metaTitle"], description: null },
   "my-recipes/new/page.tsx": { title: ["submissions", "submitMetaTitle"], description: null },
   "my-recipes/[id]/edit/page.tsx": { title: ["submissions", "editMetaTitle"], description: null },
   "service/page.tsx": { title: ["service", "metaTitle"], description: null },

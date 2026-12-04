@@ -26,6 +26,7 @@
     "popular": "Populaires",
     "favorites": "Favoris",
     "saved": "Enregistrés",
+    "tasteProfile": "Profil de goûts",
     "service": "Service",
     "bartenderMode": "Mode barman",
     "learn": "Apprendre",
@@ -284,6 +285,9 @@
     "sortLabel": "Trier",
     "sortPopular": "Populaires",
     "sortAz": "A à Z",
+    "sortForYou": "Pour vous",
+    "forYouNote": "Trié selon votre profil de goûts ·",
+    "forYouNoteEdit": "Modifier",
     "errorTitle": "Une erreur s’est produite",
     "errorDescription": "Nous n’avons pas pu charger les recettes. Vérifiez votre connexion et réessayez.",
     "retry": "Réessayer",
@@ -1498,5 +1502,69 @@
     "emptyTitle": "Pas encore de boissons sans alcool ici",
     "emptyDescription": "Cette collection n'a pas encore de mocktails. Essayez une autre collection de saison.",
     "browseAll": "Toutes les boissons de saison"
+  },
+  "tasteProfile": {
+    "metaTitle": "Profil de goûts",
+    "title": "Votre profil de goûts",
+    "intro": "Dites-nous ce que vous aimez et nous mettrons en avant les boissons qui vous correspondent. Rien n'est jamais masqué.",
+    "loading": "Chargement de votre profil de goûts",
+    "loadErrorTitle": "Impossible de charger votre profil de goûts",
+    "loadErrorDescription": "Vérifiez votre connexion et réessayez.",
+    "retry": "Réessayer",
+    "stepStronglyDislike": "Je déteste",
+    "stepDislike": "Je n'aime pas",
+    "stepNeutral": "Neutre",
+    "stepLike": "J'aime",
+    "stepStronglyLike": "J'adore",
+    "stepAccessibleName": "{taste}, {step}",
+    "saveFirst": "Enregistrer mes goûts",
+    "saving": "Enregistrement…",
+    "saveError": "Impossible d'enregistrer vos goûts. Réessayez.",
+    "savedTitle": "Enregistré. Vos résultats suivent désormais vos goûts.",
+    "savedSearchLink": "Chercher des boissons pour vous",
+    "savedHomeLink": "Aller à l'accueil",
+    "autosaveNote": "Les modifications sont enregistrées automatiquement.",
+    "autosaveError": "Impossible d'enregistrer cette modification, elle a été annulée.",
+    "reset": "Réinitialiser mes goûts",
+    "resetConfirm": "Réinitialiser votre profil de goûts ? Les résultats reviennent à l'ordre habituel.",
+    "resetError": "Impossible de réinitialiser vos goûts. Réessayez.",
+    "cardTitle": "Dites-nous ce que vous aimez",
+    "cardDescription": "Un petit quiz des goûts met en avant les boissons que vous allez adorer.",
+    "cardAction": "Faire le quiz",
+    "cardDismiss": "Ignorer",
+    "taste": {
+      "sweet": {
+        "name": "Sucré",
+        "description": "Sucre, sirops et liqueurs au premier plan"
+      },
+      "sour": {
+        "name": "Acidulé",
+        "description": "Vif et acide, comme le citron"
+      },
+      "bitter": {
+        "name": "Amer",
+        "description": "Notes amères, comme le Campari ou un amaro"
+      },
+      "boozy": {
+        "name": "Fort",
+        "description": "Riche en alcool, peu adouci"
+      },
+      "fruity": {
+        "name": "Fruité",
+        "description": "Saveurs juteuses, comme les fruits rouges ou l'ananas"
+      },
+      "refreshing": {
+        "name": "Rafraîchissant",
+        "description": "Léger, vif et facile à boire"
+      },
+      "creamy": {
+        "name": "Crémeux",
+        "description": "Riche et onctueux, avec crème, lait ou œuf"
+      },
+      "spicy": {
+        "name": "Épicé",
+        "description": "Piquant ou épices chaudes, comme le piment ou le gingembre"
+      }
+    }
   }
 }

@@ -52,17 +52,19 @@ export type GearLabelledSearchResult = RecipeSearchResult & RecipeGearLabels;
 /**
  * Search result order (spec 0061). "popular": best match, then famous drinks
  * first. "az": match group, then the displayed name in the locale's alphabet.
- * The same two values are used in SQL, the web URL, and analytics.
+ * "for_you" (spec 0081 AC-10): match group, then the caller's taste score,
+ * then Popular's order. The same values are used in SQL, the web URL, and
+ * analytics.
  */
-export const SEARCH_SORTS = ["popular", "az"] as const;
+export const SEARCH_SORTS = ["popular", "az", "for_you"] as const;
 
 export type SearchSort = (typeof SEARCH_SORTS)[number];
 
 export const DEFAULT_SEARCH_SORT: SearchSort = "popular";
 
-/** Reads a sort from any value (URL param, storage): only exactly "az" is A to Z. */
+/** Reads a sort from any value (URL param, storage): an unknown value is Popular. */
 export function parseSearchSort(raw: unknown): SearchSort {
-  return raw === "az" ? "az" : DEFAULT_SEARCH_SORT;
+  return raw === "az" || raw === "for_you" ? raw : DEFAULT_SEARCH_SORT;
 }
 
 export interface RecipeSearchParams {

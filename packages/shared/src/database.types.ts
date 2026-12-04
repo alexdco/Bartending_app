@@ -2196,6 +2196,7 @@ export type Database = {
           kind: string;
           name: string;
           normalized_name: string | null;
+          taste_axis: string | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -2205,6 +2206,7 @@ export type Database = {
           kind?: string;
           name: string;
           normalized_name?: never;
+          taste_axis?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -2213,6 +2215,7 @@ export type Database = {
           kind?: string;
           name?: string;
           normalized_name?: never;
+          taste_axis?: string | null;
           updated_at?: string;
         };
         Relationships: [];
@@ -2355,6 +2358,46 @@ export type Database = {
           },
         ];
       };
+      user_taste_profile: {
+        Row: {
+          bitter: number;
+          boozy: number;
+          creamy: number;
+          fruity: number;
+          refreshing: number;
+          sour: number;
+          spicy: number;
+          sweet: number;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bitter?: number;
+          boozy?: number;
+          creamy?: number;
+          fruity?: number;
+          refreshing?: number;
+          sour?: number;
+          spicy?: number;
+          sweet?: number;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          bitter?: number;
+          boozy?: number;
+          creamy?: number;
+          fruity?: number;
+          refreshing?: number;
+          sour?: number;
+          spicy?: number;
+          sweet?: number;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       mocktail_safe_recipes: {
@@ -2427,6 +2470,36 @@ export type Database = {
           },
           {
             foreignKeyName: "pinned_recipes_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes_localized";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      recipe_taste_axes: {
+        Row: {
+          axis: string | null;
+          recipe_id: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "recipe_tags_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "mocktail_safe_recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipe_tags_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipe_tags_recipe_id_fkey";
             columns: ["recipe_id"];
             isOneToOne: false;
             referencedRelation: "recipes_localized";
@@ -3174,6 +3247,13 @@ export type Database = {
           name: string;
         }[];
       };
+      my_taste_weights: {
+        Args: { mocktails_only?: boolean };
+        Returns: {
+          axis: string;
+          weight: number;
+        }[];
+      };
       normalize_comment_body: { Args: { p_body: string }; Returns: string };
       normalize_comment_photo_alt: { Args: { p_item: Json }; Returns: string };
       normalize_recipe_submission_ingredients: {
@@ -3434,8 +3514,8 @@ export type Database = {
           kind: string;
           name: string;
           slug: string;
-          window_ends_on: string | null;
-          window_starts_on: string | null;
+          window_ends_on: string;
+          window_starts_on: string;
         }[];
       };
       seasonal_month_day: {
@@ -3448,7 +3528,14 @@ export type Database = {
       };
       seasonal_window_for_date: {
         Args: { collection_id: string; on_date: string };
-        Returns: { ends_on: string; starts_on: string }[];
+        Returns: {
+          ends_on: string;
+          starts_on: string;
+        }[];
+      };
+      seasonal_winner_for_date: {
+        Args: { mocktails_only: boolean; on_date: string };
+        Returns: string;
       };
       select_idle_anonymous_accounts: {
         Args: Record<PropertyKey, never>;
@@ -3485,6 +3572,13 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      taste_scores: {
+        Args: { mocktails_only?: boolean };
+        Returns: {
+          recipe_id: string;
+          score: number;
+        }[];
       };
       toggle_86_status: {
         Args: { p_bar_id: string; p_ingredient_id: string; p_is_86d: boolean };

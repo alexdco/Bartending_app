@@ -204,6 +204,17 @@ function NavBadge() {
                 </Text>
               </Link>
             </DropdownMenu.Item>
+            {/* Spec 0081 AC-6, AC-8: guests can take the quiz too. */}
+            <DropdownMenu.Item asChild>
+              <Link
+                href="/taste-profile"
+                className="block px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
+              >
+                <Text variant="label" as="span">
+                  {t("tasteProfile")}
+                </Text>
+              </Link>
+            </DropdownMenu.Item>
             <LanguageSubmenu />
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
@@ -252,6 +263,17 @@ function NavBadge() {
             >
               <Text variant="label" as="span">
                 {t("saved")}
+              </Text>
+            </Link>
+          </DropdownMenu.Item>
+          {/* Spec 0081 AC-8. */}
+          <DropdownMenu.Item asChild>
+            <Link
+              href="/taste-profile"
+              className="block px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
+            >
+              <Text variant="label" as="span">
+                {t("tasteProfile")}
               </Text>
             </Link>
           </DropdownMenu.Item>
@@ -718,6 +740,16 @@ function DrawerAccountSection({ onNavigate }: { onNavigate: () => void }) {
             {t("saved")}
           </Text>
         </Link>
+        {/* Spec 0081 AC-8. */}
+        <Link
+          href="/taste-profile"
+          onClick={onNavigate}
+          className="block rounded-medium px-three py-two hover:bg-surface-selected"
+        >
+          <Text variant="label" as="span">
+            {t("tasteProfile")}
+          </Text>
+        </Link>
       </div>
     );
   }
@@ -754,6 +786,16 @@ function DrawerAccountSection({ onNavigate }: { onNavigate: () => void }) {
       >
         <Text variant="label" as="span">
           {t("saved")}
+        </Text>
+      </Link>
+      {/* Spec 0081 AC-8. */}
+      <Link
+        href="/taste-profile"
+        onClick={onNavigate}
+        className="block rounded-medium px-three py-two hover:bg-surface-selected"
+      >
+        <Text variant="label" as="span">
+          {t("tasteProfile")}
         </Text>
       </Link>
       {!mocktailsOnly &&

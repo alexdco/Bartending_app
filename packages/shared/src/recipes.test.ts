@@ -14,16 +14,29 @@ describe("parseSearchSort (spec 0061 AC-8, AC-14)", () => {
     expect(parseSearchSort("az")).toBe("az");
   });
 
-  it.each([["zzz"], ["AZ"], [" az"], [""], [undefined], [null], [["az"]], [1], ["popular"]])(
-    "reads %j as Popular",
-    (raw) => {
-      expect(parseSearchSort(raw)).toBe("popular");
-    },
-  );
+  it("reads exactly 'for_you' as For you (spec 0081 AC-10)", () => {
+    expect(parseSearchSort("for_you")).toBe("for_you");
+  });
 
-  it("defaults to Popular and lists exactly two sorts", () => {
+  it.each([
+    ["zzz"],
+    ["AZ"],
+    [" az"],
+    [""],
+    [undefined],
+    [null],
+    [["az"]],
+    [1],
+    ["popular"],
+    ["FOR_YOU"],
+    ["for-you"],
+  ])("reads %j as Popular", (raw) => {
+    expect(parseSearchSort(raw)).toBe("popular");
+  });
+
+  it("defaults to Popular and lists the three sorts", () => {
     expect(DEFAULT_SEARCH_SORT).toBe("popular");
-    expect(SEARCH_SORTS).toEqual(["popular", "az"]);
+    expect(SEARCH_SORTS).toEqual(["popular", "az", "for_you"]);
   });
 });
 

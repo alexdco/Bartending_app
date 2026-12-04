@@ -26,6 +26,7 @@
     "popular": "人気",
     "favorites": "お気に入り",
     "saved": "保存済み",
+    "tasteProfile": "味の好み",
     "service": "サービス",
     "bartenderMode": "バーテンダーモード",
     "learn": "学ぶ",
@@ -284,6 +285,9 @@
     "sortLabel": "並べ替え",
     "sortPopular": "人気順",
     "sortAz": "名前順",
+    "sortForYou": "あなた向け",
+    "forYouNote": "あなたの味の好み順 ·",
+    "forYouNoteEdit": "編集",
     "errorTitle": "問題が発生しました",
     "errorDescription": "レシピを読み込めませんでした。接続を確認して、もう一度お試しください。",
     "retry": "再試行",
@@ -1498,5 +1502,69 @@
     "emptyTitle": "ノンアルコールのドリンクはまだありません",
     "emptyDescription": "このコレクションにはまだモクテルがありません。ほかの季節のコレクションをお試しください。",
     "browseAll": "季節のドリンク一覧"
+  },
+  "tasteProfile": {
+    "metaTitle": "味の好み",
+    "title": "あなたの味の好み",
+    "intro": "好きな味を教えてください。好みに合うドリンクを先に表示します。何も非表示にはなりません。",
+    "loading": "味の好みを読み込んでいます",
+    "loadErrorTitle": "味の好みを読み込めませんでした",
+    "loadErrorDescription": "接続を確認して、もう一度お試しください。",
+    "retry": "再試行",
+    "stepStronglyDislike": "とても苦手",
+    "stepDislike": "苦手",
+    "stepNeutral": "ふつう",
+    "stepLike": "好き",
+    "stepStronglyLike": "大好き",
+    "stepAccessibleName": "{taste}、{step}",
+    "saveFirst": "好みを保存",
+    "saving": "保存中…",
+    "saveError": "好みを保存できませんでした。もう一度お試しください。",
+    "savedTitle": "保存しました。結果があなたの好みに合わせて並びます。",
+    "savedSearchLink": "あなた向けのドリンクを探す",
+    "savedHomeLink": "ホームへ",
+    "autosaveNote": "変更は自動で保存されます。",
+    "autosaveError": "変更を保存できなかったため、元に戻しました。",
+    "reset": "好みをリセット",
+    "resetConfirm": "味の好みをリセットしますか？結果はいつもの順に戻ります。",
+    "resetError": "好みをリセットできませんでした。もう一度お試しください。",
+    "cardTitle": "好きな味を教えてください",
+    "cardDescription": "かんたんな味のクイズで、好きになりそうなドリンクを先に表示します。",
+    "cardAction": "クイズに答える",
+    "cardDismiss": "閉じる",
+    "taste": {
+      "sweet": {
+        "name": "甘い",
+        "description": "砂糖やシロップ、リキュールが前に出る味"
+      },
+      "sour": {
+        "name": "酸っぱい",
+        "description": "レモンやライムのような爽やかな酸味"
+      },
+      "bitter": {
+        "name": "苦い",
+        "description": "カンパリやアマーロのような苦み"
+      },
+      "boozy": {
+        "name": "強い",
+        "description": "お酒の味が強く、やわらげるものが少ない"
+      },
+      "fruity": {
+        "name": "フルーティー",
+        "description": "ベリーやパイナップルのようなジューシーな果実味"
+      },
+      "refreshing": {
+        "name": "爽快",
+        "description": "軽くてすっきり、飲みやすい"
+      },
+      "creamy": {
+        "name": "クリーミー",
+        "description": "クリームや牛乳、卵を使ったまろやかな味"
+      },
+      "spicy": {
+        "name": "スパイシー",
+        "description": "唐辛子や生姜のような辛みや温かいスパイス"
+      }
+    }
   }
 }

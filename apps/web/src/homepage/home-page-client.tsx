@@ -13,6 +13,7 @@ import { RecommendationsCarousel } from "./recommendations-carousel";
 import { PopularByRegionCarousel } from "./popular-by-region-carousel";
 import { useHomePopularRegions } from "./use-homepage-data";
 import { useLocalDate } from "./use-local-date";
+import { TasteQuizCard } from "@/taste-profile/taste-quiz-card";
 
 export function HomePageClient() {
   const t = useTranslations("home");
@@ -55,6 +56,9 @@ export function HomePageClient() {
       <SeasonalCarousel localDate={localDate} />
 
       {regions && regions.length > 0 && <RegionShortcutRow regions={regions} />}
+
+      {/* Spec 0081 AC-7: only with no profile and not dismissed on this device. */}
+      <TasteQuizCard />
 
       <DrinkIdeasCarousel onSessionError={onSessionError} />
       <RecommendationsCarousel onSessionError={onSessionError} />

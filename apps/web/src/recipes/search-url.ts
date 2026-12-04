@@ -2,7 +2,8 @@ import type { SearchSort } from "@bartendingapp/shared";
 
 /**
  * The search page URL for a query and sort (spec 0061 AC-8): `q` when there is
- * one, `sort=az` only for A to Z, so Popular keeps today's clean URL. Both the
+ * one, `sort` for A to Z and For you (spec 0081), never for Popular, so Popular
+ * keeps today's clean URL. Both the
  * typing effect and the sort handler build URLs here, so neither drops the
  * other's param.
  */
@@ -12,8 +13,8 @@ export function buildSearchUrl(query: string, sort: SearchSort): string {
   if (trimmed) {
     params.set("q", trimmed);
   }
-  if (sort === "az") {
-    params.set("sort", "az");
+  if (sort !== "popular") {
+    params.set("sort", sort);
   }
   const search = params.toString();
   return search ? `/search?${search}` : "/search";

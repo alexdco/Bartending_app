@@ -26,6 +26,7 @@
     "popular": "인기",
     "favorites": "즐겨찾기",
     "saved": "저장됨",
+    "tasteProfile": "취향 프로필",
     "service": "서비스",
     "bartenderMode": "바텐더 모드",
     "learn": "배우기",
@@ -284,6 +285,9 @@
     "sortLabel": "정렬",
     "sortPopular": "인기순",
     "sortAz": "이름순",
+    "sortForYou": "추천",
+    "forYouNote": "내 취향 프로필 순으로 정렬 ·",
+    "forYouNoteEdit": "수정",
     "errorTitle": "문제가 생겼어요",
     "errorDescription": "레시피를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
     "retry": "다시 시도",
@@ -1498,5 +1502,69 @@
     "emptyTitle": "아직 무알코올 음료가 없어요",
     "emptyDescription": "이 컬렉션에는 아직 목테일이 없어요. 다른 시즌 컬렉션을 둘러보세요.",
     "browseAll": "모든 시즌 음료"
+  },
+  "tasteProfile": {
+    "metaTitle": "취향 프로필",
+    "title": "내 취향 프로필",
+    "intro": "좋아하는 맛을 알려 주시면 취향에 맞는 음료를 먼저 보여 드려요. 숨겨지는 음료는 없어요.",
+    "loading": "취향 프로필을 불러오는 중",
+    "loadErrorTitle": "취향 프로필을 불러오지 못했어요",
+    "loadErrorDescription": "연결을 확인하고 다시 시도해 주세요.",
+    "retry": "다시 시도",
+    "stepStronglyDislike": "아주 싫어요",
+    "stepDislike": "싫어요",
+    "stepNeutral": "보통",
+    "stepLike": "좋아요",
+    "stepStronglyLike": "아주 좋아요",
+    "stepAccessibleName": "{taste}, {step}",
+    "saveFirst": "내 취향 저장",
+    "saving": "저장 중…",
+    "saveError": "취향을 저장하지 못했어요. 다시 시도해 주세요.",
+    "savedTitle": "저장했어요. 이제 결과가 내 취향에 맞춰져요.",
+    "savedSearchLink": "추천 음료 검색",
+    "savedHomeLink": "홈으로 가기",
+    "autosaveNote": "변경 사항은 자동으로 저장돼요.",
+    "autosaveError": "변경 사항을 저장하지 못해 되돌렸어요.",
+    "reset": "내 취향 초기화",
+    "resetConfirm": "취향 프로필을 초기화할까요? 결과가 평소 순서로 돌아가요.",
+    "resetError": "취향을 초기화하지 못했어요. 다시 시도해 주세요.",
+    "cardTitle": "좋아하는 맛을 알려 주세요",
+    "cardDescription": "간단한 취향 퀴즈로 마음에 들 음료를 먼저 보여 드려요.",
+    "cardAction": "퀴즈 풀기",
+    "cardDismiss": "닫기",
+    "taste": {
+      "sweet": {
+        "name": "단맛",
+        "description": "설탕, 시럽, 리큐어가 두드러지는 맛"
+      },
+      "sour": {
+        "name": "신맛",
+        "description": "레몬이나 라임처럼 상큼한 맛"
+      },
+      "bitter": {
+        "name": "쓴맛",
+        "description": "캄파리나 아마로 같은 쌉싸름한 맛"
+      },
+      "boozy": {
+        "name": "독한 맛",
+        "description": "술맛이 강하고 부드럽게 해 주는 재료가 적은 맛"
+      },
+      "fruity": {
+        "name": "과일 맛",
+        "description": "베리나 파인애플 같은 과즙 가득한 맛"
+      },
+      "refreshing": {
+        "name": "상쾌한 맛",
+        "description": "가볍고 산뜻해서 마시기 쉬운 맛"
+      },
+      "creamy": {
+        "name": "크리미한 맛",
+        "description": "크림, 우유, 달걀로 진하고 부드러운 맛"
+      },
+      "spicy": {
+        "name": "매운맛",
+        "description": "고추나 생강 같은 매운맛이나 따뜻한 향신료"
+      }
+    }
   }
 }

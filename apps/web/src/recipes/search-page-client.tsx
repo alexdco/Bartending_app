@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Chip } from "@/components/chip";
@@ -36,6 +36,7 @@ import {
 } from "./search-url";
 import { useGearHiddenProbe, useRecipeSearch } from "./use-recipe-search";
 import { SubmitRecipePrompt } from "@/submissions/submit-recipe-prompt";
+import { useTasteProfileState } from "@/taste-profile/use-taste-profile";
 
 const STATUS_FILTERS: readonly AlcoholicStatusFilter[] = ["alcoholic", "non_alcoholic", "optional"];
 
@@ -87,22 +88,44 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
     router.replace(buildSearchUrl(debouncedQuery, sort), { scroll: false });
   }, [debouncedQuery, urlQuery, sort, router]);
 
-  // AC-9: arriving without a sort param restores the tab's last choice. Mount
-  // only, so browser back to a Popular entry stays Popular. Not a user change:
-  // no analytics event, no history entry.
-  const restoredRef = useRef(false);
+  // Spec 0081: whether a profile exists drives the For you option and default.
+  const taste = useTasteProfileState();
+  const hasProfile = taste.status === "exists";
+
+  // Spec 0061 AC-9, spec 0081 AC-10: arriving without a sort param picks the
+  // default once per mount: the tab's stored choice, else For you when a
+  // profile exists, else Popular. The first render always matches the server
+  // (URL sort or Popular); this switches afterwards, waiting for the profile
+  // only when nothing is stored. Mount only, so browser back to a Popular
+  // entry stays Popular. Not a user change: no analytics event, no history
+  // entry.
+  const defaultAppliedRef = useRef(false);
   useEffect(() => {
-    if (restoredRef.current) {
+    if (defaultAppliedRef.current) {
       return;
     }
-    restoredRef.current = true;
     if (searchParams.has("sort")) {
+      defaultAppliedRef.current = true;
       return;
     }
-    if (parseSearchSort(readStoredSearchSort(tabStorage())) === "az") {
-      router.replace(buildSearchUrl(searchParams.get("q") ?? "", "az"), { scroll: false });
+    const stored = readStoredSearchSort(tabStorage());
+    if (stored === null && taste.status === "pending") {
+      return; // wait for the profile, still once per mount
     }
-  }, [searchParams, router]);
+    defaultAppliedRef.current = true;
+    const next = stored !== null ? parseSearchSort(stored) : hasProfile ? "for_you" : "popular";
+    if (next !== "popular") {
+      router.replace(buildSearchUrl(searchParams.get("q") ?? "", next), { scroll: false });
+    }
+  }, [searchParams, router, taste.status, hasProfile]);
+
+  // Spec 0081 AC-10: For you with no profile (after a reset, or a stored or
+  // shared For you) falls back to Popular, once the profile is confirmed gone.
+  useEffect(() => {
+    if (sort === "for_you" && taste.status === "none") {
+      router.replace(buildSearchUrl(searchParams.get("q") ?? "", "popular"), { scroll: false });
+    }
+  }, [sort, taste.status, searchParams, router]);
 
   const handleSortChange = (next: SearchSort) => {
     const event = buildSearchSortChangedEvent({
@@ -132,7 +155,11 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
       mocktailsOnly,
       useGear: gear.useGear,
       gearKey: gear.gearKey,
-      enabled: mocktailsReady,
+      // Spec 0081 AC-21: only For you reads the profile.
+      tasteKey: sort === "for_you" ? taste.tasteKey : "none",
+      // For you waits for the profile, so a taste ranked list is never cached
+      // under the "none" key.
+      enabled: mocktailsReady && !(sort === "for_you" && taste.status === "pending"),
       // The server list is never the mocktails list (AC-14).
       initialData: isDefaultQuery && !mocktailsOnly ? initialResults : undefined,
     });
@@ -235,10 +262,21 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
         options={[
           { value: "popular", label: t("sortPopular") },
           { value: "az", label: t("sortAz") },
+          // Spec 0081 AC-10: only with a profile; its width is always reserved.
+          { value: "for_you", label: t("sortForYou"), hidden: !hasProfile },
         ]}
         value={sort}
         onValueChange={handleSortChange}
       />
+      {/* Spec 0081 AC-11. */}
+      {sort === "for_you" && (
+        <Text variant="bodySmall" muted>
+          {t("forYouNote")}{" "}
+          <Link href="/taste-profile" className="text-accent underline">
+            {t("forYouNoteEdit")}
+          </Link>
+        </Text>
+      )}
       {/* Spec 0075 AC-8: shown once tools are set; works in mocktails mode too (AC-15). */}
       <GearFilterChip surface="search" />
 

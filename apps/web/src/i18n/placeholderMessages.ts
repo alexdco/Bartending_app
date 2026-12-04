@@ -182,4 +182,7 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "recipeJournal.editEntryLabel": ["date"],
   "recipeJournal.removeEntryLabel": ["date"],
   "recipeJournal.entryLimit": ["drink"],
+  // Spec 0081 AC-2: a quiz step's accessible name, the taste then the step,
+  // both standing alone as labels in every locale ("Горький, Нравится").
+  "tasteProfile.stepAccessibleName": ["step", "taste"],
 };

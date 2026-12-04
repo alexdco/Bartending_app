@@ -24,6 +24,11 @@ export interface UseRecipeSearchParams {
   useGear?: boolean;
   /** Spec 0075 AC-13: "off", or the gear row's updated_at. Part of the query key. */
   gearKey?: string;
+  /**
+   * Spec 0081 AC-21: "none", or the taste profile's updated_at. Part of the
+   * query key. Only For you reads the profile, so other sorts pass "none".
+   */
+  tasteKey?: string;
   /** False while the mode is unknown, so no unflagged list is fetched (AC-19). */
   enabled: boolean;
   initialData?: RecipeSearchResult[];
@@ -36,11 +41,12 @@ export function recipeSearchQueryKey(
   sort: SearchSort,
   mocktailsOnly: boolean,
   gearKey = "off",
+  tasteKey = "none",
 ) {
   return [
     "recipes",
     "search",
-    { query, statusFilter, locale, sort, mocktailsOnly, gearKey },
+    { query, statusFilter, locale, sort, mocktailsOnly, gearKey, tasteKey },
   ] as const;
 }
 
@@ -56,13 +62,22 @@ export function useRecipeSearch({
   mocktailsOnly,
   useGear = false,
   gearKey = "off",
+  tasteKey = "none",
   enabled,
   initialData,
 }: UseRecipeSearchParams) {
   const locale = useLocale() as Locale;
 
   return useInfiniteQuery({
-    queryKey: recipeSearchQueryKey(query, statusFilter, locale, sort, mocktailsOnly, gearKey),
+    queryKey: recipeSearchQueryKey(
+      query,
+      statusFilter,
+      locale,
+      sort,
+      mocktailsOnly,
+      gearKey,
+      tasteKey,
+    ),
     queryFn: ({ pageParam }) =>
       searchRecipes(supabase, {
         query,
@@ -80,9 +95,10 @@ export function useRecipeSearch({
       lastPage.length < RECIPE_SEARCH_PAGE_SIZE
         ? undefined
         : allPages.length * RECIPE_SEARCH_PAGE_SIZE,
-    // Spec 0075 AC-13: the server list (no gear) seeds only the "off" key.
+    // Spec 0075 AC-13: the server list (no gear) seeds only the "off" key;
+    // it has no session, so no taste either (spec 0081 AC-10).
     initialData:
-      initialData !== undefined && gearKey === "off"
+      initialData !== undefined && gearKey === "off" && tasteKey === "none"
         ? { pages: [initialData.map(withoutGear)], pageParams: [0] }
         : undefined,
   });

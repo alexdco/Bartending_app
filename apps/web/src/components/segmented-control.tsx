@@ -3,6 +3,11 @@ import { ToggleGroup } from "radix-ui";
 export interface SegmentedControlOption<Value extends string> {
   value: Value;
   label: string;
+  /**
+   * Kept in the layout but invisible and unreachable, so showing it later
+   * does not shift the control (spec 0081 AC-10: For you).
+   */
+  hidden?: boolean;
 }
 
 export interface SegmentedControlProps<Value extends string> {
@@ -42,7 +47,9 @@ export function SegmentedControl<Value extends string>({
         <ToggleGroup.Item
           key={option.value}
           value={option.value}
-          className="inline-flex min-h-11 items-center rounded-full px-three text-label text-text transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[state=on]:bg-accent data-[state=on]:text-accent-text"
+          disabled={option.hidden}
+          aria-hidden={option.hidden || undefined}
+          className="data-[disabled]:invisible inline-flex min-h-11 items-center rounded-full px-three text-label text-text transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[state=on]:bg-accent data-[state=on]:text-accent-text"
         >
           {option.label}
         </ToggleGroup.Item>

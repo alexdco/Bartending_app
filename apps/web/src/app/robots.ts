@@ -12,6 +12,7 @@ const PRIVATE_SECTIONS = [
   "/saved",
   "/admin",
   "/service",
+  "/taste-profile",
 ] as const;
 
 // One rule per locale rather than a `/*/pantry` wildcard: the wildcard would

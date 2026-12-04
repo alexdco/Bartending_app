@@ -116,7 +116,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 103 | Guided make it mode | Slice 40 | planned |
 | 104 | Filter by glassware and tools | Slice 40 | in-progress |
 | 105 | Homemade syrup tracker | Slice 40 | planned |
-| 106 | Taste based discovery | Slice 40 | planned |
+| 106 | Taste based discovery | Slice 40 | in-progress |
 | 107 | Drink of the day and seasonal picks | Slice 40 | in-progress |
 | 108 | Technique glossary links | Slice 40 | planned |
 | 109 | Food pairing suggestions | Slice 40 | planned |
@@ -1438,10 +1438,19 @@ When a user adds simple syrup, grenadine, or orgeat to the pantry, record the da
 **Done when:** a homemade syrup in the pantry shows its age and a clear past safe window reminder.
 - [ ] Design it (spec): `/architect homemade syrup tracker`
 
-### 106. Taste based discovery · needs a decision
+### 106. Taste based discovery · in-progress
 A short taste quiz (sweet, sour, bitter, strong, fruity) stored as preferences, used to rank search, recommendations, and drink ideas with the existing `TASTE_TAGS`, plus "more like this" on recipe pages (N-14, feature 10).
 **Done when:** quiz answers change result ranking in search, recommendations, and drink ideas, and recipe pages show similar drinks.
-- [ ] Design it (spec): `/architect taste based discovery`
+- [x] Design it (spec): [0081](../specs/0081-taste-based-discovery/index.md)
+- [ ] Build it: `/develop taste based discovery`
+  - [x] Thin thread on web: profile table, `taste_scores`, search "For you" sort and default, quiz page with first save, autosave, reset, homepage card, satisfies AC-1 to AC-8, AC-10, AC-11
+  - [ ] Catalog and ranking: reviewed synonym map seed, `recommend_recipes` and `match_recipes_to_pantry` taste terms, no profile parity check, satisfies AC-12, AC-13, AC-15, AC-16, AC-19, AC-21
+  - [ ] Similar drinks, AI prompt line, and admin axis picker on web, satisfies AC-14, AC-17, AC-18, AC-20
+  - [ ] Mobile: taste profile screen, card, For you sort, Similar drinks, invalidations, satisfies AC-1 to AC-8, AC-10, AC-11, AC-17, AC-21
+  - [ ] Finish: mocktails only handling, analytics, strings in every locale, accessibility, parity check, satisfies AC-2, AC-9, AC-22, AC-23
+- [ ] Verify it: `/check verify taste based discovery`
+- [ ] Test it: `/test taste based discovery`
+Spec [0081](../specs/0081-taste-based-discovery/index.md) · code in `apps/web/src/taste-profile/`, `packages/shared/src/tasteProfile.ts`, `supabase/migrations/20261204120000_taste_profile.sql`
 
 **For everyone (107 to 111)**
 
