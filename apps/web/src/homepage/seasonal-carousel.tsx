@@ -1,5 +1,7 @@
 "use client";
 
+import { buildSeasonalCollectionOpenedEvent } from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { Carousel, CarouselItem } from "./carousel";
 import { useHomeSeasonalCollection } from "./use-homepage-data";
@@ -17,7 +19,18 @@ export function SeasonalCarousel({ localDate }: { localDate: string | null }) {
 
   return (
     <div className="px-six">
-      <Carousel title={collection.name} titleHref={`/seasonal/${collection.slug}`}>
+      <Carousel
+        title={collection.name}
+        titleHref={`/seasonal/${collection.slug}`}
+        onTitleClick={() => {
+          // AC-16: only the title counts; drink cards are ordinary recipe opens.
+          const event = buildSeasonalCollectionOpenedEvent({
+            slug: collection.slug,
+            source: "home_row",
+          });
+          track(event.name, event.properties);
+        }}
+      >
         {collection.recipes.map((recipe) => (
           <CarouselItem key={recipe.id}>
             <RecipeCard recipe={recipe} />

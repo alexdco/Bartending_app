@@ -40,6 +40,8 @@ export const ANALYTICS_EVENT_NAMES = {
   strengthInfoOpened: "strength_info_opened",
   recipeNoteSaved: "recipe_note_saved",
   drinkLogged: "drink_logged",
+  drinkOfTheDayOpened: "drink_of_the_day_opened",
+  seasonalCollectionOpened: "seasonal_collection_opened",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -649,4 +651,34 @@ export function buildDrinkLoggedEvent({
   source,
 }: DrinkLoggedProperties): AnalyticsEvent<DrinkLoggedProperties> {
   return { name: ANALYTICS_EVENT_NAMES.drinkLogged, properties: { recipe_id, source } };
+}
+
+// Spec 0080 AC-16: the daily card was tapped. Only the recipe id.
+export interface DrinkOfTheDayOpenedProperties {
+  recipe_id: string;
+}
+
+export function buildDrinkOfTheDayOpenedEvent({
+  recipe_id,
+}: DrinkOfTheDayOpenedProperties): AnalyticsEvent<DrinkOfTheDayOpenedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.drinkOfTheDayOpened, properties: { recipe_id } };
+}
+
+/**
+ * Spec 0080 AC-16: where a seasonal collection was opened from. The homepage
+ * row's title (both apps) or a link on the web `/seasonal` index. Drink card
+ * taps inside a row or page are ordinary recipe opens and send nothing here.
+ */
+export type SeasonalCollectionSource = "home_row" | "index";
+
+export interface SeasonalCollectionOpenedProperties {
+  slug: string;
+  source: SeasonalCollectionSource;
+}
+
+export function buildSeasonalCollectionOpenedEvent({
+  slug,
+  source,
+}: SeasonalCollectionOpenedProperties): AnalyticsEvent<SeasonalCollectionOpenedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.seasonalCollectionOpened, properties: { slug, source } };
 }

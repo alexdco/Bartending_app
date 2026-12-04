@@ -1,5 +1,7 @@
 import { useRouter } from "expo-router";
+import { buildSeasonalCollectionOpenedEvent } from "@bartendingapp/shared";
 
+import { track } from "@/analytics/posthog-client";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { Carousel } from "./carousel";
 import { useHomeSeasonalCollection } from "./use-homepage-data";
@@ -19,9 +21,15 @@ export function SeasonalCarousel({ localDate }: { localDate: string | null }) {
   return (
     <Carousel
       title={collection.name}
-      onTitlePress={() =>
-        router.push({ pathname: "/seasonal/[slug]", params: { slug: collection.slug } })
-      }
+      onTitlePress={() => {
+        // AC-16: only the title counts; drink cards are ordinary recipe opens.
+        const event = buildSeasonalCollectionOpenedEvent({
+          slug: collection.slug,
+          source: "home_row",
+        });
+        track(event.name, event.properties);
+        router.push({ pathname: "/seasonal/[slug]", params: { slug: collection.slug } });
+      }}
       data={[...collection.recipes]}
       keyExtractor={(recipe) => recipe.id}
       renderItem={(recipe) => <RecipeCard recipe={recipe} />}

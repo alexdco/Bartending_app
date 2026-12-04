@@ -1,8 +1,9 @@
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { recipeImageUrl } from "@bartendingapp/shared";
+import { buildDrinkOfTheDayOpenedEvent, recipeImageUrl } from "@bartendingapp/shared";
 
+import { track } from "@/analytics/posthog-client";
 import { Radii, Spacing } from "@/constants/theme";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
@@ -26,7 +27,11 @@ export function DrinkOfTheDayCard({ localDate }: { localDate: string | null }) {
 
   return (
     <Pressable
-      onPress={() => router.push({ pathname: "/recipe/[id]", params: { id: recipe.id } })}
+      onPress={() => {
+        const event = buildDrinkOfTheDayOpenedEvent({ recipe_id: recipe.id });
+        track(event.name, event.properties);
+        router.push({ pathname: "/recipe/[id]", params: { id: recipe.id } });
+      }}
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${recipe.name}`}
       style={styles.pressable}

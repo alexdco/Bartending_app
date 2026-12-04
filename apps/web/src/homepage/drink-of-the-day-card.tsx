@@ -2,7 +2,13 @@
 
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { buildRecipeSlugPath, isRecipeImageBucketUrl, recipeImageUrl } from "@bartendingapp/shared";
+import {
+  buildDrinkOfTheDayOpenedEvent,
+  buildRecipeSlugPath,
+  isRecipeImageBucketUrl,
+  recipeImageUrl,
+} from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 import { Link } from "@/i18n/navigation";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
@@ -45,6 +51,11 @@ export function DrinkOfTheDayCard({ localDate }: { localDate: string | null }) {
           <Text variant="heading" as="h2">
             <Link
               href={`/recipes/${buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName)}`}
+              onClick={() => {
+                // AC-16: the stretched link covers the card, so any tap lands here.
+                const event = buildDrinkOfTheDayOpenedEvent({ recipe_id: recipe.id });
+                track(event.name, event.properties);
+              }}
               className="after:absolute after:inset-0 after:rounded-large after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
             >
               {recipe.name}

@@ -6,13 +6,13 @@ import {
   localizedPath,
   type Locale,
 } from "@bartendingapp/shared";
-import { Link } from "@/i18n/navigation";
 import { BackButton } from "@/components/back-button";
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
 import { Text } from "@/components/text";
 import { buildOpenGraph } from "@/lib/open-graph";
 import { getSeasonalCollections } from "@/seasonal/seasonal-data";
+import { SeasonalCollectionLink } from "@/seasonal/seasonal-collection-link";
 
 // Spec 0080 AC-9, AC-18: server rendered and indexable, rebuilt at most once
 // an hour, so switching a collection off shows here within the hour. Must
@@ -82,7 +82,7 @@ export default async function SeasonalIndexPage({
             );
             return (
               <li key={collection.slug}>
-                <Link href={`/seasonal/${collection.slug}`}>
+                <SeasonalCollectionLink slug={collection.slug}>
                   <Card
                     className={`flex flex-col gap-one ${collection.isActive ? "border-accent" : ""}`}
                   >
@@ -107,7 +107,7 @@ export default async function SeasonalIndexPage({
                       {t("drinkCount", { count: collection.drinkCount })}
                     </Text>
                   </Card>
-                </Link>
+                </SeasonalCollectionLink>
               </li>
             );
           })}

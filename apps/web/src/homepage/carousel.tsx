@@ -13,6 +13,8 @@ export interface CarouselProps {
   // When set, the title itself is a link (spec 0080 AC-5: the seasonal row's
   // title opens the full collection).
   titleHref?: string;
+  // Runs when the title link is clicked (spec 0080 AC-16 analytics).
+  onTitleClick?: () => void;
   seeMoreHref?: string;
   children: ReactNode;
 }
@@ -57,7 +59,7 @@ function CarouselArrow({
   );
 }
 
-export function Carousel({ title, titleHref, seeMoreHref, children }: CarouselProps) {
+export function Carousel({ title, titleHref, onTitleClick, seeMoreHref, children }: CarouselProps) {
   const t = useTranslations("home");
   const trackRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -94,6 +96,7 @@ export function Carousel({ title, titleHref, seeMoreHref, children }: CarouselPr
           {titleHref ? (
             <Link
               href={titleHref}
+              onClick={onTitleClick}
               className="inline-flex items-center gap-one rounded-small hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             >
               {title}
