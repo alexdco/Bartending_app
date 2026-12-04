@@ -1940,6 +1940,147 @@ export type Database = {
           },
         ];
       };
+      seasonal_collection_tags: {
+        Row: {
+          collection_id: string;
+          tag_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          collection_id: string;
+          tag_id: string;
+        };
+        Update: {
+          collection_id?: string;
+          tag_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "seasonal_collection_tags_collection_id_fkey";
+            columns: ["collection_id"];
+            isOneToOne: false;
+            referencedRelation: "seasonal_collections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "seasonal_collection_tags_tag_id_fkey";
+            columns: ["tag_id"];
+            isOneToOne: false;
+            referencedRelation: "tags";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      seasonal_collection_translations: {
+        Row: {
+          collection_id: string;
+          description: string;
+          locale: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          collection_id: string;
+          description: string;
+          locale: string;
+          name: string;
+        };
+        Update: {
+          collection_id?: string;
+          description?: string;
+          locale?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "seasonal_collection_translations_collection_id_fkey";
+            columns: ["collection_id"];
+            isOneToOne: false;
+            referencedRelation: "seasonal_collections";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "seasonal_collection_translations_locale_fkey";
+            columns: ["locale"];
+            isOneToOne: false;
+            referencedRelation: "supported_locales";
+            referencedColumns: ["code"];
+          },
+        ];
+      };
+      seasonal_collection_windows: {
+        Row: {
+          collection_id: string;
+          end_day: number | null;
+          end_month: number | null;
+          ends_on: string | null;
+          id: string;
+          start_day: number | null;
+          start_month: number | null;
+          starts_on: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          collection_id: string;
+          end_day?: number | null;
+          end_month?: number | null;
+          ends_on?: string | null;
+          id?: string;
+          start_day?: number | null;
+          start_month?: number | null;
+          starts_on?: string | null;
+        };
+        Update: {
+          collection_id?: string;
+          end_day?: number | null;
+          end_month?: number | null;
+          ends_on?: string | null;
+          id?: string;
+          start_day?: number | null;
+          start_month?: number | null;
+          starts_on?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "seasonal_collection_windows_collection_id_fkey";
+            columns: ["collection_id"];
+            isOneToOne: false;
+            referencedRelation: "seasonal_collections";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      seasonal_collections: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_enabled: boolean;
+          kind: string;
+          priority: number;
+          slug: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_enabled?: boolean;
+          kind: string;
+          priority?: number;
+          slug: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_enabled?: boolean;
+          kind?: string;
+          priority?: number;
+          slug?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       shopping_list_items: {
         Row: {
           amount_ml: number | null;
