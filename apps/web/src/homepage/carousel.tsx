@@ -10,6 +10,9 @@ const SCROLL_AMOUNT = 480;
 
 export interface CarouselProps {
   title: string;
+  // When set, the title itself is a link (spec 0080 AC-5: the seasonal row's
+  // title opens the full collection).
+  titleHref?: string;
   seeMoreHref?: string;
   children: ReactNode;
 }
@@ -54,7 +57,7 @@ function CarouselArrow({
   );
 }
 
-export function Carousel({ title, seeMoreHref, children }: CarouselProps) {
+export function Carousel({ title, titleHref, seeMoreHref, children }: CarouselProps) {
   const t = useTranslations("home");
   const trackRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -88,7 +91,17 @@ export function Carousel({ title, seeMoreHref, children }: CarouselProps) {
     <section className="flex flex-col gap-three">
       <div className="flex items-center justify-between">
         <Text variant="heading" as="h2">
-          {title}
+          {titleHref ? (
+            <Link
+              href={titleHref}
+              className="inline-flex items-center gap-one rounded-small hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              {title}
+              <ChevronIcon direction="right" />
+            </Link>
+          ) : (
+            title
+          )}
         </Text>
         {seeMoreHref && (
           <Link href={seeMoreHref}>

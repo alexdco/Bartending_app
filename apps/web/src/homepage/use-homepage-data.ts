@@ -6,6 +6,7 @@ import { useLocale } from "next-intl";
 import {
   CLASSICS_ROW_SIZE,
   fetchClassicRecipes,
+  fetchActiveSeasonalCollection,
   fetchDrinkOfTheDay,
   fetchPopularByRegion,
   fetchRecipeRecommendations,
@@ -97,6 +98,25 @@ export function useHomeDrinkOfTheDay(localDate: string | null) {
     queryKey: ["home", "drinkOfTheDay", localDate, locale, { mocktailsOnly }] as const,
     queryFn: () =>
       fetchDrinkOfTheDay(supabase, { localDate: localDate as string, locale, mocktailsOnly }),
+    enabled: localDate !== null && ready,
+    staleTime: Infinity,
+  });
+}
+
+// Spec 0080 AC-5, AC-6: the seasonal row. Like the daily card, the result
+// depends only on the key, so it never goes stale.
+export function useHomeSeasonalCollection(localDate: string | null) {
+  const locale = useLocale() as Locale;
+  const { mocktailsOnly, ready } = useMocktailsQuery();
+
+  return useQuery({
+    queryKey: ["home", "seasonal", localDate, locale, { mocktailsOnly }] as const,
+    queryFn: () =>
+      fetchActiveSeasonalCollection(supabase, {
+        localDate: localDate as string,
+        locale,
+        mocktailsOnly,
+      }),
     enabled: localDate !== null && ready,
     staleTime: Infinity,
   });

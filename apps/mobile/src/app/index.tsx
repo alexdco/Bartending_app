@@ -7,6 +7,7 @@ import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { Hero } from "@/homepage/hero";
 import { DrinkOfTheDayCard } from "@/homepage/drink-of-the-day-card";
+import { SeasonalCarousel } from "@/homepage/seasonal-carousel";
 import { useLocalDate } from "@/homepage/use-local-date";
 import { RegionShortcutRow } from "@/homepage/region-shortcut-row";
 import { DrinkIdeasCarousel } from "@/homepage/drink-ideas-carousel";
@@ -54,6 +55,8 @@ export default function HomeScreen() {
 
         {/* Spec 0080 AC-1: directly under the hero. */}
         <DrinkOfTheDayCard localDate={localDate} />
+        {/* Spec 0080 AC-5: directly under the daily card. */}
+        <SeasonalCarousel localDate={localDate} />
 
         {regions.length > 0 && <RegionShortcutRow regions={regions} />}
 

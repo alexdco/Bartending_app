@@ -13,6 +13,9 @@ export interface CarouselProps<T> {
   keyExtractor: (item: T) => string;
   renderItem: (item: T) => ReactElement;
   onSeeMore?: () => void;
+  // When set, the title itself is pressable (spec 0080 AC-5: the seasonal
+  // row's title opens the full collection).
+  onTitlePress?: () => void;
 }
 
 export function Carousel<T>({
@@ -21,11 +24,27 @@ export function Carousel<T>({
   keyExtractor,
   renderItem,
   onSeeMore,
+  onTitlePress,
 }: CarouselProps<T>) {
   return (
     <View style={styles.section}>
       <View style={styles.header}>
-        <Text variant="heading">{title}</Text>
+        {onTitlePress ? (
+          <Pressable
+            onPress={onTitlePress}
+            accessibilityRole="link"
+            accessibilityLabel={title}
+            hitSlop={8}
+            style={styles.titleLink}
+          >
+            <Text variant="heading">{title}</Text>
+            <Text variant="heading" muted accessibilityElementsHidden>
+              ›
+            </Text>
+          </Pressable>
+        ) : (
+          <Text variant="heading">{title}</Text>
+        )}
         {onSeeMore && (
           <Pressable onPress={onSeeMore} accessibilityRole="button" hitSlop={8}>
             <Text variant="label">See more</Text>
@@ -70,6 +89,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+  },
+  titleLink: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Spacing.one,
+    flexShrink: 1,
   },
   list: {
     flexDirection: "row",

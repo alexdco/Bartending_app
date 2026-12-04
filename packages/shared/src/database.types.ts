@@ -2491,6 +2491,25 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      active_seasonal_collection: {
+        Args: {
+          local_date?: string;
+          locale?: string;
+          mocktails_only?: boolean;
+          page_limit?: number;
+        };
+        Returns: {
+          alcoholic_status: string;
+          base_name: string;
+          collection_description: string;
+          collection_kind: string;
+          collection_name: string;
+          collection_slug: string;
+          id: string;
+          image_url: string;
+          name: string;
+        }[];
+      };
       admin_approve_display_name: {
         Args: { p_submitted_at: string; p_user_id: string };
         Returns: string;

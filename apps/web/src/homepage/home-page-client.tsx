@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/button";
 import { Hero } from "./hero";
 import { DrinkOfTheDayCard } from "./drink-of-the-day-card";
+import { SeasonalCarousel } from "./seasonal-carousel";
 import { RegionShortcutRow } from "./region-shortcut-row";
 import { DrinkIdeasCarousel } from "./drink-ideas-carousel";
 import { RecentlyViewedCarousel } from "./recently-viewed-carousel";
@@ -50,6 +51,8 @@ export function HomePageClient() {
 
       {/* Spec 0080 AC-1: directly under the hero. */}
       <DrinkOfTheDayCard localDate={localDate} />
+      {/* Spec 0080 AC-5: directly under the daily card. */}
+      <SeasonalCarousel localDate={localDate} />
 
       {regions && regions.length > 0 && <RegionShortcutRow regions={regions} />}
 
