@@ -589,6 +589,13 @@
     "loadingMore": "正在加载…",
     "seeMore": "查看更多"
   },
+  "similarDrinks": {
+    "title": "相似饮品",
+    "subtitle": "口味和配料相似",
+    "subtitleTuned": "口味和配料相似 · 已按你的口味调整",
+    "loadError": "无法加载相似饮品。请检查网络后重试。",
+    "loading": "正在加载相似饮品"
+  },
   "consent": {
     "message": "我们使用本地存储记住你的原料柜和偏好设置，并在你同意后通过产品分析了解应用的使用情况。查看我们的<link>隐私政策</link>。",
     "accept": "同意"

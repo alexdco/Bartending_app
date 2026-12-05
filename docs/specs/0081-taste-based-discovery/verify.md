@@ -67,3 +67,28 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 
 ### Acceptance criteria coverage (milestone 2)
 - AC-9: mocktails boozy check SQL and value sourcing step · AC-12: check SQL formula and cold start, homepage steps · AC-13: check SQL grouping, drink ideas steps · AC-15: check SQL parity, reset step · AC-16: check SQL counts, drink idea total step · AC-19: check SQL synonym lines, tart step · AC-21: refetch and single fetch steps
+
+## Milestone 3: Similar drinks and the AI taste line (build plan tasks 5 and 6)
+
+### Commands
+- [ ] Apply `supabase/migrations/20261204150000_similar_recipes.sql` in the SQL editor, then paste `supabase/tests/similar_recipes_check.sql` → every line reads PASS (order equals the reference formula in 40 calls, up to 6, clamp 1..12, no session works, unknown id gives no rows, mocktails only safe, localized names) → AC-17, AC-18
+- [ ] `pnpm vitest run packages/shared/src/similarRecipes.test.ts supabase/functions/_shared/taste-prompt.test.ts` → all pass → AC-14, AC-17, AC-21
+
+### UI / manual
+- [ ] Open the Whiskey Sour page → "Similar drinks" sits directly above "You may also like", shows at most 6 sour, whiskey adjacent drinks (Frisco Sour, Tequila Sour), never Whiskey Sour itself, and has no See more → AC-17, AC-18
+- [ ] With no profile the subtitle reads "Similar in taste and ingredients"; after saving the quiz it adds " · tuned to your taste" and the row refetches without a reload (the `similar-recipes` key's `tasteKey` changes) → AC-17, AC-21
+- [ ] Turn mocktails only on, open a mocktail page → only mocktail safe drinks appear → AC-18
+- [ ] Block the `similar_recipes` request in devtools → the section shows the error with Retry; unblock and press Retry → the row loads → AC-17
+- [ ] Switch the locale to `es` → the cards show Spanish names and the links still use the English slug → AC-17
+- [ ] After deploying `generate-drink-idea`: with no profile, or with only ±1 values, ask for an idea → the Edge Function logs show no taste line. With Sour Strongly like and Sweet Strongly dislike → the idea leans sour, not sweet → AC-14
+- [ ] With Strong Strongly like and mocktails only on → the idea never mentions strength, and the prompt has no taste line → AC-9, AC-14
+
+### Value sourcing (milestone 3)
+- [ ] The viewed recipe's axes and ingredients: a recipe with neither mapped axes nor non staple ingredients shows no Similar drinks section → `recipe_taste_axes` and `ingredients.is_staple` for `p_recipe_id`
+- [ ] Same alcoholic status: on a non alcoholic recipe the row leans to non alcoholic drinks (check `alcoholic_status` of the six) → `recipes.alcoholic_status` of both recipes
+- [ ] Tie break: two candidates with equal similarity appear in fame order → `recipes.fame_score`
+- [ ] Subtitle suffix: shows only once the profile query resolves as existing, never while it loads → the client's profile query
+- [ ] AI prompt line: a failed profile read (revoke the row read in a branch, or force an error) still returns an idea, and Sentry logs the `taste_read` warning → the Edge Function's own JWT read of `user_taste_profile`
+
+### Acceptance criteria coverage (milestone 3)
+- AC-14: taste-prompt tests and the AI idea steps · AC-17: check SQL limits, placement, subtitle, error, and locale steps · AC-18: check SQL reference order and mocktails step · AC-21: query key test and refetch step · AC-20: not built yet (task 7 is waiting on a spec update)

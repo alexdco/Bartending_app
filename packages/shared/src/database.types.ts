@@ -3552,6 +3552,21 @@ export type Database = {
         Returns: string;
       };
       set_display_name: { Args: { p_name: string }; Returns: Json };
+      similar_recipes: {
+        Args: {
+          locale?: string;
+          mocktails_only?: boolean;
+          p_recipe_id: string;
+          page_limit?: number;
+        };
+        Returns: {
+          alcoholic_status: string;
+          base_name: string;
+          id: string;
+          image_url: string;
+          name: string;
+        }[];
+      };
       starter_kit_catalog: {
         Args: { locale?: string; mocktails_only?: boolean };
         Returns: Json;

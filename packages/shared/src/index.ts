@@ -36,6 +36,7 @@ export * from "./preferences";
 export * from "./displayNames";
 export * from "./deleteAccount";
 export * from "./recommendations";
+export * from "./similarRecipes";
 export * from "./recentlyViewed";
 export * from "./popularByRegion";
 export * from "./seo";

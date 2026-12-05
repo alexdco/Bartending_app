@@ -589,6 +589,13 @@
     "loadingMore": "Chargement…",
     "seeMore": "Voir plus"
   },
+  "similarDrinks": {
+    "title": "Boissons similaires",
+    "subtitle": "Proches par le goût et les ingrédients",
+    "subtitleTuned": "Proches par le goût et les ingrédients · selon vos goûts",
+    "loadError": "Nous n’avons pas pu charger les boissons similaires. Vérifiez votre connexion et réessayez.",
+    "loading": "Chargement des boissons similaires"
+  },
   "consent": {
     "message": "Nous utilisons le stockage local pour mémoriser votre garde-manger et vos préférences et, si vous acceptez, une mesure d’audience du produit pour comprendre comment l’application est utilisée. Consultez notre <link>Politique de confidentialité</link>.",
     "accept": "Accepter"

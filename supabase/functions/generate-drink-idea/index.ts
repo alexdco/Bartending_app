@@ -4,6 +4,7 @@
 // Names and garnish: docs/specs/0059-drink-idea-names-garnish.md
 // Mocktails only mode: docs/specs/0063-mocktails-only-mode/index.md
 // Gear (tools and glasses): docs/specs/0075-filter-glassware-tools/index.md
+// Taste profile: docs/specs/0081-taste-based-discovery/index.md
 //
 // - Never accepts a pantry ingredient list from the caller; always resolves the
 //   caller's own pantry server side via auth.uid() (0007 AC-8).
@@ -18,6 +19,8 @@
 //   0075 AC-10).
 // - The caller's own gear (read with their JWT, so RLS scopes it) limits the
 //   idea's method to their tools; its `method` is checked, never returned.
+// - The caller's own taste profile (read with their JWT) adds one prompt line for
+//   its +2 and -2 tastes; none, or a failed read, leaves the prompt unchanged (0081 AC-14).
 // - The garnish's in_pantry is decided here, never by the model (0059 AC-1).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@0.124.0";
@@ -34,6 +37,7 @@ import {
   LINKED_DAILY_QUOTA,
   startOfNextUtcDay,
 } from "../_shared/ai-quota.ts";
+import { tastePromptLine } from "../_shared/taste-prompt.ts";
 import {
   checkIdea,
   IDEA_METHODS,
@@ -481,6 +485,7 @@ async function generateWithClaude(
   retryHint: string,
   mocktailsOnly: boolean,
   gear: IdeaGear,
+  tasteLine: string,
 ): Promise<GenerationResult> {
   const languageInstruction =
     locale === DEFAULT_LOCALE
@@ -527,6 +532,8 @@ async function generateWithClaude(
     `any ingredient outside the lists above.` +
     // Spec 0075 AC-10: empty when both gear groups are unset, so the prompt is unchanged.
     (gearRule === "" ? "" : `\n${gearRule.trimEnd()}`) +
+    // Spec 0081 AC-14: empty with no profile or no +2/-2 value, so the prompt is unchanged.
+    (tasteLine === "" ? "" : `\n${tasteLine}`) +
     (retryHint === "" ? "" : `\n${retryHint}`);
 
   let message;
@@ -678,6 +685,24 @@ Deno.serve(async (req) => {
 
   const gear = gearError ? UNSET_IDEA_GEAR : ideaGearFromRow(gearRow);
 
+  // Spec 0081 AC-14: the caller's own taste profile, read with their JWT so
+  // RLS scopes it. A failed read is reported and treated as no profile; it
+  // never fails the request.
+  const { data: tasteRow, error: tasteError } = await supabase
+    .from("user_taste_profile")
+    .select("sweet, sour, bitter, boozy, fruity, refreshing, creamy, spicy")
+    .maybeSingle();
+
+  if (tasteError) {
+    reportWarning("AI idea: taste profile could not be read, generating as if there is none", {
+      userId: user.id,
+      stage: "taste_read",
+      error: tasteError.message,
+    });
+  }
+
+  const tasteLine = tastePromptLine(tasteError ? null : tasteRow, mocktailsOnly);
+
   const serviceRoleClient = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -776,6 +801,7 @@ Deno.serve(async (req) => {
         retryHint,
         mocktailsOnly,
         gear,
+        tasteLine,
       );
       if (result.ok) {
         idea = result.idea;

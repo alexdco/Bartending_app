@@ -589,6 +589,13 @@
     "loadingMore": "Cargando…",
     "seeMore": "Ver más"
   },
+  "similarDrinks": {
+    "title": "Bebidas similares",
+    "subtitle": "Parecidas en sabor e ingredientes",
+    "subtitleTuned": "Parecidas en sabor e ingredientes · ajustadas a tu gusto",
+    "loadError": "No pudimos cargar las bebidas similares. Revisa tu conexión e inténtalo de nuevo.",
+    "loading": "Cargando bebidas similares"
+  },
   "consent": {
     "message": "Usamos el almacenamiento local para recordar tu despensa y tus preferencias y, si aceptas, analítica de producto para ver cómo se usa la app. Consulta nuestra <link>Política de privacidad</link>.",
     "accept": "Aceptar"

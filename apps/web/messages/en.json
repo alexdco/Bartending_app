@@ -589,6 +589,13 @@
     "loadingMore": "Loading…",
     "seeMore": "See more"
   },
+  "similarDrinks": {
+    "title": "Similar drinks",
+    "subtitle": "Similar in taste and ingredients",
+    "subtitleTuned": "Similar in taste and ingredients · tuned to your taste",
+    "loadError": "We couldn't load similar drinks. Check your connection and try again.",
+    "loading": "Loading similar drinks"
+  },
   "consent": {
     "message": "We use local storage to remember your pantry and preferences, and, once you accept, product analytics to see how the app is used. See our <link>Privacy Policy</link>.",
     "accept": "Accept"
