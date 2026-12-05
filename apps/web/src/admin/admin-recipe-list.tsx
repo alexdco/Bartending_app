@@ -1,8 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
-import type { AdminRecipeStatus, AdminRecipeSummary } from "@bartendingapp/shared";
+import { useFormatter, useTranslations } from "next-intl";
+import {
+  isAdminRecipeSort,
+  type AdminRecipeSort,
+  type AdminRecipeStatus,
+  type AdminRecipeSummary,
+} from "@bartendingapp/shared";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -17,10 +22,14 @@ export function AdminRecipeList() {
   const t = useTranslations("admin");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<AdminRecipeStatus>("live");
+  const [sort, setSort] = useState<AdminRecipeSort>("newest");
+  const [addedFrom, setAddedFrom] = useState("");
+  const [addedTo, setAddedTo] = useState("");
   const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage } =
-    useAdminRecipes(query, status);
+    useAdminRecipes({ query, status, sort, addedFrom, addedTo });
 
   const recipes = useMemo(() => data?.pages.flatMap((page) => page.recipes) ?? [], [data]);
+  const hasDateFilter = addedFrom !== "" || addedTo !== "";
 
   return (
     <div className="flex flex-col gap-four">
@@ -47,6 +56,50 @@ export function AdminRecipeList() {
               <option value="deleted">{t("recipeStatusDeleted")}</option>
             </select>
           </div>
+          <div className="flex flex-col gap-one">
+            <label htmlFor="recipeSort" className="text-label font-medium text-text">
+              {t("recipeSort")}
+            </label>
+            <select
+              id="recipeSort"
+              value={sort}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (isAdminRecipeSort(next)) setSort(next);
+              }}
+              className="rounded-small border border-border bg-surface px-three py-two text-body text-text"
+            >
+              <option value="newest">{t("recipeSortNewest")}</option>
+              <option value="oldest">{t("recipeSortOldest")}</option>
+              <option value="name_asc">{t("recipeSortNameAsc")}</option>
+              <option value="name_desc">{t("recipeSortNameDesc")}</option>
+            </select>
+          </div>
+          <Input
+            type="date"
+            label={t("recipeAddedFrom")}
+            value={addedFrom}
+            max={addedTo || undefined}
+            onChange={(event) => setAddedFrom(event.target.value)}
+          />
+          <Input
+            type="date"
+            label={t("recipeAddedTo")}
+            value={addedTo}
+            min={addedFrom || undefined}
+            onChange={(event) => setAddedTo(event.target.value)}
+          />
+          {hasDateFilter && (
+            <Button
+              variant="secondary"
+              onClick={() => {
+                setAddedFrom("");
+                setAddedTo("");
+              }}
+            >
+              {t("recipeClearDates")}
+            </Button>
+          )}
         </div>
         <Link
           href="/admin/recipes/new"
@@ -95,6 +148,7 @@ function AdminRecipeRow({ recipe }: { recipe: AdminRecipeSummary }) {
   const t = useTranslations("admin");
   const tCommon = useTranslations("common");
   const tStatus = useTranslations("alcoholicStatus");
+  const format = useFormatter();
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const deleteRecipe = useDeleteAdminRecipe();
   const deleteError = deleteRecipe.isError
@@ -145,7 +199,10 @@ function AdminRecipeRow({ recipe }: { recipe: AdminRecipeSummary }) {
         </div>
         <Text variant="bodySmall" muted>
           {recipe.glass ?? t("noGlass")} &middot;{" "}
-          {tStatus(alcoholicStatusKey(recipe.alcoholicStatus))}
+          {tStatus(alcoholicStatusKey(recipe.alcoholicStatus))} &middot;{" "}
+          {t("recipeAddedOn", {
+            date: format.dateTime(new Date(recipe.createdAt), { dateStyle: "medium" }),
+          })}
         </Text>
         {deleteError && (
           <span role="alert" className="text-body-small text-danger">

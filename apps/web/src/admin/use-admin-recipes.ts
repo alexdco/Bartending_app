@@ -4,13 +4,26 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import {
   ADMIN_RECIPES_PAGE_SIZE,
   fetchAdminRecipes,
+  type AdminRecipeSort,
   type AdminRecipeStatus,
   type AdminRecipeSummary,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
+import { addedRange } from "./added-range";
 
-export function adminRecipesQueryKey(query: string, status: AdminRecipeStatus) {
-  return ["recipes", "admin-list", status, query] as const;
+export interface AdminRecipeFilters {
+  readonly query: string;
+  readonly status: AdminRecipeStatus;
+  readonly sort: AdminRecipeSort;
+  /** YYYY-MM-DD from a date input, or "" for no lower bound. */
+  readonly addedFrom: string;
+  /** YYYY-MM-DD from a date input, inclusive, or "" for no upper bound. */
+  readonly addedTo: string;
+}
+
+export function adminRecipesQueryKey(filters: AdminRecipeFilters) {
+  const { query, status, sort, addedFrom, addedTo } = filters;
+  return ["recipes", "admin-list", status, query, sort, addedFrom, addedTo] as const;
 }
 
 interface AdminRecipesPage {
@@ -18,22 +31,22 @@ interface AdminRecipesPage {
   hasMore: boolean;
 }
 
-export function useAdminRecipes(query: string, status: AdminRecipeStatus) {
+export function useAdminRecipes(filters: AdminRecipeFilters) {
+  const { query, status, sort } = filters;
+  const range = addedRange(filters.addedFrom, filters.addedTo);
   return useInfiniteQuery({
-    queryKey: adminRecipesQueryKey(query, status),
+    queryKey: adminRecipesQueryKey(filters),
     queryFn: ({ pageParam }): Promise<AdminRecipesPage> =>
       fetchAdminRecipes(supabase, {
         query,
         status,
+        sort,
+        ...range,
         pageLimit: ADMIN_RECIPES_PAGE_SIZE,
-        beforeCreatedAt: pageParam?.beforeCreatedAt,
-        beforeId: pageParam?.beforeId,
+        offset: pageParam,
       }),
-    initialPageParam: undefined as { beforeCreatedAt: string; beforeId: string } | undefined,
-    getNextPageParam: (lastPage) => {
-      if (!lastPage.hasMore) return undefined;
-      const last = lastPage.recipes[lastPage.recipes.length - 1];
-      return last ? { beforeCreatedAt: last.createdAt, beforeId: last.id } : undefined;
-    },
+    initialPageParam: 0,
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.hasMore ? allPages.length * ADMIN_RECIPES_PAGE_SIZE : undefined,
   });
 }

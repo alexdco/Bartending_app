@@ -75,13 +75,28 @@ export function canOpenAdminRecipe(row: {
   return row.deleted_at === null || (row.admin_locked_at !== null && row.source === "catalog");
 }
 
+/** How the admin list is ordered. */
+export const ADMIN_RECIPE_SORTS = ["newest", "oldest", "name_asc", "name_desc"] as const;
+
+export type AdminRecipeSort = (typeof ADMIN_RECIPE_SORTS)[number];
+
+export function isAdminRecipeSort(value: string): value is AdminRecipeSort {
+  return (ADMIN_RECIPE_SORTS as readonly string[]).includes(value);
+}
+
 export interface FetchAdminRecipesParams {
   query?: string;
   /** Defaults to "live"; "deleted" lists soft deleted recipes instead. */
   status?: AdminRecipeStatus;
+  /** Defaults to "newest" (created_at descending). */
+  sort?: AdminRecipeSort;
+  /** ISO timestamp; only recipes created at or after it. */
+  addedFrom?: string;
+  /** ISO timestamp; only recipes created strictly before it. */
+  addedBefore?: string;
   pageLimit?: number;
-  beforeCreatedAt?: string;
-  beforeId?: string;
+  /** Rows to skip, for the next page. */
+  offset?: number;
 }
 
 export interface FetchAdminRecipesResult {
@@ -91,29 +106,38 @@ export interface FetchAdminRecipesResult {
 
 /**
  * Admin scoped recipe list: every live recipe (catalog or admin sourced), or
- * with status "deleted" every soft deleted one (spec 0056 AC-7), newest first, same keyset pagination shape as fetchAllComments
- * (spec 0028). A caller without is_admin gets an empty, not an error,
- * result: RLS's SELECT policy already allows any viewer to read recipes,
- * so this list's protection is entirely the admin page's own session gate.
+ * with status "deleted" every soft deleted one (spec 0056 AC-7), filtered by
+ * name and created_at range and ordered by date or name. Offset paginated,
+ * since a name cursor cannot pass through PostgREST's or filter safely; id is
+ * the tie breaker so the order is stable. A caller without is_admin gets an
+ * empty, not an error, result: RLS's SELECT policy already allows any viewer
+ * to read recipes, so this list's protection is entirely the admin page's own
+ * session gate.
  */
 export async function fetchAdminRecipes(
   client: SupabaseClient<Database>,
   {
     query = "",
     status = "live",
+    sort = "newest",
+    addedFrom,
+    addedBefore,
     pageLimit = ADMIN_RECIPES_PAGE_SIZE,
-    beforeCreatedAt,
-    beforeId,
+    offset = 0,
   }: FetchAdminRecipesParams = {},
 ): Promise<FetchAdminRecipesResult> {
+  const sortColumn = sort === "name_asc" || sort === "name_desc" ? "name" : "created_at";
+  const ascending = sort === "oldest" || sort === "name_asc";
+
   let dbQuery = client
     .from("recipes")
     .select(
       "id, name, glass, alcoholic_status, source, created_at, admin_locked_at, source_hash, latest_source_hash, deleted_at, fame_score",
     )
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false })
-    .limit(pageLimit + 1);
+    .order(sortColumn, { ascending })
+    .order("id", { ascending })
+    // range is inclusive at both ends, so this fetches one extra row to learn hasMore.
+    .range(offset, offset + pageLimit);
 
   dbQuery =
     status === "deleted" ? dbQuery.not("deleted_at", "is", null) : dbQuery.is("deleted_at", null);
@@ -124,10 +148,12 @@ export async function fetchAdminRecipes(
     dbQuery = dbQuery.ilike("name", `%${trimmedQuery}%`);
   }
 
-  if (beforeCreatedAt && beforeId) {
-    dbQuery = dbQuery.or(
-      `created_at.lt.${beforeCreatedAt},and(created_at.eq.${beforeCreatedAt},id.lt.${beforeId})`,
-    );
+  if (addedFrom) {
+    dbQuery = dbQuery.gte("created_at", addedFrom);
+  }
+
+  if (addedBefore) {
+    dbQuery = dbQuery.lt("created_at", addedBefore);
   }
 
   const { data, error } = await dbQuery;
