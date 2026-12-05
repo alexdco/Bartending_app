@@ -1,19 +1,23 @@
 import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { parseRecipeSubmissionFormEntry } from "@bartendingapp/shared";
+import { parseRecipeSubmissionFormEntry, parseVersionQuery } from "@bartendingapp/shared";
 
 import { withMocktailsHidden } from "@/mocktails/with-mocktails-hidden";
 import { NewSubmission } from "@/submissions/submission-form";
 import { SubmissionScreen } from "@/submissions/submission-screen";
 
 // Spec 0064 AC-1: submit a recipe. `from=search` marks the search prompt entry.
+// Spec 0083 AC-15: `fromVersion` prefills the form from a saved version.
 function SubmitRecipeScreen() {
   const { t } = useTranslation();
-  const { from } = useLocalSearchParams<{ from?: string }>();
+  const { from, fromVersion } = useLocalSearchParams<{ from?: string; fromVersion?: string }>();
 
   return (
     <SubmissionScreen title={t("submissions.submitTitle")}>
-      <NewSubmission entry={parseRecipeSubmissionFormEntry(from)} />
+      <NewSubmission
+        entry={parseRecipeSubmissionFormEntry(from)}
+        fromVersionId={parseVersionQuery(fromVersion)}
+      />
     </SubmissionScreen>
   );
 }

@@ -1,10 +1,19 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { BatchPanel } from "@/recipes/batch-panel";
 import { IngredientList } from "@/recipes/ingredient-list";
+import { useRecipeVersionSelection } from "@/recipe-versions/recipe-version-context";
+import {
+  MakeMyVersionButton,
+  RemovedLines,
+  SaveAsVersionButton,
+  VersionHeader,
+} from "@/recipe-versions/version-header";
+import { VersionSwitcher } from "@/recipe-versions/version-switcher";
 import type {
   BatchUnit,
   ConvertibleUnit,
@@ -12,10 +21,11 @@ import type {
   RecipeMethod,
 } from "@bartendingapp/shared";
 import { useMocktail } from "./mocktail-context";
-import { MocktailHeader, MocktailSwitch } from "./mocktail-controls";
+import { MocktailHeader, MocktailInstructionsNote, MocktailSwitch } from "./mocktail-controls";
 
 export interface RecipeMeasuresProps {
   recipeId: string;
+  recipeName: string;
   method: RecipeMethod | null;
   ingredients: readonly RecipeIngredientDetail[];
 }
@@ -28,41 +38,84 @@ const NO_PICK = () => undefined;
  * follows the toggle until the bartender picks one. The screen renders this
  * keyed by recipe id, so opening a different recipe resets both, and the
  * batch panel's part size with them. With "Make it a mocktail" on (spec
- * 0076), the list and the batch panel show the mocktail lines.
+ * 0076), the list and the batch panel show the mocktail lines. With a recipe
+ * version selected (spec 0083), they show the version's lines, and the
+ * mocktail switch is hidden.
  */
-export function RecipeMeasures({ recipeId, method, ingredients }: RecipeMeasuresProps) {
+export function RecipeMeasures({ recipeId, recipeName, method, ingredients }: RecipeMeasuresProps) {
   const [toggleUnit, setToggleUnit] = useState<ConvertibleUnit>("oz");
   const [pickedBatchUnit, setPickedBatchUnit] = useState<BatchUnit | null>(null);
   const mocktail = useMocktail();
-  const version = mocktail?.version ?? null;
+  const versionState = useRecipeVersionSelection();
+  const selectedVersion = versionState?.selected ?? null;
+  const versionLines = versionState?.selectedLines ?? null;
+  const diff = versionState?.diff ?? null;
+  const mocktailVersion = selectedVersion ? null : (mocktail?.version ?? null);
 
   return (
     <>
       <View style={styles.section}>
-        <Text variant="heading">Ingredients</Text>
-        {mocktail?.eligible && (
-          <>
-            <MocktailSwitch enabled={mocktail.enabled} onChange={mocktail.setEnabled} />
-            <MocktailHeader version={version} />
-          </>
+        <Text variant="heading" accessibilityRole="header">
+          Ingredients
+        </Text>
+        <VersionSwitcher recipeName={recipeName} />
+        {selectedVersion ? (
+          <VersionHeader version={selectedVersion} recipeId={recipeId} recipeName={recipeName} />
+        ) : (
+          mocktail?.eligible && (
+            <>
+              <MocktailSwitch enabled={mocktail.enabled} onChange={mocktail.setEnabled} />
+              <MocktailHeader version={mocktailVersion} />
+              {/* Spec 0083 AC-11: keep the mocktail as shown as a version. */}
+              {mocktail.enabled && (
+                <SaveAsVersionButton
+                  recipeId={recipeId}
+                  start={{ kind: "mocktail", picks: mocktail.picks }}
+                />
+              )}
+            </>
+          )
         )}
         <IngredientList
-          ingredients={ingredients}
-          mocktail={version}
+          ingredients={versionLines ?? ingredients}
+          mocktail={mocktailVersion}
           onPick={mocktail?.pick ?? NO_PICK}
           unit={toggleUnit}
           onUnitChange={setToggleUnit}
+          versionMarks={diff ? diff.lines.map((line) => line.mark) : undefined}
         />
+        {diff && <RemovedLines names={diff.removed.map((line) => line.name)} />}
+        {!selectedVersion && <MakeMyVersionButton recipeId={recipeId} />}
       </View>
 
       <BatchPanel
         recipeId={recipeId}
         method={method}
-        ingredients={version ? version.lines : ingredients}
+        ingredients={versionLines ?? (mocktailVersion ? mocktailVersion.lines : ingredients)}
         unit={pickedBatchUnit ?? toggleUnit}
         onUnitChange={setPickedBatchUnit}
       />
     </>
+  );
+}
+
+/**
+ * The instructions section: the selected version's (plain text, line breaks
+ * kept, spec 0083 AC-3) or the recipe's, with the mocktail note above.
+ */
+export function RecipeInstructions({ instructions }: { instructions: string }) {
+  const { t } = useTranslation();
+  const selected = useRecipeVersionSelection()?.selected ?? null;
+
+  return (
+    <View style={styles.section}>
+      <Text variant="heading" accessibilityRole="header">
+        {t("recipe.instructions")}
+      </Text>
+      {/* A selected version turns the mocktail view off, so the note never shows with it. */}
+      <MocktailInstructionsNote />
+      <Text variant="body">{selected ? selected.instructions : instructions}</Text>
+    </View>
   );
 }
 

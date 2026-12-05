@@ -15,6 +15,7 @@ export * from "./favorites";
 export * from "./collections";
 export * from "./recipeJournal";
 export * from "./recipeVersions";
+export * from "./recipeVersionStart";
 export * from "./ratings";
 export * from "./comments";
 export * from "./commentPhotos";

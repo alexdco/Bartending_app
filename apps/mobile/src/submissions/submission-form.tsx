@@ -25,12 +25,17 @@ import {
   type RecipeSearchResult,
   type RecipeSubmissionFormEntry,
   type SubmissionFormIngredient,
+  type SubmissionFormValues,
   type SubmissionMessage,
   type SubmissionPhotoChange,
   type SubmissionValidationError,
+  submissionValuesFromVersion,
+  versionSubmissionContent,
 } from "@bartendingapp/shared";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { track } from "@/analytics/posthog-client";
+import { refreshRecipeVersions, useRecipeVersion } from "@/recipe-versions/use-recipe-versions";
 import { Button } from "@/components/button";
 import { Chip } from "@/components/chip";
 import { EmptyState } from "@/components/empty-state";
@@ -70,9 +75,18 @@ function Centered({ label }: { label: string }) {
 }
 
 /** The new submission form (AC-1 to AC-5, AC-7, AC-8, AC-18). */
-export function NewSubmission({ entry }: { entry: RecipeSubmissionFormEntry }) {
+export function NewSubmission({
+  entry,
+  fromVersionId = null,
+}: {
+  entry: RecipeSubmissionFormEntry;
+  /** Spec 0083 AC-15: prefill from this saved version. */
+  fromVersionId?: string | null;
+}) {
   const { t } = useTranslation();
+  const router = useRouter();
   const context = useSubmissionFormContext();
+  const version = useRecipeVersion(fromVersionId);
   const ready = context.data !== undefined && !context.data.blocked;
 
   // Fires once the form itself shows, like web.
@@ -82,25 +96,66 @@ export function NewSubmission({ entry }: { entry: RecipeSubmissionFormEntry }) {
     track(event.name, event.properties);
   }, [ready, entry]);
 
-  if (context.isError) {
+  if (context.isError || (fromVersionId !== null && version.isError)) {
     return (
       <EmptyState
         title={t("common.somethingWentWrong")}
         description={t("submissions.formLoadFailed")}
-        action={<Button onPress={() => context.refetch()}>{t("common.retry")}</Button>}
+        action={
+          <Button
+            onPress={() => {
+              void context.refetch();
+              if (fromVersionId !== null) void version.refetch();
+            }}
+          >
+            {t("common.retry")}
+          </Button>
+        }
       />
     );
   }
-  if (!context.data) return <Centered label={t("submissions.loadingForm")} />;
+  if (!context.data || (fromVersionId !== null && version.isPending)) {
+    return <Centered label={t("submissions.loadingForm")} />;
+  }
   if (context.data.blocked) return <EmptyState title={t("submissions.errorBlocked")} />;
-  return <SubmissionForm requireDisplayName={context.data.needsDisplayName} />;
+  if (fromVersionId !== null && !version.data) {
+    return (
+      <EmptyState
+        title={t("recipeVersion.versionUnavailable")}
+        action={
+          <Button onPress={() => router.replace("/saved/versions")}>
+            {t("recipeVersion.myVersionsTitle")}
+          </Button>
+        }
+      />
+    );
+  }
+  return (
+    <SubmissionForm
+      requireDisplayName={context.data.needsDisplayName}
+      prefill={version.data ? submissionValuesFromVersion(version.data) : undefined}
+      sourceVersionId={version.data?.id ?? null}
+    />
+  );
 }
 
 /** Editing a pending or rejected submission; approved ones are read only (AC-6, AC-13). */
-export function EditSubmission({ submissionId }: { submissionId: string }) {
+export function EditSubmission({
+  submissionId,
+  fromVersionId = null,
+}: {
+  submissionId: string;
+  /** Spec 0083 AC-16: refresh name, lines, and instructions from this version. */
+  fromVersionId?: string | null;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
   const { data, isError, isPending, refetch } = useMyRecipeSubmission(submissionId);
+  // Only the version this submission came from refreshes it. A version that
+  // is gone or fails to load leaves the submission as sent.
+  const refreshFrom =
+    fromVersionId !== null && data?.sourceVersionId === fromVersionId ? fromVersionId : null;
+  const version = useRecipeVersion(refreshFrom);
   const backAction = (
     <Button variant="secondary" onPress={() => router.replace("/my-recipes")}>
       {t("submissions.backToMyRecipes")}
@@ -116,7 +171,9 @@ export function EditSubmission({ submissionId }: { submissionId: string }) {
       />
     );
   }
-  if (isPending) return <Centered label={t("submissions.loadingForm")} />;
+  if (isPending || (refreshFrom !== null && version.isPending)) {
+    return <Centered label={t("submissions.loadingForm")} />;
+  }
   if (data === null) return <EmptyState title={t("submissions.notFound")} action={backAction} />;
   if (data.status === "approved") {
     return <EmptyState title={t("submissions.errorNotEditable")} action={backAction} />;
@@ -130,6 +187,7 @@ export function EditSubmission({ submissionId }: { submissionId: string }) {
       key={data.updatedAt}
       requireDisplayName={data.needsDisplayName}
       existing={data}
+      prefill={version.data ? versionSubmissionContent(version.data) : undefined}
     />
   );
 }
@@ -182,10 +240,17 @@ function IngredientSuggestions({
 function SubmissionForm({
   requireDisplayName,
   existing,
+  prefill,
+  sourceVersionId = null,
 }: {
   requireDisplayName: boolean;
   existing?: MyRecipeSubmission;
+  /** Spec 0083: values from a version, over the existing submission's. */
+  prefill?: Partial<SubmissionFormValues>;
+  /** Spec 0083 AC-15: the version a new submission comes from. */
+  sourceVersionId?: string | null;
 }) {
+  const queryClient = useQueryClient();
   const theme = useTheme();
   const { t } = useTranslation();
   const locale = useActiveLocale();
@@ -194,12 +259,18 @@ function SubmissionForm({
   // Generated once for a new submission, so a retried save updates the same
   // row and names the photo path. An edit keeps the existing id.
   const [submissionId] = useState(() => existing?.id ?? randomUUID());
-  const [name, setName] = useState(existing?.name ?? "");
-  const [ingredients, setIngredients] = useState(() => initialIngredients(existing));
-  const [instructions, setInstructions] = useState(existing?.instructions ?? "");
-  const [glass, setGlass] = useState(existing?.glass ?? "");
+  const [name, setName] = useState(prefill?.name ?? existing?.name ?? "");
+  const [ingredients, setIngredients] = useState(() =>
+    prefill?.ingredients && prefill.ingredients.length > 0
+      ? prefill.ingredients.map((i) => ({ ...i }))
+      : initialIngredients(existing),
+  );
+  const [instructions, setInstructions] = useState(
+    prefill?.instructions ?? existing?.instructions ?? "",
+  );
+  const [glass, setGlass] = useState(prefill?.glass ?? existing?.glass ?? "");
   const [alcoholicStatus, setAlcoholicStatus] = useState<string>(
-    existing?.alcoholicStatus ?? "alcoholic",
+    prefill?.alcoholicStatus ?? existing?.alcoholicStatus ?? "alcoholic",
   );
   const [note, setNote] = useState(existing?.note ?? "");
   const [photoChange, setPhotoChange] = useState<SubmissionPhotoChange>({ kind: "keep" });
@@ -252,6 +323,7 @@ function SubmissionForm({
       currentPhotoPath,
       photo: photoChange,
       values: { name, ingredients, instructions, glass, alcoholicStatus, note, displayName },
+      sourceVersionId: existing ? null : sourceVersionId,
     });
 
     if (result.error) {
@@ -261,6 +333,8 @@ function SubmissionForm({
     }
 
     setErrors([]);
+    // Spec 0083 AC-16: the version header and My versions show the new status.
+    refreshRecipeVersions(queryClient);
     const savedEvent = buildRecipeSubmissionSavedEvent({
       is_resubmit: existing !== undefined,
       has_photo: submissionHasPhotoAfterSave(currentPhotoPath, photoChange),

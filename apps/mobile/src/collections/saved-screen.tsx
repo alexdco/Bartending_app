@@ -16,6 +16,7 @@ import { useActiveLocale } from "@/i18n";
 import { RecipeImage } from "@/recipes/recipe-image";
 import { CollectionNameForm } from "./collection-name-form";
 import { useMadeItSummary } from "@/recipe-journal/use-recipe-journal";
+import { useMyRecipeVersions } from "@/recipe-versions/use-recipe-versions";
 import { useCollections, useCreateCollection, useFavoritesSummary } from "./use-collections";
 
 // Spec 0073 AC-1 and AC-2: Favorites pinned first, then the user's
@@ -30,14 +31,16 @@ export function SavedScreen() {
   const collections = useCollections();
   const favorites = useFavoritesSummary();
   const madeIt = useMadeItSummary();
+  const versions = useMyRecipeVersions();
   const createCollection = useCreateCollection();
   const [creating, setCreating] = useState(false);
 
-  const error = collections.error ?? favorites.error ?? madeIt.error;
+  const error = collections.error ?? favorites.error ?? madeIt.error ?? versions.error;
   const retry = () => {
     void collections.refetch();
     void favorites.refetch();
     void madeIt.refetch();
+    void versions.refetch();
   };
 
   const title = (
@@ -64,7 +67,12 @@ export function SavedScreen() {
     );
   }
 
-  if (collections.data === undefined || favorites.data === undefined || madeIt.data === undefined) {
+  if (
+    collections.data === undefined ||
+    favorites.data === undefined ||
+    madeIt.data === undefined ||
+    versions.data === undefined
+  ) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
         <View style={styles.list}>
@@ -79,6 +87,8 @@ export function SavedScreen() {
 
   const favoritesSummary = favorites.data;
   const madeItSummary = madeIt.data;
+  // Spec 0083 AC-10: the original image of the most recently updated version.
+  const versionsCover = versions.data[0]?.originalImageUrl ?? null;
 
   const header = (
     <View style={styles.header}>
@@ -124,6 +134,14 @@ export function SavedScreen() {
         countKey="saved.makeCount"
         coverImageUrl={madeItSummary.coverImageUrl}
       />
+      {/* Spec 0083 AC-10: pinned directly under Made it, always shown. */}
+      <SavedRow
+        href="/saved/versions"
+        name={t("recipeVersion.myVersionsTitle")}
+        count={versions.data.length}
+        countKey="recipeVersion.versionCount"
+        coverImageUrl={versionsCover}
+      />
     </View>
   );
 
@@ -153,7 +171,7 @@ interface SavedRowProps {
   href: Href;
   name: string;
   count: number;
-  countKey: "saved.drinkCount" | "saved.makeCount";
+  countKey: "saved.drinkCount" | "saved.makeCount" | "recipeVersion.versionCount";
   coverImageUrl: string | null;
 }
 

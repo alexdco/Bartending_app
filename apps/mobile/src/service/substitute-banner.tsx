@@ -14,6 +14,7 @@ import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useSubstituteAmountText } from "@/recipes/use-substitute-amount-text";
 import type { QuickBuildUnit } from "@/service/quick-build-unit-storage";
+import { SaveAsVersionButton } from "@/recipe-versions/version-header";
 
 export interface SubstituteBannerProps {
   blocks: readonly SubstituteBannerBlock[];
@@ -22,6 +23,11 @@ export interface SubstituteBannerProps {
   partsLines: readonly PartsLine[] | null;
   unit: QuickBuildUnit;
   locale: Locale;
+  /**
+   * Spec 0083 AC-12: the catalog recipe a swap can be saved as a version of;
+   * null for a house recipe (versions are of catalog recipes only).
+   */
+  versionRecipeId: string | null;
 }
 
 /**
@@ -35,6 +41,7 @@ export function SubstituteBanner({
   partsLines,
   unit,
   locale,
+  versionRecipeId,
 }: SubstituteBannerProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -97,6 +104,25 @@ export function SubstituteBanner({
                     {amount ? `${amount} · ${item.name}` : item.name}
                   </Text>
                   {item.note && <Text variant="body">{item.note}</Text>}
+                  {versionRecipeId && (
+                    <View style={styles.saveRow}>
+                      <SaveAsVersionButton
+                        recipeId={versionRecipeId}
+                        accessibilityLabel={t("recipeVersion.saveSwapAsVersionLabel", {
+                          ingredient: item.name,
+                        })}
+                        start={{
+                          kind: "swap",
+                          swap: {
+                            originalIngredientId: block.ingredientId,
+                            substituteIngredientId: item.substituteIngredientId,
+                            substituteName: item.name,
+                            ratio: item.ratio,
+                          },
+                        }}
+                      />
+                    </View>
+                  )}
                   {tags.length > 0 && (
                     <View style={styles.tags}>
                       {tags.map((tag) => (
@@ -129,6 +155,9 @@ const styles = StyleSheet.create({
   },
   item: {
     gap: Spacing.half,
+  },
+  saveRow: {
+    flexDirection: "row",
   },
   itemName: {
     fontWeight: "700",

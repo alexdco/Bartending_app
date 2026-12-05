@@ -17,10 +17,11 @@ import { Text } from "@/components/text";
 import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
+import { useRecipeVersionSelection } from "@/recipe-versions/recipe-version-context";
 import { useMocktail } from "./mocktail-context";
 
 export interface StrengthLineProps {
-  recipe: RecipeDetail;
+  recipe: Pick<RecipeDetail, "id" | "ingredients" | "method" | "credit">;
 }
 
 /**
@@ -36,10 +37,13 @@ export function StrengthLine({ recipe }: StrengthLineProps) {
   const locale = useActiveLocale();
   const mocktail = useMocktail();
   const [open, setOpen] = useState(false);
+  // Spec 0083 AC-7: a selected version's lines.
+  const versionLines = useRecipeVersionSelection()?.selectedLines ?? null;
+  const ingredients = versionLines ?? recipe.ingredients;
 
   const estimate = useMemo(
-    () => estimateStrength(recipe.ingredients, recipe.method, locale),
-    [recipe.ingredients, recipe.method, locale],
+    () => estimateStrength(ingredients, recipe.method, locale),
+    [ingredients, recipe.method, locale],
   );
   const words = useMemo<StrengthWords>(
     () => ({

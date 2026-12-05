@@ -56,6 +56,7 @@ export function MocktailProvider({
       eligible,
       enabled: on,
       version,
+      picks,
       setEnabled: (next) => {
         // Only a flip sends this, never a deep link with `mocktail=1`; the
         // counts use the picks in place at the flip, also when turning off (AC-15).
@@ -71,6 +72,10 @@ export function MocktailProvider({
         }
         // Never stored on the device or the account (AC-2).
         router.setParams({ mocktail: next ? "1" : undefined });
+      },
+      turnOff: () => {
+        setPicks({});
+        router.setParams({ mocktail: undefined });
       },
       pick: (lineKey, substituteIngredientId) => {
         const event =

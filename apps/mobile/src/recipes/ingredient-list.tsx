@@ -16,6 +16,7 @@ import {
   type MocktailLine,
   type MocktailVersion,
   type RecipeIngredientDetail,
+  type VersionLineMark,
 } from "@bartendingapp/shared";
 import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem } from "@/pantry/use-pantry-mutations";
@@ -32,6 +33,11 @@ export interface IngredientListProps {
   /** The single serving toggle unit, held by the recipe screen so the batch panel can follow it (spec 0035 AC-6). */
   unit: ConvertibleUnit;
   onUnitChange: (unit: ConvertibleUnit) => void;
+  /**
+   * Spec 0083 AC-6: set while a recipe version is shown, one mark per line.
+   * Version lines get no pantry or shopping list actions.
+   */
+  versionMarks?: readonly VersionLineMark[];
 }
 
 interface Row {
@@ -45,7 +51,9 @@ export function IngredientList({
   onPick,
   unit,
   onUnitChange,
+  versionMarks,
 }: IngredientListProps) {
+  const isVersion = versionMarks !== undefined;
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const locale = isSupportedLocale(i18n.language) ? i18n.language : "en";
@@ -82,7 +90,15 @@ export function IngredientList({
           ))}
         </View>
       )}
-      {rows.map(({ line: ingredient, mocktail: mocktailLine }) => {
+      {rows.map(({ line: ingredient, mocktail: mocktailLine }, index) => {
+        const mark = versionMarks?.[index];
+        // Spec 0083 AC-6, AC-23: the mark is text, not color alone.
+        const markText =
+          mark === "changed"
+            ? t("recipeVersion.markChanged")
+            : mark === "added"
+              ? t("recipeVersion.markAdded")
+              : null;
         const inPantry = pantryIds.has(ingredient.ingredientId);
         const onShoppingList = shoppingListIds.has(ingredient.ingredientId);
         const swapped = mocktailLine?.kind === "swapped" ? mocktailLine : null;
@@ -112,6 +128,11 @@ export function IngredientList({
                 {amount ? `${amount} ` : ""}
                 {ingredient.name}
               </Text>
+              {markText && (
+                <Text variant="label" muted>
+                  {markText}
+                </Text>
+              )}
               {mocktailLine && (
                 <MocktailLineDetails
                   line={mocktailLine}
@@ -122,7 +143,7 @@ export function IngredientList({
               )}
             </View>
             {/* A staple (Ice, Water) is always on hand: no pantry or shopping list actions (spec 0036, AC-10). */}
-            {!ingredient.isStaple && (
+            {!ingredient.isStaple && !isVersion && (
               <View style={styles.actions}>
                 <Button
                   variant={inPantry ? "secondary" : "primary"}

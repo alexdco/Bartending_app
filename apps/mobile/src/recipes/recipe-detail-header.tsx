@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useRouter } from "expo-router";
 
 import { Spacing } from "@/constants/theme";
 import { Chip } from "@/components/chip";
@@ -25,6 +26,8 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
   const addFavorite = useAddFavorite();
   const removeFavorite = useRemoveFavorite();
   const [isFavorited, setIsFavorited] = useState(recipe.isFavorited);
+  const router = useRouter();
+  const basedOn = recipe.basedOn;
 
   const handleToggle = () => {
     const nextIsFavorited = !isFavorited;
@@ -65,6 +68,18 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
           {recipe.credit.kind === "named"
             ? t("recipe.submittedBy", { name: recipe.credit.name })
             : t("recipe.submittedByCommunity")}
+        </Text>
+      )}
+      {/* Spec 0083 AC-17: present only while the original is visible to this reader. */}
+      {basedOn && (
+        <Text
+          variant="bodySmall"
+          muted
+          accessibilityRole="link"
+          style={styles.credit}
+          onPress={() => router.push({ pathname: "/recipe/[id]", params: { id: basedOn.id } })}
+        >
+          {t("recipe.riffOn", { recipe: basedOn.name })}
         </Text>
       )}
       {recipe.isCocktailDbRecipe && (

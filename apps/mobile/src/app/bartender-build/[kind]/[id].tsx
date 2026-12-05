@@ -258,6 +258,7 @@ function QuickBuildModeScreen() {
           partsLines={partsLines}
           unit={unit}
           locale={locale}
+          versionRecipeId={data.kind === "recipe" ? data.id : null}
         />
 
         <Text variant="display" style={styles.name}>
