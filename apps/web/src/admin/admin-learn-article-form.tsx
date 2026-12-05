@@ -89,6 +89,10 @@ export function AdminLearnArticleForm({ article }: { article: AdminLearnArticle 
   const [updatedAt, setUpdatedAt] = useState<string | null>(article?.updatedAt ?? null);
   const [publishedAt, setPublishedAt] = useState<string | null>(article?.publishedAt ?? null);
   const [sourceTopic, setSourceTopic] = useState<string | undefined>(undefined);
+  // The stored source_topic shown in the metadata panel; follows each save.
+  const [savedSourceTopic, setSavedSourceTopic] = useState<string | null>(
+    article?.sourceTopic ?? null,
+  );
   const [topic, setTopic] = useState(article?.sourceTopic ?? "");
   const [fieldErrors, setFieldErrors] = useState<LearnArticleFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -173,6 +177,7 @@ export function AdminLearnArticleForm({ article }: { article: AdminLearnArticle 
       const saved: FormValues = { ...values, ...validated.data };
       setValues(saved);
       setBaseline(saved);
+      if (sourceTopic !== undefined) setSavedSourceTopic(sourceTopic);
       setSourceTopic(undefined);
       setUpdatedAt(result.data.updatedAt);
       setPublishedAt(result.data.publishedAt);
@@ -406,7 +411,7 @@ export function AdminLearnArticleForm({ article }: { article: AdminLearnArticle 
       {article && (
         <dl className="grid grid-cols-[auto_1fr] gap-x-four gap-y-one text-body-small text-text-muted">
           <dt>{t("articleSourceTopic")}</dt>
-          <dd className="whitespace-pre-wrap">{article.sourceTopic ?? t("articleNone")}</dd>
+          <dd className="whitespace-pre-wrap">{savedSourceTopic ?? t("articleNone")}</dd>
           <dt>{t("articleCreatedAt")}</dt>
           <dd>{formatDate(article.createdAt)}</dd>
           <dt>{t("articleUpdatedAt")}</dt>
