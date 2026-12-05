@@ -8,6 +8,7 @@ import { useActiveLocale } from "@/i18n";
 import { supabase } from "@/lib/supabase";
 import { useMocktailsQuery } from "@/mocktails/mocktails-context";
 import { useGearListState } from "@/pantry/use-gear";
+import { useTasteProfileState } from "@/taste-profile/use-taste-profile";
 import { drinkIdeasQueryKey, drinkIdeasQueryKeyPrefix } from "./query-keys";
 
 export { drinkIdeasQueryKey, drinkIdeasQueryKeyPrefix };
@@ -20,9 +21,11 @@ export function useDrinkIdeas({ enabled = true }: { enabled?: boolean } = {}) {
   const locale = useActiveLocale();
   const { mocktailsOnly, ready } = useMocktailsQuery();
   const gear = useGearListState();
+  // Spec 0081 AC-13, AC-21: ranked by the taste profile, refetched when it changes.
+  const taste = useTasteProfileState();
 
   return useInfiniteQuery({
-    queryKey: drinkIdeasQueryKey(locale, mocktailsOnly, gear.gearKey),
+    queryKey: drinkIdeasQueryKey(locale, mocktailsOnly, gear.gearKey, taste.tasteKey),
     queryFn: ({ pageParam }) =>
       fetchDrinkIdeaMatches(supabase, {
         pageLimit: DRINK_IDEAS_PAGE_SIZE,
@@ -34,7 +37,7 @@ export function useDrinkIdeas({ enabled = true }: { enabled?: boolean } = {}) {
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) =>
       lastPage.length < DRINK_IDEAS_PAGE_SIZE ? undefined : allPages.length * DRINK_IDEAS_PAGE_SIZE,
-    enabled: enabled && ready && gear.settled,
+    enabled: enabled && ready && gear.settled && taste.settled,
   });
 }
 

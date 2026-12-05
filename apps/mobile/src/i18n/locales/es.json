@@ -25,7 +25,8 @@
     "language": "Idioma",
     "bartenderMode": "Modo bartender",
     "submitRecipe": "Enviar una receta",
-    "myRecipes": "Mis recetas"
+    "myRecipes": "Mis recetas",
+    "tasteProfile": "Perfil de gustos"
   },
   "account": {
     "heading": "Cuenta",
@@ -265,7 +266,10 @@
     "sortLabel": "Ordenar",
     "sortPopular": "Populares",
     "sortAz": "A a Z",
-    "mocktailsEmpty": "Ningún mocktail coincide con tu búsqueda."
+    "mocktailsEmpty": "Ningún mocktail coincide con tu búsqueda.",
+    "sortForYou": "Para ti",
+    "forYouNote": "Ordenado según tu perfil de gustos ·",
+    "forYouNoteEdit": "Editar"
   },
   "mocktails": {
     "badge": "Solo mocktails",
@@ -751,5 +755,75 @@
     "notFoundTitle": "Colección no encontrada",
     "notFoundDescription": "Esta colección de temporada no está disponible ahora.",
     "goHome": "Volver al inicio"
+  },
+  "tasteProfile": {
+    "title": "Tu perfil de gustos",
+    "intro": "Cuéntanos qué te gusta y pondremos primero las bebidas que van con tu gusto. Nunca se oculta nada.",
+    "loading": "Cargando tu perfil de gustos",
+    "loadErrorTitle": "No se pudo cargar tu perfil de gustos",
+    "loadErrorDescription": "Revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Reintentar",
+    "stepStronglyDislike": "Me disgusta mucho",
+    "stepDislike": "No me gusta",
+    "stepNeutral": "Neutral",
+    "stepLike": "Me gusta",
+    "stepStronglyLike": "Me encanta",
+    "stepAccessibleName": "{{taste}}, {{step}}",
+    "saveFirst": "Guardar mis gustos",
+    "saving": "Guardando…",
+    "saveError": "No se pudieron guardar tus gustos. Inténtalo de nuevo.",
+    "savedTitle": "Guardado. Tus resultados ahora se inclinan hacia tu gusto.",
+    "savedSearchLink": "Buscar bebidas para ti",
+    "savedHomeLink": "Ir a la página de inicio",
+    "autosaveNote": "Los cambios se guardan automáticamente.",
+    "autosaveError": "No se pudo guardar ese cambio, así que se deshizo.",
+    "reset": "Restablecer mis gustos",
+    "resetConfirm": "¿Restablecer tu perfil de gustos? Los resultados vuelven al orden habitual.",
+    "resetError": "No se pudieron restablecer tus gustos. Inténtalo de nuevo.",
+    "cardTitle": "Cuéntanos qué te gusta",
+    "cardDescription": "Un breve test de gustos pone primero las bebidas que te encantarán.",
+    "cardAction": "Hacer el test",
+    "cardDismiss": "Descartar",
+    "taste": {
+      "sweet": {
+        "name": "Dulce",
+        "description": "Azúcar, jarabes y licores en primer plano"
+      },
+      "sour": {
+        "name": "Ácido",
+        "description": "Fresco y vivo, como el limón o la lima"
+      },
+      "bitter": {
+        "name": "Amargo",
+        "description": "Toques amargos, como el Campari o un amaro"
+      },
+      "boozy": {
+        "name": "Fuerte",
+        "description": "Con mucho licor y poco que lo suavice"
+      },
+      "fruity": {
+        "name": "Afrutado",
+        "description": "Sabores jugosos, como frutos rojos o piña"
+      },
+      "refreshing": {
+        "name": "Refrescante",
+        "description": "Ligero, fresco y fácil de beber"
+      },
+      "creamy": {
+        "name": "Cremoso",
+        "description": "Rico y suave, con nata, leche o huevo"
+      },
+      "spicy": {
+        "name": "Picante",
+        "description": "Picor o especias cálidas, como chile o jengibre"
+      }
+    }
+  },
+  "similarDrinks": {
+    "title": "Bebidas similares",
+    "subtitle": "Parecidas en sabor e ingredientes",
+    "subtitleTuned": "Parecidas en sabor e ingredientes · ajustadas a tu gusto",
+    "loadError": "No pudimos cargar las bebidas similares. Revisa tu conexión e inténtalo de nuevo.",
+    "loading": "Cargando bebidas similares"
   }
 }

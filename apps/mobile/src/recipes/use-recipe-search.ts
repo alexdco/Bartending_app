@@ -19,6 +19,8 @@ export interface UseRecipeSearchParams {
   useGear?: boolean;
   /** Spec 0075 AC-13: "off", or the gear row's updated_at. Part of the query key. */
   gearKey?: string;
+  /** Spec 0081 AC-21: "none", or the taste profile's updated_at (For you only). Part of the query key. */
+  tasteKey?: string;
   /** Off until there is something to search (the party plan search), or until gear settles (AC-12). Defaults to on. */
   enabled?: boolean;
 }
@@ -30,12 +32,13 @@ export function recipeSearchQueryKey(
   sort: SearchSort,
   mocktailsOnly: boolean,
   gearKey = "off",
+  tasteKey = "none",
 ) {
   // Spec 0063 AC-5: the mode is part of the key.
   return [
     "recipes",
     "search",
-    { query, statusFilter, locale, sort, mocktailsOnly, gearKey },
+    { query, statusFilter, locale, sort, mocktailsOnly, gearKey, tasteKey },
   ] as const;
 }
 
@@ -45,6 +48,7 @@ export function useRecipeSearch({
   sort,
   useGear = false,
   gearKey = "off",
+  tasteKey = "none",
   enabled = true,
 }: UseRecipeSearchParams) {
   const locale = useActiveLocale();
@@ -53,7 +57,15 @@ export function useRecipeSearch({
   const effectiveStatus = mocktailsOnly ? null : statusFilter;
 
   return useInfiniteQuery({
-    queryKey: recipeSearchQueryKey(query, effectiveStatus, locale, sort, mocktailsOnly, gearKey),
+    queryKey: recipeSearchQueryKey(
+      query,
+      effectiveStatus,
+      locale,
+      sort,
+      mocktailsOnly,
+      gearKey,
+      tasteKey,
+    ),
     queryFn: ({ pageParam }) =>
       searchRecipes(supabase, {
         query,

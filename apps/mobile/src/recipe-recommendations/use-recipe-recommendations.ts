@@ -8,6 +8,7 @@ import {
 import { useActiveLocale } from "@/i18n";
 import { supabase } from "@/lib/supabase";
 import { useMocktailsQuery } from "@/mocktails/mocktails-context";
+import { useTasteProfileState } from "@/taste-profile/use-taste-profile";
 import {
   getRecentlyViewedRecipeIds,
   recordRecentlyViewedRecipe,
@@ -21,15 +22,17 @@ export function recommendationsQueryKey(
   pageOffset: number,
   locale: Locale,
   mocktailsOnly: boolean,
+  tasteKey = "none",
 ) {
-  // Spec 0063 AC-5: the mode is part of the key.
+  // Spec 0063 AC-5: the mode is part of the key. Spec 0081 AC-21: a profile
+  // save, edit, or reset changes tasteKey.
   return [
     "recommendations",
     currentRecipeId,
     recentRecipeIds,
     pageOffset,
     locale,
-    { mocktailsOnly },
+    { mocktailsOnly, tasteKey },
   ] as const;
 }
 
@@ -55,6 +58,8 @@ export function useRecipeRecommendations(currentRecipeId: string, pageOffset = 0
   const recentRecipeIds = recentRecipeIdsQuery.data ?? [];
   const locale = useActiveLocale();
   const { mocktailsOnly, ready } = useMocktailsQuery();
+  // Spec 0081 AC-12: recommend_recipes ranks by the caller's taste profile.
+  const taste = useTasteProfileState();
 
   const recommendationsQuery = useQuery({
     queryKey: recommendationsQueryKey(
@@ -63,6 +68,7 @@ export function useRecipeRecommendations(currentRecipeId: string, pageOffset = 0
       pageOffset,
       locale,
       mocktailsOnly,
+      taste.tasteKey,
     ),
     queryFn: () =>
       fetchRecipeRecommendations(supabase, {
@@ -73,7 +79,7 @@ export function useRecipeRecommendations(currentRecipeId: string, pageOffset = 0
         locale,
         mocktailsOnly,
       }),
-    enabled: recentRecipeIdsQuery.isSuccess && ready,
+    enabled: recentRecipeIdsQuery.isSuccess && ready && taste.settled,
   });
 
   return {

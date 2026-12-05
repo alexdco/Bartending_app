@@ -25,7 +25,8 @@
     "language": "语言",
     "bartenderMode": "调酒师模式",
     "submitRecipe": "提交配方",
-    "myRecipes": "我的配方"
+    "myRecipes": "我的配方",
+    "tasteProfile": "口味偏好"
   },
   "account": {
     "heading": "账号",
@@ -258,7 +259,10 @@
     "sortLabel": "排序",
     "sortPopular": "热门",
     "sortAz": "按名称",
-    "mocktailsEmpty": "没有符合搜索的无酒精饮品。"
+    "mocktailsEmpty": "没有符合搜索的无酒精饮品。",
+    "sortForYou": "为你推荐",
+    "forYouNote": "按你的口味偏好排序 ·",
+    "forYouNoteEdit": "编辑"
   },
   "mocktails": {
     "badge": "仅限无酒精饮品",
@@ -720,5 +724,75 @@
     "notFoundTitle": "未找到合集",
     "notFoundDescription": "这个应季合集目前不可用。",
     "goHome": "返回首页"
+  },
+  "tasteProfile": {
+    "title": "你的口味偏好",
+    "intro": "告诉我们你喜欢什么，我们会把合你口味的饮品排在前面。不会隐藏任何饮品。",
+    "loading": "正在加载你的口味偏好",
+    "loadErrorTitle": "无法加载你的口味偏好",
+    "loadErrorDescription": "请检查网络连接后重试。",
+    "retry": "重试",
+    "stepStronglyDislike": "非常不喜欢",
+    "stepDislike": "不喜欢",
+    "stepNeutral": "一般",
+    "stepLike": "喜欢",
+    "stepStronglyLike": "非常喜欢",
+    "stepAccessibleName": "{{taste}}，{{step}}",
+    "saveFirst": "保存我的口味",
+    "saving": "正在保存…",
+    "saveError": "无法保存你的口味，请重试。",
+    "savedTitle": "已保存。结果现在会偏向你的口味。",
+    "savedSearchLink": "搜索为你推荐的饮品",
+    "savedHomeLink": "前往首页",
+    "autosaveNote": "更改会自动保存。",
+    "autosaveError": "无法保存这项更改，已撤销。",
+    "reset": "重置我的口味",
+    "resetConfirm": "要重置你的口味偏好吗？结果将恢复为默认顺序。",
+    "resetError": "无法重置你的口味，请重试。",
+    "cardTitle": "告诉我们你喜欢什么",
+    "cardDescription": "做个简短的口味小测验，把你会爱上的饮品排在前面。",
+    "cardAction": "开始测验",
+    "cardDismiss": "关闭",
+    "taste": {
+      "sweet": {
+        "name": "甜",
+        "description": "糖、糖浆和利口酒的味道突出"
+      },
+      "sour": {
+        "name": "酸",
+        "description": "清爽的酸味，像柠檬或青柠"
+      },
+      "bitter": {
+        "name": "苦",
+        "description": "带苦味，像金巴利或阿马罗"
+      },
+      "boozy": {
+        "name": "烈",
+        "description": "酒味浓，几乎没有调和"
+      },
+      "fruity": {
+        "name": "果香",
+        "description": "多汁的水果风味，像莓果或菠萝"
+      },
+      "refreshing": {
+        "name": "清爽",
+        "description": "轻盈清新，容易入口"
+      },
+      "creamy": {
+        "name": "奶香",
+        "description": "浓郁顺滑，加了奶油、牛奶或蛋"
+      },
+      "spicy": {
+        "name": "辛辣",
+        "description": "辣味或温暖香料，像辣椒或姜"
+      }
+    }
+  },
+  "similarDrinks": {
+    "title": "相似饮品",
+    "subtitle": "口味和配料相似",
+    "subtitleTuned": "口味和配料相似 · 已按你的口味调整",
+    "loadError": "无法加载相似饮品。请检查网络后重试。",
+    "loading": "正在加载相似饮品"
   }
 }

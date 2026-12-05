@@ -379,6 +379,10 @@ function AccountScreen() {
           <Button variant="secondary" onPress={() => router.push("/saved")}>
             {t("saved.title")}
           </Button>
+          {/* Spec 0081 AC-8: guests and signed in users alike. */}
+          <Button variant="secondary" onPress={() => router.push("/taste-profile")}>
+            {t("menu.tasteProfile")}
+          </Button>
           {/* Spec 0064 AC-21: signed in users only (this screen is hidden in mocktails only mode). */}
           {isLinked && (
             <>

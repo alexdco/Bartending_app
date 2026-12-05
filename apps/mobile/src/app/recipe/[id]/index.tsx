@@ -22,6 +22,7 @@ import { isMocktailParam, MocktailProvider } from "@/recipes/mocktail-provider";
 import { useRecipeDetail } from "@/recipes/use-recipe-detail";
 import { useRecipeRedirect } from "@/recipes/use-recipe-redirect";
 import { RecommendationsSection } from "@/recipe-recommendations/recommendations-section";
+import { SimilarRecipesSection } from "@/recipe-recommendations/similar-recipes-section";
 import { useMocktailsOnly } from "@/mocktails/mocktails-context";
 import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
 import { AddToParty } from "@/party/add-to-party";
@@ -131,6 +132,9 @@ export default function RecipeDetailScreen() {
           <RecipeNotesSections recipe={recipe} />
 
           <AllergenSection ingredients={recipe.ingredients} />
+
+          {/* Spec 0081 AC-17: similar drinks, directly above "You may also like". */}
+          <SimilarRecipesSection recipeId={recipe.id} />
 
           <RecommendationsSection recipeId={recipe.id} />
 

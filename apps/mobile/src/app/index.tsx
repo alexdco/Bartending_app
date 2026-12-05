@@ -17,6 +17,7 @@ import { PopularByRegionCarousel } from "@/homepage/popular-by-region-carousel";
 import { useHomePopularRegions } from "@/homepage/use-homepage-data";
 import { MocktailsBadge } from "@/mocktails/mocktails-badge";
 import { DrinkFilterToggle } from "@/mocktails/drink-filter-toggle";
+import { TasteQuizCard } from "@/taste-profile/taste-quiz-card";
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -59,6 +60,9 @@ export default function HomeScreen() {
         <SeasonalCarousel localDate={localDate} />
 
         {regions.length > 0 && <RegionShortcutRow regions={regions} />}
+
+        {/* Spec 0081 AC-7: only with no profile and not dismissed on this device. */}
+        <TasteQuizCard />
 
         <DrinkIdeasCarousel onSessionError={onSessionError} />
         <RecommendationsCarousel onSessionError={onSessionError} />

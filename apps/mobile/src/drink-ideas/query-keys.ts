@@ -4,7 +4,13 @@ import type { Locale } from "@bartendingapp/shared";
 export const drinkIdeasQueryKeyPrefix = ["drinkIdeas"] as const;
 
 // Spec 0063 AC-5: the mode is part of the key. Spec 0075 AC-13: so is
-// gearKey ("off" or the gear row's updated_at).
-export function drinkIdeasQueryKey(locale: Locale, mocktailsOnly: boolean, gearKey = "off") {
-  return [...drinkIdeasQueryKeyPrefix, locale, { mocktailsOnly, gearKey }] as const;
+// gearKey ("off" or the gear row's updated_at). Spec 0081 AC-21: and tasteKey
+// ("none" or the taste profile's updated_at).
+export function drinkIdeasQueryKey(
+  locale: Locale,
+  mocktailsOnly: boolean,
+  gearKey = "off",
+  tasteKey = "none",
+) {
+  return [...drinkIdeasQueryKeyPrefix, locale, { mocktailsOnly, gearKey, tasteKey }] as const;
 }

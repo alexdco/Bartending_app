@@ -115,3 +115,37 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 
 ### Acceptance-criteria coverage
 - AC-20: the check SQL, the overload query, the payload tests, and the form and approval steps above · AC-23 (admin strings only): the locale step
+
+## Milestone 5: mobile (build plan task 8)
+
+### Commands
+- [ ] `pnpm --filter mobile typecheck` → exits 0 → AC-1 to AC-21 (mobile wiring)
+- [ ] `pnpm --filter mobile lint` → 0 errors → all
+- [ ] `pnpm exec vitest run apps/mobile/src/i18n` → the placeholder list (with `tasteProfile.stepAccessibleName`) and locale parity tests pass → AC-2, AC-23
+
+### UI / manual (dev client, a fresh guest)
+- [ ] Open Account → a "Taste profile" button opens the taste profile screen → AC-8
+- [ ] On a slow network, open the screen as a user with a profile → a skeleton shows, never the first take quiz; with the network off it shows the load error and Retry, and Retry loads it once back online → AC-3
+- [ ] As a guest with no profile, the screen shows eight tastes in the order Sweet, Sour, Bitter, Strong, Fruity, Refreshing, Creamy, Spicy, each with a one line description and five steps, all on Neutral → AC-1
+- [ ] With VoiceOver or TalkBack, focus a step → it reads as a radio in a group named for the taste, with a name like "Bitter, strongly dislike" and its checked state → AC-2
+- [ ] Change some tastes and go back without saving → nothing is saved (the screen still shows the first take quiz on return) → AC-3
+- [ ] Set Sour to Strongly like and Sweet to Strongly dislike, press "Save my tastes" → one `user_taste_profile` row with all eight values; the screen shows the saved line with "Search drinks for you" and "Go to the homepage" → AC-3, AC-6
+- [ ] Press "Search drinks for you" → search opens on For you, with the note "Sorted by your taste profile · Edit"; Edit opens the taste profile screen → AC-10, AC-11
+- [ ] Change one taste → the control moves at once, there is no Save button, and one upsert follows about 800 ms after the last tap; then the search list and recipe page rows refetch without a manual refresh → AC-4, AC-21
+- [ ] With the network off, change a taste → after the save fails the control rolls back and an inline error with Retry shows; Retry saves once back online → AC-4
+- [ ] Press "Reset my tastes" → a confirmation alert; confirm → the row is deleted, the first take quiz shows, and on search For you disappears and the sort reads Popular → AC-5, AC-10
+- [ ] Home with no profile → the "Tell us what you like" card shows below the region shortcuts; press × → it hides at once, and stays hidden after killing and relaunching the app (AsyncStorage `tasteQuizCardDismissed`) → AC-7
+- [ ] Home with a profile → no card; while the profile loads or has failed (network off on launch) → no card → AC-7
+- [ ] Fresh launch with a profile, open search without touching the sort → the list loads once, already on For you (no Popular list first); pick Popular, leave search, come back → still Popular → AC-10
+- [ ] Fresh launch with no profile → search shows only Popular and A to Z → AC-10
+- [ ] Open a Whiskey Sour recipe → a "Similar drinks" row of up to 6 drinks, directly above "You may also like", never the Whiskey Sour itself, no See more; the subtitle ends "· tuned to your taste" only with a profile → AC-17
+- [ ] Open a recipe with no mapped tastes and only staples → no Similar drinks section; with the network off → an error with Retry → AC-17
+- [ ] Switch the app language (for example to 日本語) → the quiz, card, note, and Similar drinks strings are translated, with no missing key warnings in the Metro log → AC-23
+
+### Value sourcing (milestone 5)
+- [ ] "Has a profile" on mobile comes from `['taste-profile', userId]`: sign in as a second account on the same device → that account's own profile (or none) drives the card, the For you option, and the subtitle, never the first account's → AC-6, AC-21
+- [ ] `tasteKey` on mobile is the profile's `updated_at`: after an edit, the recipe page recommendations and drink ideas query keys hold the new timestamp, and with no profile they hold `none` → AC-21
+- [ ] `userTouchedSort` lives only in memory: pick A to Z, then create a profile → search stays on A to Z this session; relaunch the app → search defaults to For you → AC-10
+
+### Acceptance-criteria coverage (milestone 5)
+- AC-1, AC-2, AC-3, AC-4, AC-5: the screen steps · AC-6: the save and second account steps · AC-7: the card steps · AC-8: the account step · AC-10, AC-11: the search steps and `userTouchedSort` · AC-17: the Similar drinks steps · AC-21: the refetch and `tasteKey` steps · AC-23 (mobile strings): the language step. AC-9 (Strong hidden in mocktails mode) is built on mobile but is checked in the Finish milestone with the analytics.

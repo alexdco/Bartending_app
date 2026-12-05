@@ -185,4 +185,9 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // Spec 0081 AC-2: a quiz step's accessible name, the taste then the step,
   // both standing alone as labels in every locale ("Горький, Нравится").
   "tasteProfile.stepAccessibleName": ["step", "taste"],
+  // Spec 0081 AC-20: the admin axis picker. The read only axis label ("Counts
+  // as: Sour") and the dropdown's accessible name ("Counts as, zingy"); the
+  // value is a localized taste name or an admin typed flavor name.
+  "admin.flavorCountsAsExisting": ["taste"],
+  "admin.flavorCountsAsFor": ["flavor"],
 };

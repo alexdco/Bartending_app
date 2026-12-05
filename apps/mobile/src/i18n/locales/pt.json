@@ -25,7 +25,8 @@
     "language": "Idioma",
     "bartenderMode": "Modo bartender",
     "submitRecipe": "Enviar uma receita",
-    "myRecipes": "Minhas receitas"
+    "myRecipes": "Minhas receitas",
+    "tasteProfile": "Perfil de gosto"
   },
   "account": {
     "heading": "Conta",
@@ -265,7 +266,10 @@
     "sortLabel": "Ordenar",
     "sortPopular": "Populares",
     "sortAz": "A a Z",
-    "mocktailsEmpty": "Nenhum mocktail corresponde à sua pesquisa."
+    "mocktailsEmpty": "Nenhum mocktail corresponde à sua pesquisa.",
+    "sortForYou": "Para você",
+    "forYouNote": "Ordenado pelo seu perfil de gosto ·",
+    "forYouNoteEdit": "Editar"
   },
   "mocktails": {
     "badge": "Só mocktails",
@@ -751,5 +755,75 @@
     "notFoundTitle": "Coleção não encontrada",
     "notFoundDescription": "Esta coleção da estação não está disponível agora.",
     "goHome": "Voltar ao início"
+  },
+  "tasteProfile": {
+    "title": "Seu perfil de gosto",
+    "intro": "Conte o que você gosta e colocaremos primeiro os drinks que combinam com seu gosto. Nada é escondido.",
+    "loading": "Carregando seu perfil de gosto",
+    "loadErrorTitle": "Não foi possível carregar seu perfil de gosto",
+    "loadErrorDescription": "Verifique sua conexão e tente de novo.",
+    "retry": "Tentar de novo",
+    "stepStronglyDislike": "Detesto",
+    "stepDislike": "Não gosto",
+    "stepNeutral": "Neutro",
+    "stepLike": "Gosto",
+    "stepStronglyLike": "Adoro",
+    "stepAccessibleName": "{{taste}}, {{step}}",
+    "saveFirst": "Salvar meus gostos",
+    "saving": "Salvando…",
+    "saveError": "Não foi possível salvar seus gostos. Tente de novo.",
+    "savedTitle": "Salvo. Seus resultados agora seguem o seu gosto.",
+    "savedSearchLink": "Buscar drinks para você",
+    "savedHomeLink": "Ir para a página inicial",
+    "autosaveNote": "As alterações são salvas automaticamente.",
+    "autosaveError": "Não foi possível salvar essa alteração, então ela foi desfeita.",
+    "reset": "Redefinir meus gostos",
+    "resetConfirm": "Redefinir seu perfil de gosto? Os resultados voltam à ordem de sempre.",
+    "resetError": "Não foi possível redefinir seus gostos. Tente de novo.",
+    "cardTitle": "Conte o que você gosta",
+    "cardDescription": "Um teste rápido de gosto coloca primeiro os drinks que você vai adorar.",
+    "cardAction": "Fazer o teste",
+    "cardDismiss": "Dispensar",
+    "taste": {
+      "sweet": {
+        "name": "Doce",
+        "description": "Açúcar, xaropes e licores em destaque"
+      },
+      "sour": {
+        "name": "Azedo",
+        "description": "Ácido e vivo, como limão"
+      },
+      "bitter": {
+        "name": "Amargo",
+        "description": "Toques amargos, como Campari ou amaro"
+      },
+      "boozy": {
+        "name": "Forte",
+        "description": "Muito destilado e pouco para suavizar"
+      },
+      "fruity": {
+        "name": "Frutado",
+        "description": "Sabores suculentos, como frutas vermelhas ou abacaxi"
+      },
+      "refreshing": {
+        "name": "Refrescante",
+        "description": "Leve, fresco e fácil de beber"
+      },
+      "creamy": {
+        "name": "Cremoso",
+        "description": "Rico e macio, com creme, leite ou ovo"
+      },
+      "spicy": {
+        "name": "Picante",
+        "description": "Ardência ou especiarias quentes, como pimenta ou gengibre"
+      }
+    }
+  },
+  "similarDrinks": {
+    "title": "Bebidas parecidas",
+    "subtitle": "Parecidas no sabor e nos ingredientes",
+    "subtitleTuned": "Parecidas no sabor e nos ingredientes · ajustadas ao seu gosto",
+    "loadError": "Não conseguimos carregar as bebidas parecidas. Verifique sua conexão e tente de novo.",
+    "loading": "Carregando bebidas parecidas"
   }
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, SafeAreaView, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, SafeAreaView, StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { BackButton } from "@/components/back-button";
@@ -21,13 +22,14 @@ import {
 } from "@bartendingapp/shared";
 import { track } from "@/analytics/posthog-client";
 import { RecipeCard } from "@/recipes/recipe-card";
-import { useSearchSort } from "@/recipes/search-sort-context";
+import { useSearchSort, useSearchSortDefaults } from "@/recipes/search-sort-context";
 import { useGearHiddenProbe, useRecipeSearch } from "@/recipes/use-recipe-search";
 import { useGearListState } from "@/pantry/use-gear";
 import { GearEmptyState } from "@/pantry/gear-empty-state";
 import { GearFilterChip } from "@/pantry/gear-filter-chip";
 import { useMocktailsOnly, useMocktailsQuery } from "@/mocktails/mocktails-context";
 import { SubmitRecipePrompt } from "@/submissions/submission-prompts";
+import { useTasteProfileState } from "@/taste-profile/use-taste-profile";
 
 const STATUS_FILTERS: { value: AlcoholicStatusFilter; label: string }[] = [
   { value: "alcoholic", label: "Alcoholic" },
@@ -39,9 +41,14 @@ const DEBOUNCE_MS = 300;
 
 export default function SearchScreen() {
   const theme = useTheme();
+  const router = useRouter();
   const { t } = useTranslation();
   // Spec 0061 AC-10: the sort lives above the navigator, so it survives back.
   const [sort, setSort] = useSearchSort();
+  const { userTouchedSort, defaultApplied, applyDefault } = useSearchSortDefaults();
+  // Spec 0081: whether a profile exists drives the For you option and default.
+  const taste = useTasteProfileState();
+  const hasProfile = taste.status === "exists";
   const listRef = useRef<FlatList<RecipeSearchResult>>(null);
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -62,19 +69,46 @@ export default function SearchScreen() {
   // follows the saved row (its updated_at), so an optimistic change refetches
   // only once the save lands and invalidates (AC-13).
   const gear = useGearListState();
+
+  // Spec 0081 AC-10: the first time this session the profile resolves as
+  // existing, and the user has not picked a sort yet, the sort becomes For
+  // you. Not a user change: no analytics event.
+  useEffect(() => {
+    if (!defaultApplied && !userTouchedSort && hasProfile && sort !== "for_you") {
+      applyDefault("for_you");
+    }
+  }, [defaultApplied, userTouchedSort, hasProfile, sort, applyDefault]);
+
+  // Spec 0081 AC-10: For you with no profile (after a reset) falls back to
+  // Popular, once the profile is confirmed gone. The list already reads
+  // Popular meanwhile, so no For you fetch runs without a profile.
+  const profileGone = sort === "for_you" && taste.status === "none";
+  useEffect(() => {
+    if (profileGone) applyDefault("popular");
+  }, [profileGone, applyDefault]);
+  const effectiveSort: SearchSort = profileGone ? "popular" : sort;
+
+  // While the For you default may still apply (or For you is active), the
+  // first fetch waits for the profile, so the list never loads Popular and
+  // then reorders, and a taste ranked list is never cached under "none".
+  const waitingForTaste =
+    !taste.settled && (effectiveSort === "for_you" || (!userTouchedSort && !defaultApplied));
+
   const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } =
     useRecipeSearch({
       query: debouncedQuery,
       statusFilter,
-      sort,
+      sort: effectiveSort,
       useGear: gear.useGear,
       gearKey: gear.gearKey,
-      enabled: gear.settled,
+      // Spec 0081 AC-21: only For you reads the profile.
+      tasteKey: effectiveSort === "for_you" ? taste.tasteKey : "none",
+      enabled: gear.settled && !waitingForTaste,
     });
 
   const handleSortChange = (next: SearchSort) => {
     const event = buildSearchSortChangedEvent({
-      from: sort,
+      from: effectiveSort,
       to: next,
       has_query: debouncedQuery !== "",
     });
@@ -93,7 +127,7 @@ export default function SearchScreen() {
   const gearProbe = useGearHiddenProbe({
     query: debouncedQuery,
     statusFilter,
-    sort,
+    sort: effectiveSort,
     gearKey: gear.gearKey,
     enabled: firstPageEmpty && gear.useGear && gear.filterOn,
   });
@@ -107,7 +141,7 @@ export default function SearchScreen() {
       return;
     }
     // Spec 0061 AC-13: once per query and sort, so a sort change fires again.
-    const firedKey = `${debouncedQuery}:${sort}`;
+    const firedKey = `${debouncedQuery}:${effectiveSort}`;
     if (lastFiredQueryRef.current === firedKey) {
       return;
     }
@@ -121,10 +155,10 @@ export default function SearchScreen() {
     const event = buildSearchPerformedEvent({
       query: debouncedQuery,
       result_count: firstPage.length,
-      sort,
+      sort: effectiveSort,
     });
     track(event.name, event.properties);
-  }, [debouncedQuery, sort, data, isPending, isFetchingNextPage]);
+  }, [debouncedQuery, effectiveSort, data, isPending, isFetchingNextPage]);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
@@ -155,10 +189,29 @@ export default function SearchScreen() {
           options={[
             { value: "popular", label: t("search.sortPopular") },
             { value: "az", label: t("search.sortAz") },
+            // Spec 0081 AC-10: only when a profile exists.
+            ...(hasProfile ? [{ value: "for_you" as const, label: t("search.sortForYou") }] : []),
           ]}
-          value={sort}
+          value={effectiveSort}
           onValueChange={handleSortChange}
         />
+        {/* Spec 0081 AC-11. */}
+        {effectiveSort === "for_you" && (
+          <View style={styles.note}>
+            <Text variant="bodySmall" muted>
+              {t("search.forYouNote")}
+            </Text>
+            <Pressable
+              accessibilityRole="link"
+              hitSlop={8}
+              onPress={() => router.push("/taste-profile")}
+            >
+              <Text variant="bodySmall" style={[styles.noteLink, { color: theme.accent }]}>
+                {t("search.forYouNoteEdit")}
+              </Text>
+            </Pressable>
+          </View>
+        )}
         {/* Spec 0075 AC-8: shown once tools are set; works in mocktails mode too (AC-15). */}
         <GearFilterChip surface="search" />
       </View>
@@ -225,6 +278,15 @@ const styles = StyleSheet.create({
   header: {
     gap: Spacing.three,
     padding: Spacing.four,
+  },
+  note: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: Spacing.one,
+  },
+  noteLink: {
+    textDecorationLine: "underline",
   },
   filters: {
     flexDirection: "row",
