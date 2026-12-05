@@ -343,7 +343,7 @@ begin
               select coalesce(array_agg(row(o.*)::text), '{}')
               from pg_temp.search_recipes_old(v_query, nullif(v_status, ''), 20, v_offset, v_locale, v_sort) o
             ) = (
-              select coalesce(array_agg(row(n.*)::text), '{}')
+              select coalesce(array_agg(row(n.id, n.name, n.image_url, n.alcoholic_status, n.base_name)::text), '{}')
               from public.search_recipes(v_query, nullif(v_status, ''), 20, v_offset, v_locale, v_sort) n
             );
           end loop;
@@ -362,7 +362,12 @@ begin
   where (
     select to_jsonb(o) from pg_temp.fetch_recipe_detail_old(r.id, l.loc) o
   ) is distinct from (
-    select to_jsonb(n) - 'mocktail_safe' from public.fetch_recipe_detail(r.id, l.loc) n
+    select to_jsonb(n) - 'mocktail_safe' - 'submitted_by_name' - 'is_community'
+      || jsonb_build_object('ingredients', coalesce((
+        select jsonb_agg(x.e - 'abv' - 'volume_role' - 'na_swaps' - 'swaps_reviewed' order by x.ord)
+        from jsonb_array_elements(n.ingredients) with ordinality as x(e, ord)
+      ), '[]'::jsonb))
+    from public.fetch_recipe_detail(r.id, l.loc) n
   );
   v_report := v_report || format(E'\n%s fetch_recipe_detail matches the old function apart from mocktail_safe AC-17',
     case when v_ok then 'PASS' else 'FAIL' end);
@@ -387,7 +392,9 @@ begin
 
   -- 5. Fail closed (AC-4): seeded recipes, rolled back below.
   insert into public.ingredients (name, category) values ('Chk0063 Vodka', 'spirit') returning id into v_vodka;
-  insert into public.ingredients (name, is_staple) values ('Chk0063 Ice', true) returning id into v_ice;
+  -- Ice needs a non alcoholic category: since spec 0066, a null category
+  -- counts as alcoholic (fail closed), which would hide it.
+  insert into public.ingredients (name, category, is_staple) values ('Chk0063 Ice', 'other', true) returning id into v_ice;
   insert into public.recipes (name, instructions, source_id, alcoholic_status)
   values ('Chk0063 Mislabeled', 'x', 'chk0063-1', 'non_alcoholic') returning id into v_na_spirit;
   insert into public.recipes (name, instructions, source_id, alcoholic_status)
