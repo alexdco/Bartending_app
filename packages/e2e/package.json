@@ -1,0 +1,19 @@
+{
+  "name": "@bartendingapp/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "smoke": "tsx --env-file-if-exists=.env src/smoke.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@browserbasehq/stagehand": "^4.5.0",
+    "zod": "~4.6.6"
+  }
+}
