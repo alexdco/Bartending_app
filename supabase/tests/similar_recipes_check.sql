@@ -147,9 +147,9 @@ begin
     foreach v_user in array array[v_u, v_p] loop
       foreach v_mode in array array[false, true] loop
         v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_user),
-          format('select coalesce(string_agg(x.id::text, '','' order by x.ord), '''') from (select s.id, row_number() over () as ord from public.similar_recipes(%L::uuid, 6, ''en'', %s) s) x', v_recipe, v_mode));
+          format('select coalesce(string_agg(x.id::text, '','' order by x.ord), '''') from (select s.id, row_number() over () as ord from public.similar_recipes(%L::uuid, 6, ''en'', %L) s) x', v_recipe, v_mode));
         v_res2 := pg_temp.run_as('authenticated', pg_temp.claims(v_user),
-          format('select pg_temp.ref(%L::uuid, 6, %s)', v_recipe, v_mode));
+          format('select pg_temp.ref(%L::uuid, 6, %L)', v_recipe, v_mode));
         v_checked := v_checked + 1;
         if v_res is distinct from v_res2 or v_res like 'ERR:%' then
           v_ok := false;

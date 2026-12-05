@@ -390,9 +390,9 @@ begin
   foreach v_mode in array array[false, true] loop
     foreach v_off in array array[0, 20, 40] loop
       foreach v_args in array array[
-        format('''{}''::uuid[], null, 20, %s, ''en'', %s', v_off, v_mode),
-        format('''{}''::uuid[], %L::uuid, 20, %s, ''en'', %s', v_top, v_off, v_mode),
-        format('array[%L]::uuid[], null, 20, %s, ''es'', %s', v_top, v_off, v_mode)
+        format('''{}''::uuid[], null, 20, %s, ''en'', %L', v_off, v_mode),
+        format('''{}''::uuid[], %L::uuid, 20, %s, ''en'', %L', v_top, v_off, v_mode),
+        format('array[%L]::uuid[], null, 20, %s, ''es'', %L', v_top, v_off, v_mode)
       ] loop
         v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.rec_sql('public.recommend_recipes', v_args));
         v_res2 := pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.rec_sql('pg_temp.old_recommend_recipes', v_args));
@@ -415,7 +415,7 @@ begin
   foreach v_mode in array array[false, true] loop
     foreach v_gear in array array[false, true] loop
       foreach v_off in array array[0, 20, 40] loop
-        v_args := format('0.25, 20, %s, ''en'', %s, %s', v_off, v_mode, v_gear);
+        v_args := format('0.25, 20, %s, ''en'', %L, %L', v_off, v_mode, v_gear);
         v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.match_sql('public.match_recipes_to_pantry', v_args));
         v_res2 := pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.match_sql('pg_temp.old_match_recipes_to_pantry', v_args));
         if v_res is distinct from v_res2 or v_res like 'ERR:%' then
@@ -440,9 +440,9 @@ begin
   v_ok := true;
   foreach v_mode in array array[false, true] loop
     v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_p),
-      format('select count(*)::text || ''/'' || count(distinct id)::text from (select id from public.match_recipes_to_pantry(1, 50, 0, ''en'', %1$s) union all select id from public.match_recipes_to_pantry(1, 50, 50, ''en'', %1$s) union all select id from public.match_recipes_to_pantry(1, 50, 100, ''en'', %1$s) union all select id from public.match_recipes_to_pantry(1, 50, 150, ''en'', %1$s)) x', v_mode));
+      format('select count(*)::text || ''/'' || count(distinct id)::text from (select id from public.match_recipes_to_pantry(1, 50, 0, ''en'', %1$L) union all select id from public.match_recipes_to_pantry(1, 50, 50, ''en'', %1$L) union all select id from public.match_recipes_to_pantry(1, 50, 100, ''en'', %1$L) union all select id from public.match_recipes_to_pantry(1, 50, 150, ''en'', %1$L)) x', v_mode));
     v_res2 := pg_temp.run_as('authenticated', pg_temp.claims(v_p),
-      format('select count(*)::text || ''/'' || count(distinct id)::text from (select id from pg_temp.old_match_recipes_to_pantry(1, 50, 0, ''en'', %1$s) union all select id from pg_temp.old_match_recipes_to_pantry(1, 50, 50, ''en'', %1$s) union all select id from pg_temp.old_match_recipes_to_pantry(1, 50, 100, ''en'', %1$s) union all select id from pg_temp.old_match_recipes_to_pantry(1, 50, 150, ''en'', %1$s)) x', v_mode));
+      format('select count(*)::text || ''/'' || count(distinct id)::text from (select id from pg_temp.old_match_recipes_to_pantry(1, 50, 0, ''en'', %1$L) union all select id from pg_temp.old_match_recipes_to_pantry(1, 50, 50, ''en'', %1$L) union all select id from pg_temp.old_match_recipes_to_pantry(1, 50, 100, ''en'', %1$L) union all select id from pg_temp.old_match_recipes_to_pantry(1, 50, 150, ''en'', %1$L)) x', v_mode));
     if v_res is distinct from v_res2 or split_part(v_res, '/', 1) <> split_part(v_res, '/', 2) then
       v_ok := false;
       v_report := v_report || format(E'\n  pantry count (mode %s): %s vs %s', v_mode, v_res, v_res2);
