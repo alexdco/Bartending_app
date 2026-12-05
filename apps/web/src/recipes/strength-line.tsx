@@ -15,6 +15,7 @@ import {
 } from "@bartendingapp/shared";
 import { track } from "@/analytics/posthog-client";
 import { Text } from "@/components/text";
+import { useRecipeVersionSelection } from "@/recipe-versions/recipe-version-context";
 import { useMocktail } from "./mocktail-context";
 
 export interface StrengthLineProps {
@@ -32,12 +33,15 @@ export function StrengthLine({ recipe }: StrengthLineProps) {
   const locale = useLocale() as Locale;
   const t = useTranslations("recipe.strength");
   const mocktail = useMocktail();
+  // Spec 0083 AC-7: a selected version's lines; it never prints (AC-19).
+  const versionLines = useRecipeVersionSelection()?.selectedLines ?? null;
+  const lines = versionLines ?? recipe.ingredients;
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
   const estimate = useMemo(
-    () => estimateStrength(recipe.ingredients, recipe.method, locale),
-    [recipe.ingredients, recipe.method, locale],
+    () => estimateStrength(lines, recipe.method, locale),
+    [lines, recipe.method, locale],
   );
   const words = useMemo<StrengthWords>(
     () => ({
@@ -64,7 +68,9 @@ export function StrengthLine({ recipe }: StrengthLineProps) {
   return (
     <>
       {/* AC-8: the insufficient line does not print; full and drinksOnly print as shown. */}
-      <div className={`flex items-center gap-one ${insufficient ? "print:hidden" : ""}`}>
+      <div
+        className={`flex items-center gap-one ${insufficient || versionLines ? "print:hidden" : ""}`}
+      >
         <Text variant="bodySmall" muted={insufficient}>
           <span className="sr-only">{t("label")}: </span>
           {estimate.state === "full" && t("full", { ...figures, abv: display.abv ?? "" })}

@@ -86,6 +86,10 @@ export function MocktailProvider({
         }
         setPicks((current) => ({ ...current, [lineKey]: substituteIngredientId }));
       },
+      turnOff: () => {
+        setEnabledState(false);
+        setPicks({});
+      },
     }),
     [eligible, on, version, router, pathname, recipeId, ingredients, picks],
   );

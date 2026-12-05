@@ -29,6 +29,11 @@ const ROUTES: Record<string, RouteMeta> = {
     description: ["search", "metaDescription"],
   },
   "recipes/[slug]/page.tsx": { title: "data", description: ["recipe", "metaDescription"] },
+  // Spec 0083 AC-1: the private version editor, never indexed.
+  "recipes/[slug]/my-version/page.tsx": {
+    title: ["recipeVersion", "editorMetaTitle"],
+    description: null,
+  },
   "recipes/[slug]/more-like-this/page.tsx": {
     title: ["moreLikeThis", "metaTitle"],
     description: ["moreLikeThis", "metaDescription"],

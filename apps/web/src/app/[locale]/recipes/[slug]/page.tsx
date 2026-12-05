@@ -39,6 +39,8 @@ import { SimilarRecipesSection } from "@/recipe-recommendations/similar-recipes-
 import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
 import { MocktailProvider } from "@/recipes/mocktail-provider";
 import { isMocktailQuery, MOCKTAIL_QUERY } from "@/recipes/mocktail-query";
+import { RecipeVersionProvider } from "@/recipe-versions/recipe-version-context";
+import { parseVersionQuery, VERSION_QUERY } from "@/recipe-versions/version-query";
 
 interface RecipePageParams {
   slug: string;
@@ -46,13 +48,37 @@ interface RecipePageParams {
 
 interface RecipePageSearchParams {
   mocktail?: string | string[];
+  /** Spec 0083 AC-6: the selected recipe version, applied on the client. */
+  version?: string | string[];
 }
 
-/** A recipe redirect target, carrying only `mocktail=1` and dropping any other query (AC-2). */
-function recipeHref(slugPath: string, mocktail: boolean) {
-  const pathname = `/recipes/${slugPath}`;
-  return mocktail ? { pathname, query: MOCKTAIL_QUERY } : pathname;
+/** The query a redirect keeps: only `mocktail=1` and `version` (spec 0076 AC-2, spec 0083 AC-6). */
+interface KeptQuery {
+  readonly mocktail: boolean;
+  readonly version: string | null;
 }
+
+function keptQuery(searchParams: RecipePageSearchParams): KeptQuery {
+  return {
+    mocktail: isMocktailQuery(searchParams.mocktail),
+    version: parseVersionQuery(searchParams.version),
+  };
+}
+
+/**
+ * A recipe redirect target, carrying only `mocktail=1` (spec 0076 AC-2) and
+ * `version` (spec 0083 AC-6), dropping any other query.
+ */
+function recipeHref(slugPath: string, kept: KeptQuery) {
+  const pathname = `/recipes/${slugPath}`;
+  const query = {
+    ...(kept.mocktail ? MOCKTAIL_QUERY : {}),
+    ...(kept.version ? { [VERSION_QUERY]: kept.version } : {}),
+  };
+  return Object.keys(query).length > 0 ? { pathname, query } : pathname;
+}
+
+const NO_KEPT_QUERY: KeptQuery = { mocktail: false, version: null };
 
 /**
  * One detail fetch per recipe and locale per request: `generateMetadata` and
@@ -67,7 +93,7 @@ const getRecipeDetail = cache((id: string, locale: Locale) =>
  * (308) to its kept recipe in the same locale, one hop only; anything else
  * missing is a 404 (spec 0036, AC-2, AC-3).
  */
-async function resolveRecipe(slugParam: string, locale: Locale, mocktail = false) {
+async function resolveRecipe(slugParam: string, locale: Locale, kept: KeptQuery = NO_KEPT_QUERY) {
   const id = extractIdFromRecipeSlug(slugParam);
   if (!id) {
     notFound();
@@ -90,7 +116,7 @@ async function resolveRecipe(slugParam: string, locale: Locale, mocktail = false
 
   // Throws like Next's own permanentRedirect, but next-intl doesn't type it as never.
   return permanentRedirect({
-    href: recipeHref(buildRecipeSlugPath(target.id, target.name, target.baseName), mocktail),
+    href: recipeHref(buildRecipeSlugPath(target.id, target.name, target.baseName), kept),
     locale,
   }) as never;
 }
@@ -113,7 +139,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const locale = (await getLocale()) as Locale;
-  const recipe = await resolveRecipe(slug, locale, isMocktailQuery((await searchParams).mocktail));
+  const recipe = await resolveRecipe(slug, locale, keptQuery(await searchParams));
 
   const canonicalSlugPath = buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName);
   const canonicalPath = localizedPath(locale, `/recipes/${canonicalSlugPath}`);
@@ -170,14 +196,15 @@ export default async function RecipeDetailPage({
   searchParams: Promise<RecipePageSearchParams>;
 }) {
   const { slug } = await params;
-  const mocktail = isMocktailQuery((await searchParams).mocktail);
+  const kept = keptQuery(await searchParams);
+  const mocktail = kept.mocktail;
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("recipe");
-  const recipe = await resolveRecipe(slug, locale, mocktail);
+  const recipe = await resolveRecipe(slug, locale, kept);
 
   const canonicalSlugPath = buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName);
   if (slug !== canonicalSlugPath) {
-    permanentRedirect({ href: recipeHref(canonicalSlugPath, mocktail), locale });
+    permanentRedirect({ href: recipeHref(canonicalSlugPath, kept), locale });
   }
 
   const shareUrl = buildRecipeShareUrl(SITE_URL, locale, recipe);
@@ -217,36 +244,45 @@ export default async function RecipeDetailPage({
           ingredients={recipe.ingredients}
           initialMocktail={mocktail}
         >
-          <RecipeDetailHeader recipe={recipe} shareUrl={shareUrl} />
-
-          <div className="contents print:hidden">
-            <FlavorProfileSection heading={t("flavorProfile")} flavors={recipe.flavorProfile} />
-          </div>
-
-          <RecipeMeasures
-            key={recipe.id}
+          {/* Spec 0083: the user's versions load on the client only, never in this HTML. */}
+          <RecipeVersionProvider
             recipeId={recipe.id}
-            method={recipe.method}
             ingredients={recipe.ingredients}
-            ingredientsHeading={t("ingredients")}
-            instructions={
-              <section className="flex flex-col gap-two">
-                <Text variant="heading" as="h2">
-                  {t("instructions")}
-                </Text>
-                <Text variant="body" className="whitespace-pre-line">
-                  {recipe.instructions}
-                </Text>
-              </section>
-            }
-          />
+            initialVersionId={kept.version}
+          >
+            <RecipeDetailHeader recipe={recipe} shareUrl={shareUrl} />
 
-          {/* Spec 0079: private notes and made it log, client only, never printed. */}
-          <RecipeJournalPanel recipeId={recipe.id} drinkName={recipe.name} />
+            <div className="contents print:hidden">
+              <FlavorProfileSection heading={t("flavorProfile")} flavors={recipe.flavorProfile} />
+            </div>
 
-          <RecipeNotesSections recipe={recipe} />
+            <RecipeMeasures
+              key={recipe.id}
+              recipeId={recipe.id}
+              recipeName={recipe.name}
+              slugPath={canonicalSlugPath}
+              method={recipe.method}
+              ingredients={recipe.ingredients}
+              ingredientsHeading={t("ingredients")}
+              instructions={
+                <section className="flex flex-col gap-two">
+                  <Text variant="heading" as="h2">
+                    {t("instructions")}
+                  </Text>
+                  <Text variant="body" className="whitespace-pre-line">
+                    {recipe.instructions}
+                  </Text>
+                </section>
+              }
+            />
 
-          <AllergenSection ingredients={recipe.ingredients} />
+            {/* Spec 0079: private notes and made it log, client only, never printed. */}
+            <RecipeJournalPanel recipeId={recipe.id} drinkName={recipe.name} />
+
+            <RecipeNotesSections recipe={recipe} />
+
+            <AllergenSection ingredients={recipe.ingredients} />
+          </RecipeVersionProvider>
         </MocktailProvider>
 
         <div className="contents print:hidden">

@@ -11,6 +11,11 @@ export interface MocktailState {
   readonly version: MocktailVersion | null;
   setEnabled: (enabled: boolean) => void;
   pick: (lineKey: string, substituteIngredientId: string) => void;
+  /**
+   * Spec 0083 AC-7: selecting a recipe version turns the view off. No URL
+   * change and no toggle event: the version selection owns the URL then.
+   */
+  turnOff: () => void;
 }
 
 export const MocktailContext = createContext<MocktailState | null>(null);

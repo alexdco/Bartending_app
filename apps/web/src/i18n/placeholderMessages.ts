@@ -200,4 +200,21 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "homemadeSyrup.banner.removeLabel": ["name"],
   // Spec 0082 AC-12: the admin select's accessible name, label plus name.
   "admin.syrupKindFor": ["name"],
+  // Spec 0083: recipe and ingredient names, version names, and line numbers in
+  // the version switcher, header, editor labels, and errors. ru.json phrases
+  // each as label plus value ("Версии: {recipe}", "Убрать: {ingredient}").
+  "recipeVersion.switcherLabel": ["recipe"],
+  "recipeVersion.yourVersionOf": ["recipe"],
+  "recipeVersion.deleteConfirm": ["name"],
+  "recipeVersion.removed": ["ingredient"],
+  "recipeVersion.defaultName": ["recipe"],
+  "recipeVersion.basedOn": ["recipe"],
+  "recipeVersion.lineNumber": ["number"],
+  "recipeVersion.lineNameLabel": ["number"],
+  "recipeVersion.measureLabel": ["number"],
+  "recipeVersion.moveUp": ["ingredient"],
+  "recipeVersion.moveDown": ["ingredient"],
+  "recipeVersion.removeLine": ["ingredient"],
+  "recipeVersion.tooManyLines": ["max"],
+  "recipeVersion.recipeCap": ["recipe"],
 };

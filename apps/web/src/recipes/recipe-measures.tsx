@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { Text } from "@/components/text";
 import type {
   BatchUnit,
@@ -10,11 +11,18 @@ import type {
 } from "@bartendingapp/shared";
 import { BatchPanel } from "@/recipes/batch-panel";
 import { IngredientList } from "@/recipes/ingredient-list";
+import { useRecipeVersionSelection } from "@/recipe-versions/recipe-version-context";
+import { MakeMyVersionLink, RemovedLines, VersionHeader } from "@/recipe-versions/version-header";
+import { VersionSwitcher } from "@/recipe-versions/version-switcher";
 import { MocktailHeader, MocktailInstructionsNote, MocktailSwitch } from "./mocktail-controls";
 import { useMocktail } from "./mocktail-context";
 
 export interface RecipeMeasuresProps {
   recipeId: string;
+  /** Translated recipe name, for the version header and switcher label (spec 0083). */
+  recipeName: string;
+  /** The recipe's canonical slug path, for the version editor links (spec 0083). */
+  slugPath: string;
   method: RecipeMethod | null;
   ingredients: RecipeIngredientDetail[];
   ingredientsHeading: string;
@@ -30,19 +38,28 @@ const NO_PICK = () => undefined;
  * follows the toggle until the bartender picks one. The page renders this
  * keyed by recipe id, so opening a different recipe resets both, and the
  * batch panel's part size with them. With "Make it a mocktail" on (spec
- * 0076), the list and the batch panel show the mocktail lines.
+ * 0076), the list and the batch panel show the mocktail lines. With a
+ * recipe version selected (spec 0083), they show the version's lines and
+ * instructions, and the mocktail switch is hidden.
  */
 export function RecipeMeasures({
   recipeId,
+  recipeName,
+  slugPath,
   method,
   ingredients,
   ingredientsHeading,
   instructions,
 }: RecipeMeasuresProps) {
+  const t = useTranslations("recipe");
   const [toggleUnit, setToggleUnit] = useState<ConvertibleUnit>("oz");
   const [pickedBatchUnit, setPickedBatchUnit] = useState<BatchUnit | null>(null);
   const mocktail = useMocktail();
-  const version = mocktail?.version ?? null;
+  const versionState = useRecipeVersionSelection();
+  const selectedVersion = versionState?.selected ?? null;
+  const versionLines = versionState?.selectedLines ?? null;
+  const diff = versionState?.diff ?? null;
+  const mocktailVersion = selectedVersion ? null : (mocktail?.version ?? null);
 
   return (
     <>
@@ -50,32 +67,68 @@ export function RecipeMeasures({
         <Text variant="heading" as="h2">
           {ingredientsHeading}
         </Text>
-        {mocktail?.eligible && (
-          <>
-            <MocktailSwitch enabled={mocktail.enabled} onChange={mocktail.setEnabled} />
-            <MocktailHeader version={version} />
-          </>
+        <VersionSwitcher recipeName={recipeName} />
+        {selectedVersion ? (
+          <VersionHeader version={selectedVersion} recipeName={recipeName} slugPath={slugPath} />
+        ) : (
+          mocktail?.eligible && (
+            <>
+              <MocktailSwitch enabled={mocktail.enabled} onChange={mocktail.setEnabled} />
+              <MocktailHeader version={mocktailVersion} />
+            </>
+          )
         )}
-        <IngredientList
-          ingredients={ingredients}
-          mocktail={version}
-          onPick={mocktail?.pick ?? NO_PICK}
-          unit={toggleUnit}
-          onUnitChange={setToggleUnit}
-        />
+        {/* Spec 0083 AC-7, AC-19: print always shows the original, never a version. */}
+        {selectedVersion && (
+          <div className="hidden print:block">
+            <IngredientList
+              ingredients={ingredients}
+              mocktail={null}
+              onPick={NO_PICK}
+              unit={toggleUnit}
+              onUnitChange={setToggleUnit}
+            />
+          </div>
+        )}
+        <div className={selectedVersion ? "contents print:hidden" : "contents"}>
+          <IngredientList
+            ingredients={versionLines ?? ingredients}
+            mocktail={mocktailVersion}
+            onPick={mocktail?.pick ?? NO_PICK}
+            unit={toggleUnit}
+            onUnitChange={setToggleUnit}
+            versionMarks={diff ? diff.lines.map((line) => line.mark) : undefined}
+          />
+          {diff && <RemovedLines names={diff.removed.map((line) => line.name)} />}
+        </div>
+        {!selectedVersion && <MakeMyVersionLink slugPath={slugPath} />}
       </section>
 
-      {version && <MocktailInstructionsNote />}
-      {instructions}
+      {mocktailVersion && <MocktailInstructionsNote />}
+      {selectedVersion ? (
+        <section className="flex flex-col gap-two print:hidden">
+          <Text variant="heading" as="h2">
+            {t("instructions")}
+          </Text>
+          {/* Plain text with line breaks kept, never HTML (spec 0083 AC-3). */}
+          <Text variant="body" className="whitespace-pre-line">
+            {selectedVersion.instructions}
+          </Text>
+        </section>
+      ) : null}
+      {selectedVersion ? <div className="hidden print:block">{instructions}</div> : instructions}
 
-      {/* Spec 0071 AC-7: the batch panel hides its own controls in print. */}
-      <BatchPanel
-        recipeId={recipeId}
-        method={method}
-        ingredients={version ? version.lines : ingredients}
-        unit={pickedBatchUnit ?? toggleUnit}
-        onUnitChange={setPickedBatchUnit}
-      />
+      {/* Spec 0071 AC-7: the batch panel hides its own controls in print.
+          A version's batch never prints (spec 0083 AC-19). */}
+      <div className={selectedVersion ? "contents print:hidden" : "contents"}>
+        <BatchPanel
+          recipeId={recipeId}
+          method={method}
+          ingredients={versionLines ?? (mocktailVersion ? mocktailVersion.lines : ingredients)}
+          unit={pickedBatchUnit ?? toggleUnit}
+          onUnitChange={setPickedBatchUnit}
+        />
+      </div>
     </>
   );
 }

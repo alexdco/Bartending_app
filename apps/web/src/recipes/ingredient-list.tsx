@@ -14,6 +14,7 @@ import {
   type MocktailLine,
   type MocktailVersion,
   type RecipeIngredientDetail,
+  type VersionLineMark,
 } from "@bartendingapp/shared";
 import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem } from "@/pantry/use-pantry-mutations";
@@ -30,6 +31,11 @@ export interface IngredientListProps {
   /** The single serving toggle unit, held by the recipe page so the batch panel can follow it (spec 0035 AC-6). */
   unit: ConvertibleUnit;
   onUnitChange: (unit: ConvertibleUnit) => void;
+  /**
+   * Spec 0083 AC-6: a recipe version is shown; one mark per line, in order.
+   * Version lines get no pantry or shopping list buttons (AC-7).
+   */
+  versionMarks?: readonly VersionLineMark[];
 }
 
 interface Row {
@@ -43,8 +49,11 @@ export function IngredientList({
   onPick,
   unit,
   onUnitChange,
+  versionMarks,
 }: IngredientListProps) {
   const t = useTranslations("recipe");
+  const tVersion = useTranslations("recipeVersion");
+  const isVersion = versionMarks !== undefined;
   const tMocktail = useTranslations("mocktail");
   const locale = useLocale() as Locale;
   const swapAmountText = useSwapAmountText(unit);
@@ -82,7 +91,8 @@ export function IngredientList({
         </div>
       )}
       <ul className="flex flex-col gap-one">
-        {rows.map(({ line: ingredient, mocktail: mocktailLine }) => {
+        {rows.map(({ line: ingredient, mocktail: mocktailLine }, index) => {
+          const mark = versionMarks?.[index];
           const inPantry = pantryIds.has(ingredient.ingredientId);
           const onShoppingList = shoppingListIds.has(ingredient.ingredientId);
           const swapped = mocktailLine?.kind === "swapped" ? mocktailLine : null;
@@ -126,14 +136,22 @@ export function IngredientList({
                     </span>
                   </Text>
                 ) : (
-                  <Text variant="body">{visibleLine}</Text>
+                  <Text variant="body">
+                    {visibleLine}
+                    {/* Spec 0083 AC-6, AC-23: the mark is text, not color alone. */}
+                    {mark === "changed" || mark === "added" ? (
+                      <span className="ml-two text-label text-text-muted">
+                        {mark === "changed" ? tVersion("markChanged") : tVersion("markAdded")}
+                      </span>
+                    ) : null}
+                  </Text>
                 )}
                 {mocktailLine && (
                   <MocktailLineDetails line={mocktailLine} unit={unit} onPick={onPick} />
                 )}
               </div>
               {/* A staple (Ice, Water) is always on hand: no pantry or shopping list actions (spec 0036, AC-10). */}
-              {!ingredient.isStaple && (
+              {!ingredient.isStaple && !isVersion && (
                 <div className="flex items-center gap-two print:hidden [:root:lang(zh-Hans)_&]:ml-auto">
                   <Button
                     variant={inPantry ? "secondary" : "primary"}
