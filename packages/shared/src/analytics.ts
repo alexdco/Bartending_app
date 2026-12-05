@@ -4,6 +4,7 @@ import type { RecipeShareMethod } from "./recipeShare";
 import type { UserGear } from "./gear";
 import { mocktailCounts, type MocktailVersion } from "./mocktailVersion";
 import type { StrengthState } from "./strength";
+import type { RecipeVersionOrigin, SaveRecipeVersionInput } from "./recipeVersions";
 
 export const ANALYTICS_EVENT_NAMES = {
   searchPerformed: "search_performed",
@@ -47,6 +48,9 @@ export const ANALYTICS_EVENT_NAMES = {
   homemadeBatchUntracked: "homemade_batch_untracked",
   syrupWindowWarningShown: "syrup_window_warning_shown",
   syrupRemovedFromWarning: "syrup_removed_from_warning",
+  recipeVersionSaved: "recipe_version_saved",
+  recipeVersionDeleted: "recipe_version_deleted",
+  recipeVersionSubmitOpened: "recipe_version_submit_opened",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -746,5 +750,74 @@ export function buildSyrupWindowWarningShownEvent({
   return {
     name: ANALYTICS_EVENT_NAMES.syrupWindowWarningShown,
     properties: { past_count, soon_count, platform },
+  };
+}
+
+// Spec 0083 AC-22: recipe version events, sent after the write succeeds (the
+// submit one when the user opens the submission form from a version). The
+// original's id (null once it is gone), the origin, and counts; never the
+// version name, a line's text, or the instructions.
+
+export interface RecipeVersionSavedProperties {
+  action: "created" | "updated";
+  origin: RecipeVersionOrigin;
+  recipe_id: string | null;
+  line_count: number;
+  free_text_line_count: number;
+}
+
+export function buildRecipeVersionSavedEvent({
+  action,
+  origin,
+  recipe_id,
+  line_count,
+  free_text_line_count,
+}: RecipeVersionSavedProperties): AnalyticsEvent<RecipeVersionSavedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.recipeVersionSaved,
+    properties: { action, origin, recipe_id, line_count, free_text_line_count },
+  };
+}
+
+/**
+ * The saved event for one successful save: a create sends no expected
+ * `updatedAt`; a line with no picked ingredient is free text. The editor
+ * sends an empty `recipeId` on an update whose original is gone.
+ */
+export function recipeVersionSavedEventFor(
+  input: SaveRecipeVersionInput,
+): AnalyticsEvent<RecipeVersionSavedProperties> {
+  const lines = input.draft.lines;
+  return buildRecipeVersionSavedEvent({
+    action: input.expectedUpdatedAt === null ? "created" : "updated",
+    origin: input.origin,
+    recipe_id: input.recipeId === "" ? null : input.recipeId,
+    line_count: lines.length,
+    free_text_line_count: lines.filter((line) => line.ingredientId === null).length,
+  });
+}
+
+export interface RecipeVersionDeletedProperties {
+  recipe_id: string | null;
+}
+
+export function buildRecipeVersionDeletedEvent({
+  recipe_id,
+}: RecipeVersionDeletedProperties): AnalyticsEvent<RecipeVersionDeletedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.recipeVersionDeleted, properties: { recipe_id } };
+}
+
+export interface RecipeVersionSubmitOpenedProperties {
+  recipe_id: string | null;
+  resubmit: boolean;
+}
+
+export function buildRecipeVersionSubmitOpenedEvent({
+  recipe_id,
+  resubmit,
+}: RecipeVersionSubmitOpenedProperties): AnalyticsEvent<RecipeVersionSubmitOpenedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.recipeVersionSubmitOpened,
+    properties: { recipe_id, resubmit },
   };
 }

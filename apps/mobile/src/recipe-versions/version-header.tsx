@@ -21,7 +21,8 @@ export function useConfirmDeleteVersion(onDone: () => void) {
   const { t } = useTranslation();
   const remove = useDeleteRecipeVersion();
 
-  const confirmDelete = (version: Pick<RecipeVersion, "id" | "name">) => {
+  /** `recipeId`: the original's id, null once it is gone; analytics only (AC-22). */
+  const confirmDelete = (version: Pick<RecipeVersion, "id" | "name">, recipeId: string | null) => {
     Alert.alert(
       t("recipeVersion.delete"),
       t("recipeVersion.deleteConfirm", { name: version.name }),
@@ -31,14 +32,17 @@ export function useConfirmDeleteVersion(onDone: () => void) {
           text: t("recipeVersion.delete"),
           style: "destructive",
           onPress: () =>
-            remove.mutate(version.id, {
-              onSuccess: (result) => {
-                // Already gone counts as done.
-                if (result.ok || result.error === "not_found") {
-                  onDone();
-                }
+            remove.mutate(
+              { id: version.id, recipeId },
+              {
+                onSuccess: (result) => {
+                  // Already gone counts as done.
+                  if (result.ok || result.error === "not_found") {
+                    onDone();
+                  }
+                },
               },
-            }),
+            ),
         },
       ],
     );
@@ -83,12 +87,16 @@ export function VersionHeader({ version, recipeId, recipeName }: VersionHeaderPr
         </Button>
         <Button
           variant="secondary"
-          onPress={() => remove.confirmDelete(version)}
+          onPress={() => remove.confirmDelete(version, recipeId)}
           disabled={remove.pending}
         >
           {t("recipeVersion.delete")}
         </Button>
-        <VersionSubmitAction versionId={version.id} submission={version.submission} />
+        <VersionSubmitAction
+          versionId={version.id}
+          recipeId={recipeId}
+          submission={version.submission}
+        />
       </View>
       <VersionSubmissionStatus submission={version.submission} />
       {remove.failed && (

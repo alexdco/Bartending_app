@@ -484,7 +484,7 @@ function VersionForm({ context, existing, initial, origin, onReload }: VersionFo
         {existing && (
           <Button
             variant="secondary"
-            onPress={() => remove.confirmDelete(existing)}
+            onPress={() => remove.confirmDelete(existing, existing.recipeId)}
             disabled={remove.pending}
           >
             {t("recipeVersion.delete")}

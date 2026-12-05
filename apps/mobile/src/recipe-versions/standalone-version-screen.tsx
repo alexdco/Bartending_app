@@ -130,12 +130,16 @@ function VersionView({ version }: { version: RecipeVersionDetail }) {
         </Button>
         <Button
           variant="secondary"
-          onPress={() => remove.confirmDelete(version)}
+          onPress={() => remove.confirmDelete(version, version.recipeId)}
           disabled={remove.pending}
         >
           {t("recipeVersion.delete")}
         </Button>
-        <VersionSubmitAction versionId={version.id} submission={version.submission} />
+        <VersionSubmitAction
+          versionId={version.id}
+          recipeId={version.recipeId}
+          submission={version.submission}
+        />
       </View>
       <VersionSubmissionStatus submission={version.submission} />
       {remove.failed && (

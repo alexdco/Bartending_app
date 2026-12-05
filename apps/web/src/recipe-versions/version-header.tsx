@@ -62,6 +62,8 @@ export function MakeMyVersionLink({ slugPath }: { slugPath: string }) {
 
 export interface VersionHeaderProps {
   version: RecipeVersion;
+  /** The original's id (the recipe page this header sits on). */
+  recipeId: string;
   recipeName: string;
   slugPath: string;
 }
@@ -70,7 +72,7 @@ export interface VersionHeaderProps {
  * Spec 0083 AC-6, AC-8, AC-14: "Your version of {recipe}" with Edit and
  * Delete, and the original changed notice with View original and Dismiss.
  */
-export function VersionHeader({ version, recipeName, slugPath }: VersionHeaderProps) {
+export function VersionHeader({ version, recipeId, recipeName, slugPath }: VersionHeaderProps) {
   const t = useTranslations("recipeVersion");
   const selection = useRecipeVersionSelection();
   const remove = useDeleteRecipeVersion();
@@ -80,14 +82,17 @@ export function VersionHeader({ version, recipeName, slugPath }: VersionHeaderPr
     if (!window.confirm(t("deleteConfirm", { name: version.name }))) {
       return;
     }
-    remove.mutate(version.id, {
-      onSuccess: (result) => {
-        // Already gone counts as done: Original shows either way.
-        if (result.ok || result.error === "not_found") {
-          selection?.select(null);
-        }
+    remove.mutate(
+      { id: version.id, recipeId },
+      {
+        onSuccess: (result) => {
+          // Already gone counts as done: Original shows either way.
+          if (result.ok || result.error === "not_found") {
+            selection?.select(null);
+          }
+        },
       },
-    });
+    );
   };
 
   const deleteFailed =
@@ -106,7 +111,11 @@ export function VersionHeader({ version, recipeName, slugPath }: VersionHeaderPr
         <Button variant="secondary" onClick={onDelete} disabled={remove.isPending}>
           {t("delete")}
         </Button>
-        <VersionSubmitAction versionId={version.id} submission={version.submission} />
+        <VersionSubmitAction
+          versionId={version.id}
+          recipeId={recipeId}
+          submission={version.submission}
+        />
       </div>
       <VersionSubmissionStatus submission={version.submission} />
       {deleteFailed && (

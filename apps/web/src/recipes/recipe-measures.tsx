@@ -74,7 +74,12 @@ export function RecipeMeasures({
         </Text>
         <VersionSwitcher recipeName={recipeName} />
         {selectedVersion ? (
-          <VersionHeader version={selectedVersion} recipeName={recipeName} slugPath={slugPath} />
+          <VersionHeader
+            version={selectedVersion}
+            recipeId={recipeId}
+            recipeName={recipeName}
+            slugPath={slugPath}
+          />
         ) : (
           mocktail?.eligible && (
             <>

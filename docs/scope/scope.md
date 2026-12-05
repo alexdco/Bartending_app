@@ -1413,12 +1413,12 @@ Spec [0079](../specs/0079-recipe-notes-made-it-log/index.md) · code in `supabas
 Fork a catalog recipe into a private copy with adjusted amounts, keeping the original's id for credit, with an option to submit the variant through the submissions flow (N-10, features 32, 68).
 **Done when:** a user can save, edit, and open their version beside the original, and optionally submit it for review.
 - [x] Design it (spec): [0083](../specs/0083-save-my-recipe-version/index.md)
-- [ ] Build it: `/develop save my version of a recipe`
+- [x] Build it: `/develop save my version of a recipe`
   - [x] Thread and web versions: both tables, RLS, the checked save function, fingerprint, reads, shared `recipeVersions.ts`, web editor, switcher with `?version`, diff marks, tools on versions, edit, delete, stale guard, original changed notice, satisfies AC-1 to AC-8, AC-14, AC-18, AC-19, AC-21
   - [x] Web My versions and entry points: Saved row, versions list, standalone view, mocktails only filtering, "Save as my version" from the mocktail switch and the Quick Build banner, satisfies AC-9 to AC-13
   - [x] Submission link and riff credit: submission and recipe columns, changed 0064 functions, Submit with prefill, status and Submit again, "A riff on X", `isBasedOn`, admin "Based on", satisfies AC-15 to AC-17
   - [x] Mobile: every screen and entry point above, satisfies AC-1 to AC-18 on mobile
-  - [ ] Finish: analytics events, strings in every locale, accessibility, `recipe_versions_check.sql`, unit tests, satisfies AC-19 to AC-23
+  - [x] Finish: analytics events, strings in every locale, accessibility, `recipe_versions_check.sql`, unit tests, satisfies AC-19 to AC-23
 - [ ] Verify it: `/check verify save my version of a recipe`
 - [ ] Test it: `/test save my version of a recipe`
 Spec [0083](../specs/0083-save-my-recipe-version/index.md) · code in `supabase/migrations`, `supabase/tests/recipe_versions_check.sql`, `packages/shared/src/recipeVersions.ts`, `packages/shared/src/submissions`, `apps/web/src/recipe-versions`, `apps/web/src/app/[locale]/saved/versions`, `apps/mobile/src/recipe-versions`, `apps/mobile/src/app/saved/versions`

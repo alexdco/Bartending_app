@@ -1,7 +1,12 @@
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { versionSubmitAction, type VersionSubmission } from "@bartendingapp/shared";
+import {
+  buildRecipeVersionSubmitOpenedEvent,
+  versionSubmitAction,
+  type VersionSubmission,
+} from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 
 import { useSession } from "@/auth/use-session";
 import { Button } from "@/components/button";
@@ -17,9 +22,12 @@ import { useMocktailsOnly } from "@/mocktails/mocktails-context";
  */
 export function VersionSubmitAction({
   versionId,
+  recipeId,
   submission,
 }: {
   versionId: string;
+  /** The original's id, null once it is gone; analytics only (AC-22). */
+  recipeId: string | null;
   submission: VersionSubmission | null;
 }) {
   const { t } = useTranslation();
@@ -38,6 +46,11 @@ export function VersionSubmitAction({
     );
   }
 
+  const trackOpened = (resubmit: boolean) => {
+    const event = buildRecipeVersionSubmitOpenedEvent({ recipe_id: recipeId, resubmit });
+    track(event.name, event.properties);
+  };
+
   const action = versionSubmitAction(submission);
   switch (action.kind) {
     case "waiting":
@@ -46,12 +59,13 @@ export function VersionSubmitAction({
       return (
         <Button
           variant="secondary"
-          onPress={() =>
+          onPress={() => {
+            trackOpened(true);
             router.push({
               pathname: "/my-recipes/[id]/edit",
               params: { id: action.submissionId, fromVersion: versionId },
-            })
-          }
+            });
+          }}
         >
           {t("recipeVersion.submitAgain")}
         </Button>
@@ -60,9 +74,10 @@ export function VersionSubmitAction({
       return (
         <Button
           variant="secondary"
-          onPress={() =>
-            router.push({ pathname: "/my-recipes/new", params: { fromVersion: versionId } })
-          }
+          onPress={() => {
+            trackOpened(false);
+            router.push({ pathname: "/my-recipes/new", params: { fromVersion: versionId } });
+          }}
         >
           {t("recipeVersion.submit")}
         </Button>

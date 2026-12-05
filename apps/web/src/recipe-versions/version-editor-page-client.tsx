@@ -260,14 +260,17 @@ function VersionForm({ context, existing, initial, origin, onReload }: VersionFo
     if (!existing || !window.confirm(t("deleteConfirm", { name: existing.name }))) {
       return;
     }
-    remove.mutate(existing.id, {
-      onSuccess: (result) => {
-        if (result.ok || result.error === "not_found") {
-          setLeaving(true);
-          router.replace(viewHref(null));
-        }
+    remove.mutate(
+      { id: existing.id, recipeId: existing.recipeId },
+      {
+        onSuccess: (result) => {
+          if (result.ok || result.error === "not_found") {
+            setLeaving(true);
+            router.replace(viewHref(null));
+          }
+        },
       },
-    });
+    );
   };
 
   const onCancel = (event: MouseEvent<HTMLAnchorElement>) => {

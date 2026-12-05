@@ -1,7 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { versionSubmitAction, type VersionSubmission } from "@bartendingapp/shared";
+import {
+  buildRecipeVersionSubmitOpenedEvent,
+  versionSubmitAction,
+  type VersionSubmission,
+} from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 import { useMocktailsOnly } from "@/age-gate/age-gate-store";
 import { useSession } from "@/auth/use-session";
 import { Text } from "@/components/text";
@@ -18,9 +23,12 @@ const SUBMIT_FROM_VERSION = "fromVersion";
  */
 export function VersionSubmitAction({
   versionId,
+  recipeId,
   submission,
 }: {
   versionId: string;
+  /** The original's id, null once it is gone; analytics only (AC-22). */
+  recipeId: string | null;
   submission: VersionSubmission | null;
 }) {
   const t = useTranslations("recipeVersion");
@@ -38,6 +46,11 @@ export function VersionSubmitAction({
     );
   }
 
+  const trackOpened = (resubmit: boolean) => {
+    const event = buildRecipeVersionSubmitOpenedEvent({ recipe_id: recipeId, resubmit });
+    track(event.name, event.properties);
+  };
+
   const action = versionSubmitAction(submission);
   switch (action.kind) {
     case "waiting":
@@ -50,6 +63,7 @@ export function VersionSubmitAction({
             query: { [SUBMIT_FROM_VERSION]: versionId },
           }}
           className={SECONDARY_LINK_CLASS}
+          onClick={() => trackOpened(true)}
         >
           {t("submitAgain")}
         </Link>
@@ -59,6 +73,7 @@ export function VersionSubmitAction({
         <Link
           href={{ pathname: "/my-recipes/new", query: { [SUBMIT_FROM_VERSION]: versionId } }}
           className={SECONDARY_LINK_CLASS}
+          onClick={() => trackOpened(false)}
         >
           {t("submit")}
         </Link>

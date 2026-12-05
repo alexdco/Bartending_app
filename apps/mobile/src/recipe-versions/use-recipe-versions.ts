@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
   acknowledgeRecipeVersionOriginal,
+  buildRecipeVersionDeletedEvent,
   deleteRecipeVersion,
   fetchMyRecipeVersions,
   fetchRecipeVersion,
@@ -10,12 +11,14 @@ import {
   recipeVersionQueryKey,
   recipeVersionQueryKeyPrefix,
   recipeVersionsQueryKey,
+  recipeVersionSavedEventFor,
   recipeVersionsQueryKeyPrefix,
   saveRecipeVersion,
   type RecipeVersionResult,
   type SaveRecipeVersionInput,
 } from "@bartendingapp/shared";
 
+import { track } from "@/analytics/posthog-client";
 import { useSession } from "@/auth/use-session";
 import { useActiveLocale } from "@/i18n";
 import { supabase } from "@/lib/supabase";
@@ -86,22 +89,33 @@ export function useSaveRecipeVersion() {
   return useMutation({
     mutationFn: async (input: SaveRecipeVersionInput) =>
       reportUnknown(await saveRecipeVersion(supabase, input)),
-    onSuccess: (result) => {
+    onSuccess: (result, input) => {
       if (result.ok) {
         refreshRecipeVersions(queryClient);
+        const event = recipeVersionSavedEventFor(input);
+        track(event.name, event.properties);
       }
     },
   });
+}
+
+/** What a delete needs: the version, and its original's id for analytics (AC-22). */
+export interface DeleteRecipeVersionInput {
+  readonly id: string;
+  readonly recipeId: string | null;
 }
 
 /** AC-14. */
 export function useDeleteRecipeVersion() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (id: string) => reportUnknown(await deleteRecipeVersion(supabase, id)),
-    onSuccess: (result) => {
+    mutationFn: async ({ id }: DeleteRecipeVersionInput) =>
+      reportUnknown(await deleteRecipeVersion(supabase, id)),
+    onSuccess: (result, { recipeId }) => {
       if (result.ok) {
         refreshRecipeVersions(queryClient);
+        const event = buildRecipeVersionDeletedEvent({ recipe_id: recipeId });
+        track(event.name, event.properties);
       }
     },
   });

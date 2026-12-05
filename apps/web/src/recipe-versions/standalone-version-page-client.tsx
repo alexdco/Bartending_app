@@ -95,13 +95,16 @@ function VersionView({ version }: { version: RecipeVersionDetail }) {
     if (!window.confirm(t("deleteConfirm", { name: version.name }))) {
       return;
     }
-    remove.mutate(version.id, {
-      onSuccess: (result) => {
-        if (result.ok || result.error === "not_found") {
-          router.replace("/saved/versions");
-        }
+    remove.mutate(
+      { id: version.id, recipeId: version.recipeId },
+      {
+        onSuccess: (result) => {
+          if (result.ok || result.error === "not_found") {
+            router.replace("/saved/versions");
+          }
+        },
       },
-    });
+    );
   };
   const deleteFailed =
     remove.isError ||
@@ -137,7 +140,11 @@ function VersionView({ version }: { version: RecipeVersionDetail }) {
         <Button variant="secondary" onClick={onDelete} disabled={remove.isPending}>
           {t("delete")}
         </Button>
-        <VersionSubmitAction versionId={version.id} submission={version.submission} />
+        <VersionSubmitAction
+          versionId={version.id}
+          recipeId={version.recipeId}
+          submission={version.submission}
+        />
       </div>
       <VersionSubmissionStatus submission={version.submission} />
       {deleteFailed && (
