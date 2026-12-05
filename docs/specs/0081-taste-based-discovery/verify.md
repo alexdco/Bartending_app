@@ -17,7 +17,7 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 - [ ] With a profile, open the homepage → no card; Reset the profile in a device where the card was never dismissed → the card shows again → AC-5, AC-7
 - [ ] Throttle the network and load the homepage → the card never flashes while the profile query is loading → AC-7
 - [ ] Open the account menu as a guest and as a signed in user, desktop dropdown and mobile drawer → each has "Taste profile", which opens `/[locale]/taste-profile` → AC-8
-- [ ] View source of `/en/taste-profile` → `noindex`; `/robots.txt` disallows `/taste-profile` in every locale; it is not in `/sitemap.xml` → AC-8
+- [x] View source of `/en/taste-profile` → `noindex`; `/robots.txt` disallows `/taste-profile` in every locale; it is not in `/sitemap.xml` → AC-8
 - [ ] With no profile, open `/en/search` → only Popular and A to Z are visible, and the control has the same width it has with a profile (no layout shift) → AC-10
 - [ ] Save a profile, open `/en/search` in a fresh tab → the first paint matches the server (Popular), then the URL gains `sort=for_you` via replace (no new history entry) → AC-10
 - [ ] With a profile, pick Popular, leave search, come back in the same tab → it stays on Popular → AC-10
@@ -28,9 +28,9 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 - [ ] Switch the site to `es` and open the taste profile page, card, and search note → every string is translated, no missing key warnings in the console → AC-23
 
 ### Commands
-- [ ] Paste `supabase/tests/taste_profile_check.sql` in the Supabase SQL editor → every line reads PASS (core tags map to themselves, no profile means For you equals Popular for users and anon, Popular and A to Z are unchanged by a profile, counts are equal, pages don't overlap, owner only RLS, check constraint, cascade) → AC-1, AC-5, AC-6, AC-10, AC-15, AC-16, AC-19
-- [ ] `pnpm --filter @bartendingapp/shared typecheck && pnpm --filter web typecheck && pnpm --filter mobile typecheck` → no errors
-- [ ] `npx vitest run packages/shared apps/web` → all pass (taste profile module, three search sorts, message parity, placeholder list, route metadata)
+- [x] Paste `supabase/tests/taste_profile_check.sql` in the Supabase SQL editor → every line reads PASS (core tags map to themselves, no profile means For you equals Popular for users and anon, Popular and A to Z are unchanged by a profile, counts are equal, pages don't overlap, owner only RLS, check constraint, cascade) → AC-1, AC-5, AC-6, AC-10, AC-15, AC-16, AC-19
+- [x] `pnpm --filter @bartendingapp/shared typecheck && pnpm --filter web typecheck && pnpm --filter mobile typecheck` → no errors
+- [x] `npx vitest run packages/shared apps/web` → all pass (taste profile module, three search sorts, message parity, placeholder list, route metadata)
 
 ### Value sourcing
 - [ ] The caller's taste values: call `search_recipes('', null, 20, 0, 'en', 'for_you')` as user A (with a profile) and as user B (no profile) → A's order follows A's tastes, B's equals Popular; there is no user id or taste parameter anywhere in the call → value sourced from `user_taste_profile` via `my_taste_weights`
@@ -38,7 +38,7 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 - [ ] Mocktails: with Strong +2 and mocktails only on, For you order does not move when Strong changes → the function's `mocktails_only` parameter drops `boozy`
 - [ ] Whether a profile exists (search default, sort option, card): with the profile request failing, search stays on Popular with no For you option, and the card does not show → the `['taste-profile', userId]` query, never guessed while loading or failed
 - [ ] The tab's stored choice: pick A to Z, open search without a sort param in the same tab → A to Z; in a new tab → the profile default → spec 0061 sessionStorage `search.sort`
-- [ ] Web first render: with a profile, the HTML served for `/en/search` is the Popular list (the server has no session) → the URL param or Popular
+- [x] Web first render: with a profile, the HTML served for `/en/search` is the Popular list (the server has no session) → the URL param or Popular
 - [ ] `tasteKey`: the For you search query key holds the profile's `updated_at`, and Popular and A to Z hold `"none"` (TanStack devtools) → profile `updated_at` or `"none"`
 - [ ] Dismissed flag: clear localStorage → the card returns (with no profile) → device storage `tasteQuizCardDismissed`
 
@@ -49,8 +49,8 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 ## Milestone 2: catalog and ranking (build plan tasks 3 and 4)
 
 ### Commands
-- [ ] Paste `supabase/tests/taste_profile_check.sql` into the SQL editor → every line PASS, including "AC-19 named synonyms map" and "AC-19 vanilla, smoky, smooth stay unmapped" → AC-19
-- [ ] Paste `supabase/tests/taste_discovery_check.sql` into the SQL editor → every line PASS: no profile parity for both functions (18 and 12 calls), score = overlap + 0.5 x taste, nothing dropped, missing count grouping, cold start, mocktails boozy → AC-9, AC-12, AC-13, AC-15, AC-16
+- [x] Paste `supabase/tests/taste_profile_check.sql` into the SQL editor → every line PASS, including "AC-19 named synonyms map" and "AC-19 vanilla, smoky, smooth stay unmapped" → AC-19
+- [x] Paste `supabase/tests/taste_discovery_check.sql` into the SQL editor → every line PASS: no profile parity for both functions (18 and 12 calls), score = overlap + 0.5 x taste, nothing dropped, missing count grouping, cold start, mocktails boozy → AC-9, AC-12, AC-13, AC-15, AC-16
 
 ### UI / manual
 - [ ] As a guest with no profile and a few pantry items, note the homepage "For you" row and the first page of pantry drink ideas; take the quiz with Sour Strongly like and Sweet Strongly dislike → back on those pages (no reload) both lists refetch, sour drinks move up and sweet ones sink → AC-12, AC-13, AC-21
@@ -71,8 +71,8 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 ## Milestone 3: Similar drinks and the AI taste line (build plan tasks 5 and 6)
 
 ### Commands
-- [ ] Apply `supabase/migrations/20261204150000_similar_recipes.sql` in the SQL editor, then paste `supabase/tests/similar_recipes_check.sql` → every line reads PASS (order equals the reference formula in 40 calls, up to 6, clamp 1..12, no session works, unknown id gives no rows, mocktails only safe, localized names) → AC-17, AC-18
-- [ ] `pnpm vitest run packages/shared/src/similarRecipes.test.ts supabase/functions/_shared/taste-prompt.test.ts` → all pass → AC-14, AC-17, AC-21
+- [x] Apply `supabase/migrations/20261204150000_similar_recipes.sql` in the SQL editor, then paste `supabase/tests/similar_recipes_check.sql` → every line reads PASS (order equals the reference formula in 40 calls, up to 6, clamp 1..12, no session works, unknown id gives no rows, mocktails only safe, localized names) → AC-17, AC-18
+- [x] `pnpm vitest run packages/shared/src/similarRecipes.test.ts supabase/functions/_shared/taste-prompt.test.ts` → all pass → AC-14, AC-17, AC-21
 
 ### UI / manual
 - [ ] Open the Whiskey Sour page → "Similar drinks" sits directly above "You may also like", shows at most 6 sour, whiskey adjacent drinks (Frisco Sour, Tequila Sour), never Whiskey Sour itself, and has no See more → AC-17, AC-18
@@ -96,11 +96,11 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 ## Milestone 4: admin axis picker on web (build plan task 7)
 
 ### Commands
-- [ ] Apply `supabase/migrations/20261204160000_admin_taste_axis.sql` in the SQL editor, then paste `supabase/tests/admin_taste_axis_check.sql` → every line reads PASS: one version of each flavor function, anon can't execute any, a new name stores its axis, a new name with no axis stores null, `tart` keeps its axis when sent as sweet, an unmapped taste tag stays null, a catalog tag is promoted and takes the axis, `salty` raises `invalid taste axis: salty` (even on a blank name) and writes nothing, `''` and a missing axis save null, an object, JSON null, a number element, and a non string name raise `invalid flavor entry`, the 51 character message is unchanged, a bare string still saves, a repeated name keeps the first axis, `null` leaves the flavor profile alone, a non admin gets `not authorized`, and approval stores the axis → AC-20
+- [x] Apply `supabase/migrations/20261204160000_admin_taste_axis.sql` in the SQL editor, then paste `supabase/tests/admin_taste_axis_check.sql` → every line reads PASS: one version of each flavor function, anon can't execute any, a new name stores its axis, a new name with no axis stores null, `tart` keeps its axis when sent as sweet, an unmapped taste tag stays null, a catalog tag is promoted and takes the axis, `salty` raises `invalid taste axis: salty` (even on a blank name) and writes nothing, `''` and a missing axis save null, an object, JSON null, a number element, and a non string name raise `invalid flavor entry`, the 51 character message is unchanged, a bare string still saves, a repeated name keeps the first axis, `null` leaves the flavor profile alone, a non admin gets `not authorized`, and approval stores the axis → AC-20
 - [ ] Rerun `recipe_submissions_check.sql`, `recipe_submissions_lifecycle_check.sql`, `recipe_submissions_safety_check.sql`, `recipe_submission_photos_check.sql`, and `recipe_submission_screening_check.sql` → all PASS (their positional `null` flavor arguments still resolve against `jsonb`) → AC-20
-- [ ] `select proname, pg_get_function_identity_arguments(oid) from pg_proc where proname in ('_upsert_recipe_core','admin_upsert_recipe','admin_approve_recipe_submission')` → three rows, each with `p_flavor_profile jsonb` → AC-20
+- [x] `select proname, pg_get_function_identity_arguments(oid) from pg_proc where proname in ('_upsert_recipe_core','admin_upsert_recipe','admin_approve_recipe_submission')` → three rows, each with `p_flavor_profile jsonb` → AC-20
 - [ ] Deploy `admin-approve-submission`, then regenerate `packages/shared/src/database.types.ts` → the only `p_flavor_profile` lines read `Json` (already hand set; the regenerated file shows no diff there) → AC-20
-- [ ] `pnpm exec vitest run packages/shared/src/adminRecipes.test.ts packages/shared/src/submissions/api.test.ts` → `toFlavorProfilePayload` (null passthrough, trim, blanks, first axis wins, whitespace runs) and both payload tests pass → AC-20
+- [x] `pnpm exec vitest run packages/shared/src/adminRecipes.test.ts packages/shared/src/submissions/api.test.ts` → `toFlavorProfilePayload` (null passthrough, trim, blanks, first axis wins, whitespace runs) and both payload tests pass → AC-20
 
 ### UI / manual
 - [ ] As the admin, open a recipe's edit form and throttle the network so the flavor names list is slow → no flavor row shows a Counts as picker or a read only taste until the list arrives → AC-20
@@ -119,9 +119,9 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 ## Milestone 5: mobile (build plan task 8)
 
 ### Commands
-- [ ] `pnpm --filter mobile typecheck` → exits 0 → AC-1 to AC-21 (mobile wiring)
-- [ ] `pnpm --filter mobile lint` → 0 errors → all
-- [ ] `pnpm exec vitest run apps/mobile/src/i18n` → the placeholder list (with `tasteProfile.stepAccessibleName`) and locale parity tests pass → AC-2, AC-23
+- [x] `pnpm --filter mobile typecheck` → exits 0 → AC-1 to AC-21 (mobile wiring)
+- [x] `pnpm --filter mobile lint` → 0 errors → all
+- [x] `pnpm exec vitest run apps/mobile/src/i18n` → the placeholder list (with `tasteProfile.stepAccessibleName`) and locale parity tests pass → AC-2, AC-23
 
 ### UI / manual (dev client, a fresh guest)
 - [ ] Open Account → a "Taste profile" button opens the taste profile screen → AC-8
@@ -154,9 +154,9 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 
 ### Commands
 
-- [ ] `pnpm exec vitest run packages/shared/src/tasteAnalytics.test.ts` → 6 tests pass: the eight values, `changed_tastes` in quiz order, null when nothing changed, the 1 based position → AC-22
-- [ ] `pnpm exec vitest run apps/web/src/i18n apps/mobile/src/i18n` → locale parity and placeholder tests pass on both apps → AC-23
-- [ ] `pnpm --filter web typecheck` and `pnpm --filter mobile typecheck` → no errors → AC-22
+- [x] `pnpm exec vitest run packages/shared/src/tasteAnalytics.test.ts` → 6 tests pass: the eight values, `changed_tastes` in quiz order, null when nothing changed, the 1 based position → AC-22
+- [x] `pnpm exec vitest run apps/web/src/i18n apps/mobile/src/i18n` → locale parity and placeholder tests pass on both apps → AC-23
+- [x] `pnpm --filter web typecheck` and `pnpm --filter mobile typecheck` → no errors → AC-22
 
 ### UI / manual (web and mobile, PostHog live events open, analytics consent given)
 

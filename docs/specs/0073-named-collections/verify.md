@@ -88,10 +88,10 @@ Task 8 (analytics), web and mobile, in PostHog live events:
 ## Commands
 
 - [ ] Run `supabase/tests/named_collections_check.sql` in the BartendingAppWeb SQL editor → every line PASS (name rules, limits, cross user denial, guest sharing denial, token reset and disable, copy naming, cascades) → AC-2, AC-7, AC-9 to AC-13
-- [ ] `pnpm vitest run packages/shared/src/collections.test.ts` → all pass (name rules, error mapping, share URL) → AC-2, AC-7, AC-11
-- [ ] Supabase security advisor → the only collection findings are the intended public security definer reads, copy, and sharing functions → AC-13
+- [x] `pnpm vitest run packages/shared/src/collections.test.ts` → all pass (name rules, error mapping, share URL) → AC-2, AC-7, AC-11
+- [x] Supabase security advisor → the only collection findings are the intended public security definer reads, copy, and sharing functions → AC-13
 - [ ] With `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `packages/shared/.env`, run `pnpm --filter @bartendingapp/shared check-collection-races` → four PASS lines: five parallel creates at 48 leave exactly 50, five parallel adds at 198 leave exactly 200, parallel re adds are no ops, two parallel same name creates (different case) leave one → AC-11, AC-4
-- [ ] `pnpm vitest run packages/shared/src/analytics.test.ts apps/mobile/src/i18n apps/web/src/i18n apps/web/src/app/route-metadata.test.ts` → all pass (collection event shapes, mobile and web placeholder lists, plural forms, shared page route row) → AC-14, AC-15, AC-8
+- [x] `pnpm vitest run packages/shared/src/analytics.test.ts apps/mobile/src/i18n apps/web/src/i18n apps/web/src/app/route-metadata.test.ts` → all pass (collection event shapes, mobile and web placeholder lists, plural forms, shared page route row) → AC-14, AC-15, AC-8
 
 ## Acceptance-criteria coverage
 

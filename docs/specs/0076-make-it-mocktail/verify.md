@@ -6,7 +6,7 @@ _Steps derived from spec 0076 acceptance criteria. `/check verify` runs these; `
 - [ ] Paste `supabase/tests/make_it_mocktail_check.sql` into the Supabase SQL editor and run it → the error message lists 9 lines, every one `PASS` (twelve non alcoholic ingredients, no null category in recipes, no stale review, rank 9 rejected, rank 8 accepted, authenticated insert rejected, no alcoholic substitute in `na_swaps`, `na_swaps` capped and empty on non alcoholic lines, Negroni 3 of 3) → AC-13, AC-14
 - [ ] `select line from public.recipes r cross join lateral public.fetch_recipe_detail(r.id, 'es') d cross join lateral jsonb_array_elements(d.ingredients) line where r.name = 'Negroni' and r.deleted_at is null;` → line names are Spanish ("Ginebra", "Vermut dulce"), each line has `swaps_reviewed` false and one `na_swaps` entry with `category` `other` and `allergens` null; a swap name falls back to English until `translate-catalog` runs → AC-14 (value sourcing: swap name localized by `p_locale`, English fallback)
 - [ ] Same query with a recipe that has a citrus or staple line → those lines carry `na_swaps` `[]` and `swaps_reviewed` false → AC-14
-- [ ] `npx vitest run packages/shared/src/mocktailVersion.test.ts` → all pass: eligibility, every line kind, picks with fallback, ranges, "top up" ratio phrases, allergen tags, overlap, two lines to one swap, fail closed mapping → AC-1, AC-3 to AC-9, AC-14, AC-15 (counts)
+- [x] `npx vitest run packages/shared/src/mocktailVersion.test.ts` → all pass: eligibility, every line kind, picks with fallback, ranges, "top up" ratio phrases, allergen tags, overlap, two lines to one swap, fail closed mapping → AC-1, AC-3 to AC-9, AC-14, AC-15 (counts)
 
 ## Acceptance-criteria coverage
 
@@ -26,9 +26,9 @@ Negroni: `/en/recipes/negroni-b7e87815-6316-4b9e-988c-6b3d4dfb44fe`. Manhattan: 
 - [ ] Flip it on → header reads "Mocktail version", the three lines read "Non alcoholic gin / bitter aperitif / sweet vermouth" each with "replaces …" under it, the URL gains `?mocktail=1`, Back does not return to the unswitched URL, and the page does not scroll → AC-2, AC-3, AC-7
 - [ ] With it on, pick ml, then cl → the swapped amounts convert like every other line (ratio 1 lines read exactly like the originals) → AC-3
 - [ ] A note above Instructions reads "These steps name the original ingredients. Use your swaps in their place."; the instruction text is unchanged → AC-11
-- [ ] Reload with `?mocktail=1` → the mocktail version is there on first paint (view source shows "Mocktail version" and `aria-checked="true"`) → AC-2
-- [ ] `?mocktail=2`, and `?mocktail=1` on a mocktail safe recipe → the original renders; the mocktail safe recipe has no switch → AC-1, AC-2
-- [ ] Open the Manhattan with it on → "Lower alcohol version" and "Still contains alcohol: Bourbon, Angostura Bitters"; both say "Not checked yet" (their review was reset), never "No good swap" → AC-6, AC-7
+- [x] Reload with `?mocktail=1` → the mocktail version is there on first paint (view source shows "Mocktail version" and `aria-checked="true"`) → AC-2
+- [x] `?mocktail=2`, and `?mocktail=1` on a mocktail safe recipe → the original renders; the mocktail safe recipe has no switch → AC-1, AC-2
+- [x] Open the Manhattan with it on → "Lower alcohol version" and "Still contains alcohol: Bourbon, Angostura Bitters"; both say "Not checked yet" (their review was reset), never "No good swap" → AC-6, AC-7
 - [ ] On a swapped line, click Add to shopping list → the list gains Non alcoholic sweet vermouth, not Sweet Vermouth; the pantry button acts on the swap too → AC-10
 - [ ] Batch panel with the switch on, 8 servings → lines show the swap names; Custom scope lists each line once, keyed per line → AC-10
 - [ ] Allergen section with the switch on → it is computed from the swapped lines (the swaps have null allergens, so the "incomplete" line shows); each swapped line shows "Check allergens" → AC-8
@@ -37,14 +37,14 @@ Negroni: `/en/recipes/negroni-b7e87815-6316-4b9e-988c-6b3d4dfb44fe`. Manhattan: 
 - [ ] Share with the switch on → the copied or shared URL ends in `?mocktail=1`; with it off, the plain URL → AC-10
 - [ ] Screen reader on a swapped line → reads "Non alcoholic gin, replaces Gin, 1 oz"; the switch reads as a switch with its on or off state; turning it on announces the header → AC-16
 - [ ] In mocktails only mode, open the Negroni with `?mocktail=1` → only the notice shows; no switch, no mocktail version → AC-12
-- [ ] Open a Spanish page (`/es/recipes/…?mocktail=1`) → every new string is Spanish; swap names fall back to English until `translate-catalog` runs → AC-16 (value sourcing: swap name localized by `p_locale`)
+- [x] Open a Spanish page (`/es/recipes/…?mocktail=1`) → every new string is Spanish; swap names fall back to English until `translate-catalog` runs → AC-16 (value sourcing: swap name localized by `p_locale`)
 
 ### Commands
 
-- [ ] `curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "http://localhost:3000/en/recipes/old-name-b7e87815-6316-4b9e-988c-6b3d4dfb44fe?mocktail=1&utm=x"` → `308 …/negroni-b7e87815-…?mocktail=1` (utm dropped) → AC-2
-- [ ] Same with the hidden duplicate `x-e47055b1-309b-418e-acc6-e32e85306775?mocktail=1&a=b` → `308 …/long-island-iced-tea-e8e95129-…?mocktail=1` → AC-2
-- [ ] `curl -s ".../negroni-…?mocktail=1" | grep -o '<link rel="canonical"[^>]*>'` → the plain recipe URL with no query; title and `og:` tags match the plain page → AC-12
-- [ ] `npx vitest run apps/web packages/shared` → all pass, including `placeholderMessages.test.ts` with the four new `mocktail.*` entries → AC-16
+- [x] `curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "http://localhost:3000/en/recipes/old-name-b7e87815-6316-4b9e-988c-6b3d4dfb44fe?mocktail=1&utm=x"` → `308 …/negroni-b7e87815-…?mocktail=1` (utm dropped) → AC-2
+- [x] Same with the hidden duplicate `x-e47055b1-309b-418e-acc6-e32e85306775?mocktail=1&a=b` → `308 …/long-island-iced-tea-e8e95129-…?mocktail=1` → AC-2
+- [x] `curl -s ".../negroni-…?mocktail=1" | grep -o '<link rel="canonical"[^>]*>'` → the plain recipe URL with no query; title and `og:` tags match the plain page → AC-12
+- [x] `npx vitest run apps/web packages/shared` → all pass, including `placeholderMessages.test.ts` with the four new `mocktail.*` entries → AC-16
 
 ### Acceptance-criteria coverage (web)
 
@@ -77,7 +77,7 @@ Run these on a dev client (`pnpm --filter mobile ios` or `android`). Negroni id 
 ### Commands
 
 - [ ] `pnpm --filter mobile typecheck` and `pnpm --filter mobile lint` → no errors → all
-- [ ] `npx vitest run apps/mobile/src/i18n` → all pass, including `placeholderMessages.test.ts` with the four `mocktail.*` entries and locale key parity across all 9 locales → AC-16
+- [x] `npx vitest run apps/mobile/src/i18n` → all pass, including `placeholderMessages.test.ts` with the four `mocktail.*` entries and locale key parity across all 9 locales → AC-16
 
 ### Acceptance-criteria coverage (mobile)
 
@@ -89,13 +89,13 @@ _Code for build plan steps 7 and 8. The seed run itself (propose, your review, a
 
 ### Commands
 
-- [ ] `npx vitest run packages/shared/src/ingredientSubstituteProposals.test.ts` → all pass: a gin entry listing Non alcoholic gin, Vodka, Tonic gets ranks 1, 6, 7; a 4th non alcoholic swap and an alcoholic swap for a non alcoholic ingredient are rejected; categories come from the catalog, not the file → AC-13, AC-14, AC-17
-- [ ] `npx vitest run packages/shared/src/mocktailAnalytics.test.ts` → all pass: `mocktail_toggled` counts are the same for on and off; picking the swap already in use sends nothing → AC-15
+- [x] `npx vitest run packages/shared/src/ingredientSubstituteProposals.test.ts` → all pass: a gin entry listing Non alcoholic gin, Vodka, Tonic gets ranks 1, 6, 7; a 4th non alcoholic swap and an alcoholic swap for a non alcoholic ingredient are rejected; categories come from the catalog, not the file → AC-13, AC-14, AC-17
+- [x] `npx vitest run packages/shared/src/mocktailAnalytics.test.ts` → all pass: `mocktail_toggled` counts are the same for on and off; picking the swap already in use sends nothing → AC-15
 - [ ] `pnpm --filter @bartendingapp/shared propose-ingredient-substitutes` (with `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ANTHROPIC_API_KEY`) → the review file lists, for Gin, bar swaps first and then up to 3 non alcoholic swaps such as Non alcoholic gin; Lime Juice has no alcoholic swap → AC-13
 - [ ] Review the file, set `"reviewed": true`, run `pnpm --filter @bartendingapp/shared apply-ingredient-substitutes` → the SQL file inserts Gin's non alcoholic swaps at rank 6 and up; run it in the SQL editor → succeeds (rank 1 to 8 check) → AC-13, AC-14
 - [ ] After applying, run `supabase/tests/make_it_mocktail_check.sql` in the SQL editor → no `na_swaps` entry is alcoholic → AC-14
 - [ ] `pnpm --filter @bartendingapp/shared translate-catalog` → the 12 non alcoholic names and the new notes exist in all 9 locales → AC-13
-- [ ] SQL: `select ingredient_id from ingredient_substitutes s join ingredients i on i.id = s.substitute_ingredient_id where s.rank <= 5 and not public.is_alcoholic_category(i.category) and public.is_alcoholic_category((select category from ingredients where id = s.ingredient_id))` → no rows → AC-17
+- [x] SQL: `select ingredient_id from ingredient_substitutes s join ingredients i on i.id = s.substitute_ingredient_id where s.rank <= 5 and not public.is_alcoholic_category(i.category) and public.is_alcoholic_category((select category from ingredients where id = s.ingredient_id))` → no rows → AC-17
 
 ### UI / manual
 

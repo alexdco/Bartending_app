@@ -24,21 +24,21 @@ Run each UI step on web (`/pantry`) and on mobile (the pantry screen, section in
 - [ ] Switch to Spanish (and one more locale such as ru or zh) → ingredient and drink names, headings, buttons, and plural phrases are translated, with English names as fallback → AC-12
 
 ## Value sourcing
-- [ ] Two accounts with different pantries see different rankings; neither reflects the other's pantry or list (source: `auth.uid()`) → AC-2
+- [x] Two accounts with different pantries see different rankings; neither reflects the other's pantry or list (source: `auth.uid()`) → AC-2
 - [ ] A recipe needing two missing ingredients counts for neither; a recipe listing the missing ingredient on two lines counts for nothing (same as drink ideas) → AC-2
-- [ ] A missing staple (ice, water) never ranks (source: `ingredients.is_staple`) → AC-2
+- [x] A missing staple (ice, water) never ranks (source: `ingredients.is_staple`) → AC-2
 - [ ] An admin soft deletes a counted recipe → its count drops by one after refetch (source: `recipes.deleted_at`) → AC-2
 - [ ] Owning a reviewed substitute does not count as owning the ingredient → AC-2
 - [ ] Change the UI locale → names change without a stale cache entry (locale is part of the query key) → AC-12
 - [ ] Toggle the mocktails filter → the ranking refetches under a different key and changes (source: `useMocktailsQuery`, waits for `ready`) → AC-8
 - [ ] "Unlocked N drinks" uses the count the user saw, not the refetched value → AC-7
-- [ ] Every recipe a row unlocks also shows in drink ideas with exactly one missing ingredient (paging through drink ideas if needed) → AC-2
+- [x] Every recipe a row unlocks also shows in drink ideas with exactly one missing ingredient (paging through drink ideas if needed) → AC-2
 
 ## Commands
-- [ ] `pnpm vitest run packages/shared/src/unlockIngredients.test.ts packages/shared/src/analytics.test.ts` → all pass → AC-2, AC-5, AC-11
-- [ ] `pnpm --filter web typecheck && pnpm --filter mobile typecheck` → clean → all
-- [ ] `pnpm vitest run apps/web/src/i18n apps/mobile/src/i18n` → all pass (locale parity, plural forms, reviewed placeholders) → AC-12
-- [ ] SQL as an anonymous caller with no session: `select * from public.rank_unlock_ingredients()` → raises `28000` → security model
+- [x] `pnpm vitest run packages/shared/src/unlockIngredients.test.ts packages/shared/src/analytics.test.ts` → all pass → AC-2, AC-5, AC-11
+- [x] `pnpm --filter web typecheck && pnpm --filter mobile typecheck` → clean → all
+- [x] `pnpm vitest run apps/web/src/i18n apps/mobile/src/i18n` → all pass (locale parity, plural forms, reviewed placeholders) → AC-12
+- [x] SQL as an anonymous caller with no session: `select * from public.rank_unlock_ingredients()` → raises `28000` → security model
 
 ## Acceptance-criteria coverage
 - AC-1: empty pantry, first item, no qualifier steps

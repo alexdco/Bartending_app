@@ -22,17 +22,17 @@ Milestone covered so far: **Thread** (web). The web review states, mobile, and f
 
 - [x] `curl -X POST $URL/functions/v1/scan-shelf` with no session → 401 (run 2026-11-30 against the live deploy) → AC-2
 - [x] The same with a fresh anonymous session token and body `{"image":"x"}` → 403 `{"reason":"sign_in_required"}` (run 2026-11-30) → AC-2
-- [ ] Anonymous request → `ai_generation_quota` row for that user unchanged → AC-2
-- [ ] Signed in, body `{"image":"<base64 PNG>"}` → 400 `not_jpeg`, the user's quota count unchanged → AC-12
+- [x] Anonymous request → `ai_generation_quota` row for that user unchanged → AC-2
+- [x] Signed in, body `{"image":"<base64 PNG>"}` → 400 `not_jpeg`, the user's quota count unchanged → AC-12
 - [ ] Signed in, a 6 MB JPEG payload → 400 (`too_large`, or the 7.5 MB `content-length` guard), quota unchanged → AC-12
-- [ ] Signed in, `{"image":"not base64!!"}` → 400 `not_base64`, quota unchanged → AC-12
+- [x] Signed in, `{"image":"not base64!!"}` → 400 `not_base64`, quota unchanged → AC-12
 - [ ] Signed in, a valid shelf JPEG → 200 with `matches`, `unmatched`, `hiddenCount`; the user's daily count goes up by exactly 1 → AC-7
 - [ ] Use up the remaining slots (drink ideas and scans share them), then scan → 429 `{ reason: "user_limit", resetsAt, signInHelps: false }` and no model call in the function logs; the dialog says when scanning is available again → AC-7
 - [ ] Set `SHELF_SCAN_MODEL` to a model id that does not exist, scan → 502 after one retry, "Couldn't read the photo, try again" shown, and the user's daily count is back where it was. Unset the variable afterwards → AC-8
 - [ ] A photo of an empty wall → 200 with empty lists, the count still goes up by 1, and the dialog shows "No bottles found in this photo" → AC-9
 - [ ] After any scan, check Storage, the `ingredients`/`pantry_items` tables, the function logs, and the Sentry event → no image data anywhere; Sentry events from `scan-shelf` have no `request` → AC-11
 - [ ] Every returned `ingredientId` exists in `ingredients` with `is_staple = false`, and no response has more than 30 rows → AC-13
-- [ ] `pnpm test -- supabase/functions/scan-shelf packages/shared/src/shelfScan.test.ts` → all pass (matching, image checks, model output parsing, client error mapping, review rows, batch add) → AC-6, AC-8, AC-10, AC-12, AC-13
+- [x] `pnpm test -- supabase/functions/scan-shelf packages/shared/src/shelfScan.test.ts` → all pass (matching, image checks, model output parsing, client error mapping, review rows, batch add) → AC-6, AC-8, AC-10, AC-12, AC-13
 
 ## Value sourcing
 
@@ -72,7 +72,7 @@ _Steps for the second milestone (web review states). `/check verify` runs these;
 - [ ] Switch to `ru` and `ja`, repeat the unmatched and mocktails steps → translated copy with correct plural forms → AC-3, AC-5, AC-10
 
 ## Commands
-- [ ] `pnpm exec vitest run packages/shared/src/shelfScan.test.ts apps/web/src/i18n` → all pass (mapping into new, owned, and listed ingredients; locale parity; placeholder review) → AC-4, AC-5
+- [x] `pnpm exec vitest run packages/shared/src/shelfScan.test.ts apps/web/src/i18n` → all pass (mapping into new, owned, and listed ingredients; locale parity; placeholder review) → AC-4, AC-5
 
 ## Value sourcing
 - [ ] Mapped ingredient: the picked result comes from `searchIngredients` in the current locale and mode; with mocktails mode on, a spirit never appears in an unmatched row's results → mapped ingredient row
@@ -107,8 +107,8 @@ _Needs a fresh native build (EAS or `pnpm --filter mobile ios` / `android`), bec
 - [ ] VoiceOver / TalkBack: each review row reads "Add <ingredient>, checkbox, checked/unchecked", and status changes (preparing, reading, empty, errors, added) are announced → AC-15 (partial, full pass in Finish)
 
 ## Commands
-- [ ] `pnpm --filter mobile typecheck` and `pnpm --filter mobile lint` → no errors → AC-1
-- [ ] `pnpm exec vitest run apps/mobile/src/i18n` → locale parity, plural forms, and placeholder review pass with the new `pantry.scan` keys → AC-14
+- [x] `pnpm --filter mobile typecheck` and `pnpm --filter mobile lint` → no errors → AC-1
+- [x] `pnpm exec vitest run apps/mobile/src/i18n` → locale parity, plural forms, and placeholder review pass with the new `pantry.scan` keys → AC-14
 
 ## Value sourcing
 - [ ] `locale`: with the app in Japanese, the request body's `locale` is `ja` and matched names are Japanese → `locale` row
@@ -135,16 +135,16 @@ _Steps for the last milestone (analytics, strings, accessibility, privacy line, 
 - [ ] Web keyboard only: Tab to "Scan your shelf", Enter, pick a file, then Tab through every checkbox, the unmatched search box and its results, Cancel, and Add; Space toggles a checkbox; Escape closes the review (but not while scanning) → AC-15
 - [ ] Web screen reader (NVDA or VoiceOver): "Preparing your photo" and "Reading your bottles" are announced, the list is announced under the dialog title, each checkbox reads "Add <ingredient>", the empty state and every error are announced → AC-15
 - [ ] Mobile VoiceOver and TalkBack: each row reads "Add <ingredient>, checkbox, checked/unchecked"; preparing, reading, empty, errors, and "N bottles added" are announced → AC-15
-- [ ] Open `/privacy` in each of the nine locales → the AI data bullet has the shelf scan line (photo sent to Anthropic, not kept), and the effective date reads 30 November 2026 → privacy follow up
+- [x] Open `/privacy` in each of the nine locales → the AI data bullet has the shelf scan line (photo sent to Anthropic, not kept), and the effective date reads 30 November 2026 → privacy follow up
 - [ ] Switch web and mobile through all nine locales and open each scan state → no raw keys or English left over; `ru` shows the few/many plural forms, `ja`, `ko`, `zh` show one form → AC-14
 
 ## Commands
 - [x] No session: `curl -X POST $URL/functions/v1/scan-shelf -d '{"image":"x"}'` → 401 (run 2026-11-30 on the live deploy) → AC-2
 - [x] Fresh anonymous session sending a PNG → 403 `{"reason":"sign_in_required"}`, and `ai_generation_quota` has no row for that user (run 2026-11-30) → AC-2, AC-7
-- [ ] Signed in, a PNG → 400 `not_jpeg`; the user's `ai_generation_quota` count unchanged → AC-12
+- [x] Signed in, a PNG → 400 `not_jpeg`; the user's `ai_generation_quota` count unchanged → AC-12
 - [ ] Signed in, a real shelf JPEG → 200, and the count goes up by exactly 1 → AC-7
-- [ ] `pnpm exec vitest run packages/shared/src/shelfScanAnalytics.test.ts packages/shared/src/analytics.test.ts apps/web/src/i18n apps/mobile/src/i18n` → all pass → AC-14
-- [ ] `pnpm --filter web typecheck`, `pnpm --filter mobile typecheck`, `pnpm --filter @bartendingapp/shared typecheck` → no errors
+- [x] `pnpm exec vitest run packages/shared/src/shelfScanAnalytics.test.ts packages/shared/src/analytics.test.ts apps/web/src/i18n apps/mobile/src/i18n` → all pass → AC-14
+- [x] `pnpm --filter web typecheck`, `pnpm --filter mobile typecheck`, `pnpm --filter @bartendingapp/shared typecheck` → no errors
 
 ## Value sourcing
 - [ ] Analytics counts: the `shelf_scan_completed` numbers equal the rows the review shows (count them on screen), not the raw response, so a match already owned counts as `in_pantry` → analytics row

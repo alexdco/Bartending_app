@@ -115,10 +115,10 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 102 | Save my version of a recipe | Slice 40 | in-progress |
 | 103 | Guided make it mode | Slice 40 | planned |
 | 104 | Filter by glassware and tools | Slice 40 | in-progress |
-| 105 | Homemade syrup tracker | Slice 40 | planned |
+| 105 | Homemade syrup tracker | Slice 40 | in-progress |
 | 106 | Taste based discovery | Slice 40 | in-progress |
 | 107 | Drink of the day and seasonal picks | Slice 40 | in-progress |
-| 108 | Technique glossary links | Slice 40 | planned |
+| 108 | Technique glossary links | Slice 40 | in-progress |
 | 109 | Food pairing suggestions | Slice 40 | planned |
 | 110 | Offline web app | Slice 40 | planned |
 | 111 | Weekly drink idea digest | Slice 40 | planned |
@@ -1442,10 +1442,19 @@ Users mark what they own (shaker, mixing glass, coupe, highball); search and dri
 - [ ] Test it: `/test filter by glassware and tools`
 Spec [0075](../specs/0075-filter-glassware-tools/index.md) · code in `supabase/migrations`, `supabase/functions/generate-drink-idea`, `packages/shared/src/gear.ts`, `apps/web/src/pantry`, `apps/web/src/recipes`, `apps/web/src/drink-ideas`, `apps/mobile/src/pantry`, `apps/mobile/src/recipes`, `apps/mobile/src/drink-ideas`
 
-### 105. Homemade syrup tracker · needs a decision
+### 105. Homemade syrup tracker · in-progress
 When a user adds simple syrup, grenadine, or orgeat to the pantry, record the date made and remind them when it's past a safe window. Follows up the Learn article that once claimed syrup keeps indefinitely (N-13, feature 39).
 **Done when:** a homemade syrup in the pantry shows its age and a clear past safe window reminder.
-- [ ] Design it (spec): `/architect homemade syrup tracker`
+- [x] Design it (spec): [0082](../specs/0082-homemade-syrup-tracker/index.md)
+- [x] Build it: `/develop homemade syrup tracker`
+  - [x] Thin thread on web: migration (`syrup_kind`, `homemade_batches`, extended `fetch_pantry_items`), shared age math and writes, Simple Syrup row link, editor, and age display, plus the SQL checks, satisfies AC-1 to AC-4, AC-9 to AC-11, AC-18
+  - [x] Web banner, fresh batch, remove, edit, and untrack, satisfies AC-5 to AC-8
+  - [x] Mobile: the same row, editor, banner, and actions, satisfies AC-1 to AC-8
+  - [x] Sourced windows, reviewed seed (stops for your review), and the admin syrup kind control, satisfies AC-12 to AC-14
+  - [x] Finish: PostHog events, strings in every locale, accessibility, mocktails only mode check, satisfies AC-15 to AC-17
+- [ ] Verify it: `/check verify homemade syrup tracker`
+- [ ] Test it: `/test homemade syrup tracker`
+Spec [0082](../specs/0082-homemade-syrup-tracker/index.md) · code in `supabase/migrations`, `packages/shared/src/homemadeSyrup.ts`, `packages/shared/src/pantry.ts`, `apps/web/src/pantry`, `apps/web/src/admin`, `apps/mobile/src/pantry`, `apps/mobile/src/app/pantry.tsx`
 
 ### 106. Taste based discovery · in-progress
 A short taste quiz (sweet, sour, bitter, strong, fruity) stored as preferences, used to rank search, recommendations, and drink ideas with the existing `TASTE_TAGS`, plus "more like this" on recipe pages (N-14, feature 10).
@@ -1477,10 +1486,19 @@ A daily featured drink and seasonal or holiday collections (summer spritzes, win
 - [ ] Test it: `/test drink of the day and seasonal picks`
 Spec [0080](../specs/0080-drink-day-seasonal-picks/index.md) · code in `packages/shared/src/seasonal.ts`, `apps/web/src/{homepage,app/[locale]/seasonal}`, `apps/mobile/src/{homepage,app/seasonal}`, `supabase/migrations/`
 
-### 108. Technique glossary links · needs a decision
+### 108. Technique glossary links · in-progress
 Auto link terms in instructions (muddle, dry shake, double strain, express) to short Learn entries or tooltips, with a term list per locale (N-16, feature 28).
 **Done when:** known technique terms in recipe instructions link to an explanation in every locale that has a term list.
-- [ ] Design it (spec): `/architect technique glossary links`
+- [x] Design it (spec): [0084](../specs/0084-technique-glossary-links/index.md)
+- [ ] Build it: `/develop technique glossary links`
+  - [ ] Thin thread on web: glossary tables, RLS, `fetch_glossary`, `instructions_locale`, a one term tracer seed, shared `glossary.ts` (fold and matcher), and the recipe page popover, satisfies AC-1 to AC-5, AC-8, AC-10 to AC-12
+  - [ ] Mobile recipe screen: cached and persisted glossary query, term spans, and the bottom sheet, satisfies AC-1, AC-2, AC-4, AC-9 to AC-11
+  - [ ] Learn articles on both apps plus Read more with the mocktails only rule, satisfies AC-6, AC-7
+  - [ ] Content: candidate scan, reviewed term list, Haiku drafts for 9 locales, reviewed seed and match report (stops for your review twice), satisfies AC-5, AC-13
+  - [ ] Finish: analytics events, strings in every locale, accessibility, `glossary_check.sql`, satisfies AC-12, AC-14, AC-15
+- [ ] Verify it: `/check verify technique glossary links`
+- [ ] Test it: `/test technique glossary links`
+Spec [0084](../specs/0084-technique-glossary-links/index.md) · code in `supabase/migrations`, `packages/shared/src/glossary.ts`, `apps/web/src/recipes`, `apps/web/src/learn`, `apps/mobile/src/recipes`, `apps/mobile/src/learn`
 
 ### 109. Food pairing suggestions · needs a decision
 Two or three food pairings per recipe from its flavor tags, generated once by a reviewed script and stored like recipe notes (N-17, feature 52).
@@ -1548,6 +1566,10 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Shared matching CTE**: one SQL helper for the "missing ingredients per recipe" logic used by drink ideas and the unlock ranking, so they cannot drift (feature 93) · from spec 0070
 - **Dismiss an unlock suggestion**: let a user hide an ingredient they will never buy from the ranking, if usage shows people skipping the top row (feature 93) · needs a decision · from spec 0070
 - **Mobile pantry strings to i18next**: the existing mobile pantry screen still has hardcoded English (feature 93) · from spec 0070
+- **Glossary admin tab**: edit glossary terms, definitions, and forms in the web admin (like spec 0069) instead of seed migrations, if terms need frequent edits (feature 108) · needs a decision · from spec 0084
+- **Syrup reminders beyond the pantry**: a home page nudge, then mobile push, if `syrup_window_warning_shown` shows warnings going unseen (feature 105) · needs a decision · from spec 0082
+- **Tag new syrup rows on import**: tag `syrup_kind` during the catalog import, or add a "syrup kind not reviewed" admin filter, so new syrups aren't missed (feature 105) · from spec 0082
+- **More syrup kinds and Learn coverage**: rich honey syrup, shrubs, and cordials once there's a sourced window, plus the honey, orgeat, and flavored guidance in the Learn article (feature 105) · needs a decision · from spec 0082
 - **Ads or subscription monetization**: no monetization in this build pass; revisit once there is usage · needs a decision
 - **ML/collaborative recommendations**: usage based recommendation model once there is a real user base · needs a decision
 - **Connected accounts section**: view, link, and unlink Google, Apple, and email on the account screen (feature 53) · needs a decision · from spec 0044

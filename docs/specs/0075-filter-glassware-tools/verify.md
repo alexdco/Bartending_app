@@ -89,8 +89,8 @@ Milestones covered so far: **Thread and web search** and **Web drink ideas and g
 - [ ] Screen reader (VoiceOver or TalkBack, and a desktop reader on web): each gear group is announced with its heading, every checkbox and the switch have a spoken label, and the disabled switch reads its hint → AC-17
 
 ### Commands
-- [ ] `pnpm vitest run packages/shared/src/gearAnalytics.test.ts packages/shared/src/gearSaveQueue.test.ts` → all pass (events carry counts only; one `onSaved` per settled save, with the baseline) → AC-16
-- [ ] Key parity script: every `gear.*` key in `en.json` exists and is non empty in all nine files under `apps/web/messages` and `apps/mobile/src/i18n/locales` → AC-17
+- [x] `pnpm vitest run packages/shared/src/gearAnalytics.test.ts packages/shared/src/gearSaveQueue.test.ts` → all pass (13 tests, run 2026-12-01) (events carry counts only; one `onSaved` per settled save, with the baseline) → AC-16
+- [x] Key parity script (run 2026-12-01: 37 keys, 0 missing on both apps): every `gear.*` key in `en.json` exists and is non empty in all nine files under `apps/web/messages` and `apps/mobile/src/i18n/locales` → AC-17
 - [ ] `pnpm --filter web test:a11y` on Pantry and search → no serious or critical axe violations. Owed: this suite is spec 0058 / feature 61, not built yet; run it once that lands → AC-17
 
 ### Value sourcing
