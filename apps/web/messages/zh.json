@@ -1681,6 +1681,17 @@
     "totalCap": "你已保存100个版本，达到上限",
     "stale": "此版本已在其他设备上更改。重新加载即可查看",
     "reload": "重新加载",
-    "discardChanges": "放弃你的更改？"
+    "discardChanges": "放弃你的更改？",
+    "defaultMocktailName": "我的{recipe}无酒精版",
+    "myVersionsTitle": "我的版本列表",
+    "versionCount": "{count, plural, other {# 个版本}}",
+    "noVersions": "还没有版本。在任意配方上点按“制作我的版本”。",
+    "originalUnavailable": "{recipe}（已不可用）",
+    "updatedOn": "更新于 {date}",
+    "basedOnUnavailable": "基于{recipe}（已不可用）",
+    "saveAsMyVersion": "保存为我的版本",
+    "saveSwapAsVersionLabel": "用{ingredient}保存为我的版本",
+    "versionMetaTitle": "已保存的版本",
+    "editMetaTitle": "编辑我的版本"
   }
 }

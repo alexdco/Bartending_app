@@ -1681,6 +1681,17 @@
     "totalCap": "저장한 버전이 100개에 도달했어요",
     "stale": "다른 기기에서 이 버전이 바뀌었어요. 새로고침해서 확인하세요",
     "reload": "새로고침",
-    "discardChanges": "변경 내용을 버릴까요?"
+    "discardChanges": "변경 내용을 버릴까요?",
+    "defaultMocktailName": "나의 {recipe} 목테일",
+    "myVersionsTitle": "내 버전 목록",
+    "versionCount": "{count, plural, other {버전 #개}}",
+    "noVersions": "아직 버전이 없어요. 레시피에서 내 버전 만들기를 눌러 보세요.",
+    "originalUnavailable": "{recipe} (더 이상 볼 수 없음)",
+    "updatedOn": "업데이트: {date}",
+    "basedOnUnavailable": "{recipe} 기반 (더 이상 볼 수 없음)",
+    "saveAsMyVersion": "내 버전으로 저장",
+    "saveSwapAsVersionLabel": "{ingredient}(으)로 내 버전 저장",
+    "versionMetaTitle": "저장한 버전",
+    "editMetaTitle": "내 버전 편집"
   }
 }

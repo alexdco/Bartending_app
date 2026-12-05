@@ -1681,6 +1681,17 @@
     "totalCap": "आप 100 सहेजे गए संस्करणों तक पहुंच गए हैं",
     "stale": "यह संस्करण किसी दूसरे डिवाइस पर बदला गया। देखने के लिए फिर से लोड करें",
     "reload": "फिर से लोड करें",
-    "discardChanges": "अपने बदलाव छोड़ दें?"
+    "discardChanges": "अपने बदलाव छोड़ दें?",
+    "defaultMocktailName": "{recipe} मॉकटेल (मेरा संस्करण)",
+    "myVersionsTitle": "मेरे संस्करण",
+    "versionCount": "{count, plural, one {# संस्करण} other {# संस्करण}}",
+    "noVersions": "अभी कोई संस्करण नहीं। किसी भी रेसिपी पर मेरा संस्करण बनाएं दबाएं।",
+    "originalUnavailable": "{recipe} (अब उपलब्ध नहीं)",
+    "updatedOn": "अपडेट: {date}",
+    "basedOnUnavailable": "{recipe} पर आधारित (अब उपलब्ध नहीं)",
+    "saveAsMyVersion": "मेरे संस्करण के रूप में सहेजें",
+    "saveSwapAsVersionLabel": "{ingredient} के साथ मेरे संस्करण के रूप में सहेजें",
+    "versionMetaTitle": "सहेजा गया संस्करण",
+    "editMetaTitle": "मेरा संस्करण बदलें"
   }
 }

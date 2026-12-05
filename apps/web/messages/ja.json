@@ -1681,6 +1681,17 @@
     "totalCap": "保存できるバージョンは100個までです",
     "stale": "このバージョンは別の端末で変更されました。再読み込みして確認してください",
     "reload": "再読み込み",
-    "discardChanges": "変更を破棄しますか？"
+    "discardChanges": "変更を破棄しますか？",
+    "defaultMocktailName": "マイ {recipe} モクテル",
+    "myVersionsTitle": "自分のバージョン一覧",
+    "versionCount": "{count, plural, other {#件のバージョン}}",
+    "noVersions": "まだバージョンはありません。レシピで「自分のバージョンを作る」をタップしてください。",
+    "originalUnavailable": "{recipe}（利用できなくなりました）",
+    "updatedOn": "更新日: {date}",
+    "basedOnUnavailable": "{recipe}をもとにしています（利用できなくなりました）",
+    "saveAsMyVersion": "自分のバージョンとして保存",
+    "saveSwapAsVersionLabel": "{ingredient}を使って自分のバージョンとして保存",
+    "versionMetaTitle": "保存したバージョン",
+    "editMetaTitle": "バージョンを編集"
   }
 }

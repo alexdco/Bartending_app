@@ -54,6 +54,7 @@ export function MocktailProvider({
       eligible,
       enabled: on,
       version,
+      picks,
       setEnabled: (next) => {
         // Only a flip sends this, never opening with `?mocktail=1`; the counts
         // use the picks in place at the flip, also when turning off (AC-15).

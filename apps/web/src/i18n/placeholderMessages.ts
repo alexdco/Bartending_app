@@ -217,4 +217,9 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "recipeVersion.removeLine": ["ingredient"],
   "recipeVersion.tooManyLines": ["max"],
   "recipeVersion.recipeCap": ["recipe"],
+  "recipeVersion.defaultMocktailName": ["recipe"],
+  "recipeVersion.originalUnavailable": ["recipe"],
+  "recipeVersion.updatedOn": ["date"],
+  "recipeVersion.basedOnUnavailable": ["recipe"],
+  "recipeVersion.saveSwapAsVersionLabel": ["ingredient"],
 };

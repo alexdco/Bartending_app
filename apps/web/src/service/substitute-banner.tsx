@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import {
+  buildRecipeSlugPath,
   formatSubstituteAmount,
   type Locale,
   type PartsLine,
@@ -11,6 +12,7 @@ import {
 import { Card } from "@/components/card";
 import { Text } from "@/components/text";
 import { useSubstituteAmountText } from "@/recipes/use-substitute-amount-text";
+import { SaveAsVersionLink } from "@/recipe-versions/version-header";
 import type { QuickBuildUnit } from "@/service/quick-build-unit-storage";
 
 export interface SubstituteBannerProps {
@@ -20,6 +22,11 @@ export interface SubstituteBannerProps {
   partsLines: readonly PartsLine[] | null;
   unit: QuickBuildUnit;
   locale: Locale;
+  /**
+   * Spec 0083 AC-12: the open catalog, admin, or community recipe, so each
+   * swap can be kept as a version. Null for a house recipe (no action).
+   */
+  versionRecipe: { readonly id: string; readonly name: string } | null;
 }
 
 /**
@@ -33,10 +40,16 @@ export function SubstituteBanner({
   partsLines,
   unit,
   locale,
+  versionRecipe,
 }: SubstituteBannerProps) {
   const t = useTranslations("substitutes");
   const tRecipe = useTranslations("recipe");
+  const tVersion = useTranslations("recipeVersion");
   const { amountText } = useSubstituteAmountText();
+  // The editor reads only the id at the end of the slug.
+  const versionSlugPath = versionRecipe
+    ? buildRecipeSlugPath(versionRecipe.id, versionRecipe.name, versionRecipe.name)
+    : null;
 
   if (blocks.length === 0) {
     return null;
@@ -95,6 +108,21 @@ export function SubstituteBanner({
                         {amount ? `${amount} · ${item.name}` : item.name}
                       </Text>
                       {item.note && <Text variant="body">{item.note}</Text>}
+                      {versionSlugPath && (
+                        <SaveAsVersionLink
+                          slugPath={versionSlugPath}
+                          label={tVersion("saveSwapAsVersionLabel", { ingredient: item.name })}
+                          start={{
+                            kind: "swap",
+                            swap: {
+                              originalIngredientId: block.ingredientId,
+                              substituteIngredientId: item.substituteIngredientId,
+                              substituteName: item.name,
+                              ratio: item.ratio,
+                            },
+                          }}
+                        />
+                      )}
                       {tags.length > 0 && (
                         <div className="flex flex-wrap gap-one">
                           {tags.map((tag) => (

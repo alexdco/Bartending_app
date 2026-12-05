@@ -19,7 +19,8 @@ import { useRecipeVersionSelection } from "@/recipe-versions/recipe-version-cont
 import { useMocktail } from "./mocktail-context";
 
 export interface StrengthLineProps {
-  recipe: RecipeDetail;
+  // Spec 0083 AC-9: the standalone version view passes its own lines here.
+  recipe: Pick<RecipeDetail, "id" | "ingredients" | "method" | "credit">;
 }
 
 /**

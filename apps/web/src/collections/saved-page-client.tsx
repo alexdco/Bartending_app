@@ -13,12 +13,14 @@ import { Text } from "@/components/text";
 import { Link, useRouter } from "@/i18n/navigation";
 import { CollectionNameForm } from "./collection-name-form";
 import { useMadeItSummary } from "@/recipe-journal/use-recipe-journal";
+import { useMyRecipeVersions } from "@/recipe-versions/use-recipe-versions";
 import { useCollections, useCreateCollection, useFavoritesSummary } from "./use-collections";
 
 // Spec 0073 AC-1 and AC-2: the Saved screen. Favorites is pinned first and
 // opens the existing Favorites page; collections follow, most recently
 // updated first. New collection opens the new collection's page.
 // Spec 0079 AC-7: Made it is pinned directly under Favorites and always shows.
+// Spec 0083 AC-10: My versions is pinned directly under Made it and always shows.
 
 export function SavedPageClient() {
   const t = useTranslations("saved");
@@ -27,14 +29,17 @@ export function SavedPageClient() {
   const collections = useCollections();
   const favorites = useFavoritesSummary();
   const madeIt = useMadeItSummary();
+  const versions = useMyRecipeVersions();
+  const tVersion = useTranslations("recipeVersion");
   const createCollection = useCreateCollection();
   const [creating, setCreating] = useState(false);
 
-  const error = collections.error ?? favorites.error ?? madeIt.error;
+  const error = collections.error ?? favorites.error ?? madeIt.error ?? versions.error;
   const retry = () => {
     void collections.refetch();
     void favorites.refetch();
     void madeIt.refetch();
+    void versions.refetch();
   };
 
   return (
@@ -52,7 +57,8 @@ export function SavedPageClient() {
         />
       ) : collections.data === undefined ||
         favorites.data === undefined ||
-        madeIt.data === undefined ? (
+        madeIt.data === undefined ||
+        versions.data === undefined ? (
         <div className="flex justify-center py-six">
           <Spinner label={t("loading")} />
         </div>
@@ -99,6 +105,12 @@ export function SavedPageClient() {
               name={t("madeIt")}
               countLabel={t("makeCount", { count: madeIt.data.makeCount })}
               coverImageUrl={madeIt.data.coverImageUrl}
+            />
+            <SavedRow
+              href="/saved/versions"
+              name={tVersion("myVersionsTitle")}
+              countLabel={tVersion("versionCount", { count: versions.data.length })}
+              coverImageUrl={versions.data[0]?.originalImageUrl ?? null}
             />
             {collections.data.map((collection) => (
               <SavedRow

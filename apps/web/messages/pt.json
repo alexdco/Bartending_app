@@ -1681,6 +1681,17 @@
     "totalCap": "Você atingiu 100 versões salvas",
     "stale": "Esta versão mudou em outro dispositivo. Recarregue para vê-la",
     "reload": "Recarregar",
-    "discardChanges": "Descartar suas alterações?"
+    "discardChanges": "Descartar suas alterações?",
+    "defaultMocktailName": "{recipe} sem álcool (minha versão)",
+    "myVersionsTitle": "Minhas versões",
+    "versionCount": "{count, plural, one {# versão} other {# versões}}",
+    "noVersions": "Nenhuma versão ainda. Toque em Criar minha versão em qualquer receita.",
+    "originalUnavailable": "{recipe} (não está mais disponível)",
+    "updatedOn": "Atualizada em {date}",
+    "basedOnUnavailable": "Baseada em {recipe} (não está mais disponível)",
+    "saveAsMyVersion": "Salvar como minha versão",
+    "saveSwapAsVersionLabel": "Salvar como minha versão com {ingredient}",
+    "versionMetaTitle": "Versão salva",
+    "editMetaTitle": "Editar minha versão"
   }
 }

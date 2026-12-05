@@ -311,6 +311,7 @@ export function QuickBuildPageClient({ kind, id }: QuickBuildPageClientProps) {
         partsLines={partsLines}
         unit={unit}
         locale={locale}
+        versionRecipe={data.kind === "recipe" ? { id: data.id, name: data.name } : null}
       />
 
       <Text variant="display" className="font-bold">

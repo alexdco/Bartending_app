@@ -1,14 +1,17 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useId, useRef, useState, type MouseEvent } from "react";
 import { useTranslations } from "next-intl";
 import {
+  buildMocktailVersion,
   buildRecipeSlugPath,
   extractIdFromRecipeSlug,
   hasVersionDraftErrors,
   moveDraftLine,
   validateVersionDraft,
+  versionDraftFromMocktail,
   versionDraftFromRecipe,
+  versionDraftFromSwap,
   versionDraftFromVersion,
   versionDraftsEqual,
   withTypedLineName,
@@ -17,7 +20,6 @@ import {
   VERSION_LINES_MAX,
   VERSION_MEASURE_MAX,
   VERSION_NAME_MAX,
-  type RecipeDetail,
   type RecipeVersionDetail,
   type RecipeVersionError,
   type RecipeVersionOrigin,
@@ -36,40 +38,53 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { useRecipeDetail } from "@/recipes/use-recipe-detail";
 import { useSubmissionIngredientSuggestions } from "@/submissions/use-submissions";
 import { SECONDARY_LINK_CLASS } from "./version-header";
-import { VERSION_QUERY } from "./version-query";
+import { editorStartOrigin, VERSION_QUERY, type EditorStart } from "./version-query";
 import {
   useDeleteRecipeVersion,
   useRecipeVersion,
   useSaveRecipeVersion,
 } from "./use-recipe-versions";
 
-// Spec 0083 AC-1 to AC-5, AC-14, AC-18: the version editor. It loads the
-// recipe (and, for Edit, the saved version) on the client, then mounts the
-// form with that content. Nothing here is server rendered.
+// Spec 0083 AC-1 to AC-5, AC-11, AC-12, AC-14, AC-18: the version editor.
+// A new version loads the recipe on the client and starts from it, from the
+// mocktail version (AC-11), or from a Quick Build swap (AC-12). Edit loads
+// the saved version, so it also works once the original is gone (AC-9).
+// Nothing here is server rendered.
 
 export interface VersionEditorPageClientProps {
-  slug: string;
-  /** `?edit=<id>`: edit a saved version instead of starting a new one. */
+  /** The recipe route's slug; null when editing from My versions. */
+  slug: string | null;
+  /** Edit a saved version instead of starting a new one. */
   editId: string | null;
+  start: EditorStart;
 }
 
-export function VersionEditorPageClient({ slug, editId }: VersionEditorPageClientProps) {
+/** What the form needs of the original. */
+interface EditorContext {
+  readonly recipeId: string | null;
+  readonly recipeName: string;
+  /** Set while the original can be opened; else the version opens standalone. */
+  readonly slugPath: string | null;
+}
+
+export function VersionEditorPageClient({ slug, editId, start }: VersionEditorPageClientProps) {
   const t = useTranslations("recipeVersion");
-  const recipeId = extractIdFromRecipeSlug(slug) ?? "";
-  const recipe = useRecipeDetail(recipeId);
+  const slugRecipeId = slug ? (extractIdFromRecipeSlug(slug) ?? "") : "";
   const existing = useRecipeVersion(editId);
+  const recipe = useRecipeDetail(slugRecipeId, { enabled: editId === null && slugRecipeId !== "" });
   // Bumped by Reload after a stale save (AC-18) to remount the form.
   const [formKey, setFormKey] = useState(0);
 
-  if (recipe.isError || (editId !== null && existing.isError)) {
+  const failed = editId !== null ? existing.isError : recipe.isError;
+  const pending = editId !== null ? existing.isPending : recipe.isPending;
+  if (failed) {
     return (
       <EmptyState
         title={t("editorLoadError")}
         action={
           <Button
             onClick={() => {
-              void recipe.refetch();
-              void existing.refetch();
+              void (editId !== null ? existing.refetch() : recipe.refetch());
             }}
           >
             {t("retry")}
@@ -78,36 +93,83 @@ export function VersionEditorPageClient({ slug, editId }: VersionEditorPageClien
       />
     );
   }
-  if (recipe.isPending || (editId !== null && existing.isPending)) {
+  if (pending) {
     return (
       <div className="flex justify-center p-six">
         <Spinner label={t("loading")} />
       </div>
     );
   }
-  if (!recipe.data) {
-    return <EmptyState title={t("recipeUnavailable")} />;
-  }
-  if (editId !== null && !existing.data) {
-    return <EmptyState title={t("versionUnavailable")} />;
+
+  if (editId !== null) {
+    const version = existing.data;
+    if (!version) {
+      return <EmptyState title={t("versionUnavailable")} />;
+    }
+    const recipeName = version.originalDisplayName ?? version.originalName;
+    const context: EditorContext = {
+      recipeId: version.recipeId,
+      recipeName,
+      slugPath:
+        version.originalVisible && version.recipeId
+          ? buildRecipeSlugPath(
+              version.recipeId,
+              recipeName,
+              version.originalBaseName ?? recipeName,
+            )
+          : null,
+    };
+    return (
+      <VersionForm
+        key={`${version.updatedAt}-${formKey}`}
+        context={context}
+        existing={version}
+        initial={versionDraftFromVersion(version)}
+        origin={version.origin}
+        onReload={async () => {
+          await existing.refetch();
+          setFormKey((key) => key + 1);
+        }}
+      />
+    );
   }
 
+  const detail = recipe.data;
+  if (!detail) {
+    return <EmptyState title={t("recipeUnavailable")} />;
+  }
+  const initial =
+    start.kind === "mocktail"
+      ? versionDraftFromMocktail(
+          detail,
+          buildMocktailVersion({ ingredients: detail.ingredients, picks: start.picks }),
+          t("defaultMocktailName", { recipe: detail.name }),
+        )
+      : start.kind === "swap"
+        ? (versionDraftFromSwap(detail, start.swap, t("defaultName", { recipe: detail.name })) ??
+          versionDraftFromRecipe(detail, t("defaultName", { recipe: detail.name })))
+        : versionDraftFromRecipe(detail, t("defaultName", { recipe: detail.name }));
   return (
     <VersionForm
-      key={`${existing.data?.updatedAt ?? "new"}-${formKey}`}
-      recipe={recipe.data}
-      existing={existing.data ?? null}
-      onReload={async () => {
-        await existing.refetch();
-        setFormKey((key) => key + 1);
+      context={{
+        recipeId: detail.id,
+        recipeName: detail.name,
+        slugPath: buildRecipeSlugPath(detail.id, detail.name, detail.baseName),
       }}
+      existing={null}
+      initial={initial}
+      origin={editorStartOrigin(start)}
+      onReload={async () => undefined}
     />
   );
 }
 
 interface VersionFormProps {
-  recipe: RecipeDetail;
+  context: EditorContext;
   existing: RecipeVersionDetail | null;
+  /** Read once on mount; the parent keys this form per loaded content. */
+  initial: VersionDraft;
+  origin: RecipeVersionOrigin;
   onReload: () => Promise<void>;
 }
 
@@ -115,20 +177,9 @@ function newVersionId(): string {
   return crypto.randomUUID();
 }
 
-function VersionForm({ recipe, existing, onReload }: VersionFormProps) {
+function VersionForm({ context, existing, initial, origin, onReload }: VersionFormProps) {
   const t = useTranslations("recipeVersion");
   const router = useRouter();
-  const slugPath = buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName);
-  const initial = useMemo<VersionDraft>(
-    () =>
-      existing
-        ? versionDraftFromVersion(existing)
-        : versionDraftFromRecipe(recipe, t("defaultName", { recipe: recipe.name })),
-    // Mounted once per loaded content (the parent keys this form).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
-  const origin: RecipeVersionOrigin = existing?.origin ?? "recipe_page";
   const [draft, setDraft] = useState<VersionDraft>(initial);
   const [baseline, setBaseline] = useState<VersionDraft>(initial);
   const [attempted, setAttempted] = useState(false);
@@ -159,9 +210,14 @@ function VersionForm({ recipe, existing, onReload }: VersionFormProps) {
   const activeQuery = activeLine === null ? "" : (draft.lines[activeLine]?.name ?? "");
   const { data: suggestions = [] } = useSubmissionIngredientSuggestions(activeQuery);
 
-  const recipeHref = (versionId: string | null) => {
-    const pathname = `/recipes/${slugPath}`;
-    return versionId ? { pathname, query: { [VERSION_QUERY]: versionId } } : pathname;
+  // Where the version shows: the recipe page while the original can be
+  // opened, else the standalone view (AC-9), or My versions after a delete.
+  const viewHref = (versionId: string | null) => {
+    if (context.slugPath) {
+      const pathname = `/recipes/${context.slugPath}`;
+      return versionId ? { pathname, query: { [VERSION_QUERY]: versionId } } : pathname;
+    }
+    return versionId ? `/saved/versions/${versionId}` : "/saved/versions";
   };
 
   const updateLine = (index: number, change: (line: VersionDraftLine) => VersionDraftLine) =>
@@ -179,7 +235,8 @@ function VersionForm({ recipe, existing, onReload }: VersionFormProps) {
     save.mutate(
       {
         id: existing?.id ?? createId.current,
-        recipeId: recipe.id,
+        // Ignored on update; a create always has the recipe it started from.
+        recipeId: context.recipeId ?? "",
         draft,
         origin,
         expectedUpdatedAt: existing?.updatedAt ?? null,
@@ -192,7 +249,7 @@ function VersionForm({ recipe, existing, onReload }: VersionFormProps) {
           }
           setLeaving(true);
           setBaseline(draft);
-          router.replace(recipeHref(result.value.id), { scroll: true });
+          router.replace(viewHref(result.value.id), { scroll: true });
         },
         onError: () => setSaveError("unknown"),
       },
@@ -207,7 +264,7 @@ function VersionForm({ recipe, existing, onReload }: VersionFormProps) {
       onSuccess: (result) => {
         if (result.ok || result.error === "not_found") {
           setLeaving(true);
-          router.replace(recipeHref(null));
+          router.replace(viewHref(null));
         }
       },
     });
@@ -226,7 +283,7 @@ function VersionForm({ recipe, existing, onReload }: VersionFormProps) {
       case null:
         return null;
       case "recipe_cap":
-        return t("recipeCap", { recipe: recipe.name });
+        return t("recipeCap", { recipe: context.recipeName });
       case "total_cap":
         return t("totalCap");
       case "stale":
@@ -244,13 +301,15 @@ function VersionForm({ recipe, existing, onReload }: VersionFormProps) {
 
   return (
     <div className="flex max-w-2xl flex-col gap-four">
-      <BackButton fallbackHref={`/recipes/${slugPath}`} />
+      <BackButton
+        fallbackHref={context.slugPath ? `/recipes/${context.slugPath}` : "/saved/versions"}
+      />
       <div className="flex flex-col gap-one">
         <Text variant="display" as="h1">
           {existing ? t("editTitle") : t("createTitle")}
         </Text>
         <Text variant="body" muted>
-          {t("basedOn", { recipe: recipe.name })}
+          {t("basedOn", { recipe: context.recipeName })}
         </Text>
       </div>
 
@@ -422,7 +481,7 @@ function VersionForm({ recipe, existing, onReload }: VersionFormProps) {
             {save.isPending ? t("saving") : t("save")}
           </Button>
           <Link
-            href={recipeHref(existing?.id ?? null)}
+            href={viewHref(existing?.id ?? null)}
             onClick={onCancel}
             className={SECONDARY_LINK_CLASS}
           >

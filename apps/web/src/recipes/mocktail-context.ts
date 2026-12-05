@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import type { MocktailVersion } from "@bartendingapp/shared";
+import type { MocktailPicks, MocktailVersion } from "@bartendingapp/shared";
 
 export interface MocktailState {
   /** AC-1: the switch shows only for an eligible recipe. */
@@ -9,6 +9,8 @@ export interface MocktailState {
   readonly enabled: boolean;
   /** The mocktail version while on; null while off or ineligible. */
   readonly version: MocktailVersion | null;
+  /** The per line picks behind `version` (spec 0083 AC-11 carries them to the editor). */
+  readonly picks: MocktailPicks;
   setEnabled: (enabled: boolean) => void;
   pick: (lineKey: string, substituteIngredientId: string) => void;
   /**

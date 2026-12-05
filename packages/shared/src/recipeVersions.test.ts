@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { buildMocktailVersion } from "./mocktailVersion";
 import type { RecipeIngredientDetail } from "./recipes";
+import { parseMeasure } from "./units";
 import {
+  amountMeasureText,
   diffVersionLines,
+  groupMyRecipeVersions,
+  swappedMeasureText,
+  versionDraftFromMocktail,
+  versionDraftFromSwap,
   hasVersionDraftErrors,
   moveDraftLine,
   parseVersionLines,
@@ -288,5 +295,132 @@ describe("recipeVersionErrorFromPostgres", () => {
       "unknown",
     );
     expect(recipeVersionErrorFromPostgres(new Error("network")).error).toBe("unknown");
+  });
+});
+
+describe("swap prefills (spec 0083 AC-11, AC-12)", () => {
+  const parsed = (
+    ingredientId: string,
+    name: string,
+    measure: string,
+    amountValue: number | null,
+    amountUnit: RecipeIngredientDetail["amountUnit"],
+    sortOrder: number,
+  ): RecipeIngredientDetail => ({
+    ...original(ingredientId, name, measure, sortOrder),
+    amountValue,
+    amountUnit,
+  });
+  const recipe = {
+    instructions: "Shake.",
+    ingredients: [
+      parsed("tequila", "Tequila", "1 1/2 oz", 1.5, "oz", 0),
+      parsed("lime", "Lime juice", "3/4 oz", 0.75, "oz", 1),
+      parsed("salt", "Salt", "a pinch", null, null, 2),
+    ],
+  };
+
+  it("formats amounts as text parseMeasure reads back", () => {
+    expect(amountMeasureText(1.125, null, "oz")).toBe("1.13 oz");
+    expect(amountMeasureText(1, 1.5, "oz")).toBe("1-1.5 oz");
+    expect(amountMeasureText(3, null, "each")).toBe("3");
+    expect(amountMeasureText(null, null, null)).toBeNull();
+    for (const text of ["1.13 oz", "1-1.5 oz", "2 dash", "3"]) {
+      expect(parseMeasure(text)).not.toBeNull();
+    }
+  });
+
+  it("keeps the original text for ratio 1 or an unparsed amount", () => {
+    expect(swappedMeasureText(recipe.ingredients[0]!, 1)).toBe("1 1/2 oz");
+    expect(swappedMeasureText(recipe.ingredients[0]!, 2)).toBe("3 oz");
+    expect(swappedMeasureText(recipe.ingredients[2]!, 2)).toBe("a pinch");
+  });
+
+  it("swaps only the 86'd line", () => {
+    const draft = versionDraftFromSwap(
+      recipe,
+      {
+        originalIngredientId: "tequila",
+        substituteIngredientId: "mezcal",
+        substituteName: "Mezcal",
+        ratio: 1,
+      },
+      "My Margarita",
+    );
+    expect(draft?.lines.map((l) => [l.ingredientId, l.name, l.measure])).toEqual([
+      ["mezcal", "Mezcal", "1 1/2 oz"],
+      ["lime", "Lime juice", "3/4 oz"],
+      ["salt", "Salt", "a pinch"],
+    ]);
+    expect(
+      versionDraftFromSwap(
+        recipe,
+        { originalIngredientId: "gin", substituteIngredientId: "x", substituteName: "X", ratio: 1 },
+        "n",
+      ),
+    ).toBeNull();
+  });
+
+  it("builds the mocktail prefill from the shown version", () => {
+    const withSwap = {
+      ...recipe,
+      ingredients: recipe.ingredients.map((line, i) =>
+        i === 0
+          ? {
+              ...line,
+              category: "spirit" as const,
+              swapsReviewed: true,
+              naSwaps: [
+                {
+                  substituteIngredientId: "na-agave",
+                  name: "Agave spirit (NA)",
+                  ratio: 0.5,
+                  note: null,
+                  category: "other" as const,
+                  allergens: [],
+                },
+              ],
+            }
+          : { ...line, category: "citrus" as const },
+      ),
+    };
+    const version = buildMocktailVersion({ ingredients: withSwap.ingredients, picks: {} });
+    const draft = versionDraftFromMocktail(withSwap, version, "My Margarita mocktail");
+    expect(draft.name).toBe("My Margarita mocktail");
+    expect(draft.instructions).toBe("Shake.");
+    expect(draft.lines.map((l) => [l.ingredientId, l.measure])).toEqual([
+      ["na-agave", "0.75 oz"],
+      ["lime", "3/4 oz"],
+      ["salt", "a pinch"],
+    ]);
+  });
+});
+
+describe("groupMyRecipeVersions (spec 0083 AC-10)", () => {
+  const row = (id: string, recipeId: string | null, name = "Margarita") => ({
+    id,
+    name: id,
+    updatedAt: "2026-12-05T10:00:00Z",
+    recipeId,
+    originalVisible: recipeId !== null,
+    originalDisplayName: name,
+    originalBaseName: name,
+    originalImageUrl: null,
+  });
+
+  it("groups by original in first appearance order and keeps each gone original apart", () => {
+    const groups = groupMyRecipeVersions([
+      row("a", "m"),
+      row("b", "n", "Negroni"),
+      row("c", "m"),
+      row("d", null, "Old"),
+      row("e", null, "Old"),
+    ]);
+    expect(groups.map((g) => [g.key, g.versions.map((v) => v.id)])).toEqual([
+      ["m", ["a", "c"]],
+      ["n", ["b"]],
+      ["version:d", ["d"]],
+      ["version:e", ["e"]],
+    ]);
   });
 });

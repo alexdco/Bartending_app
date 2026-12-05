@@ -1681,6 +1681,17 @@
     "totalCap": "Вы сохранили максимум: 100 версий",
     "stale": "Эта версия изменилась на другом устройстве. Обновите, чтобы увидеть её",
     "reload": "Обновить",
-    "discardChanges": "Отменить изменения?"
+    "discardChanges": "Отменить изменения?",
+    "defaultMocktailName": "{recipe} без алкоголя (моя версия)",
+    "myVersionsTitle": "Мои версии",
+    "versionCount": "{count, plural, one {# версия} few {# версии} many {# версий} other {# версии}}",
+    "noVersions": "Версий пока нет. Нажмите «Создать свою версию» в любом рецепте.",
+    "originalUnavailable": "{recipe} (больше недоступен)",
+    "updatedOn": "Обновлено: {date}",
+    "basedOnUnavailable": "Основа: {recipe} (больше недоступен)",
+    "saveAsMyVersion": "Сохранить как свою версию",
+    "saveSwapAsVersionLabel": "Сохранить как свою версию, замена: {ingredient}",
+    "versionMetaTitle": "Сохранённая версия",
+    "editMetaTitle": "Изменить мою версию"
   }
 }

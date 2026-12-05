@@ -1681,6 +1681,17 @@
     "totalCap": "You've reached 100 saved versions",
     "stale": "This version changed on another device. Reload to see it",
     "reload": "Reload",
-    "discardChanges": "Discard your changes?"
+    "discardChanges": "Discard your changes?",
+    "defaultMocktailName": "My {recipe} mocktail",
+    "myVersionsTitle": "My versions",
+    "versionCount": "{count, plural, one {# version} other {# versions}}",
+    "noVersions": "No versions yet. Tap Make my version on any recipe.",
+    "originalUnavailable": "{recipe} (no longer available)",
+    "updatedOn": "Updated {date}",
+    "basedOnUnavailable": "Based on {recipe} (no longer available)",
+    "saveAsMyVersion": "Save as my version",
+    "saveSwapAsVersionLabel": "Save as my version with {ingredient}",
+    "versionMetaTitle": "Saved version",
+    "editMetaTitle": "Edit my version"
   }
 }

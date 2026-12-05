@@ -12,7 +12,12 @@ import type {
 import { BatchPanel } from "@/recipes/batch-panel";
 import { IngredientList } from "@/recipes/ingredient-list";
 import { useRecipeVersionSelection } from "@/recipe-versions/recipe-version-context";
-import { MakeMyVersionLink, RemovedLines, VersionHeader } from "@/recipe-versions/version-header";
+import {
+  MakeMyVersionLink,
+  RemovedLines,
+  SaveAsVersionLink,
+  VersionHeader,
+} from "@/recipe-versions/version-header";
 import { VersionSwitcher } from "@/recipe-versions/version-switcher";
 import { MocktailHeader, MocktailInstructionsNote, MocktailSwitch } from "./mocktail-controls";
 import { useMocktail } from "./mocktail-context";
@@ -75,6 +80,13 @@ export function RecipeMeasures({
             <>
               <MocktailSwitch enabled={mocktail.enabled} onChange={mocktail.setEnabled} />
               <MocktailHeader version={mocktailVersion} />
+              {/* Spec 0083 AC-11: keep the mocktail as shown as a version. */}
+              {mocktail.enabled && (
+                <SaveAsVersionLink
+                  slugPath={slugPath}
+                  start={{ kind: "mocktail", picks: mocktail.picks }}
+                />
+              )}
             </>
           )
         )}

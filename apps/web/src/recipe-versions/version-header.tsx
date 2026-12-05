@@ -6,6 +6,7 @@ import { Button } from "@/components/button";
 import { Text } from "@/components/text";
 import { Link } from "@/i18n/navigation";
 import { useRecipeVersionSelection } from "./recipe-version-context";
+import { editorStartQuery, type EditorStart } from "./version-query";
 import { useAcknowledgeRecipeVersionOriginal, useDeleteRecipeVersion } from "./use-recipe-versions";
 
 export const SECONDARY_LINK_CLASS =
@@ -15,6 +16,34 @@ export const SECONDARY_LINK_CLASS =
 export function versionEditorHref(slugPath: string, editId?: string) {
   const pathname = `/recipes/${slugPath}/my-version`;
   return editId ? { pathname, query: { edit: editId } } : pathname;
+}
+
+/** The editor route for a new version from a mocktail or a swap (AC-11, AC-12). */
+export function versionEditorStartHref(slugPath: string, start: EditorStart) {
+  return { pathname: `/recipes/${slugPath}/my-version`, query: editorStartQuery(start) };
+}
+
+/** Spec 0083 AC-11, AC-12: "Save as my version" from the mocktail switch or a swap. */
+export function SaveAsVersionLink({
+  slugPath,
+  start,
+  label,
+}: {
+  slugPath: string;
+  start: EditorStart;
+  /** Names the swap for assistive tech in the banner (AC-23). */
+  label?: string;
+}) {
+  const t = useTranslations("recipeVersion");
+  return (
+    <Link
+      href={versionEditorStartHref(slugPath, start)}
+      aria-label={label}
+      className={`${SECONDARY_LINK_CLASS} self-start print:hidden`}
+    >
+      {t("saveAsMyVersion")}
+    </Link>
+  );
 }
 
 /** Spec 0083 AC-1: opens the editor from the recipe page, for every session. */

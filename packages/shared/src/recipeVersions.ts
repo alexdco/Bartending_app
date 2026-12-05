@@ -11,6 +11,7 @@ import type { Database, Json } from "./database.types";
 import { isIngredientCategory, type IngredientCategory } from "./ingredientCategory";
 import { charLength } from "./learnArticles";
 import { DEFAULT_LOCALE, type Locale } from "./locale";
+import { mocktailLineKey, type MocktailVersion } from "./mocktailVersion";
 import {
   toAbv,
   toVolumeRole,
@@ -264,6 +265,127 @@ export function versionDraftFromRecipe(
   };
 }
 
+/** Up to 2 decimals, no trailing zeros, always a dot: text parseMeasure reads back. */
+function plainNumber(value: number): string {
+  return String(Math.round(value * 100) / 100);
+}
+
+/**
+ * An amount as measure text that `parseMeasure` reads back to the same
+ * value, range, and unit ("1.5 oz", "1-1.5 oz", "2 dash"; a bare number for
+ * `each`). Null when there is no amount.
+ */
+export function amountMeasureText(
+  amountValue: number | null,
+  amountMaxValue: number | null,
+  amountUnit: RecognizedUnit | null,
+): string | null {
+  if (amountValue === null || amountUnit === null || !(amountValue > 0)) {
+    return null;
+  }
+  const max = validAmountMax(amountValue, amountMaxValue);
+  const low = plainNumber(amountValue);
+  const high = max === null ? null : plainNumber(max);
+  const amount = high === null || high === low ? low : `${low}-${high}`;
+  return amountUnit === "each" ? amount : `${amount} ${amountUnit}`;
+}
+
+/**
+ * A line's measure after a swap with `ratio` (AC-11, AC-12): the original
+ * text when the ratio is 1 or the amount doesn't parse, else the scaled
+ * amount in the line's own unit.
+ */
+export function swappedMeasureText(
+  line: Pick<RecipeIngredientDetail, "measure" | "amountValue" | "amountMaxValue" | "amountUnit">,
+  ratio: number,
+): string {
+  const scaled =
+    ratio === 1 || line.amountValue === null
+      ? null
+      : amountMeasureText(
+          line.amountValue * ratio,
+          line.amountMaxValue === null ? null : line.amountMaxValue * ratio,
+          line.amountUnit,
+        );
+  return scaled ?? line.measure ?? "";
+}
+
+/**
+ * AC-11: the prefill from the mocktail version as shown. Each swapped line
+ * uses the selected swap (linked) and its adjusted amount; lines with no swap
+ * keep the original. `name` is the translated "My {recipe} mocktail".
+ */
+export function versionDraftFromMocktail(
+  recipe: Pick<RecipeDetail, "instructions" | "ingredients">,
+  version: MocktailVersion,
+  name: string,
+): VersionDraft {
+  const originals = new Map(recipe.ingredients.map((line) => [mocktailLineKey(line), line]));
+  return {
+    ...versionDraftFromRecipe(recipe, name),
+    lines: version.lines.map((line, index) => {
+      const original = originals.get(line.lineKey);
+      if (line.kind !== "swapped" || original === undefined) {
+        return {
+          key: `line-${index}`,
+          ingredientId: original?.ingredientId ?? line.ingredientId,
+          name: original?.name ?? line.name,
+          measure: original?.measure ?? line.measure ?? "",
+        };
+      }
+      const ratio = line.alternatives.find((option) => option.selected)?.ratio ?? 1;
+      return {
+        key: `line-${index}`,
+        ingredientId: line.ingredientId,
+        name: line.name,
+        measure: swappedMeasureText(original, ratio),
+      };
+    }),
+  };
+}
+
+export interface VersionSwap {
+  /** The 86'd ingredient: its first line in the recipe is swapped. */
+  readonly originalIngredientId: string;
+  readonly substituteIngredientId: string;
+  /** Localized substitute name, as the banner shows it. */
+  readonly substituteName: string;
+  readonly ratio: number;
+}
+
+/**
+ * AC-12: the original recipe with only the 86'd ingredient's first line
+ * swapped. Null when the recipe has no such line (then the plain prefill
+ * applies).
+ */
+export function versionDraftFromSwap(
+  recipe: Pick<RecipeDetail, "instructions" | "ingredients">,
+  swap: VersionSwap,
+  name: string,
+): VersionDraft | null {
+  const index = recipe.ingredients.findIndex(
+    (line) => line.ingredientId === swap.originalIngredientId,
+  );
+  const original = recipe.ingredients[index];
+  if (original === undefined || !(swap.ratio > 0)) {
+    return null;
+  }
+  const draft = versionDraftFromRecipe(recipe, name);
+  return {
+    ...draft,
+    lines: draft.lines.map((line, i) =>
+      i === index
+        ? {
+            ...line,
+            ingredientId: swap.substituteIngredientId,
+            name: swap.substituteName,
+            measure: swappedMeasureText(original, swap.ratio),
+          }
+        : line,
+    ),
+  };
+}
+
 /** The editor content of a saved version (Edit, AC-5). */
 export function versionDraftFromVersion(version: RecipeVersion): VersionDraft {
   return {
@@ -441,6 +563,44 @@ export function selectVersion<T extends { readonly id: string }>(
     return null;
   }
   return versions.find((version) => version.id === id) ?? null;
+}
+
+export interface MyRecipeVersionGroup {
+  /** The original's id, or the version id for a hard deleted original (each its own group). */
+  readonly key: string;
+  readonly recipeId: string | null;
+  readonly originalDisplayName: string;
+  /** False when every version's original is gone or hidden (AC-9). */
+  readonly originalVisible: boolean;
+  readonly versions: readonly MyRecipeVersion[];
+}
+
+/**
+ * AC-10: versions grouped under their original. `versions` arrives newest
+ * update first (fetch_my_recipe_versions order), so each group keeps that
+ * order and groups follow their most recent update.
+ */
+export function groupMyRecipeVersions(
+  versions: readonly MyRecipeVersion[],
+): readonly MyRecipeVersionGroup[] {
+  return versions.reduce<readonly MyRecipeVersionGroup[]>((groups, version) => {
+    const key = version.recipeId ?? `version:${version.id}`;
+    const existing = groups.find((group) => group.key === key);
+    return existing
+      ? groups.map((group) =>
+          group === existing ? { ...group, versions: [...group.versions, version] } : group,
+        )
+      : [
+          ...groups,
+          {
+            key,
+            recipeId: version.recipeId,
+            originalDisplayName: version.originalDisplayName,
+            originalVisible: version.originalVisible,
+            versions: [version],
+          },
+        ];
+  }, []);
 }
 
 // Errors ---------------------------------------------------------------------------------------

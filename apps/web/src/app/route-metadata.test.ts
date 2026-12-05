@@ -84,6 +84,16 @@ const ROUTES: Record<string, RouteMeta> = {
   "saved/[id]/page.tsx": { title: ["saved", "collectionMetaTitle"], description: null },
   // Spec 0079 AC-7: owner private, never indexed.
   "saved/made-it/page.tsx": { title: ["recipeJournal", "historyTitle"], description: null },
+  // Spec 0083 AC-9, AC-10: private version pages, never indexed.
+  "saved/versions/page.tsx": { title: ["recipeVersion", "myVersionsTitle"], description: null },
+  "saved/versions/[id]/page.tsx": {
+    title: ["recipeVersion", "versionMetaTitle"],
+    description: null,
+  },
+  "saved/versions/[id]/edit/page.tsx": {
+    title: ["recipeVersion", "editMetaTitle"],
+    description: null,
+  },
   // Spec 0080 AC-9, AC-10: the index has hand written copy; a collection page
   // takes its name and blurb from the collection's translation row.
   "seasonal/page.tsx": {
