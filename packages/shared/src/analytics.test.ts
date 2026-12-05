@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   buildQuizSourceLinkClickedEvent,
   ANALYTICS_EVENT_NAMES,
+  buildHomemadeBatchSavedEvent,
+  buildHomemadeBatchUntrackedEvent,
+  buildSyrupRemovedFromWarningEvent,
+  buildSyrupWindowWarningShownEvent,
   buildDrinkIdeaGeneratedEvent,
   buildPantryItemAddedEvent,
   buildSearchPerformedEvent,
@@ -271,6 +275,50 @@ describe("starter kit events (spec 0077 AC-14)", () => {
       ingredient_id: null,
       rank: null,
       count: 5,
+    });
+  });
+});
+
+describe("homemade syrup events (spec 0082 AC-16)", () => {
+  it("builds homemade_batch_saved with only its five fields", () => {
+    const wider = {
+      kind: "simple",
+      variant: "rich",
+      action: "fresh_batch",
+      surface: "banner",
+      platform: "web",
+      name: "Simple Syrup",
+      madeOn: "2026-12-05",
+    } as const;
+    const event = buildHomemadeBatchSavedEvent(wider);
+    expect(event).toEqual({
+      name: "homemade_batch_saved",
+      properties: {
+        kind: "simple",
+        variant: "rich",
+        action: "fresh_batch",
+        surface: "banner",
+        platform: "web",
+      },
+    });
+  });
+
+  it("builds the untrack, removal, and warning events without names or dates", () => {
+    expect(
+      buildHomemadeBatchUntrackedEvent({ kind: "honey", platform: "mobile", ...{ name: "x" } }),
+    ).toEqual({
+      name: "homemade_batch_untracked",
+      properties: { kind: "honey", platform: "mobile" },
+    });
+    expect(buildSyrupRemovedFromWarningEvent({ kind: "grenadine", platform: "web" })).toEqual({
+      name: "syrup_removed_from_warning",
+      properties: { kind: "grenadine", platform: "web" },
+    });
+    expect(
+      buildSyrupWindowWarningShownEvent({ past_count: 2, soon_count: 1, platform: "web" }),
+    ).toEqual({
+      name: "syrup_window_warning_shown",
+      properties: { past_count: 2, soon_count: 1, platform: "web" },
     });
   });
 });

@@ -39,7 +39,7 @@ export function useAddPantryItem() {
         if (items.some((item) => item.ingredientId === ingredientId)) {
           return items;
         }
-        return [...items, { ingredientId, name }];
+        return [...items, { ingredientId, name, syrup: null }];
       });
 
       return { previousItems };

@@ -682,6 +682,42 @@ export type Database = {
           },
         ];
       };
+      homemade_batches: {
+        Row: {
+          created_at: string;
+          ingredient_id: string;
+          made_on: string;
+          updated_at: string;
+          user_id: string;
+          variant: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          ingredient_id: string;
+          made_on: string;
+          updated_at?: string;
+          user_id: string;
+          variant?: string;
+        };
+        Update: {
+          created_at?: string;
+          ingredient_id?: string;
+          made_on?: string;
+          updated_at?: string;
+          user_id?: string;
+          variant?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "homemade_batches_pantry_item_fkey";
+            columns: ["user_id", "ingredient_id"];
+            isOneToOne: true;
+            referencedRelation: "pantry_items";
+            referencedColumns: ["user_id", "ingredient_id"];
+          },
+        ];
+      };
       ingredient_substitute_translations: {
         Row: {
           created_at: string;
@@ -834,6 +870,7 @@ export type Database = {
           normalized_name: string | null;
           strength_reviewed_at: string | null;
           substitutes_reviewed_at: string | null;
+          syrup_kind: string | null;
           updated_at: string;
           volume_role: string | null;
         };
@@ -851,6 +888,7 @@ export type Database = {
           normalized_name?: never;
           strength_reviewed_at?: string | null;
           substitutes_reviewed_at?: string | null;
+          syrup_kind?: string | null;
           updated_at?: string;
           volume_role?: string | null;
         };
@@ -867,6 +905,7 @@ export type Database = {
           normalized_name?: never;
           strength_reviewed_at?: string | null;
           substitutes_reviewed_at?: string | null;
+          syrup_kind?: string | null;
           updated_at?: string;
           volume_role?: string | null;
         };
@@ -2740,6 +2779,10 @@ export type Database = {
         Args: { p_abv?: number; p_id: string; p_volume_role?: string };
         Returns: undefined;
       };
+      admin_set_ingredient_syrup_kind: {
+        Args: { p_ingredient_id: string; p_kind: string };
+        Returns: undefined;
+      };
       admin_set_recipe_image: {
         Args: { p_hero_url: string; p_recipe_id: string };
         Returns: undefined;
@@ -3055,7 +3098,10 @@ export type Database = {
         Args: { p_locale?: string; p_mocktails_only?: boolean };
         Returns: {
           ingredient_id: string;
+          made_on: string;
           name: string;
+          syrup_kind: string;
+          variant: string;
         }[];
       };
       fetch_recipe_detail: {

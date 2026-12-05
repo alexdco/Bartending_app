@@ -1,4 +1,5 @@
 import type { SearchSort } from "./recipes";
+import type { SyrupKind, SyrupVariant } from "./homemadeSyrup";
 import type { RecipeShareMethod } from "./recipeShare";
 import type { UserGear } from "./gear";
 import { mocktailCounts, type MocktailVersion } from "./mocktailVersion";
@@ -42,6 +43,10 @@ export const ANALYTICS_EVENT_NAMES = {
   drinkLogged: "drink_logged",
   drinkOfTheDayOpened: "drink_of_the_day_opened",
   seasonalCollectionOpened: "seasonal_collection_opened",
+  homemadeBatchSaved: "homemade_batch_saved",
+  homemadeBatchUntracked: "homemade_batch_untracked",
+  syrupWindowWarningShown: "syrup_window_warning_shown",
+  syrupRemovedFromWarning: "syrup_removed_from_warning",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -681,4 +686,65 @@ export function buildSeasonalCollectionOpenedEvent({
   source,
 }: SeasonalCollectionOpenedProperties): AnalyticsEvent<SeasonalCollectionOpenedProperties> {
   return { name: ANALYTICS_EVENT_NAMES.seasonalCollectionOpened, properties: { slug, source } };
+}
+
+// Spec 0082 AC-16: homemade syrup tracker events. Kinds, variants, counts, and
+// where the action came from; never an ingredient name or a date.
+export type SyrupPlatform = "web" | "mobile";
+
+export interface HomemadeBatchSavedProperties {
+  kind: SyrupKind;
+  variant: SyrupVariant;
+  action: "set" | "edit" | "fresh_batch";
+  surface: "row" | "banner";
+  platform: SyrupPlatform;
+}
+
+export function buildHomemadeBatchSavedEvent({
+  kind,
+  variant,
+  action,
+  surface,
+  platform,
+}: HomemadeBatchSavedProperties): AnalyticsEvent<HomemadeBatchSavedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.homemadeBatchSaved,
+    properties: { kind, variant, action, surface, platform },
+  };
+}
+
+export interface SyrupKindEventProperties {
+  kind: SyrupKind;
+  platform: SyrupPlatform;
+}
+
+export function buildHomemadeBatchUntrackedEvent({
+  kind,
+  platform,
+}: SyrupKindEventProperties): AnalyticsEvent<SyrupKindEventProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.homemadeBatchUntracked, properties: { kind, platform } };
+}
+
+export function buildSyrupRemovedFromWarningEvent({
+  kind,
+  platform,
+}: SyrupKindEventProperties): AnalyticsEvent<SyrupKindEventProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.syrupRemovedFromWarning, properties: { kind, platform } };
+}
+
+export interface SyrupWindowWarningShownProperties {
+  past_count: number;
+  soon_count: number;
+  platform: SyrupPlatform;
+}
+
+export function buildSyrupWindowWarningShownEvent({
+  past_count,
+  soon_count,
+  platform,
+}: SyrupWindowWarningShownProperties): AnalyticsEvent<SyrupWindowWarningShownProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.syrupWindowWarningShown,
+    properties: { past_count, soon_count, platform },
+  };
 }

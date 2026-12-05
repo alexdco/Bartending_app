@@ -1,10 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import { DEFAULT_LOCALE, type Locale } from "./locale";
+import { pantrySyrupFromRow, type PantrySyrup } from "./homemadeSyrup";
 
 export interface PantryItem {
   ingredientId: string;
   name: string;
+  /** Homemade syrup tracking (spec 0082); null when the ingredient isn't trackable. */
+  syrup: PantrySyrup | null;
 }
 
 export async function fetchPantryItems(
@@ -26,6 +29,13 @@ export async function fetchPantryItems(
   return (data ?? []).map((row) => ({
     ingredientId: row.ingredient_id,
     name: row.name,
+    // The generated types mark these non null; they are null with no batch
+    // or no kind, so they're read as nullable.
+    syrup: pantrySyrupFromRow({
+      syrup_kind: (row.syrup_kind as string | null | undefined) ?? null,
+      made_on: (row.made_on as string | null | undefined) ?? null,
+      variant: (row.variant as string | null | undefined) ?? null,
+    }),
   }));
 }
 

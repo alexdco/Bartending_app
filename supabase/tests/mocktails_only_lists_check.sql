@@ -503,9 +503,19 @@ begin
   -- 1. Default unchanged (AC-17): every function called without the flag
   -- returns the same rows as the function before it, reported one line per
   -- function. Ordered functions must match in the same order.
+  -- Later specs widened three of these functions, so only the old columns are
+  -- compared: spec 0075 added missing_tool, missing_glass_family, and
+  -- hidden_by_gear to match_recipes_to_pantry; spec 0072 added the amount
+  -- columns to fetch_shopping_list_items; spec 0082 added syrup_kind, made_on,
+  -- and variant to fetch_pantry_items. Spec 0081 reorders match results for a
+  -- user with a taste profile (its AC-15: with no profile the order is exactly
+  -- the old one), so the compared users' profiles are cleared first; the
+  -- final raise rolls that back with everything else.
   -- fetch_pantry_items has no ORDER BY (before or after), so its row order is
   -- whatever the plan gives and is not a contract; it must match as a set,
   -- and its order is reported as INFO only.
+
+  delete from public.user_taste_profile where user_id = any (coalesce(v_users, '{}'));
 
   v_match := true; v_rec := true; v_fav := true;
   v_pantry_set := true; v_pantry_order := true; v_shop := true;
@@ -517,7 +527,7 @@ begin
           v_match := v_match and (
             select coalesce(array_agg(row(o.*)::text), '{}') from pg_temp.match_recipes_to_pantry_old(v_ratio, 20, v_offset, v_locale) o
           ) = (
-            select coalesce(array_agg(row(n.*)::text), '{}') from public.match_recipes_to_pantry(v_ratio, 20, v_offset, v_locale) n
+            select coalesce(array_agg(row(n.id, n.name, n.image_url, n.alcoholic_status, n.missing_ratio, n.missing_ingredients, n.base_name)::text), '{}') from public.match_recipes_to_pantry(v_ratio, 20, v_offset, v_locale) n
           );
         end loop;
         v_rec := v_rec and (
@@ -539,17 +549,17 @@ begin
       v_pantry_set := v_pantry_set and (
         select coalesce(array_agg(row(o.*)::text order by row(o.*)::text), '{}') from pg_temp.fetch_pantry_items_old(v_locale) o
       ) = (
-        select coalesce(array_agg(row(n.*)::text order by row(n.*)::text), '{}') from public.fetch_pantry_items(v_locale) n
+        select coalesce(array_agg(row(n.ingredient_id, n.name)::text order by row(n.ingredient_id, n.name)::text), '{}') from public.fetch_pantry_items(v_locale) n
       );
       v_pantry_order := v_pantry_order and (
         select coalesce(array_agg(row(o.*)::text), '{}') from pg_temp.fetch_pantry_items_old(v_locale) o
       ) = (
-        select coalesce(array_agg(row(n.*)::text), '{}') from public.fetch_pantry_items(v_locale) n
+        select coalesce(array_agg(row(n.ingredient_id, n.name)::text), '{}') from public.fetch_pantry_items(v_locale) n
       );
       v_shop := v_shop and (
         select coalesce(array_agg(row(o.*)::text), '{}') from pg_temp.fetch_shopping_list_items_old(v_locale) o
       ) = (
-        select coalesce(array_agg(row(n.*)::text), '{}') from public.fetch_shopping_list_items(v_locale) n
+        select coalesce(array_agg(row(n.ingredient_id, n.name)::text), '{}') from public.fetch_shopping_list_items(v_locale) n
       );
     end loop;
   end loop;

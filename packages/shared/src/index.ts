@@ -7,6 +7,7 @@ export * from "./recipes";
 export * from "./drinkStyle";
 export * from "./allergens";
 export * from "./pantry";
+export * from "./homemadeSyrup";
 export * from "./shoppingList";
 export * from "./partyPlan";
 export * from "./partyPlans";
