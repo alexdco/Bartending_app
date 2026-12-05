@@ -125,4 +125,13 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // Spec 0081 AC-2: a quiz step's accessible name, the taste then the step,
   // both standing alone as labels in every locale (same strings as web).
   "tasteProfile.stepAccessibleName": ["step", "taste"],
+  // Spec 0082 AC-5, AC-17: the syrup's localized ingredient name in the
+  // tracker's control labels and the banner. The banner line also takes its
+  // two day counts as already pluralized parts (i18next pluralizes on count
+  // only). ru.json and hi.json phrase each as label plus value.
+  "homemadeSyrup.addDateLabel": ["name"],
+  "homemadeSyrup.editLabel": ["name"],
+  "homemadeSyrup.banner.entry": ["age", "name", "window"],
+  "homemadeSyrup.banner.freshBatchLabel": ["name"],
+  "homemadeSyrup.banner.removeLabel": ["name"],
 };

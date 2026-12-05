@@ -794,5 +794,52 @@
     "subtitleTuned": "口味和配料相似 · 已按你的口味调整",
     "loadError": "无法加载相似饮品。请检查网络后重试。",
     "loading": "正在加载相似饮品"
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "单糖浆",
+      "grenadine": "红石榴糖浆",
+      "honey": "蜂蜜糖浆",
+      "orgeat": "杏仁糖浆",
+      "flavored": "风味糖浆"
+    },
+    "addDate": "自制的？添加日期",
+    "addDateLabel": "添加{{name}}的制作日期",
+    "editLabel": "编辑{{name}}的制作日期",
+    "editorTitle": "什么时候做的？",
+    "madeOn": "制作日期",
+    "type": "类型",
+    "variant": {
+      "standard": "1:1",
+      "rich": "浓缩 2:1"
+    },
+    "notHomemade": "不是自制的",
+    "save": "保存",
+    "dateError": {
+      "invalid_format": "请输入有效的日期。",
+      "in_future": "日期不能晚于今天。",
+      "too_old": "日期不能早于一年前。"
+    },
+    "saveFailed": "无法保存日期，请重试。",
+    "untrackFailed": "无法移除日期，请重试。",
+    "ageToday": "今天制作",
+    "ageYesterday": "昨天制作",
+    "age_other": "{{count}} 天前制作",
+    "window_other": "约可保存 {{count}} 天",
+    "madeAgo_other": "{{count}} 天前制作",
+    "state": {
+      "fresh": "新鲜",
+      "use_soon": "尽快使用",
+      "past": "已过安全期"
+    },
+    "banner": {
+      "title": "自制糖浆检查",
+      "entry": "{{name}}已过安全期（{{age}}，{{window}}）",
+      "freshBatch": "做了新的一批",
+      "freshBatchLabel": "做了新的一批{{name}}",
+      "removeLabel": "移除{{name}}",
+      "freshBatchFailed": "无法记录新的一批，请重试。",
+      "removeFailed": "无法移除，请重试。"
+    }
   }
 }

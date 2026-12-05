@@ -825,5 +825,55 @@
     "subtitleTuned": "Parecidas no sabor e nos ingredientes · ajustadas ao seu gosto",
     "loadError": "Não conseguimos carregar as bebidas parecidas. Verifique sua conexão e tente de novo.",
     "loading": "Carregando bebidas parecidas"
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "Xarope simples",
+      "grenadine": "Grenadine",
+      "honey": "Xarope de mel",
+      "orgeat": "Orgeat",
+      "flavored": "Xarope aromatizado"
+    },
+    "addDate": "Feito em casa? Adicione a data",
+    "addDateLabel": "Adicionar a data em que você fez: {{name}}",
+    "editLabel": "Editar a data em que você fez: {{name}}",
+    "editorTitle": "Quando você fez?",
+    "madeOn": "Data de preparo",
+    "type": "Tipo",
+    "variant": {
+      "standard": "1:1",
+      "rich": "Concentrado 2:1"
+    },
+    "notHomemade": "Não é caseiro",
+    "save": "Salvar",
+    "dateError": {
+      "invalid_format": "Digite uma data válida.",
+      "in_future": "A data não pode ser depois de hoje.",
+      "too_old": "A data não pode ser de mais de um ano atrás."
+    },
+    "saveFailed": "Não foi possível salvar a data. Tente de novo.",
+    "untrackFailed": "Não foi possível remover a data. Tente de novo.",
+    "ageToday": "Feito hoje",
+    "ageYesterday": "Feito ontem",
+    "age_one": "Feito há {{count}} dia",
+    "age_other": "Feito há {{count}} dias",
+    "window_one": "dura cerca de {{count}} dia",
+    "window_other": "dura cerca de {{count}} dias",
+    "madeAgo_one": "feito há {{count}} dia",
+    "madeAgo_other": "feito há {{count}} dias",
+    "state": {
+      "fresh": "Fresco",
+      "use_soon": "Use logo",
+      "past": "Passou do prazo seguro"
+    },
+    "banner": {
+      "title": "Checagem de xaropes caseiros",
+      "entry": "{{name}} passou do prazo seguro ({{age}}, {{window}})",
+      "freshBatch": "Fiz um lote novo",
+      "freshBatchLabel": "Fiz um lote novo: {{name}}",
+      "removeLabel": "Remover {{name}}",
+      "freshBatchFailed": "Não foi possível registrar o lote novo. Tente de novo.",
+      "removeFailed": "Não foi possível remover. Tente de novo."
+    }
   }
 }

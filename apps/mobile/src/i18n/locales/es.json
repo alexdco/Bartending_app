@@ -825,5 +825,55 @@
     "subtitleTuned": "Parecidas en sabor e ingredientes · ajustadas a tu gusto",
     "loadError": "No pudimos cargar las bebidas similares. Revisa tu conexión e inténtalo de nuevo.",
     "loading": "Cargando bebidas similares"
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "Jarabe simple",
+      "grenadine": "Granadina",
+      "honey": "Jarabe de miel",
+      "orgeat": "Orgeat",
+      "flavored": "Jarabe saborizado"
+    },
+    "addDate": "¿Lo hiciste tú? Agrega la fecha",
+    "addDateLabel": "Agregar la fecha en que preparaste {{name}}",
+    "editLabel": "Editar la fecha en que preparaste {{name}}",
+    "editorTitle": "¿Cuándo lo preparaste?",
+    "madeOn": "Fecha de preparación",
+    "type": "Tipo",
+    "variant": {
+      "standard": "1:1",
+      "rich": "Concentrado 2:1"
+    },
+    "notHomemade": "No es casero",
+    "save": "Guardar",
+    "dateError": {
+      "invalid_format": "Ingresa una fecha válida.",
+      "in_future": "La fecha no puede ser posterior a hoy.",
+      "too_old": "La fecha no puede ser de hace más de un año."
+    },
+    "saveFailed": "No se pudo guardar la fecha. Inténtalo de nuevo.",
+    "untrackFailed": "No se pudo quitar la fecha. Inténtalo de nuevo.",
+    "ageToday": "Hecho hoy",
+    "ageYesterday": "Hecho ayer",
+    "age_one": "Hecho hace {{count}} día",
+    "age_other": "Hecho hace {{count}} días",
+    "window_one": "dura aprox. {{count}} día",
+    "window_other": "dura aprox. {{count}} días",
+    "madeAgo_one": "hecho hace {{count}} día",
+    "madeAgo_other": "hecho hace {{count}} días",
+    "state": {
+      "fresh": "Fresco",
+      "use_soon": "Úsalo pronto",
+      "past": "Pasó su plazo seguro"
+    },
+    "banner": {
+      "title": "Revisión de jarabes caseros",
+      "entry": "{{name}} pasó su plazo seguro ({{age}}, {{window}})",
+      "freshBatch": "Preparé una tanda nueva",
+      "freshBatchLabel": "Preparé una tanda nueva de {{name}}",
+      "removeLabel": "Quitar {{name}}",
+      "freshBatchFailed": "No se pudo registrar la tanda nueva. Inténtalo de nuevo.",
+      "removeFailed": "No se pudo quitar. Inténtalo de nuevo."
+    }
   }
 }

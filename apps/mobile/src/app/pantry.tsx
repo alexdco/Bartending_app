@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   AccessibilityInfo,
   FlatList,
@@ -7,9 +7,9 @@ import {
   StyleSheet,
   View,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { formatNumber } from "@bartendingapp/shared";
+import { formatNumber, localToday } from "@bartendingapp/shared";
 
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
@@ -24,6 +24,9 @@ import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem, useRemovePantryItem } from "@/pantry/use-pantry-mutations";
 import { UnlockIngredientsSection } from "@/pantry/unlock-ingredients-section";
 import { MyGearSection } from "@/pantry/my-gear-section";
+import { HomemadeSyrupTracker } from "@/pantry/homemade-syrup-tracker";
+import { SyrupWarningBanner } from "@/pantry/syrup-warning-banner";
+import { useSyrupWarningShown } from "@/pantry/use-syrup-warning-shown";
 import { useActiveLocale } from "@/i18n";
 
 const DEBOUNCE_MS = 300;
@@ -47,6 +50,13 @@ export default function PantryScreen() {
   const ingredientSearch = useIngredientSearch(debouncedQuery);
   const addPantryItem = useAddPantryItem();
   const removePantryItem = useRemovePantryItem();
+
+  // Spec 0082: the device's local day, recomputed every render and on screen
+  // focus, so a screen left open past midnight updates when it comes back.
+  const [, setFocusTick] = useState(0);
+  useFocusEffect(useCallback(() => setFocusTick((tick) => tick + 1), []));
+  const today = localToday(new Date());
+  useSyrupWarningShown(pantry.data, today);
 
   const hasPantryItems = (pantry.data ?? []).length > 0;
   const unlockedLine = (count: number) =>
@@ -86,6 +96,8 @@ export default function PantryScreen() {
             {t("pantry.starterKitLink")}
           </Text>
         </Pressable>
+        {/* Spec 0082 AC-5: built from the same fetched list as the rows (AC-15). */}
+        {pantry.data && <SyrupWarningBanner items={pantry.data} today={today} />}
         <Input
           label="Add an ingredient"
           placeholder="Lime, gin, simple syrup..."
@@ -165,7 +177,18 @@ export default function PantryScreen() {
                 { borderColor: theme.border, backgroundColor: theme.surface },
               ]}
             >
-              <Text variant="body">{item.name}</Text>
+              <View style={styles.pantryRowText}>
+                <Text variant="body">{item.name}</Text>
+                {/* Spec 0082 AC-1: rows with no syrup kind look as they always have. */}
+                {item.syrup && (
+                  <HomemadeSyrupTracker
+                    ingredientId={item.ingredientId}
+                    name={item.name}
+                    syrup={item.syrup}
+                    today={today}
+                  />
+                )}
+              </View>
               <Button
                 variant="secondary"
                 onPress={() => removePantryItem.mutate({ ingredientId: item.ingredientId })}
@@ -247,6 +270,11 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.two,
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
+  },
+  pantryRowText: {
+    flexShrink: 1,
+    gap: Spacing.half,
+    paddingRight: Spacing.two,
   },
   status: {
     paddingTop: Spacing.four,

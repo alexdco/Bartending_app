@@ -794,5 +794,52 @@
     "subtitleTuned": "맛과 재료가 비슷해요 · 내 취향에 맞춤",
     "loadError": "비슷한 음료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
     "loading": "비슷한 음료 불러오는 중"
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "심플 시럽",
+      "grenadine": "그레나딘",
+      "honey": "허니 시럽",
+      "orgeat": "오르자",
+      "flavored": "향 시럽"
+    },
+    "addDate": "직접 만드셨나요? 날짜 추가",
+    "addDateLabel": "{{name}} 만든 날짜 추가",
+    "editLabel": "{{name}} 만든 날짜 수정",
+    "editorTitle": "언제 만드셨나요?",
+    "madeOn": "만든 날짜",
+    "type": "종류",
+    "variant": {
+      "standard": "1:1",
+      "rich": "진한 2:1"
+    },
+    "notHomemade": "직접 만든 것 아님",
+    "save": "저장",
+    "dateError": {
+      "invalid_format": "올바른 날짜를 입력하세요.",
+      "in_future": "오늘 이후 날짜는 입력할 수 없어요.",
+      "too_old": "1년보다 이전 날짜는 입력할 수 없어요."
+    },
+    "saveFailed": "날짜를 저장하지 못했어요. 다시 시도해 주세요.",
+    "untrackFailed": "날짜를 삭제하지 못했어요. 다시 시도해 주세요.",
+    "ageToday": "오늘 만듦",
+    "ageYesterday": "어제 만듦",
+    "age_other": "{{count}}일 전에 만듦",
+    "window_other": "약 {{count}}일 보관 가능",
+    "madeAgo_other": "{{count}}일 전에 만듦",
+    "state": {
+      "fresh": "신선함",
+      "use_soon": "곧 사용하세요",
+      "past": "안전 기간 지남"
+    },
+    "banner": {
+      "title": "직접 만든 시럽 확인",
+      "entry": "{{name}}: 안전 기간이 지났어요({{age}}, {{window}})",
+      "freshBatch": "새로 만들었어요",
+      "freshBatchLabel": "{{name}} 새로 만들었어요",
+      "removeLabel": "{{name}} 삭제",
+      "freshBatchFailed": "새 배치를 기록하지 못했어요. 다시 시도해 주세요.",
+      "removeFailed": "삭제하지 못했어요. 다시 시도해 주세요."
+    }
   }
 }

@@ -825,5 +825,55 @@
     "subtitleTuned": "Similar in taste and ingredients · tuned to your taste",
     "loadError": "We couldn't load similar drinks. Check your connection and try again.",
     "loading": "Loading similar drinks"
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "Simple syrup",
+      "grenadine": "Grenadine",
+      "honey": "Honey syrup",
+      "orgeat": "Orgeat",
+      "flavored": "Flavored syrup"
+    },
+    "addDate": "Made it? Add date",
+    "addDateLabel": "Add the date you made {{name}}",
+    "editLabel": "Edit the date you made {{name}}",
+    "editorTitle": "When did you make it?",
+    "madeOn": "Date made",
+    "type": "Type",
+    "variant": {
+      "standard": "1:1",
+      "rich": "Rich 2:1"
+    },
+    "notHomemade": "Not homemade",
+    "save": "Save",
+    "dateError": {
+      "invalid_format": "Enter a valid date.",
+      "in_future": "The date can't be after today.",
+      "too_old": "The date can't be more than a year ago."
+    },
+    "saveFailed": "Couldn't save the date. Try again.",
+    "untrackFailed": "Couldn't remove the date. Try again.",
+    "ageToday": "Made today",
+    "ageYesterday": "Made yesterday",
+    "age_one": "Made {{count}} day ago",
+    "age_other": "Made {{count}} days ago",
+    "window_one": "keeps about {{count}} day",
+    "window_other": "keeps about {{count}} days",
+    "madeAgo_one": "made {{count}} day ago",
+    "madeAgo_other": "made {{count}} days ago",
+    "state": {
+      "fresh": "Fresh",
+      "use_soon": "Use soon",
+      "past": "Past safe window"
+    },
+    "banner": {
+      "title": "Homemade syrup check",
+      "entry": "{{name}} is past its safe window ({{age}}, {{window}})",
+      "freshBatch": "Made a fresh batch",
+      "freshBatchLabel": "Made a fresh batch of {{name}}",
+      "removeLabel": "Remove {{name}}",
+      "freshBatchFailed": "Couldn't log the fresh batch. Try again.",
+      "removeFailed": "Couldn't remove it. Try again."
+    }
   }
 }

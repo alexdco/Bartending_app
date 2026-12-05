@@ -825,5 +825,55 @@
     "subtitleTuned": "Proches par le goût et les ingrédients · selon vos goûts",
     "loadError": "Nous n’avons pas pu charger les boissons similaires. Vérifiez votre connexion et réessayez.",
     "loading": "Chargement des boissons similaires"
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "Sirop simple",
+      "grenadine": "Grenadine",
+      "honey": "Sirop de miel",
+      "orgeat": "Orgeat",
+      "flavored": "Sirop aromatisé"
+    },
+    "addDate": "Fait maison ? Ajouter la date",
+    "addDateLabel": "Ajouter la date de préparation : {{name}}",
+    "editLabel": "Modifier la date de préparation : {{name}}",
+    "editorTitle": "Quand l’avez-vous préparé ?",
+    "madeOn": "Date de préparation",
+    "type": "Type",
+    "variant": {
+      "standard": "1:1",
+      "rich": "Riche 2:1"
+    },
+    "notHomemade": "Pas fait maison",
+    "save": "Enregistrer",
+    "dateError": {
+      "invalid_format": "Saisissez une date valide.",
+      "in_future": "La date ne peut pas être postérieure à aujourd’hui.",
+      "too_old": "La date ne peut pas remonter à plus d’un an."
+    },
+    "saveFailed": "Impossible d’enregistrer la date. Réessayez.",
+    "untrackFailed": "Impossible de retirer la date. Réessayez.",
+    "ageToday": "Préparé aujourd’hui",
+    "ageYesterday": "Préparé hier",
+    "age_one": "Préparé il y a {{count}} jour",
+    "age_other": "Préparé il y a {{count}} jours",
+    "window_one": "se garde environ {{count}} jour",
+    "window_other": "se garde environ {{count}} jours",
+    "madeAgo_one": "préparé il y a {{count}} jour",
+    "madeAgo_other": "préparé il y a {{count}} jours",
+    "state": {
+      "fresh": "Frais",
+      "use_soon": "À utiliser bientôt",
+      "past": "Délai de sécurité dépassé"
+    },
+    "banner": {
+      "title": "Contrôle des sirops maison",
+      "entry": "{{name}} : délai de sécurité dépassé ({{age}}, {{window}})",
+      "freshBatch": "J’en ai refait",
+      "freshBatchLabel": "J’ai refait : {{name}}",
+      "removeLabel": "Retirer {{name}}",
+      "freshBatchFailed": "Impossible d’enregistrer le nouveau lot. Réessayez.",
+      "removeFailed": "Impossible de retirer. Réessayez."
+    }
   }
 }
