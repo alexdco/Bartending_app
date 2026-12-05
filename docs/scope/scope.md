@@ -112,7 +112,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 99 | Home bar starter kit | Slice 40 | in-progress |
 | 100 | Snap your bottles | Slice 40 | in-progress |
 | 101 | Personal recipe notes and made it log | Slice 40 | in-progress |
-| 102 | Save my version of a recipe | Slice 40 | planned |
+| 102 | Save my version of a recipe | Slice 40 | in-progress |
 | 103 | Guided make it mode | Slice 40 | planned |
 | 104 | Filter by glassware and tools | Slice 40 | in-progress |
 | 105 | Homemade syrup tracker | Slice 40 | planned |
@@ -1409,10 +1409,19 @@ Private notes per recipe ("less syrup next time") and a dated log of drinks made
 - [ ] Test it: `/test personal recipe notes and made it log`
 Spec [0079](../specs/0079-recipe-notes-made-it-log/index.md) · code in `supabase/migrations`, `supabase/tests/recipe_journal_check.sql`, `packages/shared/src/recipeJournal.ts`, `apps/web/src/recipe-journal`, `apps/web/src/app/[locale]/saved/made-it`, `apps/web/src/collections`, `apps/mobile/src/recipe-journal`, `apps/mobile/src/app/saved/made-it.tsx`, `apps/mobile/src/collections`
 
-### 102. Save my version of a recipe · needs a decision
+### 102. Save my version of a recipe · in-progress
 Fork a catalog recipe into a private copy with adjusted amounts, keeping the original's id for credit, with an option to submit the variant through the submissions flow (N-10, features 32, 68).
 **Done when:** a user can save, edit, and open their version beside the original, and optionally submit it for review.
-- [ ] Design it (spec): `/architect save my version of a recipe`
+- [x] Design it (spec): [0083](../specs/0083-save-my-recipe-version/index.md)
+- [ ] Build it: `/develop save my version of a recipe`
+  - [x] Thread and web versions: both tables, RLS, the checked save function, fingerprint, reads, shared `recipeVersions.ts`, web editor, switcher with `?version`, diff marks, tools on versions, edit, delete, stale guard, original changed notice, satisfies AC-1 to AC-8, AC-14, AC-18, AC-19, AC-21
+  - [ ] Web My versions and entry points: Saved row, versions list, standalone view, mocktails only filtering, "Save as my version" from the mocktail switch and the Quick Build banner, satisfies AC-9 to AC-13
+  - [ ] Submission link and riff credit: submission and recipe columns, changed 0064 functions, Submit with prefill, status and Submit again, "A riff on X", `isBasedOn`, admin "Based on", satisfies AC-15 to AC-17
+  - [ ] Mobile: every screen and entry point above, satisfies AC-1 to AC-18 on mobile
+  - [ ] Finish: analytics events, strings in every locale, accessibility, `recipe_versions_check.sql`, unit tests, satisfies AC-19 to AC-23
+- [ ] Verify it: `/check verify save my version of a recipe`
+- [ ] Test it: `/test save my version of a recipe`
+Spec [0083](../specs/0083-save-my-recipe-version/index.md) · code in `supabase/migrations`, `supabase/tests/recipe_versions_check.sql`, `packages/shared/src/recipeVersions.ts`, `packages/shared/src/submissions`, `apps/web/src/recipe-versions`, `apps/web/src/app/[locale]/saved/versions`, `apps/mobile/src/recipe-versions`, `apps/mobile/src/app/saved/versions`
 
 ### 103. Guided make it mode · needs a decision
 Step by step instructions in large type, ingredient checkboxes, a shake and stir timer, and keep screen awake, offered from any recipe page as a home version of Quick Build (N-11, feature 26).
