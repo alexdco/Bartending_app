@@ -1149,7 +1149,17 @@
     "articleUpdatedAt": "마지막 업데이트",
     "articlePublishedAt": "최초 게시",
     "articleNotPublished": "아직 게시되지 않음",
-    "articleNone": "없음"
+    "articleNone": "없음",
+    "syrupKind": "시럽 종류",
+    "syrupKindFor": "{name} 시럽 종류",
+    "syrupKindNone": "없음",
+    "saveSyrupKind": "시럽 종류 저장",
+    "syrupKindSaveFailed": {
+      "not_admin": "관리자만 변경할 수 있어요.",
+      "invalid_kind": "지원하지 않는 시럽 종류예요. 페이지를 새로고침한 뒤 다시 시도해 주세요.",
+      "not_found": "이 재료는 더 이상 없어요.",
+      "unknown": "저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요."
+    }
   },
   "ageGate": {
     "title": "들어오기 전에",
@@ -1577,6 +1587,49 @@
         "name": "매운맛",
         "description": "고추나 생강 같은 매운맛이나 따뜻한 향신료"
       }
+    }
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "심플 시럽",
+      "grenadine": "그레나딘",
+      "honey": "허니 시럽",
+      "orgeat": "오르자",
+      "flavored": "향 시럽"
+    },
+    "addDate": "직접 만드셨나요? 날짜 추가",
+    "addDateLabel": "{name} 만든 날짜 추가",
+    "editLabel": "{name} 만든 날짜 수정",
+    "editorTitle": "언제 만드셨나요?",
+    "madeOn": "만든 날짜",
+    "type": "종류",
+    "variant": {
+      "standard": "1:1",
+      "rich": "진한 2:1"
+    },
+    "notHomemade": "직접 만든 것 아님",
+    "dateError": {
+      "invalid_format": "올바른 날짜를 입력하세요.",
+      "in_future": "오늘 이후 날짜는 입력할 수 없어요.",
+      "too_old": "1년보다 이전 날짜는 입력할 수 없어요."
+    },
+    "saveFailed": "날짜를 저장하지 못했어요. 다시 시도해 주세요.",
+    "untrackFailed": "날짜를 삭제하지 못했어요. 다시 시도해 주세요.",
+    "age": "{days, plural, =0 {오늘 만듦} =1 {어제 만듦} other {#일 전에 만듦}}",
+    "window": "{days, plural, other {약 #일 보관 가능}}",
+    "state": {
+      "fresh": "신선함",
+      "use_soon": "곧 사용하세요",
+      "past": "안전 기간 지남"
+    },
+    "banner": {
+      "title": "직접 만든 시럽 확인",
+      "entry": "{name}: 안전 기간이 지났어요({ageDays, plural, other {#일}} 전에 만듦, 약 {windowDays, plural, other {#일}} 보관 가능)",
+      "freshBatch": "새로 만들었어요",
+      "freshBatchLabel": "{name} 새로 만들었어요",
+      "removeLabel": "{name} 삭제",
+      "freshBatchFailed": "새 배치를 기록하지 못했어요. 다시 시도해 주세요.",
+      "removeFailed": "삭제하지 못했어요. 다시 시도해 주세요."
     }
   }
 }

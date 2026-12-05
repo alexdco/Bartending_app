@@ -1149,7 +1149,17 @@
     "articleUpdatedAt": "Last updated",
     "articlePublishedAt": "First published",
     "articleNotPublished": "Not published yet",
-    "articleNone": "None"
+    "articleNone": "None",
+    "syrupKind": "Syrup kind",
+    "syrupKindFor": "Syrup kind for {name}",
+    "syrupKindNone": "None",
+    "saveSyrupKind": "Save syrup kind",
+    "syrupKindSaveFailed": {
+      "not_admin": "Only admins can change this.",
+      "invalid_kind": "That syrup kind isn't supported. Reload the page and try again.",
+      "not_found": "This ingredient no longer exists.",
+      "unknown": "Couldn't save. Check your connection and try again."
+    }
   },
   "ageGate": {
     "title": "Before you come in",
@@ -1577,6 +1587,49 @@
         "name": "Spicy",
         "description": "Heat or warm spice, like chili or ginger"
       }
+    }
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "Simple syrup",
+      "grenadine": "Grenadine",
+      "honey": "Honey syrup",
+      "orgeat": "Orgeat",
+      "flavored": "Flavored syrup"
+    },
+    "addDate": "Made it? Add date",
+    "addDateLabel": "Add the date you made {name}",
+    "editLabel": "Edit the date you made {name}",
+    "editorTitle": "When did you make it?",
+    "madeOn": "Date made",
+    "type": "Type",
+    "variant": {
+      "standard": "1:1",
+      "rich": "Rich 2:1"
+    },
+    "notHomemade": "Not homemade",
+    "dateError": {
+      "invalid_format": "Enter a valid date.",
+      "in_future": "The date can't be after today.",
+      "too_old": "The date can't be more than a year ago."
+    },
+    "saveFailed": "Couldn't save the date. Try again.",
+    "untrackFailed": "Couldn't remove the date. Try again.",
+    "age": "{days, plural, =0 {Made today} =1 {Made yesterday} one {Made # day ago} other {Made # days ago}}",
+    "window": "{days, plural, one {keeps about # day} other {keeps about # days}}",
+    "state": {
+      "fresh": "Fresh",
+      "use_soon": "Use soon",
+      "past": "Past safe window"
+    },
+    "banner": {
+      "title": "Homemade syrup check",
+      "entry": "{name} is past its safe window (made {ageDays, plural, one {# day} other {# days}} ago, keeps about {windowDays, plural, one {# day} other {# days}})",
+      "freshBatch": "Made a fresh batch",
+      "freshBatchLabel": "Made a fresh batch of {name}",
+      "removeLabel": "Remove {name}",
+      "freshBatchFailed": "Couldn't log the fresh batch. Try again.",
+      "removeFailed": "Couldn't remove it. Try again."
     }
   }
 }

@@ -1149,7 +1149,17 @@
     "articleUpdatedAt": "最終更新",
     "articlePublishedAt": "初回公開",
     "articleNotPublished": "未公開",
-    "articleNone": "なし"
+    "articleNone": "なし",
+    "syrupKind": "シロップの種類",
+    "syrupKindFor": "{name}のシロップの種類",
+    "syrupKindNone": "なし",
+    "saveSyrupKind": "シロップの種類を保存",
+    "syrupKindSaveFailed": {
+      "not_admin": "変更できるのは管理者だけです。",
+      "invalid_kind": "このシロップの種類には対応していません。ページを再読み込みして、もう一度お試しください。",
+      "not_found": "この材料はもう存在しません。",
+      "unknown": "保存できませんでした。接続を確認して、もう一度お試しください。"
+    }
   },
   "ageGate": {
     "title": "ご入場の前に",
@@ -1577,6 +1587,49 @@
         "name": "スパイシー",
         "description": "唐辛子や生姜のような辛みや温かいスパイス"
       }
+    }
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "シンプルシロップ",
+      "grenadine": "グレナデン",
+      "honey": "ハニーシロップ",
+      "orgeat": "オルジェー",
+      "flavored": "フレーバーシロップ"
+    },
+    "addDate": "手作り？日付を追加",
+    "addDateLabel": "{name}を作った日を追加",
+    "editLabel": "{name}を作った日を編集",
+    "editorTitle": "いつ作りましたか？",
+    "madeOn": "作った日",
+    "type": "種類",
+    "variant": {
+      "standard": "1:1",
+      "rich": "リッチ 2:1"
+    },
+    "notHomemade": "手作りではない",
+    "dateError": {
+      "invalid_format": "正しい日付を入力してください。",
+      "in_future": "今日より後の日付は入力できません。",
+      "too_old": "1年より前の日付は入力できません。"
+    },
+    "saveFailed": "日付を保存できませんでした。もう一度お試しください。",
+    "untrackFailed": "日付を削除できませんでした。もう一度お試しください。",
+    "age": "{days, plural, =0 {今日作った} =1 {昨日作った} other {#日前に作った}}",
+    "window": "{days, plural, other {約#日もちます}}",
+    "state": {
+      "fresh": "新鮮",
+      "use_soon": "早めに使用",
+      "past": "安全な期間を過ぎました"
+    },
+    "banner": {
+      "title": "手作りシロップのチェック",
+      "entry": "{name}は安全な期間を過ぎました（{ageDays, plural, other {#日前}}に作成、約{windowDays, plural, other {#日}}もちます）",
+      "freshBatch": "新しく作った",
+      "freshBatchLabel": "{name}を新しく作った",
+      "removeLabel": "{name}を削除",
+      "freshBatchFailed": "新しいバッチを記録できませんでした。もう一度お試しください。",
+      "removeFailed": "削除できませんでした。もう一度お試しください。"
     }
   }
 }

@@ -1149,7 +1149,17 @@
     "articleUpdatedAt": "Última actualización",
     "articlePublishedAt": "Primera publicación",
     "articleNotPublished": "Aún no publicado",
-    "articleNone": "Ninguno"
+    "articleNone": "Ninguno",
+    "syrupKind": "Tipo de jarabe",
+    "syrupKindFor": "Tipo de jarabe de {name}",
+    "syrupKindNone": "Ninguno",
+    "saveSyrupKind": "Guardar tipo de jarabe",
+    "syrupKindSaveFailed": {
+      "not_admin": "Solo los administradores pueden cambiar esto.",
+      "invalid_kind": "Ese tipo de jarabe no es compatible. Recarga la página e inténtalo de nuevo.",
+      "not_found": "Este ingrediente ya no existe.",
+      "unknown": "No se pudo guardar. Revisa tu conexión e inténtalo de nuevo."
+    }
   },
   "ageGate": {
     "title": "Antes de entrar",
@@ -1577,6 +1587,49 @@
         "name": "Picante",
         "description": "Picor o especias cálidas, como chile o jengibre"
       }
+    }
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "Jarabe simple",
+      "grenadine": "Granadina",
+      "honey": "Jarabe de miel",
+      "orgeat": "Orgeat",
+      "flavored": "Jarabe saborizado"
+    },
+    "addDate": "¿Lo hiciste tú? Agrega la fecha",
+    "addDateLabel": "Agregar la fecha en que preparaste {name}",
+    "editLabel": "Editar la fecha en que preparaste {name}",
+    "editorTitle": "¿Cuándo lo preparaste?",
+    "madeOn": "Fecha de preparación",
+    "type": "Tipo",
+    "variant": {
+      "standard": "1:1",
+      "rich": "Concentrado 2:1"
+    },
+    "notHomemade": "No es casero",
+    "dateError": {
+      "invalid_format": "Ingresa una fecha válida.",
+      "in_future": "La fecha no puede ser posterior a hoy.",
+      "too_old": "La fecha no puede ser de hace más de un año."
+    },
+    "saveFailed": "No se pudo guardar la fecha. Inténtalo de nuevo.",
+    "untrackFailed": "No se pudo quitar la fecha. Inténtalo de nuevo.",
+    "age": "{days, plural, =0 {Hecho hoy} =1 {Hecho ayer} one {Hecho hace # día} other {Hecho hace # días}}",
+    "window": "{days, plural, one {dura aprox. # día} other {dura aprox. # días}}",
+    "state": {
+      "fresh": "Fresco",
+      "use_soon": "Úsalo pronto",
+      "past": "Pasó su plazo seguro"
+    },
+    "banner": {
+      "title": "Revisión de jarabes caseros",
+      "entry": "{name} pasó su plazo seguro (hecho hace {ageDays, plural, one {# día} other {# días}}, dura aprox. {windowDays, plural, one {# día} other {# días}})",
+      "freshBatch": "Preparé una tanda nueva",
+      "freshBatchLabel": "Preparé una tanda nueva de {name}",
+      "removeLabel": "Quitar {name}",
+      "freshBatchFailed": "No se pudo registrar la tanda nueva. Inténtalo de nuevo.",
+      "removeFailed": "No se pudo quitar. Inténtalo de nuevo."
     }
   }
 }

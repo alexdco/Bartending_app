@@ -1149,7 +1149,17 @@
     "articleUpdatedAt": "最后更新",
     "articlePublishedAt": "首次发布",
     "articleNotPublished": "尚未发布",
-    "articleNone": "无"
+    "articleNone": "无",
+    "syrupKind": "糖浆类型",
+    "syrupKindFor": "{name}的糖浆类型",
+    "syrupKindNone": "无",
+    "saveSyrupKind": "保存糖浆类型",
+    "syrupKindSaveFailed": {
+      "not_admin": "只有管理员可以更改此项。",
+      "invalid_kind": "不支持该糖浆类型，请刷新页面后重试。",
+      "not_found": "该配料已不存在。",
+      "unknown": "无法保存，请检查网络连接后重试。"
+    }
   },
   "ageGate": {
     "title": "进入之前",
@@ -1577,6 +1587,49 @@
         "name": "辛辣",
         "description": "辣味或温暖香料，像辣椒或姜"
       }
+    }
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "单糖浆",
+      "grenadine": "红石榴糖浆",
+      "honey": "蜂蜜糖浆",
+      "orgeat": "杏仁糖浆",
+      "flavored": "风味糖浆"
+    },
+    "addDate": "自制的？添加日期",
+    "addDateLabel": "添加{name}的制作日期",
+    "editLabel": "编辑{name}的制作日期",
+    "editorTitle": "什么时候做的？",
+    "madeOn": "制作日期",
+    "type": "类型",
+    "variant": {
+      "standard": "1:1",
+      "rich": "浓缩 2:1"
+    },
+    "notHomemade": "不是自制的",
+    "dateError": {
+      "invalid_format": "请输入有效的日期。",
+      "in_future": "日期不能晚于今天。",
+      "too_old": "日期不能早于一年前。"
+    },
+    "saveFailed": "无法保存日期，请重试。",
+    "untrackFailed": "无法移除日期，请重试。",
+    "age": "{days, plural, =0 {今天制作} =1 {昨天制作} other {# 天前制作}}",
+    "window": "{days, plural, other {约可保存 # 天}}",
+    "state": {
+      "fresh": "新鲜",
+      "use_soon": "尽快使用",
+      "past": "已过安全期"
+    },
+    "banner": {
+      "title": "自制糖浆检查",
+      "entry": "{name}已过安全期（{ageDays, plural, other {# 天}}前制作，约可保存 {windowDays, plural, other {# 天}}）",
+      "freshBatch": "做了新的一批",
+      "freshBatchLabel": "做了新的一批{name}",
+      "removeLabel": "移除{name}",
+      "freshBatchFailed": "无法记录新的一批，请重试。",
+      "removeFailed": "无法移除，请重试。"
     }
   }
 }

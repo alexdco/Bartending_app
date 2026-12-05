@@ -1149,7 +1149,17 @@
     "articleUpdatedAt": "Última atualização",
     "articlePublishedAt": "Primeira publicação",
     "articleNotPublished": "Ainda não publicado",
-    "articleNone": "Nenhum"
+    "articleNone": "Nenhum",
+    "syrupKind": "Tipo de xarope",
+    "syrupKindFor": "Tipo de xarope: {name}",
+    "syrupKindNone": "Nenhum",
+    "saveSyrupKind": "Salvar tipo de xarope",
+    "syrupKindSaveFailed": {
+      "not_admin": "Só administradores podem mudar isso.",
+      "invalid_kind": "Esse tipo de xarope não é aceito. Recarregue a página e tente de novo.",
+      "not_found": "Este ingrediente não existe mais.",
+      "unknown": "Não foi possível salvar. Verifique sua conexão e tente de novo."
+    }
   },
   "ageGate": {
     "title": "Antes de entrar",
@@ -1577,6 +1587,49 @@
         "name": "Picante",
         "description": "Ardência ou especiarias quentes, como pimenta ou gengibre"
       }
+    }
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "Xarope simples",
+      "grenadine": "Grenadine",
+      "honey": "Xarope de mel",
+      "orgeat": "Orgeat",
+      "flavored": "Xarope aromatizado"
+    },
+    "addDate": "Feito em casa? Adicione a data",
+    "addDateLabel": "Adicionar a data em que você fez: {name}",
+    "editLabel": "Editar a data em que você fez: {name}",
+    "editorTitle": "Quando você fez?",
+    "madeOn": "Data de preparo",
+    "type": "Tipo",
+    "variant": {
+      "standard": "1:1",
+      "rich": "Concentrado 2:1"
+    },
+    "notHomemade": "Não é caseiro",
+    "dateError": {
+      "invalid_format": "Digite uma data válida.",
+      "in_future": "A data não pode ser depois de hoje.",
+      "too_old": "A data não pode ser de mais de um ano atrás."
+    },
+    "saveFailed": "Não foi possível salvar a data. Tente de novo.",
+    "untrackFailed": "Não foi possível remover a data. Tente de novo.",
+    "age": "{days, plural, =0 {Feito hoje} =1 {Feito ontem} one {Feito há # dia} other {Feito há # dias}}",
+    "window": "{days, plural, one {dura cerca de # dia} other {dura cerca de # dias}}",
+    "state": {
+      "fresh": "Fresco",
+      "use_soon": "Use logo",
+      "past": "Passou do prazo seguro"
+    },
+    "banner": {
+      "title": "Checagem de xaropes caseiros",
+      "entry": "{name} passou do prazo seguro (feito há {ageDays, plural, one {# dia} other {# dias}}, dura cerca de {windowDays, plural, one {# dia} other {# dias}})",
+      "freshBatch": "Fiz um lote novo",
+      "freshBatchLabel": "Fiz um lote novo: {name}",
+      "removeLabel": "Remover {name}",
+      "freshBatchFailed": "Não foi possível registrar o lote novo. Tente de novo.",
+      "removeFailed": "Não foi possível remover. Tente de novo."
     }
   }
 }

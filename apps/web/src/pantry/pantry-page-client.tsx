@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { localToday } from "@bartendingapp/shared";
 import { Link } from "@/i18n/navigation";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
@@ -20,6 +21,9 @@ import { PantryShoppingSwitcher } from "./pantry-shopping-switcher";
 import { UnlockIngredientsSection } from "./unlock-ingredients-section";
 import { ShelfScan } from "./shelf-scan";
 import { MyGearSection } from "./my-gear-section";
+import { HomemadeSyrupTracker } from "./homemade-syrup-tracker";
+import { SyrupWarningBanner } from "./syrup-warning-banner";
+import { useSyrupWarningShown } from "./use-syrup-warning-shown";
 
 const DEBOUNCE_MS = 300;
 
@@ -50,6 +54,11 @@ export function PantryPageClient() {
     [pantry.data],
   );
 
+  // Spec 0082: the device's local day, recomputed every render, so a page
+  // left open past midnight updates on its next render.
+  const today = localToday(new Date());
+  useSyrupWarningShown(pantry.data, today);
+
   const drinkIdeaMatches = useMemo(() => drinkIdeas.data?.pages.flat() ?? [], [drinkIdeas.data]);
   const hasPantryItems = (pantry.data ?? []).length > 0;
   // Spec 0075 AC-11: an empty page 1 with the gear filter on.
@@ -70,6 +79,9 @@ export function PantryPageClient() {
       <Link href="/starter-kit" className="self-start text-body-small text-accent underline">
         {t("starterKitLink")}
       </Link>
+
+      {/* Spec 0082 AC-5: built from the same fetched list as the rows (AC-15). */}
+      {pantry.data && <SyrupWarningBanner items={pantry.data} today={today} />}
 
       <div className="flex flex-col gap-two">
         <Input
@@ -172,9 +184,23 @@ export function PantryPageClient() {
                 key={item.ingredientId}
                 className="flex items-center justify-between gap-two rounded-medium border border-border bg-surface px-three py-two"
               >
-                <Text variant="body">{item.name}</Text>
+                <div className="flex min-w-0 flex-col gap-half">
+                  <Text variant="body" className="break-words">
+                    {item.name}
+                  </Text>
+                  {/* Spec 0082 AC-1: rows with no syrup kind look as they always have. */}
+                  {item.syrup && (
+                    <HomemadeSyrupTracker
+                      ingredientId={item.ingredientId}
+                      name={item.name}
+                      syrup={item.syrup}
+                      today={today}
+                    />
+                  )}
+                </div>
                 <Button
                   variant="secondary"
+                  className="shrink-0"
                   onClick={() => removePantryItem.mutate({ ingredientId: item.ingredientId })}
                 >
                   {tCommon("remove")}

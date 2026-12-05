@@ -1149,7 +1149,17 @@
     "articleUpdatedAt": "अंतिम अपडेट",
     "articlePublishedAt": "पहली बार प्रकाशित",
     "articleNotPublished": "अभी प्रकाशित नहीं",
-    "articleNone": "कोई नहीं"
+    "articleNone": "कोई नहीं",
+    "syrupKind": "सिरप का प्रकार",
+    "syrupKindFor": "सिरप का प्रकार: {name}",
+    "syrupKindNone": "कोई नहीं",
+    "saveSyrupKind": "सिरप का प्रकार सेव करें",
+    "syrupKindSaveFailed": {
+      "not_admin": "इसे सिर्फ़ एडमिन बदल सकते हैं।",
+      "invalid_kind": "यह सिरप प्रकार समर्थित नहीं है। पेज रीलोड करके फिर से कोशिश करें।",
+      "not_found": "यह सामग्री अब मौजूद नहीं है।",
+      "unknown": "सेव नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।"
+    }
   },
   "ageGate": {
     "title": "अंदर आने से पहले",
@@ -1577,6 +1587,49 @@
         "name": "तीखा",
         "description": "तीखापन या गर्म मसाले, जैसे मिर्च या अदरक"
       }
+    }
+  },
+  "homemadeSyrup": {
+    "kind": {
+      "simple": "सिंपल सिरप",
+      "grenadine": "ग्रेनाडीन",
+      "honey": "हनी सिरप",
+      "orgeat": "ऑर्ज़ा",
+      "flavored": "फ्लेवर्ड सिरप"
+    },
+    "addDate": "घर पर बनाया? तारीख जोड़ें",
+    "addDateLabel": "बनाने की तारीख जोड़ें: {name}",
+    "editLabel": "बनाने की तारीख बदलें: {name}",
+    "editorTitle": "आपने इसे कब बनाया?",
+    "madeOn": "बनाने की तारीख",
+    "type": "प्रकार",
+    "variant": {
+      "standard": "1:1",
+      "rich": "गाढ़ा 2:1"
+    },
+    "notHomemade": "घर का बना नहीं",
+    "dateError": {
+      "invalid_format": "सही तारीख डालें।",
+      "in_future": "तारीख आज के बाद की नहीं हो सकती।",
+      "too_old": "तारीख एक साल से ज़्यादा पुरानी नहीं हो सकती।"
+    },
+    "saveFailed": "तारीख सेव नहीं हो सकी। फिर से कोशिश करें।",
+    "untrackFailed": "तारीख हटाई नहीं जा सकी। फिर से कोशिश करें।",
+    "age": "{days, plural, =0 {आज बनाया} =1 {कल बनाया} one {# दिन पहले बनाया} other {# दिन पहले बनाया}}",
+    "window": "{days, plural, one {लगभग # दिन चलता है} other {लगभग # दिन चलता है}}",
+    "state": {
+      "fresh": "ताज़ा",
+      "use_soon": "जल्दी इस्तेमाल करें",
+      "past": "सुरक्षित समय निकल गया"
+    },
+    "banner": {
+      "title": "घर के बने सिरप की जाँच",
+      "entry": "{name}: सुरक्षित समय निकल गया ({ageDays, plural, one {# दिन} other {# दिन}} पहले बनाया, लगभग {windowDays, plural, one {# दिन} other {# दिन}} चलता है)",
+      "freshBatch": "नया बैच बनाया",
+      "freshBatchLabel": "नया बैच बनाया: {name}",
+      "removeLabel": "हटाएँ: {name}",
+      "freshBatchFailed": "नया बैच दर्ज नहीं हो सका। फिर से कोशिश करें।",
+      "removeFailed": "हटाया नहीं जा सका। फिर से कोशिश करें।"
     }
   }
 }
