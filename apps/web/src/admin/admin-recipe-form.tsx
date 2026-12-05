@@ -1,12 +1,15 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   ADMIN_ALCOHOLIC_STATUSES,
   DRINK_STYLES,
   NON_DEFAULT_LOCALES,
   RECIPE_METHODS,
+  TASTE_AXES,
+  normalizeTagName,
   saveAdminRecipe,
   setRecipeImage,
   splitIngredientLines,
@@ -15,6 +18,7 @@ import {
   validateAdminRecipeForm,
   type AdminAlcoholicStatus,
   type AdminRecipeDetail,
+  type AdminRecipeFormFlavor,
   type AdminRecipeFormIngredient,
   type AdminRecipeFormTag,
   type AdminRecipeFormValues,
@@ -22,6 +26,7 @@ import {
   type DrinkStyle,
   type RecipeMethod,
   type SetRecipeImageError,
+  type TasteAxis,
   type UploadRecipeImageError,
 } from "@bartendingapp/shared";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -31,6 +36,7 @@ import { Input } from "@/components/input";
 import { Text } from "@/components/text";
 import { alcoholicStatusKey } from "@/recipes/format";
 import {
+  adminFlavorNamesQueryKey,
   useAdminFlavorNames,
   useAdminGlassNames,
   useAdminIngredientSuggestions,
@@ -104,15 +110,12 @@ function setErrorMessage(
   }
 }
 
-function flavorKey(flavors: readonly AdminRecipeFormTag[]): string {
-  const names = flavors.map((f) => f.name.trim().toLowerCase()).filter((n) => n.length > 0);
+function flavorKey(flavors: readonly { name: string }[]): string {
+  const names = flavors.map((f) => normalizeTagName(f.name)).filter((n) => n.length > 0);
   return [...new Set(names)].sort().join("|");
 }
 
-function sameFlavorNames(
-  a: readonly AdminRecipeFormTag[],
-  b: readonly AdminRecipeFormTag[],
-): boolean {
+function sameFlavorNames(a: readonly { name: string }[], b: readonly { name: string }[]): boolean {
   return flavorKey(a) === flavorKey(b);
 }
 
@@ -157,7 +160,9 @@ export function AdminRecipeForm({
   const tStatus = useTranslations("alcoholicStatus");
   const tRecipe = useTranslations("recipe");
   const tMethods = useTranslations("methods");
+  const tTaste = useTranslations("tasteProfile");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [name, setName] = useState(existingRecipe?.name ?? prefill?.name ?? "");
   const [instructions, setInstructions] = useState(
     existingRecipe?.instructions ?? prefill?.instructions ?? "",
@@ -186,8 +191,12 @@ export function AdminRecipeForm({
   const [tags, setTags] = useState<AdminRecipeFormTag[]>(
     existingRecipe?.tags.length ? existingRecipe.tags : [{ name: "" }],
   );
-  const [flavorProfile, setFlavorProfile] = useState<AdminRecipeFormTag[]>(
-    existingRecipe?.flavorProfile.length ? existingRecipe.flavorProfile : [{ name: "" }],
+  // Rows loaded from the recipe are existing taste tags, so their axis is
+  // never sent (spec 0081 AC-20).
+  const [flavorProfile, setFlavorProfile] = useState<AdminRecipeFormFlavor[]>(
+    existingRecipe?.flavorProfile.length
+      ? existingRecipe.flavorProfile.map((flavor) => ({ name: flavor.name, axis: null }))
+      : [{ name: "", axis: null }],
   );
   const [drinkStyle, setDrinkStyle] = useState<DrinkStyle | null>(
     existingRecipe?.drinkStyle ?? null,
@@ -211,7 +220,17 @@ export function AdminRecipeForm({
   const { data: ingredientSuggestions = [] } = useAdminIngredientSuggestions(activeIngredientQuery);
   const { data: glassNames = [] } = useAdminGlassNames();
   const { data: tagNames = [] } = useAdminTagNames();
-  const { data: flavorNames = [] } = useAdminFlavorNames();
+  const { data: flavorNames } = useAdminFlavorNames();
+  // Existing taste tags by normalized name, or null while the list loads or
+  // fails: then no row shows the Counts as picker, so a slow list never makes
+  // every name look new (spec 0081 AC-20).
+  const knownFlavors = useMemo(
+    () =>
+      flavorNames
+        ? new Map(flavorNames.map((flavor) => [normalizeTagName(flavor.name), flavor.tasteAxis]))
+        : null,
+    [flavorNames],
+  );
 
   /**
    * Pasting a list ("½ oz RumChata" per line) fills one row per line,
@@ -240,9 +259,10 @@ export function AdminRecipeForm({
    * flavor field fills one row per name, replacing the row pasted into. A
    * single name pastes as plain text.
    */
-  function handleNameListPaste(
-    rows: AdminRecipeFormTag[],
-    setRows: (next: AdminRecipeFormTag[]) => void,
+  function handleNameListPaste<Row>(
+    rows: Row[],
+    setRows: (next: Row[]) => void,
+    toRow: (name: string) => Row,
     index: number,
     event: React.ClipboardEvent<HTMLInputElement>,
   ) {
@@ -251,11 +271,12 @@ export function AdminRecipeForm({
     if (names.length < 2) return;
 
     event.preventDefault();
-    setRows([
-      ...rows.slice(0, index),
-      ...names.map((name) => ({ name })),
-      ...rows.slice(index + 1),
-    ]);
+    setRows([...rows.slice(0, index), ...names.map(toRow), ...rows.slice(index + 1)]);
+  }
+
+  /** The axis a row sends: only a new name may carry one (spec 0081 AC-20). */
+  function flavorToSend(flavor: AdminRecipeFormFlavor): AdminRecipeFormFlavor {
+    return knownFlavors?.has(normalizeTagName(flavor.name)) ? { ...flavor, axis: null } : flavor;
   }
 
   async function handleSubmit(event: React.FormEvent) {
@@ -276,7 +297,7 @@ export function AdminRecipeForm({
       // lock the recipe's flavor profile.
       flavorProfile: sameFlavorNames(flavorProfile, existingRecipe?.flavorProfile ?? [])
         ? null
-        : flavorProfile,
+        : flavorProfile.map(flavorToSend),
       method,
       fameScore,
       drinkStyle,
@@ -293,6 +314,10 @@ export function AdminRecipeForm({
         return;
       }
       const outcome = await onSubmitValues(values);
+      if (outcome === null) {
+        // A save can create taste tags; the cached list would show them as new.
+        void queryClient.invalidateQueries({ queryKey: adminFlavorNamesQueryKey });
+      }
       setIsSaving(false);
       setErrors(outcome?.errors ?? []);
       setSaveError(outcome?.message ?? null);
@@ -318,6 +343,7 @@ export function AdminRecipeForm({
 
     setErrors([]);
     setSavedRecipeId(result.data.id);
+    void queryClient.invalidateQueries({ queryKey: adminFlavorNamesQueryKey });
 
     // The storage path needs the recipe id, so the image goes up only after
     // the details save (spec 0041).
@@ -568,41 +594,100 @@ export function AdminRecipeForm({
         <Text variant="bodySmall" muted>
           {t("flavorProfileHint")}
         </Text>
-        {flavorProfile.map((flavor, index) => (
-          <div key={index} className="flex gap-two">
-            <Input
-              label={t("flavorName")}
-              value={flavor.name}
-              list={flavorListId}
-              onPaste={(event) =>
-                handleNameListPaste(flavorProfile, setFlavorProfile, index, event)
-              }
-              autoComplete="off"
-              onChange={(event) => {
-                const next = [...flavorProfile];
-                next[index] = { name: event.target.value };
-                setFlavorProfile(next);
-              }}
-              className="flex-1"
-            />
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setFlavorProfile(flavorProfile.filter((_, i) => i !== index))}
-            >
-              {tCommon("remove")}
-            </Button>
-          </div>
-        ))}
+        <Text variant="bodySmall" muted>
+          {t("flavorCountsAsHint")}
+        </Text>
+        {flavorProfile.map((flavor, index) => {
+          const key = normalizeTagName(flavor.name);
+          // Spec 0081 AC-20: only once the names list has loaded, and only
+          // for a typed name. An existing taste tag shows its axis read only;
+          // a new name gets the optional Counts as picker.
+          const isKnown = knownFlavors !== null && key.length > 0 && knownFlavors.has(key);
+          const isNew = knownFlavors !== null && key.length > 0 && !knownFlavors.has(key);
+          const knownAxis = isKnown ? (knownFlavors.get(key) ?? null) : null;
+
+          return (
+            <div key={index} className="flex flex-wrap gap-two">
+              <Input
+                label={t("flavorName")}
+                value={flavor.name}
+                list={flavorListId}
+                onPaste={(event) =>
+                  handleNameListPaste(
+                    flavorProfile,
+                    setFlavorProfile,
+                    (flavorName) => ({ name: flavorName, axis: null }),
+                    index,
+                    event,
+                  )
+                }
+                autoComplete="off"
+                onChange={(event) => {
+                  // Editing the name keeps the row's axis pick.
+                  const next = [...flavorProfile];
+                  next[index] = { ...next[index], name: event.target.value };
+                  setFlavorProfile(next);
+                }}
+                className="flex-1"
+              />
+              {isNew && (
+                <div className="flex flex-col gap-one">
+                  <label
+                    htmlFor={`${flavorListId}-axis-${index}`}
+                    className="text-label font-medium text-text"
+                  >
+                    {t("flavorCountsAs")}
+                  </label>
+                  <select
+                    id={`${flavorListId}-axis-${index}`}
+                    value={flavor.axis ?? ""}
+                    aria-label={t("flavorCountsAsFor", { flavor: flavor.name.trim() })}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      const next = [...flavorProfile];
+                      next[index] = {
+                        ...next[index],
+                        axis: value === "" ? null : (value as TasteAxis),
+                      };
+                      setFlavorProfile(next);
+                    }}
+                    className="rounded-small border border-border bg-surface px-three py-two text-body text-text"
+                  >
+                    <option value="">{t("flavorCountsAsNone")}</option>
+                    {TASTE_AXES.map((axis) => (
+                      <option key={axis} value={axis}>
+                        {tTaste(`taste.${axis}.name`)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+              {isKnown && (
+                <Text variant="bodySmall" muted className="self-center">
+                  {t("flavorCountsAsExisting", {
+                    taste: knownAxis ? tTaste(`taste.${knownAxis}.name`) : t("flavorCountsAsNone"),
+                  })}
+                </Text>
+              )}
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setFlavorProfile(flavorProfile.filter((_, i) => i !== index))}
+              >
+                {tCommon("remove")}
+              </Button>
+            </div>
+          );
+        })}
         <datalist id={flavorListId}>
-          {flavorNames.map((flavorName) => (
-            <option key={flavorName} value={flavorName} />
+          {(flavorNames ?? []).map((flavorName) => (
+            <option key={flavorName.name} value={flavorName.name} />
           ))}
         </datalist>
         <Button
           type="button"
           variant="secondary"
-          onClick={() => setFlavorProfile([...flavorProfile, { name: "" }])}
+          onClick={() => setFlavorProfile([...flavorProfile, { name: "", axis: null }])}
           className="self-start"
         >
           {t("addFlavor")}
@@ -620,7 +705,9 @@ export function AdminRecipeForm({
               label={t("tagName")}
               value={tag.name}
               list={tagListId}
-              onPaste={(event) => handleNameListPaste(tags, setTags, index, event)}
+              onPaste={(event) =>
+                handleNameListPaste(tags, setTags, (tagName) => ({ name: tagName }), index, event)
+              }
               autoComplete="off"
               onChange={(event) => {
                 const next = [...tags];

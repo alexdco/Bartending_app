@@ -11,6 +11,7 @@ import {
 } from "./drinkStyle";
 import { NON_DEFAULT_LOCALES, type NonDefaultLocale } from "./locale";
 import { isRecipeMethod, toRecipeMethod, type RecipeMethod } from "./recipes";
+import { isTasteAxis, type TasteAxis } from "./tasteProfile";
 
 export const ADMIN_RECIPE_NAME_MAX_LENGTH = 200;
 export const ADMIN_RECIPE_INSTRUCTIONS_MAX_LENGTH = 10000;
@@ -303,6 +304,14 @@ export async function fetchAdminRecipeDetail(
 
 export type AdminRecipeFormIngredient = { name: string; measure: string | null };
 export type AdminRecipeFormTag = { name: string };
+/**
+ * A flavor profile row (spec 0081 AC-20): the name, and the taste it counts
+ * as. The axis is only stored when the save creates the tag (or promotes a
+ * catalog tag); rows loaded from an existing recipe start with `axis: null`.
+ */
+export type AdminRecipeFormFlavor = { name: string; axis: TasteAxis | null };
+/** One element of `p_flavor_profile`. */
+export type FlavorProfilePayloadEntry = { name: string; axis: TasteAxis | null };
 
 export interface AdminRecipeFormValues {
   recipeId: string | null;
@@ -318,7 +327,7 @@ export interface AdminRecipeFormValues {
    * classify-recipes' tags). An array replaces it and locks it against
    * reclassification, so send one only when the admin touched the picker.
    */
-  flavorProfile: AdminRecipeFormTag[] | null;
+  flavorProfile: AdminRecipeFormFlavor[] | null;
   /**
    * Always sent with p_set_method = true (spec 0054 AC-11): a method stores it
    * as an admin pick the classifier never overwrites; null clears it, leaving
@@ -503,6 +512,38 @@ export function splitNameList(text: string): string[] {
 }
 
 /**
+ * A tag name as `tags.normalized_name` stores it: whitespace runs collapsed
+ * to one space, trimmed, lowercased. Two names with the same key are one tag.
+ */
+export function normalizeTagName(name: string): string {
+  return name.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+/**
+ * The `p_flavor_profile` payload both admin save paths send (spec 0081
+ * AC-20): blank names dropped, names trimmed, and repeats (compared by
+ * `normalizeTagName`, like `tags.normalized_name`) removed, keeping the first
+ * entry and its axis, so one save never sends two axes for one tag. Null
+ * passes through: it leaves the recipe's flavor profile unchanged.
+ */
+export function toFlavorProfilePayload(
+  flavors: readonly AdminRecipeFormFlavor[] | null,
+): FlavorProfilePayloadEntry[] | null {
+  if (flavors === null) return null;
+
+  const entries = flavors
+    .map((flavor) => ({ name: flavor.name.trim(), axis: flavor.axis }))
+    .filter((flavor) => flavor.name.length > 0);
+
+  return entries.filter(
+    (entry, index) =>
+      entries.findIndex(
+        (other) => normalizeTagName(other.name) === normalizeTagName(entry.name),
+      ) === index,
+  );
+}
+
+/**
  * Thin wrapper over the admin_upsert_recipe RPC (spec 0030): resolves or
  * creates each ingredient/tag/flavor by normalized name and replaces the recipe's
  * join rows in one transaction, so a save either fully succeeds or fully
@@ -522,9 +563,6 @@ export async function saveAdminRecipe(
 
   const nonEmptyIngredients = values.ingredients.filter((i) => i.name.trim().length > 0);
   const nonEmptyTags = values.tags.filter((t) => t.name.trim().length > 0);
-  const flavorNames = values.flavorProfile
-    ? [...new Set(values.flavorProfile.map((f) => f.name.trim()).filter((n) => n.length > 0))]
-    : null;
 
   // The generated RPC Args type marks these text params non-nullable (a
   // Supabase type generator limitation for plpgsql functions), but the
@@ -538,7 +576,7 @@ export async function saveAdminRecipe(
     p_region: values.region?.trim() || null,
     p_ingredients: toAdminIngredientPayload(nonEmptyIngredients),
     p_tags: nonEmptyTags.map((tag) => ({ name: tag.name.trim() })),
-    p_flavor_profile: flavorNames,
+    p_flavor_profile: toFlavorProfilePayload(values.flavorProfile),
     p_set_method: true,
     p_method: values.method,
     // Validated above, so data is the score or null.
@@ -706,15 +744,24 @@ export async function fetchAdminTagNames(client: SupabaseClient<Database>): Prom
   return (data ?? []).map((row) => row.name);
 }
 
+/** An existing flavor (taste tag) and the taste it counts as, if any. */
+export interface AdminFlavorName {
+  name: string;
+  tasteAxis: TasteAxis | null;
+}
+
 /**
- * Every existing flavor profile name (taste tags), sorted, for the admin
- * form's flavor autocomplete. A name that isn't listed is created as a new
- * taste tag on save.
+ * Every existing flavor profile name (taste tags) with its taste axis,
+ * sorted, for the admin form's flavor autocomplete and the Counts as picker
+ * (spec 0081 AC-20). A name that isn't listed is created as a new taste tag
+ * on save.
  */
-export async function fetchAdminFlavorNames(client: SupabaseClient<Database>): Promise<string[]> {
+export async function fetchAdminFlavorNames(
+  client: SupabaseClient<Database>,
+): Promise<AdminFlavorName[]> {
   const { data, error } = await client
     .from("tags")
-    .select("name")
+    .select("name, taste_axis")
     .eq("kind", "taste")
     .order("name");
 
@@ -722,5 +769,8 @@ export async function fetchAdminFlavorNames(client: SupabaseClient<Database>): P
     throw error;
   }
 
-  return (data ?? []).map((row) => row.name);
+  return (data ?? []).map((row) => ({
+    name: row.name,
+    tasteAxis: isTasteAxis(row.taste_axis) ? row.taste_axis : null,
+  }));
 }

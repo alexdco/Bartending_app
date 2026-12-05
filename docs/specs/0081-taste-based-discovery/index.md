@@ -47,7 +47,7 @@ Users take a short taste quiz: eight tastes (sweet, sour, bitter, strong, refres
 
 *Catalog mapping*
 - **AC-19 (taste axis mapping)**: Every `kind = 'taste'` tag has a nullable `taste_axis`, one of the eight values. The eight core tags map to themselves. Each synonym in the reviewed seed maps at full weight (for example tart → sour, tangy → sour, spirit-forward → boozy, bittersweet → bitter, lightly sweet → sweet). Unmapped tags (vanilla, smoky) are null and ignored by ranking. The seed list is drafted during the build and reviewed by the catalog owner before the migration runs.
-- **AC-20 (admin axis picker)**: In the admin recipe form's flavor profile field, a flavor name that isn't an existing taste tag (compared with the same trim and lowercase normalization `admin_upsert_recipe` uses for `normalized_name`) shows an optional "Counts as" dropdown (none plus the eight tastes, localized). `admin_upsert_recipe` sets `taste_axis` only when it creates that tag. Existing tags keep their axis, and the form shows it read only next to the name.
+- **AC-20 (admin axis picker)**: In the admin recipe form's flavor profile field, a flavor name that isn't an existing taste tag (compared with the same trim and lowercase normalization `admin_upsert_recipe` uses for `normalized_name`) shows an optional "Counts as" dropdown (none plus the eight tastes, localized). The save sets `taste_axis` only when it creates that tag, or when it turns an existing catalog tag of that name into a taste tag (a catalog tag never has an axis). Existing taste tags keep their axis, even when it is none, and the form shows it read only next to the name. Both admin save paths carry the axis: the recipe form (`admin_upsert_recipe`) and submission approval (`admin_approve_recipe_submission`), since they share the form and `_upsert_recipe_core`.
 
 *Cross cutting*
 - **AC-21 (freshness)**: The profile query key is `['taste-profile', userId]` (web runs it only when a session exists). Every ranked list query (search, homepage and recipe page recommendations, drink ideas, similar drinks) includes a `tasteKey` in its key: the profile's `updated_at`, or `'none'`, the same way gear lists carry `gearKey`. After a save, edit, or reset settles successfully (once per debounced save, never per optimistic tap), the profile query is invalidated, so the new `tasteKey` refetches every list without a manual refresh.
@@ -73,7 +73,7 @@ Reasoning and options: see [rationale.md](rationale.md).
 | Entity | Key | Fields | Relationships | Rules |
 |---|---|---|---|---|
 | `user_taste_profile` (new) | `user_id uuid` PK, FK `auth.users(id) on delete cascade` | `sweet`, `sour`, `bitter`, `boozy`, `refreshing`, `fruity`, `spicy`, `creamy`: `smallint not null default 0 check (x between -2 and 2)`; `updated_at timestamptz not null default now()` with the existing `set_updated_at` trigger | 1:1 with a user (guests included) | Row exists means the quiz was taken. Reset deletes the row. |
-| `tags` (existing) gains `taste_axis` | unchanged | `taste_axis text null`, check `taste_axis is null or (kind = 'taste' and taste_axis in ('sweet','sour','bitter','boozy','refreshing','fruity','spicy','creamy'))` | many tags to one axis (a fixed list, not a table) | Seeded from the reviewed map (AC-19). Set by admin only at tag creation (AC-20). |
+| `tags` (existing) gains `taste_axis` | unchanged | `taste_axis text null`, check `taste_axis is null or (kind = 'taste' and taste_axis in ('sweet','sour','bitter','boozy','refreshing','fruity','spicy','creamy'))` | many tags to one axis (a fixed list, not a table) | Seeded from the reviewed map (AC-19). Set by admin only when a save creates the tag or promotes a catalog tag to taste (AC-20). |
 | `recipe_taste_axes` (new view, `security_invoker = true`) | (`recipe_id`, `axis`) | `select distinct rt.recipe_id, t.taste_axis as axis from recipe_tags rt join tags t on t.id = rt.tag_id where t.kind = 'taste' and t.taste_axis is not null` | recipe 1:N axis | A read helper so all five functions share one definition. |
 | Device storage | none | `tasteQuizCardDismissed: boolean` | per device | Not synced. |
 
@@ -96,10 +96,38 @@ No new index: the existing `recipe_tags` keys cover the join, and `tags` has a f
 | `match_recipes_to_pantry` (changed) | RPC | unchanged | unchanged | session required (`28000`) | unchanged |
 | `similar_recipes` (new) | RPC | `p_recipe_id uuid` (req), `page_limit int` (default 6, clamped 1..12), `locale text` (default `'en'`, through `resolve_locale` and `recipe_translations` like `recommend_recipes`), `mocktails_only boolean` (default false) | `id, name, base_name, image_url, alcoholic_status` (no score column: nothing displays it) | session optional: with no session the taste nudge is 0 | unknown or soft deleted `p_recipe_id` returns no rows (never an error) |
 | `my_taste_weights`, `taste_scores` (new helpers) | internal, called by the functions above | `mocktails_only boolean` | `axis, weight` / `recipe_id, score` | session optional; only ever the caller's own row | none |
-| `admin_upsert_recipe` (changed) | RPC | each `flavorProfile` entry gains optional `axis` (one of the 8, or null) | unchanged | admin only (unchanged) | invalid axis is rejected with the function's existing validation error |
+| `admin_upsert_recipe` (signature change) | RPC | `p_flavor_profile` changes from `text[]` to `jsonb` (default null): an array whose elements are `{ "name": text, "axis": text \| null }`, the same shape `p_tags` already uses. A bare string element is read as `{ name, axis: null }`, so a client still sending names keeps working. `null` still leaves the profile unchanged, and `[]` still clears it. All other params unchanged | unchanged | admin only (unchanged) | an axis outside the eight raises `invalid taste axis: <axis>`, and an element that is neither a string nor an object with a string `name` raises `invalid flavor entry`, both before any write, like the existing 50 character check |
+| `admin_approve_recipe_submission` (signature change) | RPC | the same `p_flavor_profile` change, nothing else | unchanged | admin only (unchanged) | same as above |
+| `admin-approve-submission` Edge Function (changed) | POST | `recipe.flavor_profile` becomes `null` or an array whose elements are a string or `{ name: string, axis: string \| null }`; `ApproveBody` typed to match. The body guard (today `every(f => typeof f === "string")`) widens to that shape; the axis value itself is validated by SQL. Forwarded unchanged as `p_flavor_profile` | unchanged | unchanged | an element of any other shape is a 400, as today |
+| `_upsert_recipe_core` (signature change, internal) | called by the two RPCs above | the same `p_flavor_profile jsonb` | unchanged | revoked from `public, anon, authenticated` (unchanged) | validation as above; the flavor loop reads `name` and `axis` from each element |
 | `generate-drink-idea` Edge Function (changed) | POST | unchanged | unchanged | unchanged | profile read failure is ignored (AC-14) |
 
-All changed functions keep their signatures, so no `drop function` is needed except where a return column changes (none does). Grants stay as they are. `similar_recipes`, `taste_scores`, and `my_taste_weights` are granted to `anon, authenticated, service_role`, with `execute` revoked from `public`.
+The ranking functions keep their signatures, so they need no `drop function`. The three flavor functions above change a parameter type, and `create or replace` cannot do that: it would add an overload next to the old function, and PostgREST then fails named argument calls with `PGRST203` (more than one candidate). So Migration E runs `drop function` on the old `text[]` signatures of `admin_upsert_recipe`, `admin_approve_recipe_submission`, and `_upsert_recipe_core`, creates the `jsonb` versions, and restates their existing revoke and grant lines exactly. Its rollback restores the `text[]` versions from `20261122120000_user_submitted_recipes.sql` (axes already stored stay; the old function never writes the column). Other grants stay as they are. `similar_recipes`, `taste_scores`, and `my_taste_weights` are granted to `anon, authenticated, service_role`, with `execute` revoked from `public`.
+
+**Flavor write rule (AC-20)**. For each element, after skipping blank names, the core runs:
+
+```sql
+insert into public.tags as t (name, kind, taste_axis)
+values (btrim(v_name), 'taste', v_axis)
+on conflict (normalized_name) do update
+set kind = 'taste',
+    taste_axis = case when t.kind = 'taste'
+                      then t.taste_axis             -- existing taste tag keeps its axis
+                      else excluded.taste_axis end  -- catalog tag promoted: take the pick
+returning id into tag_row_id;
+```
+
+**Validation order (before any write)**, in the core's existing validation block, replacing the `foreach` over `text[]` with `jsonb_array_elements`:
+1. A non null `p_flavor_profile` that is not a jsonb array (an object, a scalar, or `'null'::jsonb`) raises `invalid flavor entry`.
+2. Each element must be a string, or an object whose `name` is a string. Anything else raises `invalid flavor entry`.
+3. `axis` that is missing, JSON null, or `''` is read as null. Any other value must be one of the eight, or it raises `invalid taste axis: <axis>`. This runs for every element, blank names included, so a bad axis always gets this message and never the `23514` from `tags_taste_axis_check`.
+4. `length(btrim(name)) > 50` raises the existing `flavor must be 50 characters or fewer` message.
+
+Blank names are then skipped in the write loop, as today.
+
+The client dedupes entries by trimmed, lowercased name and keeps the first entry's axis, so one save never sends two axes for one tag.
+
+**Rollback (Migration E down)**: drop the three `jsonb` versions first, then recreate the `text[]` versions and their grants from `20261122120000_user_submitted_recipes.sql`, so the rollback never leaves two versions side by side.
 
 **Value sourcing**:
 
@@ -124,6 +152,11 @@ All changed functions keep their signatures, so no `drop function` is needed exc
 | Homepage card | Dismissed flag | device storage key `tasteQuizCardDismissed` |
 | Homepage card | Has profile | the profile query |
 | Admin axis picker | Whether a flavor name is new | the existing `useAdminFlavorNames()` list, changed from names to `{ name, tasteAxis }` (its only consumer is `admin-recipe-form.tsx`, including the datalist and the paste helper), compared after trim and lowercase |
+| Admin axis picker | The axis sent for a flavor | the form's per row `axis` state, set by the Counts as dropdown. Editing a row's name keeps its axis, and pasted rows start with `axis: null`. At send time, a row whose name matches an existing taste tag sends `axis: null`, whatever the row state says (the server would ignore it anyway) |
+| Admin axis picker | When the dropdown may show | only once `useAdminFlavorNames()` has data. While it loads or errors, no row shows the dropdown, so a slow list never makes every name look new |
+| Admin axis picker | The list after a save | `saveAdminRecipe` and approval success invalidate `adminFlavorNamesQueryKey` (its 5 minute `staleTime` would otherwise keep a just created tag looking new). The key stays the same; only its data changes from `string[]` to `{ name, tasteAxis }[]` |
+| Admin form, send or not | Whether the flavor list is sent at all | unchanged: `sameFlavorNames` still compares names only. An axis can only be set on a new name, and a new name already changes the list, so the axis never needs to be in that comparison |
+| Admin save payload | `p_flavor_profile` elements | `saveAdminRecipe` (`adminRecipes.ts`) and `approveRecipeSubmission` (`submissions/api.ts`) both build it with one shared helper, `toFlavorProfilePayload(values.flavorProfile)`, replacing the two copies of the names only dedupe |
 | Analytics | `platform`, `mocktails_only`, values | the app constant, the mode hook, and the saved row |
 | Labels | Localized taste names and descriptions | new message keys in all 9 locales (`tasteProfile.*`), not `tag_translations` (the quiz uses UI strings, not catalog data) |
 
@@ -135,11 +168,13 @@ All changed functions keep their signatures, so no `drop function` is needed exc
 - Taste score is bounded to [−1, 1], so its weight in each formula caps its influence: 0.5 in recommendations, and 0.1 in similar drinks.
 - `boozy` never influences anything while `mocktails_only` is true.
 - `taste_axis` is only non null on `kind = 'taste'` tags (check constraint).
+- An admin save never changes the axis of a tag that was already a taste tag (AC-20).
+- Exactly one version of each flavor function exists after Migration E (no `text[]` overload left behind).
 
 **Security model**:
 - `user_taste_profile`: RLS on. Four policies `to authenticated`, each `(select auth.uid()) = user_id`. Grants mirror `user_gear`: `select, insert, update, delete` to `authenticated` (anonymous sign ins use this role), `select` to `anon`, all to `service_role`, revoked from `public`. The `anon` select grant is required: Postgres checks table privileges when a query starts, so without it, `search_recipes` (which reaches the table through `taste_scores`) would fail with a permission error for callers without a session, such as the web server render. With no `anon` policy, `anon` still reads zero rows.
 - `recipe_taste_axes` is a `security_invoker` view over `tags` and `recipe_tags`, which already have public select policies (core data model). A database check confirms that the `anon` role reads rows from it. No admin read path. Taste preferences are not regulated data. The values are sent to PostHog (AC-22) and, for ±2 values only, to Anthropic inside the existing drink idea prompt. Neither includes identity beyond what those integrations already carry.
-- `tags.taste_axis`: written only by the migration seed and by `admin_upsert_recipe` (admin checked, unchanged). The existing public read of `tags` exposes it, which is fine since it is catalog data.
+- `tags.taste_axis`: written only by the migration seed and by `_upsert_recipe_core`, reachable only through `admin_upsert_recipe` and `admin_approve_recipe_submission` (both admin checked, unchanged). The existing public read of `tags` exposes it, which is fine since it is catalog data.
 - New functions are `security invoker` with `set search_path = ''`, so RLS on `user_taste_profile` applies inside them.
 - The web taste profile page is `noindex` and left out of the sitemap.
 
@@ -160,6 +195,9 @@ All changed functions keep their signatures, so no `drop function` is needed exc
 - Loading safety: with the profile request failing, the page shows Retry and never the first take quiz. Verifies **AC-3**
 - AI prompt snapshot: `tastePromptLine` returns an empty string for no profile and for a profile with no ±2 values, so the prompt equals the stored snapshot. Verifies **AC-14**
 - Mapping: a recipe tagged only `tart` scores as sour, and `vanilla` contributes nothing. An admin creating a new flavor "zingy" with Counts as Sour gets `taste_axis = 'sour'`. Verifies **AC-19**, **AC-20**
+- Axis write rule (SQL check): a new name with an axis stores it; a new name with no axis stores null; an existing taste tag (`tart`, mapped sour) sent with `axis: 'sweet'` stays sour; an existing unmapped taste tag (`smooth`) sent with an axis stays null; a catalog tag sent as a flavor with an axis is promoted and stores the axis; `axis: 'salty'` raises `invalid taste axis` and writes nothing, even on a blank name; `axis: ''` saves as null; a jsonb object instead of an array raises `invalid flavor entry`; a bare string element still saves; approval stores the axis the same way, through the Edge Function. Verifies **AC-20**
+- Admin form: while the flavor names list is loading no dropdown shows; after saving a new flavor "zingy", adding "zingy" to another recipe shows Sour read only, not the dropdown. Verifies **AC-20**
+- One overload: after Migration E, `pg_proc` holds exactly one `admin_upsert_recipe`, one `admin_approve_recipe_submission`, and one `_upsert_recipe_core`, and `anon` cannot execute any of them. Verifies **AC-20**
 
 ## Build plan
 
@@ -171,7 +209,7 @@ Tracer Bullet: the first slice runs one thin thread through every layer (table, 
 4. [x] **Recommendations and pantry ideas**. Migration C: `recommend_recipes` with the taste term and the widened candidate rule, and `match_recipes_to_pantry` with the profile gated missing count order. Add the profile save, edit, and reset invalidation of the recommendations and drink ideas keys on web. Add a SQL parity check (`supabase/tests/taste_discovery_check.sql`) proving AC-15 and AC-16 against a no profile user. Satisfies **AC-12**, **AC-13**, **AC-15**, **AC-16**, **AC-21**
 5. [x] **Similar drinks (web)**. Migration D: `similar_recipes`. Shared fetch function with unit tests for the parameter mapping. Web section above "You may also like" with empty, error, and subtitle states. Satisfies **AC-17**, **AC-18**, **AC-21**
 6. [x] **AI drink ideas**. In `generate-drink-idea`, read the profile with the caller JWT, plus a pure `tastePromptLine(profile, mocktailsOnly)` in `_shared` with unit tests (unchanged prompt when there is no ±2). Satisfies **AC-14**
-7. [ ] **Admin axis picker**. Extend `admin_upsert_recipe` (Migration E) and the admin flavor names read to carry `taste_axis`, plus the Counts as dropdown in `admin-recipe-form.tsx`. Satisfies **AC-20**
+7. [x] **Admin axis picker**. Migration E: drop and recreate `_upsert_recipe_core`, `admin_upsert_recipe`, and `admin_approve_recipe_submission` with `p_flavor_profile jsonb` and the flavor write rule, restating their grants, with the validation order above, plus its rollback (drop jsonb first). Change the `text[]` signature in the `has_function_privilege` line of `supabase/tests/recipe_submissions_check.sql` (line 305) to `jsonb`, and rerun every `recipe_submission*_check.sql` file (their positional `null` flavor arguments still resolve). Widen the `admin-approve-submission` Edge Function's body guard and `ApproveBody` type, and redeploy it. Add the axis write rule and one overload lines to a new `supabase/tests/admin_taste_axis_check.sql`. Regenerate types. In shared: a new `AdminRecipeFormFlavor = { name: string; axis: TasteAxis | null }` type for `AdminRecipeFormValues.flavorProfile` (catalog tags keep `AdminRecipeFormTag = { name }`, and rows loaded from an existing recipe start with `axis: null`), `toFlavorProfilePayload` with unit tests (dedupe, first axis wins, null passthrough), used by `saveAdminRecipe` and `approveRecipeSubmission`; `fetchAdminFlavorNames` returns `{ name, tasteAxis }`. Web: the Counts as dropdown and read only axis label in `admin-recipe-form.tsx`, which covers submission review too. The form keeps the axis when a row's name changes, the paste helper makes `axis: null` rows, the dropdown waits for the names list, and both save paths invalidate `adminFlavorNamesQueryKey`. Satisfies **AC-20**
 8. [ ] **Mobile**. `taste-profile.tsx` screen (first take, autosave, reset), account link, homepage card with AsyncStorage dismissal, search For you sort and note, Similar drinks section on `recipe/[id]/index.tsx`, and the same query invalidations. No new native dependency. Satisfies **AC-1** to **AC-8**, **AC-10**, **AC-11**, **AC-17**, **AC-21** on mobile
 9. [ ] **Finish**. Mocktails only handling in the UI on both apps, `tasteAnalytics.ts` with tests and events wired on both apps, strings in all 9 locales, accessibility pass on the radio groups, cross platform parity check of query keys and constants. Satisfies **AC-9**, **AC-22**, **AC-23**, **AC-2**
 
@@ -191,6 +229,8 @@ Tracer Bullet: the first slice runs one thin thread through every layer (table, 
 - The web search first render shows Popular, then switches to For you on the client for users with a profile: one extra fetch and a visible reorder on first load, the same cost spec 0061 AC-9 already accepts.
 - The homepage card can reappear on a second device, by design.
 - Synonym mapping is a review chore for you now, and for every new free text flavor later (the admin picker reduces it).
+- The admin picker only works at creation. A taste tag saved with no axis (or one of the reviewed nulls like `smooth`) can only be mapped later by a migration, not from the form.
+- Migration E changes three function signatures, so the web deploy and the migration should land close together. Bare string elements keep an old client working in between, and the rollback restores `text[]`.
 
 **Neutral**:
 - Five migrations, all applied in the SQL editor, each with a rollback in `supabase/rollbacks/`.

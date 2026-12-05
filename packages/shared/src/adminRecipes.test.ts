@@ -9,6 +9,8 @@ import {
   setRecipeTranslationNotes,
   splitNameList,
   toAdminIngredientPayload,
+  normalizeTagName,
+  toFlavorProfilePayload,
   toTranslationNotesByLocale,
   validateAdminRecipeForm,
   type AdminRecipeFormValues,
@@ -201,7 +203,7 @@ describe("saveAdminRecipe notes (spec 0043 AC-10)", () => {
 
 describe("saveAdminRecipe method (spec 0054 AC-11)", () => {
   function upsertArgs(rpc: ReturnType<typeof vi.fn>) {
-    const call = rpc.mock.calls.find(([name]) => name === "admin_upsert_recipe");
+    const call = (rpc.mock.calls as unknown[][]).find(([name]) => name === "admin_upsert_recipe");
     return call?.[1] as Record<string, unknown>;
   }
 
@@ -238,6 +240,81 @@ describe("saveAdminRecipe method (spec 0054 AC-11)", () => {
     const { rpc, client: c } = client();
     await saveAdminRecipe(c, { ...formValues, glass: " HIGHBALL Glass " });
     expect(upsertArgs(rpc)).toMatchObject({ p_glass: "Highball glass" });
+  });
+});
+
+describe("toFlavorProfilePayload (spec 0081 AC-20)", () => {
+  it("passes null through, leaving the flavor profile unchanged", () => {
+    expect(toFlavorProfilePayload(null)).toBeNull();
+  });
+
+  it("keeps an empty list, which clears the flavor profile", () => {
+    expect(toFlavorProfilePayload([])).toEqual([]);
+  });
+
+  it("trims names, drops blanks, and keeps each axis", () => {
+    expect(
+      toFlavorProfilePayload([
+        { name: " Zingy ", axis: "sour" },
+        { name: "   ", axis: "sweet" },
+        { name: "Tart", axis: null },
+      ]),
+    ).toEqual([
+      { name: "Zingy", axis: "sour" },
+      { name: "Tart", axis: null },
+    ]);
+  });
+
+  it("removes repeats compared trimmed and lowercased, the first entry and axis win", () => {
+    expect(
+      toFlavorProfilePayload([
+        { name: "Zingy", axis: "spicy" },
+        { name: " ZINGY", axis: "creamy" },
+        { name: "zingy ", axis: null },
+      ]),
+    ).toEqual([{ name: "Zingy", axis: "spicy" }]);
+  });
+
+  it("treats inner whitespace runs as one space, like tags.normalized_name", () => {
+    expect(
+      toFlavorProfilePayload([
+        { name: "Lightly sweet", axis: "sweet" },
+        { name: "lightly   sweet", axis: "sour" },
+      ]),
+    ).toEqual([{ name: "Lightly sweet", axis: "sweet" }]);
+    expect(normalizeTagName("  Lightly \t  SWEET ")).toBe("lightly sweet");
+  });
+});
+
+describe("saveAdminRecipe flavor profile (spec 0081 AC-20)", () => {
+  it("sends name and axis objects as p_flavor_profile", async () => {
+    const rpc = vi.fn((name: string) =>
+      Promise.resolve(
+        name === "admin_upsert_recipe" ? { data: "id", error: null } : { data: null, error: null },
+      ),
+    );
+    const c = { rpc } as unknown as SupabaseClient<Database>;
+    await saveAdminRecipe(c, {
+      ...formValues,
+      flavorProfile: [
+        { name: " Zingy ", axis: "sour" },
+        { name: "zingy", axis: "sweet" },
+      ],
+    });
+    const call = (rpc.mock.calls as unknown[][]).find(([name]) => name === "admin_upsert_recipe");
+    expect(call?.[1]).toMatchObject({ p_flavor_profile: [{ name: "Zingy", axis: "sour" }] });
+  });
+
+  it("sends null when the flavor profile is untouched", async () => {
+    const rpc = vi.fn((name: string) =>
+      Promise.resolve(
+        name === "admin_upsert_recipe" ? { data: "id", error: null } : { data: null, error: null },
+      ),
+    );
+    const c = { rpc } as unknown as SupabaseClient<Database>;
+    await saveAdminRecipe(c, formValues);
+    const call = (rpc.mock.calls as unknown[][]).find(([name]) => name === "admin_upsert_recipe");
+    expect(call?.[1]).toMatchObject({ p_flavor_profile: null });
   });
 });
 

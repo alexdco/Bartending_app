@@ -3,6 +3,7 @@ import type { Database, Json } from "../database.types";
 import {
   parseFameScore,
   toAdminIngredientPayload,
+  toFlavorProfilePayload,
   validateAdminRecipeForm,
   type AdminRecipeFormValues,
   type AdminRecipeValidationError,
@@ -754,9 +755,6 @@ export async function approveRecipeSubmission(
 
   const ingredients = values.ingredients.filter((i) => i.name.trim().length > 0);
   const tags = values.tags.filter((t) => t.name.trim().length > 0);
-  const flavorNames = values.flavorProfile
-    ? [...new Set(values.flavorProfile.map((f) => f.name.trim()).filter((n) => n.length > 0))]
-    : null;
 
   const { data, error } = await client.functions.invoke<unknown>("admin-approve-submission", {
     method: "POST",
@@ -772,7 +770,7 @@ export async function approveRecipeSubmission(
         region: values.region?.trim() || null,
         ingredients: toAdminIngredientPayload(ingredients),
         tags: tags.map((tag) => ({ name: tag.name.trim() })),
-        flavor_profile: flavorNames,
+        flavor_profile: toFlavorProfilePayload(values.flavorProfile),
         method: values.method,
         fame_score: parseFameScore(values.fameScore).data,
         bartender_tip: values.bartenderTip.trim() || null,

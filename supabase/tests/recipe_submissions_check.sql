@@ -302,7 +302,7 @@ begin
     case when v_res = 'not authorized' then 'PASS' else 'FAIL' end, v_res);
   v_report := v_report || format(E'\n%s _upsert_recipe_core is not callable by authenticated',
     case when not has_function_privilege('authenticated',
-      'public._upsert_recipe_core(text, text, uuid, uuid, uuid, text, text, text, text, text, jsonb, jsonb, text[], boolean, text, boolean, smallint)', 'execute')
+      'public._upsert_recipe_core(text, text, uuid, uuid, uuid, text, text, text, text, text, jsonb, jsonb, jsonb, boolean, text, boolean, smallint)', 'execute')
     then 'PASS' else 'FAIL' end);
 
   -- AC-17: deleting the account removes submissions and nulls the credit.

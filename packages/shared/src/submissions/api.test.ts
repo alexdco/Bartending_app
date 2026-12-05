@@ -46,3 +46,39 @@ describe("approveRecipeSubmission (spec 0075 AC-1)", () => {
     );
   });
 });
+
+describe("approveRecipeSubmission flavor profile (spec 0081 AC-20)", () => {
+  it("sends name and axis objects as flavor_profile", async () => {
+    const invoke = vi.fn(() => Promise.resolve({ data: { recipe_id: "r1" }, error: null }));
+    const rpc = vi.fn(() => Promise.resolve({ data: null, error: null }));
+    const client = { functions: { invoke }, rpc } as unknown as SupabaseClient<Database>;
+
+    await approveRecipeSubmission(client, {
+      submissionId: "s1",
+      expectedUpdatedAt: "2026-12-01T00:00:00Z",
+      keepPhoto: false,
+      values: {
+        ...values,
+        flavorProfile: [
+          { name: " Zingy ", axis: "sour" },
+          { name: "Tart", axis: null },
+          { name: "tart", axis: "sweet" },
+        ],
+      },
+    });
+
+    expect(invoke).toHaveBeenCalledWith(
+      "admin-approve-submission",
+      expect.objectContaining({
+        body: expect.objectContaining({
+          recipe: expect.objectContaining({
+            flavor_profile: [
+              { name: "Zingy", axis: "sour" },
+              { name: "Tart", axis: null },
+            ],
+          }),
+        }),
+      }),
+    );
+  });
+});

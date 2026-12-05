@@ -1,6 +1,8 @@
 // admin-approve-submission: turns a pending recipe submission into a live
 // community recipe (spec 0064 AC-11, AC-14).
 // Spec: docs/specs/0064-user-submitted-recipes/index.md
+// Flavor entries carry an optional taste axis since spec 0081 AC-20
+// (docs/specs/0081-taste-based-discovery/index.md).
 //
 // - Runs entirely as the caller: their own JWT resolves who they are, and
 //   admin_approve_recipe_submission checks is_admin again inside the database,
@@ -112,6 +114,8 @@ function jsonResponse(body: unknown, status: number): Response {
   });
 }
 
+type FlavorEntry = string | { name: string; axis: string | null };
+
 type ApproveRecipe = {
   name: string;
   instructions: string;
@@ -120,7 +124,8 @@ type ApproveRecipe = {
   region: string | null;
   ingredients: unknown[];
   tags: unknown[];
-  flavor_profile: string[] | null;
+  /** A string, or { name, axis } (spec 0081 AC-20); the axis value is validated by SQL. */
+  flavor_profile: FlavorEntry[] | null;
   method: string | null;
   fame_score: number | null;
   bartender_tip: string | null;
@@ -142,6 +147,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 const optionalString = (value: unknown): value is string | null =>
   value === null || typeof value === "string";
 
+/** A bare name, or an object with a string name and an optional string or null axis. */
+const isFlavorEntry = (value: unknown): value is FlavorEntry =>
+  typeof value === "string" ||
+  (isRecord(value) &&
+    typeof value.name === "string" &&
+    (value.axis === undefined || optionalString(value.axis)));
+
 /** Shape check only; the database validates the values themselves. */
 function parseBody(raw: unknown): ApproveBody | null {
   if (!isRecord(raw) || !isRecord(raw.recipe)) return null;
@@ -159,8 +171,7 @@ function parseBody(raw: unknown): ApproveBody | null {
     Array.isArray(recipe.ingredients) &&
     Array.isArray(recipe.tags) &&
     (recipe.flavor_profile === null ||
-      (Array.isArray(recipe.flavor_profile) &&
-        recipe.flavor_profile.every((f) => typeof f === "string"))) &&
+      (Array.isArray(recipe.flavor_profile) && recipe.flavor_profile.every(isFlavorEntry))) &&
     optionalString(recipe.method) &&
     (recipe.fame_score === null || typeof recipe.fame_score === "number") &&
     optionalString(recipe.bartender_tip);

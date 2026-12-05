@@ -92,3 +92,26 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 
 ### Acceptance criteria coverage (milestone 3)
 - AC-14: taste-prompt tests and the AI idea steps · AC-17: check SQL limits, placement, subtitle, error, and locale steps · AC-18: check SQL reference order and mocktails step · AC-21: query key test and refetch step · AC-20: not built yet (task 7 is waiting on a spec update)
+
+## Milestone 4: admin axis picker on web (build plan task 7)
+
+### Commands
+- [ ] Apply `supabase/migrations/20261204160000_admin_taste_axis.sql` in the SQL editor, then paste `supabase/tests/admin_taste_axis_check.sql` → every line reads PASS: one version of each flavor function, anon can't execute any, a new name stores its axis, a new name with no axis stores null, `tart` keeps its axis when sent as sweet, an unmapped taste tag stays null, a catalog tag is promoted and takes the axis, `salty` raises `invalid taste axis: salty` (even on a blank name) and writes nothing, `''` and a missing axis save null, an object, JSON null, a number element, and a non string name raise `invalid flavor entry`, the 51 character message is unchanged, a bare string still saves, a repeated name keeps the first axis, `null` leaves the flavor profile alone, a non admin gets `not authorized`, and approval stores the axis → AC-20
+- [ ] Rerun `recipe_submissions_check.sql`, `recipe_submissions_lifecycle_check.sql`, `recipe_submissions_safety_check.sql`, `recipe_submission_photos_check.sql`, and `recipe_submission_screening_check.sql` → all PASS (their positional `null` flavor arguments still resolve against `jsonb`) → AC-20
+- [ ] `select proname, pg_get_function_identity_arguments(oid) from pg_proc where proname in ('_upsert_recipe_core','admin_upsert_recipe','admin_approve_recipe_submission')` → three rows, each with `p_flavor_profile jsonb` → AC-20
+- [ ] Deploy `admin-approve-submission`, then regenerate `packages/shared/src/database.types.ts` → the only `p_flavor_profile` lines read `Json` (already hand set; the regenerated file shows no diff there) → AC-20
+- [ ] `pnpm exec vitest run packages/shared/src/adminRecipes.test.ts packages/shared/src/submissions/api.test.ts` → `toFlavorProfilePayload` (null passthrough, trim, blanks, first axis wins, whitespace runs) and both payload tests pass → AC-20
+
+### UI / manual
+- [ ] As the admin, open a recipe's edit form and throttle the network so the flavor names list is slow → no flavor row shows a Counts as picker or a read only taste until the list arrives → AC-20
+- [ ] Type a new flavor "Zingy" → a "Counts as" dropdown appears next to it with None plus the eight tastes in the page's locale (Strong for boozy); pick Sour and save → in the database `tags.taste_axis = 'sour'` for zingy → AC-20
+- [ ] Open another recipe and add "zingy" (any case, extra spaces) → no dropdown; the row reads "Counts as: Sour" → AC-20
+- [ ] Add an existing unmapped taste tag (for example `smooth`) → the row reads "Counts as: No taste", no dropdown → AC-20
+- [ ] Type a new name, pick Fruity, then edit the name's spelling → the Fruity pick stays; paste "a, b, c" into a flavor field → three rows, each with Counts as None → AC-20
+- [ ] Type a catalog tag's name (one listed under Tags, not Flavors) as a flavor, pick Refreshing, save → that tag becomes a taste tag with `taste_axis = 'refreshing'` → AC-20
+- [ ] Save a recipe without touching the flavor rows → the request sends `p_flavor_profile: null` and the recipe's flavor profile and lock are unchanged → AC-20
+- [ ] Review a pending submission at `/en/admin/submissions/<id>`, add a new flavor with Counts as Spicy, approve → the approved recipe has the flavor and its tag has `taste_axis = 'spicy'` → AC-20
+- [ ] Switch the site to another locale (for example `/ja/admin/recipes/<id>/edit`) → the hint, "Counts as", None, and the taste names are translated, with no missing key warnings in the console → AC-20, AC-23
+
+### Acceptance-criteria coverage
+- AC-20: the check SQL, the overload query, the payload tests, and the form and approval steps above · AC-23 (admin strings only): the locale step

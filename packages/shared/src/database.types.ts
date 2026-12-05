@@ -2531,7 +2531,7 @@ export type Database = {
         Args: {
           p_alcoholic_status: string;
           p_fame_score: number;
-          p_flavor_profile: string[];
+          p_flavor_profile: Json;
           p_glass: string;
           p_ingredients: Json;
           p_instructions: string;
@@ -2593,7 +2593,7 @@ export type Database = {
           p_bartender_tip?: string;
           p_expected_updated_at: string;
           p_fame_score?: number;
-          p_flavor_profile?: string[];
+          p_flavor_profile?: Json;
           p_glass: string;
           p_image_url?: string;
           p_ingredients: Json;
@@ -2774,7 +2774,7 @@ export type Database = {
         Args: {
           p_alcoholic_status: string;
           p_fame_score?: number;
-          p_flavor_profile?: string[];
+          p_flavor_profile?: Json;
           p_glass: string;
           p_ingredients: Json;
           p_instructions: string;

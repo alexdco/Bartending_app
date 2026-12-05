@@ -68,6 +68,11 @@ export const tasteValuesSchema = z.object({
   spicy: tasteValueSchema,
 });
 
+/** True for one of the eight taste axes (`tags.taste_axis` values, AC-19). */
+export function isTasteAxis(value: unknown): value is TasteAxis {
+  return typeof value === "string" && (TASTE_AXES as readonly string[]).includes(value);
+}
+
 /** AC-9: the tastes the quiz shows; Strong is hidden in mocktails only mode. */
 export function visibleTasteAxes(mocktailsOnly: boolean): readonly TasteAxis[] {
   return mocktailsOnly ? TASTE_AXES.filter((axis) => axis !== "boozy") : TASTE_AXES;
