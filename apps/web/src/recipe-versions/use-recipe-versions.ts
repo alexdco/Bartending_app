@@ -88,6 +88,9 @@ export function useMyRecipeVersions() {
 export function useSaveRecipeVersion() {
   const queryClient = useQueryClient();
   return useMutation({
+    // AC-5: offline, a save must fail with "Couldn't save your version",
+    // not pause on "Saving" until the network returns (the default mode).
+    networkMode: "always",
     mutationFn: async (input: SaveRecipeVersionInput) =>
       reportUnknown(await saveRecipeVersion(supabase, input)),
     onSuccess: (result, input) => {
@@ -110,6 +113,8 @@ export interface DeleteRecipeVersionInput {
 export function useDeleteRecipeVersion() {
   const queryClient = useQueryClient();
   return useMutation({
+    // AC-14: offline, a delete fails with its message instead of pausing.
+    networkMode: "always",
     mutationFn: async ({ id }: DeleteRecipeVersionInput) =>
       reportUnknown(await deleteRecipeVersion(supabase, id)),
     onSuccess: (result, { recipeId }) => {
