@@ -1625,6 +1625,7 @@ export type Database = {
           alcoholic_status: string;
           approved_recipe_id: string | null;
           author_id: string;
+          based_on_recipe_id: string | null;
           created_at: string;
           glass: string | null;
           id: string;
@@ -1640,6 +1641,7 @@ export type Database = {
           screening_attempts: number;
           screening_claimed_at: string | null;
           screening_note: string | null;
+          source_version_id: string | null;
           status: string;
           submitted_at: string;
           text_screening: string;
@@ -1650,6 +1652,7 @@ export type Database = {
           alcoholic_status: string;
           approved_recipe_id?: string | null;
           author_id: string;
+          based_on_recipe_id?: string | null;
           created_at?: string;
           glass?: string | null;
           id?: string;
@@ -1665,6 +1668,7 @@ export type Database = {
           screening_attempts?: number;
           screening_claimed_at?: string | null;
           screening_note?: string | null;
+          source_version_id?: string | null;
           status: string;
           submitted_at?: string;
           text_screening?: string;
@@ -1674,6 +1678,7 @@ export type Database = {
           alcoholic_status?: string;
           approved_recipe_id?: string | null;
           author_id?: string;
+          based_on_recipe_id?: string | null;
           created_at?: string;
           glass?: string | null;
           id?: string;
@@ -1689,6 +1694,7 @@ export type Database = {
           screening_attempts?: number;
           screening_claimed_at?: string | null;
           screening_note?: string | null;
+          source_version_id?: string | null;
           status?: string;
           submitted_at?: string;
           text_screening?: string;
@@ -1717,11 +1723,39 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
+            foreignKeyName: "recipe_submissions_based_on_recipe_id_fkey";
+            columns: ["based_on_recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "mocktail_safe_recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipe_submissions_based_on_recipe_id_fkey";
+            columns: ["based_on_recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipe_submissions_based_on_recipe_id_fkey";
+            columns: ["based_on_recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes_localized";
+            referencedColumns: ["id"];
+          },
+          {
             foreignKeyName: "recipe_submissions_locale_fkey";
             columns: ["locale"];
             isOneToOne: false;
             referencedRelation: "supported_locales";
             referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "recipe_submissions_source_version_id_fkey";
+            columns: ["source_version_id"];
+            isOneToOne: false;
+            referencedRelation: "recipe_versions";
+            referencedColumns: ["id"];
           },
         ];
       };
@@ -1961,6 +1995,7 @@ export type Database = {
           admin_locked_at: string | null;
           alcoholic_status: string;
           bartender_tip: string | null;
+          based_on_recipe_id: string | null;
           created_at: string;
           deleted_at: string | null;
           difficulty: string | null;
@@ -1998,6 +2033,7 @@ export type Database = {
           admin_locked_at?: string | null;
           alcoholic_status?: string;
           bartender_tip?: string | null;
+          based_on_recipe_id?: string | null;
           created_at?: string;
           deleted_at?: string | null;
           difficulty?: string | null;
@@ -2034,6 +2070,7 @@ export type Database = {
           admin_locked_at?: string | null;
           alcoholic_status?: string;
           bartender_tip?: string | null;
+          based_on_recipe_id?: string | null;
           created_at?: string;
           deleted_at?: string | null;
           difficulty?: string | null;
@@ -2067,6 +2104,27 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "recipes_based_on_recipe_id_fkey";
+            columns: ["based_on_recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "mocktail_safe_recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipes_based_on_recipe_id_fkey";
+            columns: ["based_on_recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipes_based_on_recipe_id_fkey";
+            columns: ["based_on_recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes_localized";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "recipes_merged_into_recipe_id_fkey";
             columns: ["merged_into_recipe_id"];
@@ -2801,6 +2859,7 @@ export type Database = {
           author_blocked: boolean;
           author_display_name: string;
           author_id: string;
+          based_on: Json;
           created_at: string;
           glass: string;
           id: string;
@@ -3182,6 +3241,7 @@ export type Database = {
           note: string;
           photo_path: string;
           rejection_reason: string;
+          source_version_id: string;
           status: string;
           updated_at: string;
         }[];
@@ -3239,6 +3299,7 @@ export type Database = {
           alcoholic_status: string;
           bartender_tip: string;
           base_name: string;
+          based_on: Json;
           difficulty: string;
           drink_style: string;
           drink_style_note: string;
@@ -3470,6 +3531,17 @@ export type Database = {
           weight: number;
         }[];
       };
+      my_version_submissions: {
+        Args: { p_version_ids: string[] };
+        Returns: {
+          approved_recipe_id: string;
+          approved_recipe_removed: boolean;
+          id: string;
+          rejection_reason: string;
+          source_version_id: string;
+          status: string;
+        }[];
+      };
       normalize_comment_body: { Args: { p_body: string }; Returns: string };
       normalize_comment_photo_alt: { Args: { p_item: Json }; Returns: string };
       normalize_recipe_submission_ingredients: {
@@ -3645,6 +3717,7 @@ export type Database = {
           p_name: string;
           p_note?: string;
           p_photo_path?: string;
+          p_source_version_id?: string;
         };
         Returns: {
           id: string;

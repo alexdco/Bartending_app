@@ -96,6 +96,11 @@ export interface SaveRecipeSubmissionInput {
   replacedPhotoPath?: string | null;
   /** True when the form showed the display name field (AC-3). */
   requireDisplayName: boolean;
+  /**
+   * Spec 0083 AC-15: the version a new submission comes from. Read by the
+   * database only when the row is created; an edit keeps the stored link.
+   */
+  sourceVersionId?: string | null;
 }
 
 export interface SavedRecipeSubmission {
@@ -120,6 +125,7 @@ export async function saveRecipeSubmission(
     photoPath = null,
     replacedPhotoPath = null,
     requireDisplayName,
+    sourceVersionId = null,
   }: SaveRecipeSubmissionInput,
 ): Promise<SaveRecipeSubmissionResult> {
   const errors = validateSubmissionForm(values, { requireDisplayName });
@@ -141,6 +147,7 @@ export async function saveRecipeSubmission(
       p_photo_path: photoPath,
       p_locale: locale,
       p_display_name: requireDisplayName ? values.displayName.trim() : null,
+      p_source_version_id: sourceVersionId,
     } as Rpc["save_recipe_submission"]["Args"])
     .single();
 
@@ -372,6 +379,8 @@ export interface MyRecipeSubmission extends SubmissionFormContext {
   rejectionReason: string | null;
   approvedRecipeId: string | null;
   updatedAt: string;
+  /** Spec 0083: the version this submission came from, null once deleted or when none. */
+  sourceVersionId: string | null;
 }
 
 export async function fetchSubmissionFormContext(
@@ -414,6 +423,7 @@ export async function fetchMyRecipeSubmission(
     updatedAt: data.updated_at,
     needsDisplayName: data.needs_display_name,
     blocked: data.blocked,
+    sourceVersionId: data.source_version_id ?? null,
   };
 }
 
@@ -565,6 +575,8 @@ export interface AdminSubmissionDetail {
   authorDisplayName: string | null;
   authorBlocked: boolean;
   similarRecipes: SimilarRecipe[];
+  /** Spec 0083 AC-17: the original the submitted version came from, while it exists. */
+  basedOn: SimilarRecipe | null;
 }
 
 function toSimilarRecipes(value: Json): SimilarRecipe[] {
@@ -613,6 +625,7 @@ export async function adminFetchRecipeSubmission(
     authorDisplayName: data.author_display_name ?? null,
     authorBlocked: data.author_blocked === true,
     similarRecipes: toSimilarRecipes(data.similar_recipes),
+    basedOn: toSimilarRecipes(data.based_on === null ? [] : [data.based_on])[0] ?? null,
   };
 }
 

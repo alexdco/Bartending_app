@@ -13,7 +13,12 @@ import { RecipeRating } from "@/ratings/recipe-rating";
 import { alcoholicStatusKey } from "./format";
 import { RecipeShareActions } from "./recipe-share-actions";
 import { StrengthLine } from "./strength-line";
-import { THECOCKTAILDB_CREDIT_URL, type RecipeDetail } from "@bartendingapp/shared";
+import {
+  buildRecipeSlugPath,
+  THECOCKTAILDB_CREDIT_URL,
+  type RecipeDetail,
+} from "@bartendingapp/shared";
+import { Link } from "@/i18n/navigation";
 
 export interface RecipeDetailHeaderProps {
   recipe: RecipeDetail;
@@ -81,6 +86,21 @@ export function RecipeDetailHeader({ recipe, shareUrl }: RecipeDetailHeaderProps
           {recipe.credit.kind === "named"
             ? tRecipe("submittedBy", { name: recipe.credit.name })
             : tRecipe("submittedByCommunity")}
+        </Text>
+      )}
+      {/* Spec 0083 AC-17: present only while the original is visible to this reader. */}
+      {recipe.basedOn && (
+        <Text variant="bodySmall" muted>
+          <Link
+            href={`/recipes/${buildRecipeSlugPath(
+              recipe.basedOn.id,
+              recipe.basedOn.name,
+              recipe.basedOn.baseName,
+            )}`}
+            className="underline hover:text-text"
+          >
+            {tRecipe("riffOn", { recipe: recipe.basedOn.name })}
+          </Link>
         </Text>
       )}
       {recipe.isCocktailDbRecipe && (

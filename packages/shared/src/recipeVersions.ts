@@ -19,6 +19,11 @@ import {
   type RecipeIngredientDetail,
   type VolumeRole,
 } from "./recipes";
+import {
+  SUBMISSION_ALCOHOLIC_STATUSES,
+  type SubmissionAlcoholicStatus,
+  type SubmissionFormValues,
+} from "./submissions/validation";
 import { parseMeasure, toRecognizedUnit, validAmountMax, type RecognizedUnit } from "./units";
 
 type Client = SupabaseClient<Database>;
@@ -54,6 +59,19 @@ export const myRecipeVersionsQueryKey = (locale: Locale, mocktailsOnly: boolean)
 
 // Types ---------------------------------------------------------------------------------------
 
+export type VersionSubmissionStatus = "pending" | "approved" | "rejected";
+
+/** AC-16: the newest submission made from a version (never its screening fields). */
+export interface VersionSubmission {
+  readonly id: string;
+  readonly status: VersionSubmissionStatus;
+  readonly rejectionReason: string | null;
+  /** Set once approved. */
+  readonly approvedRecipeId: string | null;
+  /** Approved, but the recipe was removed from the catalog since (spec 0064 AC-6). */
+  readonly approvedRecipeRemoved: boolean;
+}
+
 /** One saved line. A free text line has `ingredientId` null and no ingredient data. */
 export interface RecipeVersionLine {
   readonly sortOrder: number;
@@ -87,6 +105,8 @@ export interface RecipeVersion {
   /** AC-8: the original's content changed since the stored fingerprint. */
   readonly originalChanged: boolean;
   readonly lines: readonly RecipeVersionLine[];
+  /** AC-16: the version's newest submission, null when none (or withdrawn). */
+  readonly submission: VersionSubmission | null;
 }
 
 /** One version with what the standalone view, editor, and submit prefill need of its original. */
@@ -117,6 +137,7 @@ export interface MyRecipeVersion {
   readonly originalDisplayName: string;
   readonly originalBaseName: string | null;
   readonly originalImageUrl: string | null;
+  readonly submission: VersionSubmission | null;
 }
 
 // Editor draft -------------------------------------------------------------------------------
@@ -603,6 +624,86 @@ export function groupMyRecipeVersions(
   }, []);
 }
 
+// Submit (AC-15, AC-16) -------------------------------------------------------------------------
+
+/**
+ * What the Submit slot shows for a version: none or published → Submit
+ * (a new submission); pending → "Waiting for review"; rejected → "Submit
+ * again", which reopens that submission's edit form.
+ */
+export type VersionSubmitAction =
+  | { readonly kind: "submit" }
+  | { readonly kind: "waiting" }
+  | { readonly kind: "resubmit"; readonly submissionId: string };
+
+export function versionSubmitAction(
+  submission: VersionSubmission | null | undefined,
+): VersionSubmitAction {
+  if (submission?.status === "pending") {
+    return { kind: "waiting" };
+  }
+  if (submission?.status === "rejected") {
+    return { kind: "resubmit", submissionId: submission.id };
+  }
+  return { kind: "submit" };
+}
+
+const isSubmissionAlcoholicStatus = (value: string | null): value is SubmissionAlcoholicStatus =>
+  value !== null && (SUBMISSION_ALCOHOLIC_STATUSES as readonly string[]).includes(value);
+
+/**
+ * AC-15: "Non alcoholic" when the version is mocktail safe (every line
+ * linked, none alcoholic), else the original's status, else unknown.
+ */
+export function versionAlcoholicStatusPrefill(
+  version: Pick<RecipeVersionDetail, "mocktailSafe" | "originalAlcoholicStatus">,
+): SubmissionAlcoholicStatus {
+  if (version.mocktailSafe) {
+    return "non_alcoholic";
+  }
+  return isSubmissionAlcoholicStatus(version.originalAlcoholicStatus)
+    ? version.originalAlcoholicStatus
+    : "unknown";
+}
+
+/**
+ * The version content a submission carries: name, lines, instructions.
+ * "Submit again" (AC-16) puts these over a rejected submission's own values.
+ */
+export type VersionSubmissionContent = Pick<
+  SubmissionFormValues,
+  "name" | "ingredients" | "instructions"
+>;
+
+/**
+ * AC-15, AC-16: the version's own content in the submit form's shape. A
+ * linked line uses its ingredient's name in the current locale (the
+ * submission's locale), a free text line its stored text.
+ */
+export function versionSubmissionContent(
+  version: Pick<RecipeVersion, "name" | "lines" | "instructions">,
+): VersionSubmissionContent {
+  return {
+    name: version.name,
+    ingredients: version.lines.map((line) => ({
+      name: line.ingredientId === null ? line.storedName : line.name,
+      measure: line.measure ?? "",
+    })),
+    instructions: version.instructions,
+  };
+}
+
+/** AC-15: a new submission's form, prefilled from the version and its original. */
+export function submissionValuesFromVersion(version: RecipeVersionDetail): SubmissionFormValues {
+  return {
+    ...versionSubmissionContent(version),
+    glass: version.originalGlass ?? "",
+    alcoholicStatus: versionAlcoholicStatusPrefill(version),
+    note: "",
+    displayName: "",
+  };
+}
+
 // Errors ---------------------------------------------------------------------------------------
 
 export type RecipeVersionError =
@@ -732,6 +833,32 @@ interface VersionRow {
   updated_at: string;
   original_changed: boolean;
   lines: Json;
+  submission: Json;
+}
+
+const SUBMISSION_STATUSES: readonly VersionSubmissionStatus[] = ["pending", "approved", "rejected"];
+
+/** The `submission` jsonb of the version reads; null for anything malformed. */
+export function parseVersionSubmission(value: Json | unknown): VersionSubmission | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return null;
+  }
+  const row = value as Record<string, unknown>;
+  const status = row.status;
+  if (
+    typeof row.id !== "string" ||
+    typeof status !== "string" ||
+    !(SUBMISSION_STATUSES as readonly string[]).includes(status)
+  ) {
+    return null;
+  }
+  return {
+    id: row.id,
+    status: status as VersionSubmissionStatus,
+    rejectionReason: typeof row.rejection_reason === "string" ? row.rejection_reason : null,
+    approvedRecipeId: typeof row.approved_recipe_id === "string" ? row.approved_recipe_id : null,
+    approvedRecipeRemoved: row.approved_recipe_removed === true,
+  };
 }
 
 function toVersion(row: VersionRow): RecipeVersion {
@@ -744,6 +871,7 @@ function toVersion(row: VersionRow): RecipeVersion {
     updatedAt: row.updated_at,
     originalChanged: row.original_changed === true,
     lines: parseVersionLines(row.lines),
+    submission: parseVersionSubmission(row.submission),
   };
 }
 
@@ -825,6 +953,7 @@ export async function fetchMyRecipeVersions(
     originalDisplayName: row.original_display_name,
     originalBaseName: row.original_base_name ?? null,
     originalImageUrl: row.original_image_url ?? null,
+    submission: parseVersionSubmission(row.submission),
   }));
 }
 

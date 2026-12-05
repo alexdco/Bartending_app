@@ -25,6 +25,8 @@ const recipe: RecipeDetail = {
   presentationTip: null,
   mocktailSafe: false,
   credit: null,
+
+  basedOn: null,
 };
 
 describe("buildRecipeJsonLd", () => {
@@ -55,6 +57,14 @@ describe("buildRecipeJsonLd", () => {
     expect(
       buildRecipeJsonLd({ ...recipe, credit: { kind: "community" } }, "https://example.com"),
     ).not.toHaveProperty("author");
+  });
+
+  // Spec 0083 AC-17.
+  it("adds isBasedOn only when the original's URL is given", () => {
+    expect(
+      buildRecipeJsonLd(recipe, "https://example.com", "https://example.com/en/recipes/m-1"),
+    ).toMatchObject({ isBasedOn: "https://example.com/en/recipes/m-1" });
+    expect(buildRecipeJsonLd(recipe, "https://example.com")).not.toHaveProperty("isBasedOn");
   });
 
   it("emits nothing without a recipe image rather than falling back to another image", () => {

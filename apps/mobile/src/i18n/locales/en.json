@@ -337,6 +337,8 @@
     "errorBlocked": "Submitting recipes isn't available for your account.",
     "errorNotEditable": "This recipe can't be changed anymore.",
     "errorDisplayNameRequired": "Add a display name to submit.",
+    "errorVersionPending": "This version is already waiting for review.",
+    "errorInvalidVersion": "That version is no longer available. Open it again from My versions.",
     "errorSaveFailed": "We couldn't submit your recipe. Try again.",
     "editTitle": "Edit your recipe",
     "backToMyRecipes": "Back to My recipes",

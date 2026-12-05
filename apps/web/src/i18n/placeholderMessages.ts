@@ -222,4 +222,8 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "recipeVersion.updatedOn": ["date"],
   "recipeVersion.basedOnUnavailable": ["recipe"],
   "recipeVersion.saveSwapAsVersionLabel": ["ingredient"],
+  // Spec 0083 AC-17: the riff credit and the admin review line; ru.json
+  // phrases both as label plus value ("Основа: {recipe}").
+  "recipe.riffOn": ["recipe"],
+  "admin.recipeSubmissions.basedOn": ["recipe"],
 };

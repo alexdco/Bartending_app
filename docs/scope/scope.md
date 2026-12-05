@@ -1416,7 +1416,7 @@ Fork a catalog recipe into a private copy with adjusted amounts, keeping the ori
 - [ ] Build it: `/develop save my version of a recipe`
   - [x] Thread and web versions: both tables, RLS, the checked save function, fingerprint, reads, shared `recipeVersions.ts`, web editor, switcher with `?version`, diff marks, tools on versions, edit, delete, stale guard, original changed notice, satisfies AC-1 to AC-8, AC-14, AC-18, AC-19, AC-21
   - [x] Web My versions and entry points: Saved row, versions list, standalone view, mocktails only filtering, "Save as my version" from the mocktail switch and the Quick Build banner, satisfies AC-9 to AC-13
-  - [ ] Submission link and riff credit: submission and recipe columns, changed 0064 functions, Submit with prefill, status and Submit again, "A riff on X", `isBasedOn`, admin "Based on", satisfies AC-15 to AC-17
+  - [x] Submission link and riff credit: submission and recipe columns, changed 0064 functions, Submit with prefill, status and Submit again, "A riff on X", `isBasedOn`, admin "Based on", satisfies AC-15 to AC-17
   - [ ] Mobile: every screen and entry point above, satisfies AC-1 to AC-18 on mobile
   - [ ] Finish: analytics events, strings in every locale, accessibility, `recipe_versions_check.sql`, unit tests, satisfies AC-19 to AC-23
 - [ ] Verify it: `/check verify save my version of a recipe`

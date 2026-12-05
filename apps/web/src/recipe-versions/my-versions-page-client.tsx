@@ -14,6 +14,7 @@ import { Text } from "@/components/text";
 import { Link } from "@/i18n/navigation";
 import { VERSION_QUERY } from "./version-query";
 import { useMyRecipeVersions } from "./use-recipe-versions";
+import { VersionSubmissionStatus } from "./version-submit";
 
 /** AC-10: the recipe page with the version selected, or the standalone view. */
 export function myVersionHref(version: MyRecipeVersion) {
@@ -87,6 +88,7 @@ export function MyVersionsPageClient() {
                       <Text variant="bodySmall" as="span" muted>
                         {t("updatedOn", { date: formatUpdated(version.updatedAt, locale) })}
                       </Text>
+                      <VersionSubmissionStatus submission={version.submission} linked={false} />
                     </Link>
                   </li>
                 ))}

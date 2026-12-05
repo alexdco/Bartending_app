@@ -62,6 +62,7 @@ function recipe(
     presentationTip: null,
     mocktailSafe: false,
     credit: null,
+    basedOn: null,
     ...extra,
   };
 }

@@ -12,6 +12,10 @@ export const SAVE_SUBMISSION_CODES = [
   "pending_cap",
   "daily_cap",
   "not_editable",
+  // Spec 0083 AC-15, AC-16: a version that is not the caller's, and a second
+  // pending submission from the same version.
+  "invalid_version",
+  "version_pending",
 ] as const;
 
 export type SaveSubmissionCode = (typeof SAVE_SUBMISSION_CODES)[number];

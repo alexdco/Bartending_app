@@ -26,8 +26,13 @@ import {
   type MyRecipeSubmission,
   type RecipeSearchResult,
   type SubmissionFormIngredient,
+  type SubmissionFormValues,
   type SubmissionValidationError,
+  submissionValuesFromVersion,
+  versionSubmissionContent,
 } from "@bartendingapp/shared";
+import { useQueryClient } from "@tanstack/react-query";
+import { refreshRecipeVersions, useRecipeVersion } from "@/recipe-versions/use-recipe-versions";
 import { track } from "@/analytics/posthog-client";
 import { useSession } from "@/auth/use-session";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -56,7 +61,14 @@ type SubmissionsTranslator = ReturnType<typeof useTranslations<"submissions">>;
  * /my-recipes/new, and /my-recipes/[id]/edit when `submissionId` is set
  * (spec 0064 AC-1 to AC-7, AC-13 reason, AC-18 state, AC-21 entry).
  */
-export function SubmitRecipePageClient({ submissionId }: { submissionId?: string }) {
+export function SubmitRecipePageClient({
+  submissionId,
+  fromVersionId = null,
+}: {
+  submissionId?: string;
+  /** Spec 0083 AC-15, AC-16: prefill (new) or refresh (Submit again) from a version. */
+  fromVersionId?: string | null;
+}) {
   const t = useTranslations("submissions");
   const { isLinked, isLoading } = useSession();
 
@@ -70,36 +82,61 @@ export function SubmitRecipePageClient({ submissionId }: { submissionId?: string
       ) : !isLinked ? (
         <SubmissionSignInPrompt />
       ) : submissionId ? (
-        <EditSubmission submissionId={submissionId} />
+        <EditSubmission submissionId={submissionId} fromVersionId={fromVersionId} />
       ) : (
-        <NewSubmission />
+        <NewSubmission fromVersionId={fromVersionId} />
       )}
     </div>
   );
 }
 
-function NewSubmission() {
+function NewSubmission({ fromVersionId }: { fromVersionId: string | null }) {
   const t = useTranslations("submissions");
   const tCommon = useTranslations("common");
+  const tVersion = useTranslations("recipeVersion");
   const context = useSubmissionFormContext();
+  const version = useRecipeVersion(fromVersionId);
 
-  if (context.isError) {
+  if (context.isError || (fromVersionId !== null && version.isError)) {
     return (
       <EmptyState
         title={tCommon("somethingWentWrong")}
         description={t("formLoadFailed")}
-        action={<Button onClick={() => context.refetch()}>{tCommon("retry")}</Button>}
+        action={
+          <Button
+            onClick={() => {
+              void context.refetch();
+              if (fromVersionId !== null) void version.refetch();
+            }}
+          >
+            {tCommon("retry")}
+          </Button>
+        }
       />
     );
   }
-  if (!context.data) return <FormSpinner label={t("loadingForm")} />;
+  if (!context.data || (fromVersionId !== null && version.isPending)) {
+    return <FormSpinner label={t("loadingForm")} />;
+  }
   if (context.data.blocked) return <EmptyState title={t("errorBlocked")} />;
+  if (fromVersionId !== null && !version.data) {
+    return (
+      <EmptyState
+        title={tVersion("versionUnavailable")}
+        action={<LinkButton href="/saved/versions">{tVersion("myVersionsTitle")}</LinkButton>}
+      />
+    );
+  }
   return (
     <>
       <Suspense fallback={null}>
         <TrackFormOpened />
       </Suspense>
-      <SubmissionForm requireDisplayName={context.data.needsDisplayName} />
+      <SubmissionForm
+        requireDisplayName={context.data.needsDisplayName}
+        prefill={version.data ? submissionValuesFromVersion(version.data) : undefined}
+        sourceVersionId={version.data?.id ?? null}
+      />
     </>
   );
 }
@@ -115,10 +152,21 @@ function TrackFormOpened() {
   return null;
 }
 
-function EditSubmission({ submissionId }: { submissionId: string }) {
+function EditSubmission({
+  submissionId,
+  fromVersionId,
+}: {
+  submissionId: string;
+  fromVersionId: string | null;
+}) {
   const t = useTranslations("submissions");
   const tCommon = useTranslations("common");
   const { data, isError, isPending, refetch } = useMyRecipeSubmission(submissionId);
+  // AC-16 "Submit again": only the version this submission came from refreshes
+  // it. A version that is gone or fails to load leaves the submission as sent.
+  const refreshFrom =
+    fromVersionId !== null && data?.sourceVersionId === fromVersionId ? fromVersionId : null;
+  const version = useRecipeVersion(refreshFrom);
   const backAction = <LinkButton href="/my-recipes">{t("backToMyRecipes")}</LinkButton>;
 
   if (isError) {
@@ -130,7 +178,9 @@ function EditSubmission({ submissionId }: { submissionId: string }) {
       />
     );
   }
-  if (isPending) return <FormSpinner label={t("loadingForm")} />;
+  if (isPending || (refreshFrom !== null && version.isPending)) {
+    return <FormSpinner label={t("loadingForm")} />;
+  }
   if (data === null) return <EmptyState title={t("notFound")} action={backAction} />;
   // AC-6: an approved submission is read only.
   if (data.status === "approved") {
@@ -143,6 +193,7 @@ function EditSubmission({ submissionId }: { submissionId: string }) {
       key={data.updatedAt}
       requireDisplayName={data.needsDisplayName}
       existing={data}
+      prefill={version.data ? versionSubmissionContent(version.data) : undefined}
     />
   );
 }
@@ -170,11 +221,18 @@ function initialIngredients(existing?: MyRecipeSubmission): SubmissionFormIngred
 function SubmissionForm({
   requireDisplayName,
   existing,
+  prefill,
+  sourceVersionId = null,
 }: {
   requireDisplayName: boolean;
   /** Set when editing a pending or rejected submission (AC-6). */
   existing?: MyRecipeSubmission;
+  /** Spec 0083: values from a version, over the existing submission's. */
+  prefill?: Partial<SubmissionFormValues>;
+  /** Spec 0083 AC-15: the version a new submission comes from. */
+  sourceVersionId?: string | null;
 }) {
+  const queryClient = useQueryClient();
   const t = useTranslations("submissions");
   const tCommon = useTranslations("common");
   const tStatus = useTranslations("alcoholicStatus");
@@ -185,12 +243,18 @@ function SubmissionForm({
   // row instead of creating a second one, and names the photo path. An edit
   // keeps the existing id.
   const [submissionId] = useState(() => existing?.id ?? crypto.randomUUID());
-  const [name, setName] = useState(existing?.name ?? "");
-  const [ingredients, setIngredients] = useState(() => initialIngredients(existing));
-  const [instructions, setInstructions] = useState(existing?.instructions ?? "");
-  const [glass, setGlass] = useState(existing?.glass ?? "");
+  const [name, setName] = useState(prefill?.name ?? existing?.name ?? "");
+  const [ingredients, setIngredients] = useState(() =>
+    prefill?.ingredients && prefill.ingredients.length > 0
+      ? prefill.ingredients.map((i) => ({ ...i }))
+      : initialIngredients(existing),
+  );
+  const [instructions, setInstructions] = useState(
+    prefill?.instructions ?? existing?.instructions ?? "",
+  );
+  const [glass, setGlass] = useState(prefill?.glass ?? existing?.glass ?? "");
   const [alcoholicStatus, setAlcoholicStatus] = useState<string>(
-    existing?.alcoholicStatus ?? "alcoholic",
+    prefill?.alcoholicStatus ?? existing?.alcoholicStatus ?? "alcoholic",
   );
   const [note, setNote] = useState(existing?.note ?? "");
   // AC-8: keep, remove, or replace the one photo; uploaded only on save.
@@ -250,6 +314,7 @@ function SubmissionForm({
       currentPhotoPath,
       photo: photoChange,
       values: { name, ingredients, instructions, glass, alcoholicStatus, note, displayName },
+      sourceVersionId: existing ? null : sourceVersionId,
     });
 
     if (result.error) {
@@ -259,6 +324,8 @@ function SubmissionForm({
     }
 
     setErrors([]);
+    // Spec 0083 AC-16: the version header and My versions show the new status.
+    refreshRecipeVersions(queryClient);
     const savedEvent = buildRecipeSubmissionSavedEvent({
       is_resubmit: existing !== undefined,
       has_photo: submissionHasPhotoAfterSave(currentPhotoPath, photoChange),

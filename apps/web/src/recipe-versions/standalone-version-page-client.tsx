@@ -23,6 +23,7 @@ import { IngredientList } from "@/recipes/ingredient-list";
 import { StrengthLine } from "@/recipes/strength-line";
 import { SECONDARY_LINK_CLASS } from "./version-header";
 import { VERSION_QUERY } from "./version-query";
+import { VersionSubmissionStatus, VersionSubmitAction } from "./version-submit";
 import {
   useAcknowledgeRecipeVersionOriginal,
   useDeleteRecipeVersion,
@@ -136,7 +137,9 @@ function VersionView({ version }: { version: RecipeVersionDetail }) {
         <Button variant="secondary" onClick={onDelete} disabled={remove.isPending}>
           {t("delete")}
         </Button>
+        <VersionSubmitAction versionId={version.id} submission={version.submission} />
       </div>
+      <VersionSubmissionStatus submission={version.submission} />
       {deleteFailed && (
         <Text variant="bodySmall" className="text-danger" role="alert">
           {t("deleteFailed")}

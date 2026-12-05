@@ -28,6 +28,8 @@ export type SubmissionMessageKey =
   | "errorBlocked"
   | "errorNotEditable"
   | "errorDisplayNameRequired"
+  | "errorVersionPending"
+  | "errorInvalidVersion"
   | "errorSaveFailed"
   | "signInTitle"
   | "photoErrorUploadRejected"
@@ -134,6 +136,10 @@ export function submissionSaveMessage(error: SaveSubmissionFormError): Submissio
       return { key: "signInTitle" };
     case "display_name_required":
       return { key: "errorDisplayNameRequired" };
+    case "version_pending":
+      return { key: "errorVersionPending" };
+    case "invalid_version":
+      return { key: "errorInvalidVersion" };
     case "invalid":
     case "request_failed":
       return { key: "errorSaveFailed" };

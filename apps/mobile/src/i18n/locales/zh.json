@@ -330,6 +330,8 @@
     "errorBlocked": "你的账号无法提交配方。",
     "errorNotEditable": "此配方已无法修改。",
     "errorDisplayNameRequired": "请填写显示名称后再提交。",
+    "errorVersionPending": "这个版本已在等待审核。",
+    "errorInvalidVersion": "该版本已不可用。请从“我的版本列表”重新打开。",
     "errorSaveFailed": "无法提交你的配方。请重试。",
     "editTitle": "编辑你的配方",
     "backToMyRecipes": "返回我的配方",

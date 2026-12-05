@@ -337,6 +337,8 @@
     "errorBlocked": "La proposition de recettes n’est pas disponible pour votre compte.",
     "errorNotEditable": "Cette recette ne peut plus être modifiée.",
     "errorDisplayNameRequired": "Ajoutez un nom affiché pour envoyer.",
+    "errorVersionPending": "Cette version attend déjà d'être examinée.",
+    "errorInvalidVersion": "Cette version n'est plus disponible. Rouvrez-la depuis Mes versions.",
     "errorSaveFailed": "Impossible d’envoyer votre recette. Réessayez.",
     "editTitle": "Modifier votre recette",
     "backToMyRecipes": "Retour à Mes recettes",

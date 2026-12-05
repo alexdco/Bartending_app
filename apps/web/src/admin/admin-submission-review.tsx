@@ -233,6 +233,23 @@ function SubmissionOriginal({ submission }: { submission: AdminSubmissionDetail 
       {submission.glass && <Field label={t("fieldGlass")} value={submission.glass} />}
       {submission.note && <Field label={t("fieldNote")} value={submission.note} />}
 
+      {/* Spec 0083 AC-17: the original this submission's version came from. */}
+      {submission.basedOn && (
+        <Text variant="body">
+          <Link
+            href={`/recipes/${buildRecipeSlugPath(
+              submission.basedOn.id,
+              submission.basedOn.name,
+              submission.basedOn.baseName,
+            )}`}
+            className="underline underline-offset-4"
+            target="_blank"
+          >
+            {t("basedOn", { recipe: submission.basedOn.name })}
+          </Link>
+        </Text>
+      )}
+
       <div className="flex flex-col gap-half">
         <Text variant="label">{t("similarHeading")}</Text>
         {submission.similarRecipes.length === 0 ? (

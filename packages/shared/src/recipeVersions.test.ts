@@ -406,6 +406,7 @@ describe("groupMyRecipeVersions (spec 0083 AC-10)", () => {
     originalDisplayName: name,
     originalBaseName: name,
     originalImageUrl: null,
+    submission: null,
   });
 
   it("groups by original in first appearance order and keeps each gone original apart", () => {

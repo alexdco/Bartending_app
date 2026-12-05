@@ -330,6 +330,8 @@
     "errorBlocked": "お使いのアカウントではレシピを投稿できません。",
     "errorNotEditable": "このレシピはもう変更できません。",
     "errorDisplayNameRequired": "投稿するには表示名を入力してください。",
+    "errorVersionPending": "このバージョンはすでにレビュー待ちです。",
+    "errorInvalidVersion": "そのバージョンは利用できなくなりました。自分のバージョン一覧からもう一度開いてください。",
     "errorSaveFailed": "レシピを投稿できませんでした。もう一度お試しください。",
     "editTitle": "レシピを編集",
     "backToMyRecipes": "マイレシピに戻る",

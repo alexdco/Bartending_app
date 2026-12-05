@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { useRecipeVersionSelection } from "./recipe-version-context";
 import { editorStartQuery, type EditorStart } from "./version-query";
 import { useAcknowledgeRecipeVersionOriginal, useDeleteRecipeVersion } from "./use-recipe-versions";
+import { VersionSubmissionStatus, VersionSubmitAction } from "./version-submit";
 
 export const SECONDARY_LINK_CLASS =
   "inline-flex items-center justify-center gap-two rounded-medium border border-border bg-surface px-four py-two text-label font-medium text-text transition-colors hover:bg-surface-selected";
@@ -105,7 +106,9 @@ export function VersionHeader({ version, recipeName, slugPath }: VersionHeaderPr
         <Button variant="secondary" onClick={onDelete} disabled={remove.isPending}>
           {t("delete")}
         </Button>
+        <VersionSubmitAction versionId={version.id} submission={version.submission} />
       </div>
+      <VersionSubmissionStatus submission={version.submission} />
       {deleteFailed && (
         <Text variant="bodySmall" className="text-danger" role="alert">
           {t("deleteFailed")}

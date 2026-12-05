@@ -337,6 +337,8 @@
     "errorBlocked": "Enviar recetas no está disponible para tu cuenta.",
     "errorNotEditable": "Esta receta ya no se puede cambiar.",
     "errorDisplayNameRequired": "Añade un nombre visible para enviar.",
+    "errorVersionPending": "Esta versión ya está esperando revisión.",
+    "errorInvalidVersion": "Esa versión ya no está disponible. Ábrela de nuevo desde Mis versiones.",
     "errorSaveFailed": "No pudimos enviar tu receta. Inténtalo de nuevo.",
     "editTitle": "Edita tu receta",
     "backToMyRecipes": "Volver a Mis recetas",

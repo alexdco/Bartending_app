@@ -330,6 +330,8 @@
     "errorBlocked": "이 계정으로는 레시피를 제출할 수 없어요.",
     "errorNotEditable": "이 레시피는 더 이상 바꿀 수 없어요.",
     "errorDisplayNameRequired": "제출하려면 표시 이름을 입력하세요.",
+    "errorVersionPending": "이 버전은 이미 검토를 기다리고 있어요.",
+    "errorInvalidVersion": "그 버전은 더 이상 사용할 수 없어요. 내 버전 목록에서 다시 열어 주세요.",
     "errorSaveFailed": "레시피를 제출하지 못했어요. 다시 시도하세요.",
     "editTitle": "레시피 수정",
     "backToMyRecipes": "내 레시피로 돌아가기",

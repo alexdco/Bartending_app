@@ -208,7 +208,11 @@ export default async function RecipeDetailPage({
   }
 
   const shareUrl = buildRecipeShareUrl(SITE_URL, locale, recipe);
-  const jsonLd = buildRecipeJsonLd(recipe, shareUrl);
+  const jsonLd = buildRecipeJsonLd(
+    recipe,
+    shareUrl,
+    recipe.basedOn ? buildRecipeShareUrl(SITE_URL, locale, recipe.basedOn) : null,
+  );
 
   return (
     <main className="flex flex-col gap-four p-six print:p-0">
