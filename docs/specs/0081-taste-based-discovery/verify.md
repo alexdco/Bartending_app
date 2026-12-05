@@ -149,3 +149,35 @@ _Steps derived from spec 0081 acceptance criteria. `/check verify` runs these; `
 
 ### Acceptance-criteria coverage (milestone 5)
 - AC-1, AC-2, AC-3, AC-4, AC-5: the screen steps · AC-6: the save and second account steps · AC-7: the card steps · AC-8: the account step · AC-10, AC-11: the search steps and `userTouchedSort` · AC-17: the Similar drinks steps · AC-21: the refetch and `tasteKey` steps · AC-23 (mobile strings): the language step. AC-9 (Strong hidden in mocktails mode) is built on mobile but is checked in the Finish milestone with the analytics.
+
+## Milestone 6: finish (build plan task 9)
+
+### Commands
+
+- [ ] `pnpm exec vitest run packages/shared/src/tasteAnalytics.test.ts` → 6 tests pass: the eight values, `changed_tastes` in quiz order, null when nothing changed, the 1 based position → AC-22
+- [ ] `pnpm exec vitest run apps/web/src/i18n apps/mobile/src/i18n` → locale parity and placeholder tests pass on both apps → AC-23
+- [ ] `pnpm --filter web typecheck` and `pnpm --filter mobile typecheck` → no errors → AC-22
+
+### UI / manual (web and mobile, PostHog live events open, analytics consent given)
+
+- [ ] Turn mocktails only mode on, open the taste profile page or screen → Strong is gone from the quiz and the editor; turn it off → Strong is back with its saved value unchanged → AC-9
+- [ ] With mocktails only on, change Sweet in the editor and wait for the autosave → the saved row still holds the earlier `boozy` value (check in the table editor) → AC-9
+- [ ] As a fresh guest, take the quiz and press "Save my tastes" → one `taste_quiz_completed` with the eight values, `platform` (`web` or `mobile`), and `mocktails_only` → AC-22
+- [ ] In the editor, change Sour and Spicy within 800 ms → one `taste_profile_updated` with `changed_tastes: ["sour", "spicy"]`; change a value and change it back within 800 ms → no event → AC-22
+- [ ] Turn the network off, change a value, wait for the rollback → no `taste_profile_updated` → AC-22
+- [ ] Press Reset and confirm → one `taste_profile_reset` → AC-22
+- [ ] On the homepage with no profile, double click (or double tap) the card's × → the card hides and exactly one `taste_quiz_card_dismissed` arrives → AC-22
+- [ ] On a recipe page, open the third Similar drinks card → `similar_drink_clicked` with this recipe as `from_recipe_id`, the opened one as `to_recipe_id`, and `position: 3` → AC-22
+- [ ] On search, pick For you → `search_sort_changed` with `to: "for_you"`; a load where the default lands on For you by itself sends no event → AC-22
+- [ ] Web: tab into a taste and press Right Arrow twice → the selection (not just the focus ring) moves two steps, and the autosave fires once after 800 ms; tabbing in, or clicking a step, sends nothing extra → AC-2
+- [ ] Switch through every locale (en, es, fr, hi, ja, ko, pt, ru, zh) on the taste page, the homepage card, the search note, and Similar drinks → every string is translated, with no missing key warnings → AC-23
+
+### Value sourcing (milestone 6)
+
+- [ ] `platform`: web events read `web`, mobile events read `mobile`, never mixed → AC-22
+- [ ] `mocktails_only`: toggle the mode, then edit a taste → the next `taste_profile_updated` carries the new mode (the long lived autosave queue picks up the change) → AC-22
+- [ ] The values in `taste_profile_updated` match the saved row after the save, not the optimistic state of a failed save → AC-22
+
+### Acceptance-criteria coverage (milestone 6)
+
+- AC-2: the web arrow key step (the mobile radio step is in milestone 5) · AC-9: the mocktails UI steps (ranking is in milestones 2 and 3) · AC-22: the shared tests and every event step · AC-23: the all locale pass and the locale tests

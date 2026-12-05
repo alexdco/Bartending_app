@@ -1,22 +1,34 @@
 "use client";
 
-import { useCallback, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
   TASTE_SAVE_DEBOUNCE_MS,
+  buildTasteProfileResetEvent,
+  buildTasteQuizCompletedEvent,
   createSaveQueue,
   deleteTasteProfile,
   fetchTasteProfile,
   saveTasteProfile,
   tasteKey,
   tasteProfileQueryKey,
+  tasteProfileUpdatedEventFor,
   type SaveQueue,
+  type TasteEventContext,
   type TasteProfile,
   type TasteProfileError,
   type TasteValues,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/auth/use-session";
+import { track } from "@/analytics/posthog-client";
+import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
+
+/** Spec 0081 AC-22: the context every taste event carries on this app. */
+export function useTasteEventContext(): TasteEventContext {
+  const { mocktailsOnly } = useMocktailsQuery();
+  return { platform: "web", mocktailsOnly };
+}
 
 /**
  * Spec 0081 AC-21: the caller's taste profile, keyed per user. Runs only
@@ -78,6 +90,7 @@ export function useSaveFirstTasteProfile() {
   const queryClient = useQueryClient();
   const { session } = useSession();
   const userId = session?.user.id ?? null;
+  const context = useTasteEventContext();
   return useMutation({
     mutationFn: async (values: TasteValues): Promise<TasteProfile> => {
       const result = await saveTasteProfile(supabase, values);
@@ -87,6 +100,9 @@ export function useSaveFirstTasteProfile() {
     onSuccess: (saved) => {
       queryClient.setQueryData(tasteProfileQueryKey(userId), saved);
       invalidateProfile(queryClient);
+      // AC-22: once, on the first save.
+      const event = buildTasteQuizCompletedEvent(saved.values, context);
+      track(event.name, event.properties);
     },
   });
 }
@@ -96,6 +112,7 @@ export function useResetTasteProfile() {
   const queryClient = useQueryClient();
   const { session } = useSession();
   const userId = session?.user.id ?? null;
+  const context = useTasteEventContext();
   return useMutation({
     mutationFn: async (): Promise<null> => {
       const result = await deleteTasteProfile(supabase);
@@ -105,6 +122,8 @@ export function useResetTasteProfile() {
     onSuccess: () => {
       queryClient.setQueryData(tasteProfileQueryKey(userId), null);
       invalidateProfile(queryClient);
+      const event = buildTasteProfileResetEvent(context);
+      track(event.name, event.properties);
     },
   });
 }
@@ -115,17 +134,38 @@ export function useResetTasteProfile() {
  */
 const queues = new WeakMap<QueryClient, Map<string, SaveQueue<TasteProfile>>>();
 
-function queueFor(queryClient: QueryClient, userId: string): SaveQueue<TasteProfile> {
+/**
+ * AC-22: the event context for each queue's next settled save. A queue
+ * outlives any one render, so the editor hook keeps its entry current.
+ */
+const queueContexts = new WeakMap<SaveQueue<TasteProfile>, TasteEventContext>();
+
+function setQueueContext(queue: SaveQueue<TasteProfile>, context: TasteEventContext): void {
+  queueContexts.set(queue, context);
+}
+
+function queueFor(
+  queryClient: QueryClient,
+  userId: string,
+  initialContext: TasteEventContext,
+): SaveQueue<TasteProfile> {
   const perUser = queues.get(queryClient) ?? new Map<string, SaveQueue<TasteProfile>>();
   queues.set(queryClient, perUser);
   const existing = perUser.get(userId);
   if (existing) return existing;
   const key = tasteProfileQueryKey(userId);
-  const queue = createSaveQueue<TasteProfile, TasteProfileError>({
+  const queue: SaveQueue<TasteProfile> = createSaveQueue<TasteProfile, TasteProfileError>({
     save: (profile) => saveTasteProfile(supabase, profile.values),
-    onSaved: (saved) => {
+    onSaved: (saved, previous) => {
       queryClient.setQueryData(key, saved);
       invalidateProfile(queryClient);
+      // AC-22: once per settled save, never when nothing changed.
+      const event = tasteProfileUpdatedEventFor(
+        previous.values,
+        saved.values,
+        queueContexts.get(queue) ?? initialContext,
+      );
+      if (event) track(event.name, event.properties);
     },
     onFailed: (confirmed) => {
       queryClient.setQueryData(key, confirmed);
@@ -158,7 +198,12 @@ export function useTasteEditor(): TasteEditor {
   const queryClient = useQueryClient();
   const { session } = useSession();
   const userId = session?.user.id ?? null;
-  const queue = userId === null ? noQueue : queueFor(queryClient, userId);
+  const context = useTasteEventContext();
+  const queue = userId === null ? noQueue : queueFor(queryClient, userId, context);
+  const { mocktailsOnly } = context;
+  useEffect(() => {
+    setQueueContext(queue, { platform: "web", mocktailsOnly });
+  }, [queue, mocktailsOnly]);
   const failed = useSyncExternalStore(queue.subscribe, queue.failed, () => false);
   const lastAttempted = useRef<TasteValues | null>(null);
 

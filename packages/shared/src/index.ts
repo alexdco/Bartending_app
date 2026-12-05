@@ -26,6 +26,7 @@ export * from "./gear";
 export * from "./gearSaveQueue";
 export * from "./saveQueue";
 export * from "./tasteProfile";
+export * from "./tasteAnalytics";
 export * from "./unlockIngredients";
 export * from "./starterKit";
 export * from "./generateDrinkIdea";

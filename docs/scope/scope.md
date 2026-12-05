@@ -1442,15 +1442,15 @@ When a user adds simple syrup, grenadine, or orgeat to the pantry, record the da
 A short taste quiz (sweet, sour, bitter, strong, fruity) stored as preferences, used to rank search, recommendations, and drink ideas with the existing `TASTE_TAGS`, plus "more like this" on recipe pages (N-14, feature 10).
 **Done when:** quiz answers change result ranking in search, recommendations, and drink ideas, and recipe pages show similar drinks.
 - [x] Design it (spec): [0081](../specs/0081-taste-based-discovery/index.md)
-- [ ] Build it: `/develop taste based discovery`
+- [x] Build it: `/develop taste based discovery`
   - [x] Thin thread on web: profile table, `taste_scores`, search "For you" sort and default, quiz page with first save, autosave, reset, homepage card, satisfies AC-1 to AC-8, AC-10, AC-11
   - [x] Catalog and ranking: reviewed synonym map seed, `recommend_recipes` and `match_recipes_to_pantry` taste terms, no profile parity check, satisfies AC-12, AC-13, AC-15, AC-16, AC-19, AC-21
   - [x] Similar drinks, AI prompt line, and admin axis picker on web, satisfies AC-14, AC-17, AC-18, AC-20
   - [x] Mobile: taste profile screen, card, For you sort, Similar drinks, invalidations, satisfies AC-1 to AC-8, AC-10, AC-11, AC-17, AC-21
-  - [ ] Finish: mocktails only handling, analytics, strings in every locale, accessibility, parity check, satisfies AC-2, AC-9, AC-22, AC-23
+  - [x] Finish: mocktails only handling, analytics, strings in every locale, accessibility, parity check, satisfies AC-2, AC-9, AC-22, AC-23
 - [ ] Verify it: `/check verify taste based discovery`
 - [ ] Test it: `/test taste based discovery`
-Spec [0081](../specs/0081-taste-based-discovery/index.md) · code in `apps/web/src/taste-profile/`, `apps/mobile/src/taste-profile/`, `packages/shared/src/tasteProfile.ts`, `supabase/migrations/20261204120000_taste_profile.sql`, `supabase/migrations/20261204130000_taste_axis_synonyms.sql`, `supabase/migrations/20261204140000_taste_recommendations_pantry.sql`, `supabase/migrations/20261204150000_similar_recipes.sql`, `supabase/migrations/20261204160000_admin_taste_axis.sql`
+Spec [0081](../specs/0081-taste-based-discovery/index.md) · code in `apps/web/src/taste-profile/`, `apps/mobile/src/taste-profile/`, `packages/shared/src/tasteProfile.ts`, `packages/shared/src/tasteAnalytics.ts`, `supabase/migrations/20261204120000_taste_profile.sql`, `supabase/migrations/20261204130000_taste_axis_synonyms.sql`, `supabase/migrations/20261204140000_taste_recommendations_pantry.sql`, `supabase/migrations/20261204150000_similar_recipes.sql`, `supabase/migrations/20261204160000_admin_taste_axis.sql`
 
 **For everyone (107 to 111)**
 

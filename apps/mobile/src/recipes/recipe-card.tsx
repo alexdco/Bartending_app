@@ -23,9 +23,11 @@ export interface RecipeCardProps {
   /** Spec 0075: the gear labels come only from search and drink ideas. */
   recipe: RecipeSearchResult & Partial<RecipeGearLabels>;
   missingIngredientNames?: string[];
+  /** Runs when the card is opened, before navigation (e.g. an analytics event). */
+  onOpen?: () => void;
 }
 
-export function RecipeCard({ recipe, missingIngredientNames }: RecipeCardProps) {
+export function RecipeCard({ recipe, missingIngredientNames, onOpen }: RecipeCardProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const theme = useTheme();
@@ -39,7 +41,10 @@ export function RecipeCard({ recipe, missingIngredientNames }: RecipeCardProps) 
   return (
     <View style={styles.pressable}>
       <Pressable
-        onPress={() => router.push({ pathname: "/recipe/[id]", params: { id: recipe.id } })}
+        onPress={() => {
+          onOpen?.();
+          router.push({ pathname: "/recipe/[id]", params: { id: recipe.id } });
+        }}
         accessibilityRole="button"
         accessibilityLabel={recipe.name}
         style={styles.pressable}

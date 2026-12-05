@@ -10,7 +10,9 @@ import {
   subscribeTasteQuizCardDismissed,
   writeTasteQuizCardDismissed,
 } from "./taste-quiz-card-storage";
-import { useTasteProfileState } from "./use-taste-profile";
+import { useTasteEventContext, useTasteProfileState } from "./use-taste-profile";
+import { track } from "@/analytics/posthog-client";
+import { buildTasteQuizCardDismissedEvent } from "@bartendingapp/shared";
 
 /**
  * Spec 0081 AC-7: "Tell us what you like", only for a user confirmed to have
@@ -20,11 +22,21 @@ import { useTasteProfileState } from "./use-taste-profile";
 export function TasteQuizCard() {
   const t = useTranslations("tasteProfile");
   const { status } = useTasteProfileState();
+  const eventContext = useTasteEventContext();
   const dismissed = useSyncExternalStore(
     subscribeTasteQuizCardDismissed,
     readTasteQuizCardDismissed,
     () => true,
   );
+
+  // AC-22: one event per dismissal. The flag flips at once, so a second tap
+  // landing before the card unmounts finds it set and sends nothing.
+  const dismiss = () => {
+    if (readTasteQuizCardDismissed()) return;
+    writeTasteQuizCardDismissed();
+    const event = buildTasteQuizCardDismissedEvent(eventContext);
+    track(event.name, event.properties);
+  };
 
   if (status !== "none" || dismissed) {
     return null;
@@ -43,7 +55,7 @@ export function TasteQuizCard() {
         <button
           type="button"
           aria-label={t("cardDismiss")}
-          onClick={writeTasteQuizCardDismissed}
+          onClick={dismiss}
           className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-heading leading-none text-text-muted hover:bg-surface-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
         >
           <span aria-hidden="true">×</span>

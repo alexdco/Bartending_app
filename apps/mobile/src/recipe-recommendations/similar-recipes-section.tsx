@@ -8,6 +8,9 @@ import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { useSimilarRecipes } from "./use-similar-recipes";
+import { buildSimilarDrinkClickedEvent } from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
+import { useTasteEventContext } from "@/taste-profile/use-taste-profile";
 
 /**
  * Spec 0081 AC-17: up to 6 similar drinks, directly above "You may also
@@ -17,6 +20,7 @@ import { useSimilarRecipes } from "./use-similar-recipes";
 export function SimilarRecipesSection({ recipeId }: { recipeId: string }) {
   const { t } = useTranslation();
   const { data, error, isPending, refetch, hasTasteProfile } = useSimilarRecipes(recipeId);
+  const eventContext = useTasteEventContext();
 
   if (!error && !isPending && data.length === 0) return null;
 
@@ -43,7 +47,7 @@ export function SimilarRecipesSection({ recipeId }: { recipeId: string }) {
         </View>
       ) : (
         <View style={styles.grid}>
-          {data.map((recipe) => (
+          {data.map((recipe, index) => (
             <View key={recipe.id} style={styles.gridItem}>
               <RecipeCard
                 recipe={{
@@ -52,6 +56,14 @@ export function SimilarRecipesSection({ recipeId }: { recipeId: string }) {
                   baseName: recipe.baseName,
                   imageUrl: recipe.imageUrl,
                   alcoholicStatus: recipe.alcoholicStatus,
+                }}
+                onOpen={() => {
+                  // Spec 0081 AC-22: the position is 1 based.
+                  const event = buildSimilarDrinkClickedEvent(
+                    { fromRecipeId: recipeId, toRecipeId: recipe.id, position: index + 1 },
+                    eventContext,
+                  );
+                  track(event.name, event.properties);
                 }}
               />
             </View>

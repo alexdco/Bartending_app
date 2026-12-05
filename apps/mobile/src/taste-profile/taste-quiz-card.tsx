@@ -13,7 +13,9 @@ import {
   subscribeTasteQuizCardDismissed,
   writeTasteQuizCardDismissed,
 } from "./taste-quiz-card-storage";
-import { useTasteProfileState } from "./use-taste-profile";
+import { useTasteEventContext, useTasteProfileState } from "./use-taste-profile";
+import { track } from "@/analytics/posthog-client";
+import { buildTasteQuizCardDismissedEvent } from "@bartendingapp/shared";
 
 /**
  * Spec 0081 AC-7: "Tell us what you like", only for a user confirmed to have
@@ -26,10 +28,20 @@ export function TasteQuizCard() {
   const theme = useTheme();
   const router = useRouter();
   const { status } = useTasteProfileState();
+  const eventContext = useTasteEventContext();
   const dismissed = useSyncExternalStore(
     subscribeTasteQuizCardDismissed,
     readTasteQuizCardDismissed,
   );
+
+  // AC-22: one event per dismissal. The flag flips at once, so a second tap
+  // landing before the card unmounts finds it set and sends nothing.
+  const dismiss = () => {
+    if (readTasteQuizCardDismissed() === true) return;
+    writeTasteQuizCardDismissed();
+    const event = buildTasteQuizCardDismissedEvent(eventContext);
+    track(event.name, event.properties);
+  };
 
   if (status !== "none" || dismissed !== false) {
     return null;
@@ -52,7 +64,7 @@ export function TasteQuizCard() {
         accessibilityRole="button"
         accessibilityLabel={t("tasteProfile.cardDismiss")}
         hitSlop={8}
-        onPress={writeTasteQuizCardDismissed}
+        onPress={dismiss}
         style={(state) => [styles.dismiss, { opacity: state.pressed ? 0.6 : 1 }]}
       >
         <Text style={[styles.dismissGlyph, { color: theme.textMuted }]} accessible={false}>

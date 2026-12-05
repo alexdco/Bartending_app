@@ -22,8 +22,8 @@ export interface TasteScaleProps {
 /**
  * Spec 0081 AC-1, AC-2: one taste, its single line description, and five
  * segmented steps. Radix ToggleGroup in single mode renders a radiogroup of
- * radios with aria-checked and arrow key navigation; the group is labelled by
- * the taste name, and every step names both the taste and the step.
+ * radios with aria-checked and roving focus; the group is labelled by the
+ * taste name, and every step names both the taste and the step.
  */
 export function TasteScale({ axis, value, onValueChange }: TasteScaleProps) {
   const t = useTranslations("tasteProfile");
@@ -58,6 +58,14 @@ export function TasteScale({ axis, value, onValueChange }: TasteScaleProps) {
               key={step}
               value={String(step)}
               aria-label={t("stepAccessibleName", { taste: name, step: stepLabel })}
+              // AC-2: arrow keys move the selection, as radios do. Radix
+              // roving focus only moves focus, so a step selects itself when
+              // it gains focus. Tabbing in lands on the selected step, and a
+              // click focuses then presses the same step, so neither changes
+              // anything extra.
+              onFocus={() => {
+                if (step !== value) onValueChange(step);
+              }}
               className="flex min-h-11 items-center justify-center rounded-small px-one py-one text-center text-body-small leading-body-small text-text transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus data-[state=on]:bg-accent data-[state=on]:text-accent-text"
             >
               {stepLabel}
