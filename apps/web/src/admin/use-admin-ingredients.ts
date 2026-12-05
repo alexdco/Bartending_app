@@ -5,8 +5,10 @@ import {
   fetchAdminIngredients,
   setIngredientAllergens,
   setIngredientStrength,
+  setIngredientSyrupKind,
   type AllergenSelection,
   type IngredientStrengthValue,
+  type SyrupKind,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 
@@ -50,6 +52,20 @@ export function useSetIngredientStrength(ingredientId: string) {
   return useMutation({
     mutationFn: (value: IngredientStrengthValue) =>
       setIngredientStrength(supabase, ingredientId, value),
+    onSuccess: (result) => {
+      if (result.ok) {
+        queryClient.invalidateQueries({ queryKey: ADMIN_INGREDIENTS_KEY, refetchType: "none" });
+      }
+    },
+  });
+}
+
+/** Spec 0082 AC-12: the Syrup kind select; is_admin is checked in the RPC. */
+export function useSetIngredientSyrupKind(ingredientId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (kind: SyrupKind | null) => setIngredientSyrupKind(supabase, ingredientId, kind),
     onSuccess: (result) => {
       if (result.ok) {
         queryClient.invalidateQueries({ queryKey: ADMIN_INGREDIENTS_KEY, refetchType: "none" });

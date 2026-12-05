@@ -1,0 +1,153 @@
+{
+  "spec": "0082 AC-13",
+  "drafted": "2026-12-05",
+  "approved": "2026-12-05, as drafted, by the engineer. Applied by supabase/migrations/20261205120000_homemade_syrup_seed.sql.",
+  "source": "Live catalog (BartendingAppWeb): ingredients whose name contains syrup, grenadine, or orgeat. Review before any seed migration: approve, change a kind, or move a row between lists.",
+  "rules": "Junk measure rows (a quantity or 'Estimated' in the name) and branded or usually store bought products are left untagged unless approved. Infused honey syrups count as flavored, the shorter window.",
+  "proposals": [
+    {
+      "normalizedName": "simple syrup",
+      "name": "Simple Syrup",
+      "kind": "simple",
+      "note": "Already tagged by the thin thread migration."
+    },
+    {
+      "normalizedName": "sugar syrup",
+      "name": "Sugar Syrup",
+      "kind": "simple",
+      "note": "Another name for simple syrup."
+    },
+    { "normalizedName": "grenadine", "name": "Grenadine", "kind": "grenadine" },
+    {
+      "normalizedName": "spiced grenadine",
+      "name": "Spiced Grenadine",
+      "kind": "grenadine",
+      "note": "Grenadine with spices; same 7 day window either way."
+    },
+    { "normalizedName": "honey syrup", "name": "Honey Syrup", "kind": "honey" },
+    { "normalizedName": "orgeat syrup", "name": "Orgeat Syrup", "kind": "orgeat" },
+    {
+      "normalizedName": "honey-lavender syrup",
+      "name": "Honey-Lavender Syrup",
+      "kind": "flavored",
+      "note": "Infused, so flavored (shorter window) rather than honey."
+    },
+    {
+      "normalizedName": "horseradish-infused honey syrup",
+      "name": "Horseradish-Infused Honey Syrup",
+      "kind": "flavored",
+      "note": "Infused, so flavored rather than honey."
+    },
+    { "normalizedName": "mint simple syrup", "name": "Mint Simple Syrup", "kind": "flavored" },
+    { "normalizedName": "mint syrup", "name": "Mint Syrup", "kind": "flavored" },
+    {
+      "normalizedName": "lemongrass simple syrup",
+      "name": "Lemongrass Simple Syrup",
+      "kind": "flavored"
+    },
+    {
+      "normalizedName": "blueberry simple syrup (homemade recipe below)",
+      "name": "Blueberry Simple Syrup (homemade Recipe Below)",
+      "kind": "flavored",
+      "note": "Messy name but clearly homemade; drop if you'd rather leave it for catalog cleanup."
+    },
+    { "normalizedName": "ginger syrup", "name": "Ginger Syrup", "kind": "flavored" },
+    { "normalizedName": "raspberry syrup", "name": "Raspberry Syrup", "kind": "flavored" },
+    { "normalizedName": "pineapple syrup", "name": "Pineapple Syrup", "kind": "flavored" },
+    {
+      "normalizedName": "passion fruit syrup",
+      "name": "Passion Fruit Syrup",
+      "kind": "flavored",
+      "note": "Often bought, often made; the tracker is opt in, so tagging costs a store buyer nothing."
+    },
+    {
+      "normalizedName": "vanilla syrup",
+      "name": "Vanilla Syrup",
+      "kind": "flavored",
+      "note": "Same as passion fruit: often bought, opt in either way."
+    },
+    { "normalizedName": "lime syrup", "name": "Lime Syrup", "kind": "flavored" },
+    { "normalizedName": "lavender syrup", "name": "Lavender Syrup", "kind": "flavored" },
+    { "normalizedName": "rosemary syrup", "name": "Rosemary Syrup", "kind": "flavored" },
+    { "normalizedName": "coriander syrup", "name": "Coriander Syrup", "kind": "flavored" },
+    { "normalizedName": "galangal syrup", "name": "Galangal Syrup", "kind": "flavored" },
+    { "normalizedName": "celery syrup", "name": "Celery Syrup", "kind": "flavored" },
+    { "normalizedName": "saffron syrup", "name": "Saffron Syrup", "kind": "flavored" },
+    { "normalizedName": "bamboo leaf syrup", "name": "Bamboo Leaf Syrup", "kind": "flavored" },
+    { "normalizedName": "canary melon syrup", "name": "Canary Melon Syrup", "kind": "flavored" },
+    {
+      "normalizedName": "pickled jalapeño pepper syrup",
+      "name": "Pickled Jalapeño Pepper Syrup",
+      "kind": "flavored"
+    }
+  ],
+  "excluded": [
+    {
+      "normalizedName": "simple syrup (2 teaspoons)",
+      "name": "Simple Syrup (2 Teaspoons)",
+      "reason": "junk measure row"
+    },
+    {
+      "normalizedName": "simple syrup (a dash, estimated)",
+      "name": "Simple Syrup (a Dash, Estimated)",
+      "reason": "junk measure row"
+    },
+    {
+      "normalizedName": "simple syrup (a splash, estimated)",
+      "name": "Simple Syrup (a Splash, Estimated)",
+      "reason": "junk measure row"
+    },
+    {
+      "normalizedName": "grenadine (a splash, estimated)",
+      "name": "Grenadine (a Splash, Estimated)",
+      "reason": "junk measure row"
+    },
+    {
+      "normalizedName": "grenadine (a dash, estimated)",
+      "name": "Grenadine (a Dash, Estimated)",
+      "reason": "junk measure row"
+    },
+    { "normalizedName": "orgeat (¾ cup)", "name": "Orgeat (¾ Cup)", "reason": "junk measure row" },
+    {
+      "normalizedName": "maple syrup (a splash, estimated)",
+      "name": "Maple Syrup (a Splash, Estimated)",
+      "reason": "junk measure row, and store bought"
+    },
+    {
+      "normalizedName": "–½ oz chocolate syrup (to taste)",
+      "name": "–½ Oz Chocolate Syrup (to Taste)",
+      "reason": "junk measure row, and store bought"
+    },
+    {
+      "normalizedName": "liber & co. classic gum syrup",
+      "name": "Liber & Co. Classic Gum Syrup",
+      "reason": "branded product"
+    },
+    {
+      "normalizedName": "maple syrup",
+      "name": "Maple Syrup",
+      "reason": "store bought, shelf stable"
+    },
+    {
+      "normalizedName": "agave syrup",
+      "name": "Agave Syrup",
+      "reason": "store bought, shelf stable"
+    },
+    {
+      "normalizedName": "corn syrup",
+      "name": "Corn Syrup",
+      "reason": "store bought, shelf stable"
+    },
+    { "normalizedName": "chocolate syrup", "name": "Chocolate Syrup", "reason": "store bought" },
+    {
+      "normalizedName": "sugar-free chocolate syrup",
+      "name": "Sugar-Free Chocolate Syrup",
+      "reason": "store bought"
+    },
+    {
+      "normalizedName": "coconut syrup",
+      "name": "Coconut Syrup",
+      "reason": "usually store bought; move to flavored if you disagree"
+    }
+  ]
+}

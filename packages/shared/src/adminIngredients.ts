@@ -3,6 +3,7 @@ import type { Database } from "./database.types";
 import { ALLERGENS, toAllergenList, type Allergen } from "./allergens";
 import { isAlcoholicCategory } from "./ingredientCategory";
 import { toAbv, toVolumeRole, type VolumeRole } from "./recipes";
+import { isSyrupKind, type SyrupKind } from "./homemadeSyrup";
 
 // Admin ingredient allergen editor (spec 0043 AC-11).
 
@@ -19,6 +20,8 @@ export interface AdminIngredient {
   abv: number | null;
   /** Read only for the other categories; null = not set. */
   volumeRole: VolumeRole | null;
+  /** Spec 0082 AC-12: the homemade syrup kind; null = not trackable. */
+  syrupKind: SyrupKind | null;
 }
 
 export interface FetchAdminIngredientsParams {
@@ -55,7 +58,7 @@ export async function fetchAdminIngredients(
 ): Promise<FetchAdminIngredientsResult> {
   let dbQuery = client
     .from("ingredients")
-    .select("id, name, allergens, category, abv, volume_role", { count: "exact" })
+    .select("id, name, allergens, category, abv, volume_role, syrup_kind", { count: "exact" })
     .order("name")
     .order("id")
     .range(page * pageSize, page * pageSize + pageSize - 1);
@@ -84,6 +87,7 @@ export async function fetchAdminIngredients(
       category: row.category,
       abv: toAbv(row.abv),
       volumeRole: toVolumeRole(row.volume_role),
+      syrupKind: isSyrupKind(row.syrup_kind) ? row.syrup_kind : null,
     })),
     total: count ?? 0,
   };
