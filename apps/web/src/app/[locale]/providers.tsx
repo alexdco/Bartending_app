@@ -8,13 +8,14 @@ import { ensureAnonymousSession } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 import { ConsentBanner } from "@/consent/consent-banner";
 import { getCookieConsent, subscribeToConsent } from "@/consent/consent-storage";
+import { canShowConsentBanner, canStartAnalytics } from "@/consent/consent-gate";
 import { identify, initAnalyticsIfConsented } from "@/analytics/posthog-client";
 import { useSession } from "@/auth/use-session";
 import { webLocalStoragePersisterAdapter } from "@/service/local-storage-persister";
 import { useBarRemovalEviction } from "@/service/use-bar-removal-eviction";
 import { AgeGate } from "@/age-gate/age-gate";
 import { NavigationHistoryProvider } from "@/components/navigation-history-provider";
-import { APP_CONTENT_ID, useAgeGateState } from "@/age-gate/age-gate-store";
+import { APP_CONTENT_ID, useAgeGateState, useMocktailsState } from "@/age-gate/age-gate-store";
 
 // Bartender Mode's offline requirement (spec 0023-quick-build-mode.md,
 // AC-6): a bartender's already opened recipes must render with no network
@@ -54,10 +55,12 @@ function BarRemovalEvictionRunner() {
 
 // The cookie consent banner waits until the age gate is confirmed (or the
 // route is exempt), so an under age visitor is never asked to opt in to
-// analytics (spec 0037, AC-15).
+// analytics (spec 0037, AC-15). Never in mocktails only mode, including on
+// exempt routes like /privacy (spec 0063, AC-13).
 function GatedConsentBanner() {
   const state = useAgeGateState();
-  return state === "confirmed" || state === "exempt" ? <ConsentBanner /> : null;
+  const mocktails = useMocktailsState();
+  return canShowConsentBanner(state, mocktails) ? <ConsentBanner /> : null;
 }
 
 // Every page part sits inside #app-content so the age gate can make it
@@ -159,12 +162,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
     }
   }, [session?.user.id, queryClient]);
 
+  // Spec 0063 AC-13: no PostHog init in mocktails only mode, even when
+  // consent was stored on an earlier visit (consent outlives the tab's mode).
+  const mocktails = useMocktailsState();
+
   useEffect(() => {
-    initAnalyticsIfConsented(getCookieConsent() !== null);
-    return subscribeToConsent(() => {
-      initAnalyticsIfConsented(getCookieConsent() !== null);
-    });
-  }, []);
+    const start = () =>
+      initAnalyticsIfConsented(canStartAnalytics(getCookieConsent() !== null, mocktails));
+    start();
+    return subscribeToConsent(start);
+  }, [mocktails]);
 
   useEffect(() => {
     if (session?.user.id) {
