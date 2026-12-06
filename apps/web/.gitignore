@@ -43,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# offline service worker, built by scripts/build-sw.mjs (spec 0086)
+/public/sw.js

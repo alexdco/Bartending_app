@@ -7,12 +7,13 @@
     "fetch-script-fonts": "tsx ./scripts/fetch-script-fonts.mjs",
     "predev": "pnpm run generate-theme && tsx ./scripts/fetch-script-fonts.mjs --dev",
     "dev": "next dev",
-    "prebuild": "pnpm run generate-theme && tsx ./scripts/fetch-script-fonts.mjs",
+    "prebuild": "pnpm run generate-theme && tsx ./scripts/fetch-script-fonts.mjs && tsx ./scripts/build-sw.mjs",
     "build": "next build",
     "postbuild": "tsx ./scripts/check-script-font-css.mjs",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sw.json",
+    "build-sw": "tsx ./scripts/build-sw.mjs"
   },
   "dependencies": {
     "@bartendingapp/shared": "workspace:*",
@@ -40,6 +41,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.3.4",
     "eslint-plugin-jsx-a11y": "6.10.2",

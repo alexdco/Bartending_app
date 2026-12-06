@@ -16,14 +16,16 @@ import { useBarRemovalEviction } from "@/service/use-bar-removal-eviction";
 import { AgeGate } from "@/age-gate/age-gate";
 import { NavigationHistoryProvider } from "@/components/navigation-history-provider";
 import { APP_CONTENT_ID, useAgeGateState, useMocktailsState } from "@/age-gate/age-gate-store";
+import { OfflineRegistration } from "@/offline/offline-registration";
+import { matchesKeyPaths, shouldPersistQuery, USER_KEY_PATHS } from "@/offline/persist-keys";
 
 // Bartender Mode's offline requirement (spec 0023-quick-build-mode.md,
 // AC-6): a bartender's already opened recipes must render with no network
 // connection even after the browser tab is fully closed and reopened, which
-// an in memory QueryClient alone can't do. Only the query keys Quick Build
-// Mode and the Service screen actually need offline are persisted (see
-// shouldDehydrateQuery below); everything else in the app keeps the plain
-// in memory cache behavior it already has. Mirrors apps/mobile/src/app/
+// an in memory QueryClient alone can't do. Only the key paths in
+// src/offline/persist-keys.ts are persisted: Quick Build Mode's and the
+// Service screen's, plus recipe details for the offline web app (spec
+// 0086); everything else keeps the plain in memory cache. Mirrors apps/mobile/src/app/
 // _layout.tsx's AsyncStorage-backed persister, swapped for a localStorage
 // backed adapter (see local-storage-persister.ts for why raw
 // window.localStorage can't be passed in directly).
@@ -31,8 +33,6 @@ const webQueryPersister = createAsyncStoragePersister({
   storage: webLocalStoragePersisterAdapter,
   key: "bartenderModeQueryCache",
 });
-
-const PERSISTED_QUERY_KEY_PREFIXES = ["bar-service-data", "quick-build-recipe"];
 
 const PERSIST_OPTIONS = {
   persister: webQueryPersister,
@@ -42,11 +42,17 @@ const PERSIST_OPTIONS = {
   buster: "bartender-mode-v2",
   maxAge: 24 * 60 * 60 * 1000,
   dehydrateOptions: {
-    shouldDehydrateQuery: (query: { queryKey: readonly unknown[] }) =>
-      typeof query.queryKey[0] === "string" &&
-      PERSISTED_QUERY_KEY_PREFIXES.includes(query.queryKey[0]),
+    shouldDehydrateQuery: shouldPersistQuery,
   },
 };
+
+// Spec 0086 AC-13: restored data must outlive the default 5 minute gcTime,
+// or it is dropped from memory and then from storage. Infinity, not 30 days:
+// TanStack schedules collection with setTimeout, which caps at about 24.8
+// days, so a 30 day gcTime overflows and drops unwatched queries at once.
+// Storage stays bounded by the persister's maxAge and keep set.
+const createQueryClient = () =>
+  new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
 
 function BarRemovalEvictionRunner() {
   useBarRemovalEviction();
@@ -120,7 +126,7 @@ function useHasMounted() {
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(() => new QueryClient());
+  const [queryClient] = useState(createQueryClient);
   const { session } = useSession();
   const lastUserIdRef = useRef<string | null | undefined>(undefined);
 
@@ -151,10 +157,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     if (lastUserIdRef.current !== currentUserId) {
       const cache = queryClient.getQueryCache();
       for (const query of cache.getAll()) {
-        if (
-          typeof query.queryKey[0] === "string" &&
-          PERSISTED_QUERY_KEY_PREFIXES.includes(query.queryKey[0])
-        ) {
+        if (matchesKeyPaths(query.queryKey, USER_KEY_PATHS)) {
           queryClient.removeQueries({ queryKey: query.queryKey });
         }
       }
@@ -236,6 +239,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <PersistQueryClientProvider client={queryClient} persistOptions={PERSIST_OPTIONS}>
       <BarRemovalEvictionRunner />
+      <OfflineRegistration />
       <AppContent>{children}</AppContent>
     </PersistQueryClientProvider>
   );

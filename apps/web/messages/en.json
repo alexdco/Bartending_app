@@ -1724,5 +1724,13 @@
     "readMore": "Read more",
     "inEnglish": "(in English)",
     "termHint": "Shows what {term} means"
+  },
+  "offline": {
+    "title": "Offline",
+    "heading": "You're offline",
+    "intro": "You can still open what this browser saved: your favorites, your pantry, and recipes you've viewed.",
+    "savedLinks": "Saved on this device",
+    "notAvailableTitle": "Not available offline",
+    "notAvailableBody": "This recipe isn't saved on this device. Open it once while you're online to keep it for later."
   }
 }

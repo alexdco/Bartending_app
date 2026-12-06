@@ -69,6 +69,8 @@ const ROUTES: Record<string, RouteMeta> = {
   },
   "pantry/page.tsx": { title: ["pantry", "title"], description: null },
   "favorites/page.tsx": { title: ["favorites", "title"], description: null },
+  // Spec 0086 AC-21: the offline page, noindex and not in the sitemap.
+  "offline/page.tsx": { title: ["offline", "title"], description: null },
   "shopping-list/page.tsx": { title: ["shoppingList", "title"], description: null },
   // Spec 0077 AC-16: noindex, but titled and described.
   "starter-kit/page.tsx": {

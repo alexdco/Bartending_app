@@ -44,6 +44,7 @@ import { RecipeVersionProvider } from "@/recipe-versions/recipe-version-context"
 import { getGlossary } from "@/glossary/get-glossary";
 import { GlossaryText } from "@/glossary/glossary-text";
 import { parseVersionQuery, VERSION_QUERY } from "@/recipe-versions/version-query";
+import { SeedRecipeDetail } from "@/offline/seed-recipe-detail";
 
 interface RecipePageParams {
   slug: string;
@@ -222,6 +223,8 @@ export default async function RecipeDetailPage({
 
   return (
     <main className="flex flex-col gap-four p-six print:p-0">
+      {/* Spec 0086 AC-11: saved for offline from this render, no extra request. */}
+      <SeedRecipeDetail recipe={recipe} locale={locale} />
       {jsonLd ? (
         <script
           type="application/ld+json"

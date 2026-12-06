@@ -1724,5 +1724,13 @@
     "readMore": "Leer más",
     "inEnglish": "(en inglés)",
     "termHint": "Muestra qué significa {term}"
+  },
+  "offline": {
+    "title": "Sin conexión",
+    "heading": "Estás sin conexión",
+    "intro": "Aún puedes abrir lo que este navegador guardó: tus favoritos, tu despensa y las recetas que has visto.",
+    "savedLinks": "Guardado en este dispositivo",
+    "notAvailableTitle": "No disponible sin conexión",
+    "notAvailableBody": "Esta receta no está guardada en este dispositivo. Ábrela una vez con conexión para tenerla después."
   }
 }

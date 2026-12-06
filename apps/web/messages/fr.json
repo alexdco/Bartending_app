@@ -1724,5 +1724,13 @@
     "readMore": "En savoir plus",
     "inEnglish": "(en anglais)",
     "termHint": "Affiche la signification de {term}"
+  },
+  "offline": {
+    "title": "Hors ligne",
+    "heading": "Vous êtes hors ligne",
+    "intro": "Vous pouvez encore ouvrir ce que ce navigateur a enregistré : vos favoris, votre garde-manger et les recettes consultées.",
+    "savedLinks": "Enregistré sur cet appareil",
+    "notAvailableTitle": "Indisponible hors ligne",
+    "notAvailableBody": "Cette recette n'est pas enregistrée sur cet appareil. Ouvrez-la une fois en ligne pour la garder."
   }
 }

@@ -1724,5 +1724,13 @@
     "readMore": "阅读更多",
     "inEnglish": "（英文）",
     "termHint": "显示“{term}”的含义"
+  },
+  "offline": {
+    "title": "离线",
+    "heading": "你已离线",
+    "intro": "你仍可打开此浏览器已保存的内容：收藏、原料柜和看过的配方。",
+    "savedLinks": "已保存在此设备上",
+    "notAvailableTitle": "离线时不可用",
+    "notAvailableBody": "此配方未保存在此设备上。联网时打开一次，之后即可离线查看。"
   }
 }

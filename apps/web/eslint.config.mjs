@@ -44,6 +44,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The bundled offline worker, a build output (spec 0086).
+    "public/sw.js",
   ]),
 ]);
 

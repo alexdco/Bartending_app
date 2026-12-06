@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
         source: "/fonts/:dir/:family/:version/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
+      // Spec 0086 AC-1: browsers always check for a new offline worker.
+      {
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache" }],
+      },
     ];
   },
   images: {
