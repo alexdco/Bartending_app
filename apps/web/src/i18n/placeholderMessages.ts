@@ -193,6 +193,9 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // Spec 0082 AC-5, AC-17: the syrup's localized ingredient name in the
   // tracker's control labels and the past window banner. ru.json and hi.json
   // phrase each as label plus name ("Убрать: {name}", "{name}: срок…").
+  // Spec 0084 AC-15: a glossary term's hint; ru.json phrases it as label
+  // plus term ("Показывает значение: {term}").
+  "glossary.termHint": ["term"],
   "homemadeSyrup.addDateLabel": ["name"],
   "homemadeSyrup.editLabel": ["name"],
   "homemadeSyrup.banner.entry": ["name"],

@@ -1712,5 +1712,11 @@
     "saveSwapAsVersionLabel": "Salvar como minha versão com {ingredient}",
     "versionMetaTitle": "Versão salva",
     "editMetaTitle": "Editar minha versão"
+  },
+  "glossary": {
+    "close": "Fechar",
+    "readMore": "Ler mais",
+    "inEnglish": "(em inglês)",
+    "termHint": "Mostra o que significa {term}"
   }
 }

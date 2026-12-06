@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from "./locale";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, isSupportedLocale, type Locale } from "./locale";
 import { toRecognizedUnit, validAmountMax, type RecognizedUnit } from "./units";
 import {
   isAlcoholicCategory,
@@ -329,6 +329,12 @@ export interface RecipeDetail {
   credit: RecipeCredit | null;
   /** The original a community recipe riffs on, while the reader can see it (spec 0083 AC-17). */
   basedOn: RecipeBasedOn | null;
+  /**
+   * The language the instructions text is written in: the requested locale
+   * when it has its own instructions, else en. Glossary terms are matched
+   * and explained in this language (spec 0084 AC-4).
+   */
+  instructionsLocale: Locale;
 }
 
 interface RecipeDetailIngredientRow {
@@ -406,6 +412,10 @@ export async function fetchRecipeDetail(
     mocktailSafe: data.mocktail_safe === true,
     credit: toRecipeCredit(data.is_community, data.submitted_by_name),
     basedOn: toRecipeBasedOn(data.based_on),
+    // An unknown or missing value reads as en, the fallback text language.
+    instructionsLocale: isSupportedLocale(data.instructions_locale)
+      ? data.instructions_locale
+      : DEFAULT_LOCALE,
   };
 }
 

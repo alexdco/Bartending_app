@@ -1712,5 +1712,11 @@
     "saveSwapAsVersionLabel": "{ingredient}(으)로 내 버전 저장",
     "versionMetaTitle": "저장한 버전",
     "editMetaTitle": "내 버전 편집"
+  },
+  "glossary": {
+    "close": "닫기",
+    "readMore": "더 읽기",
+    "inEnglish": "(영어)",
+    "termHint": "{term}의 뜻을 보여 줍니다"
   }
 }

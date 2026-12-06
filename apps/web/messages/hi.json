@@ -1712,5 +1712,11 @@
     "saveSwapAsVersionLabel": "{ingredient} के साथ मेरे संस्करण के रूप में सहेजें",
     "versionMetaTitle": "सहेजा गया संस्करण",
     "editMetaTitle": "मेरा संस्करण बदलें"
+  },
+  "glossary": {
+    "close": "बंद करें",
+    "readMore": "और पढ़ें",
+    "inEnglish": "(अंग्रेज़ी में)",
+    "termHint": "{term} का मतलब दिखाता है"
   }
 }

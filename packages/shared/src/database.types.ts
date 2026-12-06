@@ -682,6 +682,109 @@ export type Database = {
           },
         ];
       };
+      glossary_term_forms: {
+        Row: {
+          form: string;
+          id: number;
+          locale: string;
+          term_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          form: string;
+          id?: never;
+          locale: string;
+          term_id: string;
+        };
+        Update: {
+          form?: string;
+          id?: never;
+          locale?: string;
+          term_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "glossary_term_forms_translation_fkey";
+            columns: ["term_id", "locale"];
+            isOneToOne: false;
+            referencedRelation: "glossary_term_translations";
+            referencedColumns: ["term_id", "locale"];
+          },
+        ];
+      };
+      glossary_term_translations: {
+        Row: {
+          definition: string;
+          locale: string;
+          name: string;
+          term_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          definition: string;
+          locale: string;
+          name: string;
+          term_id: string;
+        };
+        Update: {
+          definition?: string;
+          locale?: string;
+          name?: string;
+          term_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "glossary_term_translations_locale_fkey";
+            columns: ["locale"];
+            isOneToOne: false;
+            referencedRelation: "supported_locales";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "glossary_term_translations_term_id_fkey";
+            columns: ["term_id"];
+            isOneToOne: false;
+            referencedRelation: "glossary_terms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      glossary_terms: {
+        Row: {
+          created_at: string;
+          id: string;
+          learn_article_id: string | null;
+          link_in_text: boolean;
+          slug: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          learn_article_id?: string | null;
+          link_in_text?: boolean;
+          slug: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          learn_article_id?: string | null;
+          link_in_text?: boolean;
+          slug?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "glossary_terms_learn_article_id_fkey";
+            columns: ["learn_article_id"];
+            isOneToOne: false;
+            referencedRelation: "learn_articles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       homemade_batches: {
         Row: {
           created_at: string;
@@ -3198,6 +3301,16 @@ export type Database = {
           visible_count: number;
         }[];
       };
+      fetch_glossary: {
+        Args: { p_locale: string };
+        Returns: {
+          definition: string;
+          forms: string[];
+          learn_article: Json;
+          name: string;
+          slug: string;
+        }[];
+      };
       fetch_made_it_entries: {
         Args: {
           p_locale?: string;
@@ -3308,6 +3421,7 @@ export type Database = {
           image_url: string;
           ingredients: Json;
           instructions: string;
+          instructions_locale: string;
           is_cocktaildb_recipe: boolean;
           is_community: boolean;
           is_favorited: boolean;

@@ -1712,5 +1712,11 @@
     "saveSwapAsVersionLabel": "Сохранить как свою версию, замена: {ingredient}",
     "versionMetaTitle": "Сохранённая версия",
     "editMetaTitle": "Изменить мою версию"
+  },
+  "glossary": {
+    "close": "Закрыть",
+    "readMore": "Подробнее",
+    "inEnglish": "(на английском)",
+    "termHint": "Показывает значение: {term}"
   }
 }

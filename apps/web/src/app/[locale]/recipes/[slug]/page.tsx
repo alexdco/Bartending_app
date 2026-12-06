@@ -40,6 +40,8 @@ import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
 import { MocktailProvider } from "@/recipes/mocktail-provider";
 import { isMocktailQuery, MOCKTAIL_QUERY } from "@/recipes/mocktail-query";
 import { RecipeVersionProvider } from "@/recipe-versions/recipe-version-context";
+import { getGlossary } from "@/glossary/get-glossary";
+import { GlossaryText } from "@/glossary/glossary-text";
 import { parseVersionQuery, VERSION_QUERY } from "@/recipe-versions/version-query";
 
 interface RecipePageParams {
@@ -200,7 +202,10 @@ export default async function RecipeDetailPage({
   const mocktail = kept.mocktail;
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("recipe");
-  const recipe = await resolveRecipe(slug, locale, kept);
+  // Spec 0084 AC-8: the glossary read starts with the recipe read. Most
+  // instructions are in the page locale; an English fallback reads en after.
+  const [recipe] = await Promise.all([resolveRecipe(slug, locale, kept), getGlossary(locale)]);
+  const glossaryTerms = await getGlossary(recipe.instructionsLocale);
 
   const canonicalSlugPath = buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName);
   if (slug !== canonicalSlugPath) {
@@ -274,7 +279,12 @@ export default async function RecipeDetailPage({
                     {t("instructions")}
                   </Text>
                   <Text variant="body" className="whitespace-pre-line">
-                    {recipe.instructions}
+                    <GlossaryText
+                      text={recipe.instructions}
+                      terms={glossaryTerms}
+                      locale={recipe.instructionsLocale}
+                      surface="recipe"
+                    />
                   </Text>
                 </section>
               }

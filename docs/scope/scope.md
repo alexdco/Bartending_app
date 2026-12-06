@@ -1491,14 +1491,14 @@ Auto link terms in instructions (muddle, dry shake, double strain, express) to s
 **Done when:** known technique terms in recipe instructions link to an explanation in every locale that has a term list.
 - [x] Design it (spec): [0084](../specs/0084-technique-glossary-links/index.md)
 - [ ] Build it: `/develop technique glossary links`
-  - [ ] Thin thread on web: glossary tables, RLS, `fetch_glossary`, `instructions_locale`, a one term tracer seed, shared `glossary.ts` (fold and matcher), and the recipe page popover, satisfies AC-1 to AC-5, AC-8, AC-10 to AC-12
+  - [x] Thin thread on web: glossary tables, RLS, `fetch_glossary`, `instructions_locale`, a one term tracer seed, shared `glossary.ts` (fold and matcher), and the recipe page popover, satisfies AC-1 to AC-5, AC-8, AC-10 to AC-12. Migration `20261205150000_technique_glossary` applied and checked live 2026-12-05 (RLS on, guest insert refused, `fetch_glossary` filters, `instructions_locale` returns the page locale or `en`); web term is a span acting as a button (AC-15 wrapping, spec update owed); glossary failures log with `console.error` until Sentry (feature 20) lands
   - [ ] Mobile recipe screen: cached and persisted glossary query, term spans, and the bottom sheet, satisfies AC-1, AC-2, AC-4, AC-9 to AC-11
   - [ ] Learn articles on both apps plus Read more with the mocktails only rule, satisfies AC-6, AC-7
   - [ ] Content: candidate scan, reviewed term list, Haiku drafts for 9 locales, reviewed seed and match report (stops for your review twice), satisfies AC-5, AC-13
   - [ ] Finish: analytics events, strings in every locale, accessibility, `glossary_check.sql`, satisfies AC-12, AC-14, AC-15
 - [ ] Verify it: `/check verify technique glossary links`
 - [ ] Test it: `/test technique glossary links`
-Spec [0084](../specs/0084-technique-glossary-links/index.md) · code in `supabase/migrations`, `packages/shared/src/glossary.ts`, `apps/web/src/recipes`, `apps/web/src/learn`, `apps/mobile/src/recipes`, `apps/mobile/src/learn`
+Spec [0084](../specs/0084-technique-glossary-links/index.md) · code in `supabase/migrations`, `packages/shared/src/glossary.ts`, `apps/web/src/glossary`, `apps/web/src/recipes`, `apps/web/src/learn`, `apps/mobile/src/recipes`, `apps/mobile/src/learn`
 
 ### 109. Food pairing suggestions · needs a decision
 Two or three food pairings per recipe from its flavor tags, generated once by a reviewed script and stored like recipe notes (N-17, feature 52).

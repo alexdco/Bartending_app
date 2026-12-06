@@ -1,7 +1,7 @@
 # 0084. Technique glossary links
 
 **Date**: 2026-12-05
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

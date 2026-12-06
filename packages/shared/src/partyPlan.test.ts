@@ -63,6 +63,7 @@ function recipe(
     mocktailSafe: false,
     credit: null,
     basedOn: null,
+    instructionsLocale: "en",
     ...extra,
   };
 }
