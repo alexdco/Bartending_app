@@ -41,7 +41,12 @@ export function LearnArticleBody({ markdown, glossary }: LearnArticleBodyProps) 
     const slug = node?.properties.dataSlug;
     const term = typeof slug === "string" ? termsBySlug.get(slug) : undefined;
     return term && typeof children === "string" ? (
-      <GlossaryTermButton term={term} text={children} surface="learn" />
+      <GlossaryTermButton
+        term={term}
+        text={children}
+        locale={GLOSSARY_LEARN_LOCALE}
+        surface="learn"
+      />
     ) : (
       <>{children}</>
     );

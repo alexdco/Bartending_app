@@ -98,3 +98,30 @@ _Most steps need the reviewed seed (build task 4): today no published article me
 
 ## Acceptance-criteria coverage (milestone 3)
 - AC-2: one open popover, mobile sheet and focus steps · AC-6: Read more steps (web and mobile) · AC-7: Learn linking, skip, self link, and preview steps · AC-8: view source and cache step
+
+Milestone 5 (finish: analytics, strings, accessibility, database check). Uses the reviewed seed; `muddle` and `strain` link to published Learn articles in `en`.
+
+## UI / manual (web)
+- [ ] With analytics consent given, open a recipe in `/ja/...` whose instructions are Japanese and click a term → PostHog shows one `glossary_term_opened` with `term_slug`, `locale: "ja"`, `surface: "recipe"` and no other properties → AC-14
+- [ ] Tab to the same term and press Enter, close it, press Space → two more `glossary_term_opened` events; closing sends nothing → AC-14
+- [ ] Open a Spanish recipe with no Spanish instructions (English fallback) and click a term → `locale: "en"` (the text's locale, not the UI locale) → AC-4, AC-14
+- [ ] On a Learn article click a term, then Read more → `glossary_term_opened` with `surface: "learn"`, `locale: "en"`, then `glossary_read_more_clicked` with `term_slug` and `surface: "learn"` → AC-14
+- [ ] Decline analytics consent and repeat a click → no glossary event is sent → AC-14
+- [ ] Switch the UI through all 9 locales and open a popover → "Read more", "(in English)" (not in `en`), and "Close" are translated in each → AC-15
+- [ ] With a screen reader, focus a term → it is announced as a button with a popup and its expanded state; the opened popover is announced as a dialog named by the term → AC-15
+- [ ] At 360 px, find a multi word term (for example "dry shake") at a line end → it wraps like plain text → AC-15
+
+## UI / manual (mobile)
+- [ ] Tap a term on the recipe screen, then Read more → `glossary_term_opened` (`surface: "recipe"`, the text's locale) then `glossary_read_more_clicked` (`surface: "recipe"`) → AC-14
+- [ ] Tap a term in a Learn article → `glossary_term_opened` with `surface: "learn"`, `locale: "en"` → AC-14
+- [ ] With VoiceOver or TalkBack, focus a term in each of the 9 UI locales → the hint "Shows what {term} means" is read in that locale with the term name filled in; opening the sheet announces the term name → AC-15
+
+## Commands
+- [ ] Paste `supabase/tests/glossary_check.sql` into the SQL editor → the report error lists only PASS lines (RLS, guest and member refusals, slug, name, definition, and form rules, composite FK, unique lowercased forms, `fetch_glossary` filtering, published rule, `instructions_locale`) and nothing persists → AC-4, AC-5, AC-6, AC-12
+- [ ] `pnpm vitest run packages/shared/src/analytics.test.ts` → the two glossary builder tests pass → AC-14
+
+## Value sourcing (milestone 5)
+- [ ] `glossary_term_opened.locale`: vary the text's language (translated instructions, English fallback, Learn) and check it follows `instructions_locale` or `en`, never the UI locale → Value sourcing row `glossary_term_opened`
+
+## Acceptance-criteria coverage (milestone 5)
+- AC-4: fallback locale step and the check run · AC-5, AC-6: the check run · AC-12: the check run · AC-14: web, mobile, consent, and builder test steps · AC-15: locale strings, screen reader, and wrapping steps

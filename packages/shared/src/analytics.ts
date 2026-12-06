@@ -5,6 +5,7 @@ import type { UserGear } from "./gear";
 import { mocktailCounts, type MocktailVersion } from "./mocktailVersion";
 import type { StrengthState } from "./strength";
 import type { RecipeVersionOrigin, SaveRecipeVersionInput } from "./recipeVersions";
+import type { Locale } from "./locale";
 
 export const ANALYTICS_EVENT_NAMES = {
   searchPerformed: "search_performed",
@@ -51,6 +52,8 @@ export const ANALYTICS_EVENT_NAMES = {
   recipeVersionSaved: "recipe_version_saved",
   recipeVersionDeleted: "recipe_version_deleted",
   recipeVersionSubmitOpened: "recipe_version_submit_opened",
+  glossaryTermOpened: "glossary_term_opened",
+  glossaryReadMoreClicked: "glossary_read_more_clicked",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -819,5 +822,45 @@ export function buildRecipeVersionSubmitOpenedEvent({
   return {
     name: ANALYTICS_EVENT_NAMES.recipeVersionSubmitOpened,
     properties: { recipe_id, resubmit },
+  };
+}
+
+// Spec 0084 AC-14: glossary term events. The term's slug, the text's locale,
+// and where it was read; never the definition or the instruction text.
+
+/** Where a glossary term was read: recipe instructions or a Learn article. */
+export type GlossarySurface = "recipe" | "learn";
+
+export interface GlossaryTermOpenedProperties {
+  term_slug: string;
+  /** The language the text is written in (AC-4), not the UI locale. */
+  locale: Locale;
+  surface: GlossarySurface;
+}
+
+/** Sent every time a term opens, by tap, click, or keyboard. */
+export function buildGlossaryTermOpenedEvent({
+  term_slug,
+  locale,
+  surface,
+}: GlossaryTermOpenedProperties): AnalyticsEvent<GlossaryTermOpenedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.glossaryTermOpened,
+    properties: { term_slug, locale, surface },
+  };
+}
+
+export interface GlossaryReadMoreClickedProperties {
+  term_slug: string;
+  surface: GlossarySurface;
+}
+
+export function buildGlossaryReadMoreClickedEvent({
+  term_slug,
+  surface,
+}: GlossaryReadMoreClickedProperties): AnalyticsEvent<GlossaryReadMoreClickedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.glossaryReadMoreClicked,
+    properties: { term_slug, surface },
   };
 }

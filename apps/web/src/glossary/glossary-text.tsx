@@ -13,18 +13,20 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { Popover } from "radix-ui";
 import {
+  buildGlossaryReadMoreClickedEvent,
+  buildGlossaryTermOpenedEvent,
   buildLearnArticleSlugPath,
   createGlossaryMatcher,
   findGlossaryMatches,
   glossaryReadMoreArticle,
   indexGlossaryTerms,
+  type GlossarySurface,
   type GlossaryTerm,
   type Locale,
 } from "@bartendingapp/shared";
 import { useMocktailsOnly } from "@/age-gate/age-gate-store";
+import { track } from "@/analytics/posthog-client";
 import { Link } from "@/i18n/navigation";
-
-export type GlossarySurface = "recipe" | "learn";
 
 interface OpenTermState {
   readonly openSlug: string | null;
@@ -77,7 +79,13 @@ export function GlossaryText({ text, terms = NO_TERMS, locale, surface }: Glossa
         }
         const term = termsBySlug.get(segment.slug);
         return term ? (
-          <GlossaryTermButton key={index} term={term} text={segment.text} surface={surface} />
+          <GlossaryTermButton
+            key={index}
+            term={term}
+            text={segment.text}
+            locale={locale}
+            surface={surface}
+          />
         ) : (
           <Fragment key={index}>{segment.text}</Fragment>
         );
@@ -90,6 +98,8 @@ interface GlossaryTermButtonProps {
   readonly term: GlossaryTerm;
   /** The original slice of the text, case and spelling kept. */
   readonly text: string;
+  /** The language the text is written in (AC-4), sent with the opened event. */
+  readonly locale: Locale;
   readonly surface: GlossarySurface;
 }
 
@@ -97,15 +107,25 @@ interface GlossaryTermButtonProps {
  * One term and its popover (AC-2). Inside a `GlossaryGroup` it shares the
  * group's open term; on its own it keeps its own open state.
  */
-export function GlossaryTermButton({ term, text }: GlossaryTermButtonProps) {
+export function GlossaryTermButton({ term, text, locale, surface }: GlossaryTermButtonProps) {
   const t = useTranslations("glossary");
   const uiLocale = useLocale();
   const headingId = useId();
   const group = useContext(OpenTermContext);
   const [ownOpen, setOwnOpen] = useState(false);
   const open = group ? group.openSlug === term.slug : ownOpen;
-  const onOpenChange = (next: boolean) =>
-    group ? group.setOpenSlug(next ? term.slug : null) : setOwnOpen(next);
+  const onOpenChange = (next: boolean) => {
+    // AC-14: every open (click, Enter, or Space) sends the event; closing does not.
+    if (next && !open) {
+      const event = buildGlossaryTermOpenedEvent({ term_slug: term.slug, locale, surface });
+      track(event.name, event.properties);
+    }
+    if (group) {
+      group.setOpenSlug(next ? term.slug : null);
+    } else {
+      setOwnOpen(next);
+    }
+  };
 
   // Decided here on the client, so cached HTML never depends on the mode (AC-6).
   const mocktailsOnly = useMocktailsOnly();
@@ -154,7 +174,14 @@ export function GlossaryTermButton({ term, text }: GlossaryTermButtonProps) {
             {readMore ? (
               <Link
                 href={`/learn/${readMore.category}/${buildLearnArticleSlugPath(readMore.id, readMore.title)}`}
-                onClick={() => onOpenChange(false)}
+                onClick={() => {
+                  const event = buildGlossaryReadMoreClickedEvent({
+                    term_slug: term.slug,
+                    surface,
+                  });
+                  track(event.name, event.properties);
+                  onOpenChange(false);
+                }}
                 className="rounded-small text-body-small font-medium text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
                 {t("readMore")}

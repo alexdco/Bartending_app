@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   buildQuizSourceLinkClickedEvent,
+  buildGlossaryReadMoreClickedEvent,
+  buildGlossaryTermOpenedEvent,
   ANALYTICS_EVENT_NAMES,
   buildHomemadeBatchSavedEvent,
   buildHomemadeBatchUntrackedEvent,
@@ -319,6 +321,24 @@ describe("homemade syrup events (spec 0082 AC-16)", () => {
     ).toEqual({
       name: "syrup_window_warning_shown",
       properties: { past_count: 2, soon_count: 1, platform: "web" },
+    });
+  });
+});
+
+describe("glossary events (spec 0084 AC-14)", () => {
+  it("builds glossary_term_opened with the slug, the text's locale, and the surface only", () => {
+    expect(
+      buildGlossaryTermOpenedEvent({ term_slug: "dry-shake", locale: "ja", surface: "recipe" }),
+    ).toEqual({
+      name: "glossary_term_opened",
+      properties: { term_slug: "dry-shake", locale: "ja", surface: "recipe" },
+    });
+  });
+
+  it("builds glossary_read_more_clicked with the slug and surface only", () => {
+    expect(buildGlossaryReadMoreClickedEvent({ term_slug: "muddle", surface: "learn" })).toEqual({
+      name: "glossary_read_more_clicked",
+      properties: { term_slug: "muddle", surface: "learn" },
     });
   });
 });

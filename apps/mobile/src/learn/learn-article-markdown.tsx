@@ -11,7 +11,7 @@ import {
 
 import { TypeScale } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
-import { focusNode, GlossarySheet } from "@/glossary/glossary-text";
+import { focusNode, GlossarySheet, trackGlossaryTermOpened } from "@/glossary/glossary-text";
 import { GLOSSARY_TERM_TOKEN, markdownItGlossary } from "@/glossary/markdown-it-glossary";
 import { useGlossary } from "@/glossary/use-glossary";
 
@@ -68,6 +68,7 @@ export function LearnArticleMarkdown({ articleId, markdown }: LearnArticleMarkdo
             accessibilityRole="button"
             accessibilityHint={t("glossary.termHint", { term: term.name })}
             onPress={() => {
+              trackGlossaryTermOpened(term.slug, GLOSSARY_LEARN_LOCALE, "learn");
               openedFrom.current = term.slug;
               setOpenSlug(term.slug);
             }}
@@ -108,6 +109,7 @@ export function LearnArticleMarkdown({ articleId, markdown }: LearnArticleMarkdo
       </Markdown>
       <GlossarySheet
         term={openSlug === null ? null : (termsBySlug.get(openSlug) ?? null)}
+        surface="learn"
         onClose={close}
         onClosed={returnFocus}
       />

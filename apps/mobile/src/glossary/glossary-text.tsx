@@ -12,21 +12,29 @@ import {
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import {
+  buildGlossaryReadMoreClickedEvent,
+  buildGlossaryTermOpenedEvent,
   createGlossaryMatcher,
   findGlossaryMatches,
   glossaryReadMoreArticle,
   indexGlossaryTerms,
+  type GlossarySurface,
   type GlossaryTerm,
   type Locale,
 } from "@bartendingapp/shared";
 
+import { track } from "@/analytics/posthog-client";
 import { Button } from "@/components/button";
 import { Text, type TextProps } from "@/components/text";
 import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useMocktailsOnly } from "@/mocktails/mocktails-context";
 
-export type GlossarySurface = "recipe" | "learn";
+/** AC-14: sent every time a term opens. Only the slug, the text's locale, and the surface. */
+export const trackGlossaryTermOpened = (slug: string, locale: Locale, surface: GlossarySurface) => {
+  const event = buildGlossaryTermOpenedEvent({ term_slug: slug, locale, surface });
+  track(event.name, event.properties);
+};
 
 interface GlossaryTextProps {
   readonly text: string;
@@ -57,6 +65,7 @@ export function GlossaryText({
   text,
   terms = NO_TERMS,
   locale,
+  surface,
   variant = "body",
 }: GlossaryTextProps) {
   const { t } = useTranslation();
@@ -95,7 +104,10 @@ export function GlossaryText({
               variant={variant}
               accessibilityRole="button"
               accessibilityHint={t("glossary.termHint", { term: term.name })}
-              onPress={() => setOpenSlug(term.slug)}
+              onPress={() => {
+                trackGlossaryTermOpened(term.slug, locale, surface);
+                setOpenSlug(term.slug);
+              }}
               style={[styles.term, { textDecorationColor: theme.text }]}
             >
               {segment.text}
@@ -103,7 +115,12 @@ export function GlossaryText({
           );
         })}
       </Text>
-      <GlossarySheet term={openTerm ?? null} onClose={close} onClosed={returnFocus} />
+      <GlossarySheet
+        term={openTerm ?? null}
+        surface={surface}
+        onClose={close}
+        onClosed={returnFocus}
+      />
     </>
   );
 }
@@ -111,6 +128,8 @@ export function GlossaryText({
 interface GlossarySheetProps {
   /** Null keeps the sheet closed. */
   readonly term: GlossaryTerm | null;
+  /** Where the sheet was opened, sent with the Read more event (AC-14). */
+  readonly surface: GlossarySurface;
   readonly onClose: () => void;
   /** After the sheet is gone, so focus lands on what is visible again. */
   readonly onClosed: () => void;
@@ -121,7 +140,7 @@ interface GlossarySheetProps {
  * the backdrop, or the Android back action closes it. Read more opens the
  * term's Learn article when AC-6 allows.
  */
-export function GlossarySheet({ term, onClose, onClosed }: GlossarySheetProps) {
+export function GlossarySheet({ term, surface, onClose, onClosed }: GlossarySheetProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
@@ -130,7 +149,9 @@ export function GlossarySheet({ term, onClose, onClosed }: GlossarySheetProps) {
   const readMore = term ? glossaryReadMoreArticle(term, mocktailsOnly) : null;
 
   const openReadMore = () => {
-    if (!readMore) return;
+    if (!term || !readMore) return;
+    const event = buildGlossaryReadMoreClickedEvent({ term_slug: term.slug, surface });
+    track(event.name, event.properties);
     onClose();
     router.push({
       pathname: "/learn/[category]/[id]",
