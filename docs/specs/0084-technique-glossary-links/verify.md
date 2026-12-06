@@ -9,6 +9,7 @@ Milestone 1 (thin thread on web). Tracer data: one term, `dry-shake`, English on
 - [ ] Click the term → a popover opens anchored to it, with "Dry shake" as the heading, the definition, and a Close button; DevTools shows no network request on open → AC-2, AC-8
 - [ ] Press Escape, then click outside, then use Close → each closes it and focus returns to the term → AC-2
 - [ ] Tab to the term, press Enter, then Space → each opens it; `aria-expanded` flips to `true` and the popover is a dialog labelled by the term name → AC-2, AC-15
+- [ ] Scroll so the term sits mid page, focus it, press Space → the popover toggles and the page does not scroll; the term is one tab stop and DevTools Accessibility shows role button → AC-15
 - [ ] Narrow the window until "Dry shake" sits at a line end → it splits across the line like plain text → AC-15
 - [ ] Open `/es/recipes/white-lady-…` → Spanish instructions, no links (no Spanish terms yet), page otherwise unchanged → AC-4, AC-5
 - [ ] Open `/es/recipes/the-clover-club-cocktail-771fd259-d4d5-488d-9ba7-a5a5f10bb7b8` → English instructions with "Dry shake" linked and the English definition; the Close label is "Cerrar" → AC-4
