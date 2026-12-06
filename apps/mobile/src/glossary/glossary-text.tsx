@@ -10,9 +10,11 @@ import {
   type Text as RNText,
 } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useRouter } from "expo-router";
 import {
   createGlossaryMatcher,
   findGlossaryMatches,
+  glossaryReadMoreArticle,
   indexGlossaryTerms,
   type GlossaryTerm,
   type Locale,
@@ -22,6 +24,7 @@ import { Button } from "@/components/button";
 import { Text, type TextProps } from "@/components/text";
 import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { useMocktailsOnly } from "@/mocktails/mocktails-context";
 
 export type GlossarySurface = "recipe" | "learn";
 
@@ -37,7 +40,8 @@ interface GlossaryTextProps {
 
 const NO_TERMS: readonly GlossaryTerm[] = [];
 
-const focusNode = (node: RNText | null) => {
+/** Moves screen reader focus to `node`; a no op when it has no native view (a nested span on Android). */
+export const focusNode = (node: RNText | null) => {
   const handle = node ? findNodeHandle(node) : null;
   if (handle !== null) {
     AccessibilityInfo.setAccessibilityFocus(handle);
@@ -114,12 +118,25 @@ interface GlossarySheetProps {
 
 /**
  * The term's name and definition in a bottom sheet (AC-2). Close, a tap on
- * the backdrop, or the Android back action closes it.
+ * the backdrop, or the Android back action closes it. Read more opens the
+ * term's Learn article when AC-6 allows.
  */
 export function GlossarySheet({ term, onClose, onClosed }: GlossarySheetProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const router = useRouter();
+  const mocktailsOnly = useMocktailsOnly();
   const headingRef = useRef<RNText>(null);
+  const readMore = term ? glossaryReadMoreArticle(term, mocktailsOnly) : null;
+
+  const openReadMore = () => {
+    if (!readMore) return;
+    onClose();
+    router.push({
+      pathname: "/learn/[category]/[id]",
+      params: { category: readMore.category, id: readMore.id },
+    });
+  };
 
   const close = () => {
     onClose();
@@ -157,9 +174,22 @@ export function GlossarySheet({ term, onClose, onClosed }: GlossarySheetProps) {
                 {term.name}
               </Text>
               <Text variant="body">{term.definition}</Text>
-              <Button variant="secondary" onPress={close} style={styles.close}>
-                {t("glossary.close")}
-              </Button>
+              <View style={styles.actions}>
+                {readMore ? (
+                  <Pressable accessibilityRole="link" onPress={openReadMore} hitSlop={8}>
+                    <Text variant="body" style={[styles.readMore, { color: theme.accent }]}>
+                      {t("glossary.readMore")}
+                      {/* Learn is English only, so say so in any other UI locale (AC-6). */}
+                      {i18n.language !== "en" ? ` ${t("glossary.inEnglish")}` : null}
+                    </Text>
+                  </Pressable>
+                ) : (
+                  <View />
+                )}
+                <Button variant="secondary" onPress={close}>
+                  {t("glossary.close")}
+                </Button>
+              </View>
             </View>
           )}
         </Pressable>
@@ -190,7 +220,14 @@ const styles = StyleSheet.create({
   content: {
     gap: Spacing.three,
   },
-  close: {
-    alignSelf: "flex-end",
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: Spacing.three,
+  },
+  readMore: {
+    textDecorationLine: "underline",
+    fontWeight: "600",
   },
 });

@@ -158,4 +158,7 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "recipeVersion.basedOnUnavailable": ["recipe"],
   "recipeVersion.saveSwapAsVersionLabel": ["ingredient"],
   "recipe.riffOn": ["recipe"],
+  // Spec 0084 AC-15: a glossary term's hint; ru.json phrases it as label
+  // plus term ("Показывает значение: {{term}}").
+  "glossary.termHint": ["term"],
 };

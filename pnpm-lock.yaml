@@ -363,6 +363,9 @@ importers:
       '@formatjs/icu-messageformat-parser':
         specifier: ^3.5.23
         version: 3.5.23
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
       '@types/node':
         specifier: ^20
         version: 20.19.43

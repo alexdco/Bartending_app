@@ -6,6 +6,8 @@ import {
   fetchGlossary,
   findGlossaryMatches,
   foldGlossaryText,
+  glossaryReadMoreArticle,
+  withoutGlossaryArticle,
   toGlossaryTerm,
   type GlossarySegment,
   type GlossaryTerm,
@@ -175,5 +177,27 @@ describe("fetchGlossary", () => {
     expect((await fetchGlossary(clientWith(failing), "en")).ok).toBe(false);
     const throwing = vi.fn().mockRejectedValue(new Error("offline"));
     expect((await fetchGlossary(clientWith(throwing), "en")).ok).toBe(false);
+  });
+});
+
+describe("Learn and Read more rules", () => {
+  const withArticle = (slug: string, id: string, category: string): GlossaryTerm => ({
+    ...term(slug, [slug]),
+    learnArticle: { id, title: `${slug} article`, category },
+  });
+
+  it("removes a term whose Read more is the article being read (AC-7)", () => {
+    const terms = [withArticle("muddle", "a1", "tools"), withArticle("stir", "a2", "tools")];
+    expect(withoutGlossaryArticle(terms, "a1").map((t) => t.slug)).toEqual(["stir"]);
+    expect(withoutGlossaryArticle([term("shake", ["shake"])], "a1")).toHaveLength(1);
+  });
+
+  it("shows Read more only with an article, hiding spirits, wine, beer in mocktails only mode (AC-6)", () => {
+    const tools = withArticle("muddle", "a1", "tools");
+    const spirits = withArticle("proof", "a2", "spirits");
+    expect(glossaryReadMoreArticle(term("shake", ["shake"]), false)).toBeNull();
+    expect(glossaryReadMoreArticle(tools, true)?.id).toBe("a1");
+    expect(glossaryReadMoreArticle(spirits, false)?.id).toBe("a2");
+    expect(glossaryReadMoreArticle(spirits, true)).toBeNull();
   });
 });

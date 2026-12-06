@@ -5,6 +5,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
+import { isMocktailsHiddenLearnCategory } from "./learnArticles";
 import type { Locale } from "./locale";
 
 /** The published Learn article a term's Read more opens (AC-6). */
@@ -281,3 +282,31 @@ export function findGlossaryMatches(
 export const indexGlossaryTerms = (
   terms: readonly GlossaryTerm[],
 ): ReadonlyMap<string, GlossaryTerm> => new Map(terms.map((term) => [term.slug, term]));
+
+// Learn and Read more (AC-6, AC-7) -------------------------------------------
+
+/** Learn bodies are English only until feature 64, so they are matched as `en` (AC-4). */
+export const GLOSSARY_LEARN_LOCALE: Locale = "en";
+
+/**
+ * The terms that may link inside one Learn article: a term whose Read more
+ * is this very article is removed before matching (AC-7).
+ */
+export const withoutGlossaryArticle = (
+  terms: readonly GlossaryTerm[],
+  articleId: string,
+): readonly GlossaryTerm[] => terms.filter((term) => term.learnArticle?.id !== articleId);
+
+/**
+ * The article a term's Read more opens, or null when it shows no Read more:
+ * no published article, or a spirits, wine, or beer article in mocktails only
+ * mode (AC-6). Published is already decided in SQL.
+ */
+export const glossaryReadMoreArticle = (
+  term: GlossaryTerm,
+  mocktailsOnly: boolean,
+): GlossaryLearnArticle | null =>
+  term.learnArticle !== null &&
+  !(mocktailsOnly && isMocktailsHiddenLearnCategory(term.learnArticle.category))
+    ? term.learnArticle
+    : null;

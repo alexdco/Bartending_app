@@ -60,3 +60,41 @@ Milestone 2 (mobile recipe screen), added 2026-12-05. Same tracer data and recip
 
 ## Acceptance-criteria coverage (milestone 2)
 - AC-1: step 1 · AC-2: steps 2 to 4 · AC-4: steps 5, 6 · AC-9: offline steps and the query key command · AC-10: failure step · AC-11: version and Quick Build steps · AC-15: the screen reader step (full pass in milestone 5)
+
+# Verify: Learn articles and Read more (milestone 3) · spec 0084 · updated 2026-12-05
+_Most steps need the reviewed seed (build task 4): today no published article mentions a seeded term, and the tracer term has no Read more article. To check sooner, publish a test article that says "dry shake" and point the tracer term at a published article in a local database._
+
+## UI / manual (web)
+- [ ] Open a published Learn article whose paragraphs mention a seeded term twice → the first paragraph occurrence is a dotted term, the second is plain → AC-7
+- [ ] The same term in a heading, link text, inline code, a code block, or a table → never a term, and the first paragraph occurrence after it still links → AC-7
+- [ ] A term inside **bold** or *italic* text and inside a list item → linked → AC-7
+- [ ] Open two different terms in one article one after the other → only one popover is open at a time → AC-2
+- [ ] Open the article a term's Read more points at → that term is not linked anywhere in it → AC-7
+- [ ] The admin article preview (spec 0069) of the same body → no terms → AC-7
+- [ ] View source of a Learn article → the term markup is in the server HTML; response headers show `x-nextjs-cache` and `s-maxage=60` → AC-8
+- [ ] A term with a published article → popover shows "Read more", which opens `/<locale>/learn/<category>/<article slug>` → AC-6
+- [ ] In `/es`, the same popover → "Read more (in English)" in Spanish → AC-6
+- [ ] A term whose article is in `spirits`, `wine`, or `beer`, with mocktails only mode on → no Read more; turn the mode off → Read more returns → AC-6
+- [ ] Archive or unpublish that article → the recipe page drops Read more on the next load; a Learn page drops it within 60 seconds → AC-6
+- [ ] A term with no article → no Read more, only Close → AC-6
+
+## UI / manual (mobile)
+- [ ] Open the same Learn article → first paragraph occurrence is a tappable underlined span; tap it → the sheet shows the English name and definition → AC-7, AC-2
+- [ ] Headings, link text, and code in the article → never terms → AC-7
+- [ ] Read more in the sheet → the sheet closes and the article opens at `learn/<category>/<id>` → AC-6
+- [ ] Spanish app locale → the sheet shows "Read more (in English)" in Spanish → AC-6
+- [ ] Mocktails only mode with a spirits, wine, or beer article → no Read more → AC-6
+- [ ] With VoiceOver or TalkBack, open and close a term in an article → focus returns to the term where the platform allows it → AC-2
+
+## Commands
+- [ ] `pnpm exec vitest run packages/shared/src/glossary.test.ts apps/web/src/glossary apps/mobile/src/glossary` → all pass → AC-6, AC-7
+- [ ] `pnpm --filter web build` → passes, the Learn article route stays cached → AC-8
+
+## Value sourcing (milestone 3)
+- [ ] Learn text locale: in `/ja` an English Learn body links English terms with English definitions → Value sourcing row 2
+- [ ] Read more target: change a term's article title in a local database → the link follows the new slug from `fetch_glossary` → Value sourcing row 9
+- [ ] Read more visibility: published plus mocktails mode, both directions (steps above) → Value sourcing row 10
+- [ ] Self link rule: the current article id decides the excluded term (step above) → Value sourcing row 11
+
+## Acceptance-criteria coverage (milestone 3)
+- AC-2: one open popover, mobile sheet and focus steps · AC-6: Read more steps (web and mobile) · AC-7: Learn linking, skip, self link, and preview steps · AC-8: view source and cache step
