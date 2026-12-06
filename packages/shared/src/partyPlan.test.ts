@@ -64,6 +64,7 @@ function recipe(
     credit: null,
     basedOn: null,
     instructionsLocale: "en",
+    foodPairings: [],
     ...extra,
   };
 }

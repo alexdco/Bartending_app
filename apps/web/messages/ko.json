@@ -218,6 +218,7 @@
     "drinkStyle": "드링크 스타일",
     "bartenderTip": "바텐더 팁",
     "presentationTip": "서빙 팁",
+    "foodPairings": { "heading": "잘 어울리는 음식" },
     "allergens": "알레르기 정보",
     "allergensNone": "표시된 재료에는 주요 알레르기 유발 성분이 없어요.",
     "allergensIncomplete": "알레르기 정보가 완전하지 않아요. 아직 확인하지 않은 재료가 있어요.",

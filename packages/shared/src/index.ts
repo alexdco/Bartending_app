@@ -81,3 +81,4 @@ export * from "./ageGate";
 export * from "./drinkFilter";
 export * from "./submissions";
 export * from "./glossary";
+export * from "./foodPairings";

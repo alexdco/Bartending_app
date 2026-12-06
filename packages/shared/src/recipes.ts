@@ -9,6 +9,7 @@ import {
 } from "./ingredientCategory";
 import { toAllergenList, type Allergen } from "./allergens";
 import { isDrinkStyle, type DrinkStyle } from "./drinkStyle";
+import { parseRecipeFoodPairings, type RecipeFoodPairing } from "./foodPairings";
 import {
   toRecipeBasedOn,
   toRecipeCredit,
@@ -335,6 +336,11 @@ export interface RecipeDetail {
    * and explained in this language (spec 0084 AC-4).
    */
   instructionsLocale: Locale;
+  /**
+   * Ranked foods in the page locale, English when a food has no translation;
+   * empty hides the Pairs well with section (spec 0085 AC-1, AC-2).
+   */
+  foodPairings: readonly RecipeFoodPairing[];
 }
 
 interface RecipeDetailIngredientRow {
@@ -416,6 +422,7 @@ export async function fetchRecipeDetail(
     instructionsLocale: isSupportedLocale(data.instructions_locale)
       ? data.instructions_locale
       : DEFAULT_LOCALE,
+    foodPairings: parseRecipeFoodPairings(data.food_pairings),
   };
 }
 

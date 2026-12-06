@@ -180,6 +180,7 @@
     "drinkStyle": "ドリンクのスタイル",
     "bartenderTip": "バーテンダーのコツ",
     "presentationTip": "盛り付けのコツ",
+    "foodPairings": { "heading": "相性の良い料理" },
     "allergens": "アレルゲン情報",
     "allergensNone": "記載の材料に、主なアレルゲンは含まれていません。",
     "allergensIncomplete": "このアレルゲン情報は不完全です。まだ確認していない材料があります。",

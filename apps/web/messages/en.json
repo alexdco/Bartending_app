@@ -218,6 +218,7 @@
     "drinkStyle": "Drink style",
     "bartenderTip": "Bartender tip",
     "presentationTip": "Presentation tip",
+    "foodPairings": { "heading": "Pairs well with" },
     "allergens": "Allergen information",
     "allergensNone": "None of the common allergens are in the listed ingredients.",
     "allergensIncomplete": "This allergen information is incomplete: some ingredients haven't been reviewed yet.",

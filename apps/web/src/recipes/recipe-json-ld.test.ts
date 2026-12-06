@@ -28,6 +28,7 @@ const recipe: RecipeDetail = {
 
   basedOn: null,
   instructionsLocale: "en",
+  foodPairings: [],
 };
 
 describe("buildRecipeJsonLd", () => {

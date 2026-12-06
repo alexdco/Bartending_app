@@ -182,6 +182,7 @@
     "drinkStyle": "Style de cocktail",
     "bartenderTip": "Conseil du barman",
     "presentationTip": "Conseil de présentation",
+    "foodPairings": { "heading": "Se marie bien avec" },
     "allergens": "Informations sur les allergènes",
     "allergensNone": "Aucun des allergènes courants ne figure dans les ingrédients indiqués.",
     "allergensIncomplete": "Ces informations sur les allergènes sont incomplètes : certains ingrédients n’ont pas encore été vérifiés.",

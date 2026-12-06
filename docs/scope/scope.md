@@ -119,7 +119,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 106 | Taste based discovery | Slice 40 | in-progress |
 | 107 | Drink of the day and seasonal picks | Slice 40 | in-progress |
 | 108 | Technique glossary links | Slice 40 | in-progress |
-| 109 | Food pairing suggestions | Slice 40 | planned |
+| 109 | Food pairing suggestions | Slice 40 | in-progress |
 | 110 | Offline web app | Slice 40 | planned |
 | 111 | Weekly drink idea digest | Slice 40 | planned |
 | 112 | Pour cost and menu pricing | Slice 40 | planned |
@@ -1500,10 +1500,18 @@ Auto link terms in instructions (muddle, dry shake, double strain, express) to s
 - [ ] Test it: `/test technique glossary links`
 Spec [0084](../specs/0084-technique-glossary-links/index.md) · code in `supabase/migrations`, `packages/shared/src/glossary.ts`, `apps/web/src/glossary`, `apps/web/src/recipes`, `apps/web/src/learn`, `apps/mobile/src/recipes`, `apps/mobile/src/learn`
 
-### 109. Food pairing suggestions · needs a decision
+### 109. Food pairing suggestions · in-progress
 Two or three food pairings per recipe from its flavor tags, generated once by a reviewed script and stored like recipe notes (N-17, feature 52).
 **Done when:** recipe pages show reviewed pairings, and recipes without any show nothing.
-- [ ] Design it (spec): `/architect food pairing suggestions`
+- [x] Design it (spec): [0085](../specs/0085-food-pairing-suggestions/index.md)
+- [ ] Build it: `/develop food pairing suggestions`
+  - [x] Thin thread: migration (three tables, RLS, both write RPCs, `fetch_recipe_detail` with `food_pairings`, three tracer foods), shared `foodPairings.ts`, and the section on web and mobile proven on one hand paired recipe, satisfies AC-1 to AC-4, AC-10, AC-12
+  - [ ] Food list pipeline: propose, your review, apply writes the reviewed seed migration replacing the tracer foods, satisfies AC-5, AC-6, AC-10
+  - [ ] Recipe picks pipeline: propose, your review, apply for every live recipe, satisfies AC-7, AC-8, AC-1
+  - [ ] Admin picker in the recipe form, plus `food_pairings_check.sql` and the strings check, satisfies AC-9 to AC-12
+- [ ] Verify it: `/check verify food pairing suggestions`
+- [ ] Test it: `/test food pairing suggestions`
+Spec [0085](../specs/0085-food-pairing-suggestions/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web`, `apps/mobile`
 
 ### 110. Offline web app · needs a decision
 The site has a web manifest but no service worker. Add one that caches favorites, the pantry, and recently viewed recipes, so the web app works behind a bar with bad signal, matching the mobile offline cache (N-18).

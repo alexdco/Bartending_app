@@ -218,6 +218,7 @@
     "drinkStyle": "酒款风格",
     "bartenderTip": "调酒技巧",
     "presentationTip": "摆盘技巧",
+    "foodPairings": { "heading": "推荐搭配" },
     "allergens": "过敏原信息",
     "allergensNone": "所列原料不含常见过敏原。",
     "allergensIncomplete": "过敏原信息不完整，部分原料尚未审核。",
