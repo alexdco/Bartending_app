@@ -26,7 +26,7 @@ import {
   type GlossaryScanText,
 } from "../src/glossarySeed";
 import { SUPPORTED_LOCALES, isSupportedLocale, type Locale } from "../src/locale";
-import { fetchAllRows, readReviewFile, requireEnv, reviewFilePath } from "./review-file";
+import { fetchAllRows, readReviewFile, requireEnv, reviewFilePath, utcStamp } from "./review-file";
 
 const PROPOSALS_FILE_PATH = reviewFilePath("glossary-proposals.json");
 const REPORT_FILE_PATH = reviewFilePath("glossary-match-report.md");
@@ -62,8 +62,6 @@ cross join (values ('dry shake'), ('dry-shake'), ('dry shaking'), ('dry-shaking'
 
 commit;
 `;
-
-const utcStamp = (date: Date): string => date.toISOString().replace(/\D/g, "").slice(0, 14);
 
 const byLocale = <T>(rows: readonly (readonly [Locale, T])[]): Record<Locale, readonly T[]> =>
   Object.fromEntries(

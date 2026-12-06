@@ -1506,7 +1506,7 @@ Two or three food pairings per recipe from its flavor tags, generated once by a 
 - [x] Design it (spec): [0085](../specs/0085-food-pairing-suggestions/index.md)
 - [ ] Build it: `/develop food pairing suggestions`
   - [x] Thin thread: migration (three tables, RLS, both write RPCs, `fetch_recipe_detail` with `food_pairings`, three tracer foods), shared `foodPairings.ts`, and the section on web and mobile proven on one hand paired recipe, satisfies AC-1 to AC-4, AC-10, AC-12
-  - [ ] Food list pipeline: propose, your review, apply writes the reviewed seed migration replacing the tracer foods, satisfies AC-5, AC-6, AC-10
+  - [x] Food list pipeline: propose, your review, apply writes the reviewed seed migration replacing the tracer foods, satisfies AC-5, AC-6, AC-10
   - [ ] Recipe picks pipeline: propose, your review, apply for every live recipe, satisfies AC-7, AC-8, AC-1
   - [ ] Admin picker in the recipe form, plus `food_pairings_check.sql` and the strings check, satisfies AC-9 to AC-12
 - [ ] Verify it: `/check verify food pairing suggestions`

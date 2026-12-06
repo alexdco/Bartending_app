@@ -160,3 +160,6 @@ export async function fetchAllRows<T>(
   };
   return read(0, []);
 }
+
+/** UTC `YYYYMMDDHHMMSS`, the migration file name prefix. */
+export const utcStamp = (date: Date): string => date.toISOString().replace(/\D/g, "").slice(0, 14);
