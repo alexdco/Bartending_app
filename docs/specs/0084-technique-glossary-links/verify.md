@@ -117,7 +117,7 @@ Milestone 5 (finish: analytics, strings, accessibility, database check). Uses th
 - [ ] With VoiceOver or TalkBack, focus a term in each of the 9 UI locales → the hint "Shows what {term} means" is read in that locale with the term name filled in; opening the sheet announces the term name → AC-15
 
 ## Commands
-- [ ] Paste `supabase/tests/glossary_check.sql` into the SQL editor → the report error lists only PASS lines (RLS, guest and member refusals, slug, name, definition, and form rules, composite FK, unique lowercased forms, `fetch_glossary` filtering, published rule, `instructions_locale`) and nothing persists → AC-4, AC-5, AC-6, AC-12
+- [x] Paste `supabase/tests/glossary_check.sql` into the SQL editor → the report error lists only PASS lines (RLS, guest and member refusals, slug, name, definition, and form rules, composite FK, unique lowercased forms, `fetch_glossary` filtering, published rule, `instructions_locale`) and nothing persists → AC-4, AC-5, AC-6, AC-12 (run 2026-12-05: 39 of 39 PASS)
 - [ ] `pnpm vitest run packages/shared/src/analytics.test.ts` → the two glossary builder tests pass → AC-14
 
 ## Value sourcing (milestone 5)

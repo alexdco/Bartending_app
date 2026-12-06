@@ -77,11 +77,14 @@ declare
   v_locale text;
 begin
   -- Fixtures, written as the table owner (seed migrations are the only writer).
-  insert into public.learn_articles (title, category, body_markdown, status)
-    values ('zz glossary check published', 'tools', 'body', 'published')
+  -- summary: 70 to 160 trimmed characters (20261109120000_learn_articles_summary).
+  insert into public.learn_articles (title, category, body_markdown, summary, status)
+    values ('zz glossary check published', 'tools', 'body',
+      'A throwaway article the glossary check creates and rolls back before it ends.', 'published')
     returning id into v_published;
-  insert into public.learn_articles (title, category, body_markdown, status)
-    values ('zz glossary check draft', 'tools', 'body', 'draft')
+  insert into public.learn_articles (title, category, body_markdown, summary, status)
+    values ('zz glossary check draft', 'tools', 'body',
+      'A throwaway article the glossary check creates and rolls back before it ends.', 'draft')
     returning id into v_draft;
 
   insert into public.glossary_terms (slug, link_in_text, learn_article_id)
