@@ -32,3 +32,31 @@ Milestone 1 (thin thread on web). Tracer data: one term, `dry-shake`, English on
 ## Acceptance-criteria coverage
 - AC-1: UI step 1 · AC-2: UI steps 3 to 5 · AC-3: vitest · AC-4: UI steps 7, 8 and the `instructions_locale` command · AC-5: `fetch_glossary` commands · AC-8: UI steps 2, 3 · AC-10: failure step · AC-11: version and print steps · AC-12: the two refusal commands · AC-15: keyboard and wrap steps (strings and the full accessibility pass come in milestone 5)
 - Not yet in scope: AC-6, AC-7 (milestone 3), AC-9 (milestone 2), AC-13 (milestone 4), AC-14 (milestone 5)
+
+---
+
+Milestone 2 (mobile recipe screen), added 2026-12-05. Same tracer data and recipes as milestone 1. Run on an iOS and an Android dev client build.
+
+## UI / manual (mobile)
+- [ ] Open White Lady with the app in English → "Dry shake" in the instructions is underlined (dotted on iOS, solid on Android), keeps its original case, and every other character and line break matches the stored text → AC-1
+- [ ] Tap the term → a bottom sheet slides up with "Dry shake" as the heading, the definition, and a Close button → AC-2
+- [ ] Close it with the Close button, then with a tap on the backdrop, then (Android) with the back action → each closes it → AC-2
+- [ ] With VoiceOver and TalkBack on, focus the term → it is announced as a button with the hint "Shows what Dry shake means"; open it → the term name is announced first; close it → focus lands back on the instructions paragraph → AC-2, AC-15
+- [ ] Switch the app to Spanish and open White Lady → Spanish instructions, no links → AC-4, AC-5
+- [ ] In Spanish, open The Clover Club Cocktail → English instructions with "Dry shake" linked, the English definition, and the Close label "Cerrar" → AC-4
+- [ ] On a recipe with a saved version, select the version → its instructions are plain, no links; switch back → links return → AC-11
+- [ ] Open a recipe once, fully close the app, turn on airplane mode, reopen and open the same recipe from Quick Build or a cached path → the term still links → AC-9
+- [ ] Fresh install with no network, then open a recipe once the network returns → no links before, links after, no error shown either way → AC-9, AC-10
+- [ ] Make the glossary read fail (for example, temporarily break the RPC name in a local build) → instructions render exactly as before, no message, one `[glossary]` console line per failure → AC-10 (Sentry pending feature 20)
+- [ ] Quick Build, Service, and share card screens for the same recipe → no links anywhere → AC-11
+
+## Commands (mobile)
+- [ ] `pnpm --filter mobile typecheck` and `pnpm --filter mobile lint` → no errors → build gate
+- [ ] In React Query devtools (or a log), the glossary query key is `["glossary", <instructions locale>]` with `staleTime` and `gcTime` of 24 hours → AC-9
+
+## Value sourcing (mobile)
+- [ ] Text locale: switch the app locale between one with its own instructions and one without → the query key and links follow `instructionsLocale`, not the app locale → Value sourcing row 1
+- [ ] Sheet labels: Close follows the app locale while the heading and definition follow the text locale → Value sourcing rows 6, 7
+
+## Acceptance-criteria coverage (milestone 2)
+- AC-1: step 1 · AC-2: steps 2 to 4 · AC-4: steps 5, 6 · AC-9: offline steps and the query key command · AC-10: failure step · AC-11: version and Quick Build steps · AC-15: the screen reader step (full pass in milestone 5)

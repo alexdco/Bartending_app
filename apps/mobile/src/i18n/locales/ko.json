@@ -913,5 +913,11 @@
       "freshBatchFailed": "새 배치를 기록하지 못했어요. 다시 시도해 주세요.",
       "removeFailed": "삭제하지 못했어요. 다시 시도해 주세요."
     }
+  },
+  "glossary": {
+    "close": "닫기",
+    "readMore": "더 읽기",
+    "inEnglish": "(영어)",
+    "termHint": "{{term}}의 뜻을 보여 줍니다"
   }
 }

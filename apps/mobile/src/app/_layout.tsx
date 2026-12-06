@@ -37,14 +37,15 @@ const asyncStoragePersister = createAsyncStoragePersister({
   key: "bartenderModeQueryCache",
 });
 
-const PERSISTED_QUERY_KEY_PREFIXES = ["bar-service-data", "quick-build-recipe"];
+// "glossary": spec 0084 AC-9, so technique terms still link offline once loaded.
+const PERSISTED_QUERY_KEY_PREFIXES = ["bar-service-data", "quick-build-recipe", "glossary"];
 
 const PERSIST_OPTIONS = {
   persister: asyncStoragePersister,
   // Bump this when a persisted query's shape changes incompatibly, so a
   // stale shape from a previous build is never deserialized (per this
   // spec's "buster key tied to the app version" requirement).
-  buster: "bartender-mode-v2",
+  buster: "bartender-mode-v3",
   maxAge: 24 * 60 * 60 * 1000,
   dehydrateOptions: {
     shouldDehydrateQuery: (query: { queryKey: readonly unknown[] }) =>

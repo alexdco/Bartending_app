@@ -129,7 +129,10 @@ export default function RecipeDetailScreen() {
               ingredients={recipe.ingredients}
             />
 
-            <RecipeInstructions instructions={recipe.instructions} />
+            <RecipeInstructions
+              instructions={recipe.instructions}
+              instructionsLocale={recipe.instructionsLocale}
+            />
 
             {/* Spec 0079: private notes and made it log. */}
             <RecipeJournalPanel recipeId={recipe.id} drinkName={recipe.name} />

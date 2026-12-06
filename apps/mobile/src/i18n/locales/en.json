@@ -948,5 +948,11 @@
       "freshBatchFailed": "Couldn't log the fresh batch. Try again.",
       "removeFailed": "Couldn't remove it. Try again."
     }
+  },
+  "glossary": {
+    "close": "Close",
+    "readMore": "Read more",
+    "inEnglish": "(in English)",
+    "termHint": "Shows what {{term}} means"
   }
 }

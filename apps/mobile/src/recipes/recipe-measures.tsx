@@ -17,9 +17,12 @@ import { VersionSwitcher } from "@/recipe-versions/version-switcher";
 import type {
   BatchUnit,
   ConvertibleUnit,
+  Locale,
   RecipeIngredientDetail,
   RecipeMethod,
 } from "@bartendingapp/shared";
+import { GlossaryText } from "@/glossary/glossary-text";
+import { useGlossary } from "@/glossary/use-glossary";
 import { useMocktail } from "./mocktail-context";
 import { MocktailHeader, MocktailInstructionsNote, MocktailSwitch } from "./mocktail-controls";
 
@@ -103,9 +106,17 @@ export function RecipeMeasures({ recipeId, recipeName, method, ingredients }: Re
  * The instructions section: the selected version's (plain text, line breaks
  * kept, spec 0083 AC-3) or the recipe's, with the mocktail note above.
  */
-export function RecipeInstructions({ instructions }: { instructions: string }) {
+export function RecipeInstructions({
+  instructions,
+  instructionsLocale,
+}: {
+  instructions: string;
+  /** The language the instructions are written in (spec 0084 AC-4). */
+  instructionsLocale: Locale;
+}) {
   const { t } = useTranslation();
   const selected = useRecipeVersionSelection()?.selected ?? null;
+  const glossaryTerms = useGlossary(instructionsLocale);
 
   return (
     <View style={styles.section}>
@@ -114,7 +125,17 @@ export function RecipeInstructions({ instructions }: { instructions: string }) {
       </Text>
       {/* A selected version turns the mocktail view off, so the note never shows with it. */}
       <MocktailInstructionsNote />
-      <Text variant="body">{selected ? selected.instructions : instructions}</Text>
+      {/* Spec 0084 AC-11: a selected version shows its plain text. */}
+      {selected ? (
+        <Text variant="body">{selected.instructions}</Text>
+      ) : (
+        <GlossaryText
+          text={instructions}
+          terms={glossaryTerms}
+          locale={instructionsLocale}
+          surface="recipe"
+        />
+      )}
     </View>
   );
 }

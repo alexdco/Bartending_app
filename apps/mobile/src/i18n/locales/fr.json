@@ -948,5 +948,11 @@
       "freshBatchFailed": "Impossible d’enregistrer le nouveau lot. Réessayez.",
       "removeFailed": "Impossible de retirer. Réessayez."
     }
+  },
+  "glossary": {
+    "close": "Fermer",
+    "readMore": "En savoir plus",
+    "inEnglish": "(en anglais)",
+    "termHint": "Affiche la signification de {{term}}"
   }
 }

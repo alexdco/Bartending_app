@@ -948,5 +948,11 @@
       "freshBatchFailed": "No se pudo registrar la tanda nueva. Inténtalo de nuevo.",
       "removeFailed": "No se pudo quitar. Inténtalo de nuevo."
     }
+  },
+  "glossary": {
+    "close": "Cerrar",
+    "readMore": "Leer más",
+    "inEnglish": "(en inglés)",
+    "termHint": "Muestra qué significa {{term}}"
   }
 }

@@ -913,5 +913,11 @@
       "freshBatchFailed": "无法记录新的一批，请重试。",
       "removeFailed": "无法移除，请重试。"
     }
+  },
+  "glossary": {
+    "close": "关闭",
+    "readMore": "阅读更多",
+    "inEnglish": "（英文）",
+    "termHint": "显示“{{term}}”的含义"
   }
 }

@@ -948,5 +948,11 @@
       "freshBatchFailed": "Não foi possível registrar o lote novo. Tente de novo.",
       "removeFailed": "Não foi possível remover. Tente de novo."
     }
+  },
+  "glossary": {
+    "close": "Fechar",
+    "readMore": "Ler mais",
+    "inEnglish": "(em inglês)",
+    "termHint": "Mostra o que significa {{term}}"
   }
 }

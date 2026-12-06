@@ -913,5 +913,11 @@
       "freshBatchFailed": "新しいバッチを記録できませんでした。もう一度お試しください。",
       "removeFailed": "削除できませんでした。もう一度お試しください。"
     }
+  },
+  "glossary": {
+    "close": "閉じる",
+    "readMore": "詳しく読む",
+    "inEnglish": "（英語）",
+    "termHint": "{{term}}の意味を表示します"
   }
 }
