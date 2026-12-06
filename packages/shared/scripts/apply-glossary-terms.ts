@@ -12,8 +12,11 @@
 //
 // Usage:
 //   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... pnpm apply-glossary-terms
-//   --force     rewrite an existing seed migration (keeps its file name)
-import { existsSync, readdirSync, writeFileSync } from "node:fs";
+//   --update    write a new update migration after an applied seed (or update);
+//               its rollback puts back the glossary the previous migration left
+//   --force     rewrite the latest migration of that kind, keeping its file name
+//               (only before it has been applied)
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/database.types";
 import {
@@ -28,6 +31,7 @@ import { fetchAllRows, readReviewFile, requireEnv, reviewFilePath } from "./revi
 const PROPOSALS_FILE_PATH = reviewFilePath("glossary-proposals.json");
 const REPORT_FILE_PATH = reviewFilePath("glossary-match-report.md");
 const SEED_SUFFIX = "_technique_glossary_seed";
+const UPDATE_SUFFIX = "_technique_glossary_update";
 
 const repoPath = (relative: string): string =>
   new URL(`../../../${relative}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
@@ -69,16 +73,67 @@ const byLocale = <T>(rows: readonly (readonly [Locale, T])[]): Record<Locale, re
     ]),
   ) as unknown as Record<Locale, readonly T[]>;
 
-async function main() {
-  const force = process.argv.includes("--force");
-  const existing = readdirSync(MIGRATIONS_DIR).find((name) => name.endsWith(`${SEED_SUFFIX}.sql`));
-  if (existing && !force) {
+/** Every glossary seed and update migration, oldest first. */
+const glossaryMigrations = (): readonly string[] =>
+  readdirSync(MIGRATIONS_DIR)
+    .filter((name) => name.endsWith(`${SEED_SUFFIX}.sql`) || name.endsWith(`${UPDATE_SUFFIX}.sql`))
+    .sort();
+
+/** A seed or update migration's SQL from `begin;` on, without its header comments. */
+const migrationBody = (name: string): string => {
+  const text = readFileSync(`${MIGRATIONS_DIR}${name}`, "utf-8");
+  const start = text.indexOf("begin;");
+  return start === -1 ? text : text.slice(start);
+};
+
+interface Target {
+  readonly suffix: string;
+  readonly stamp: string;
+  /** What the rollback restores: the tracer, or the previous glossary migration. */
+  readonly rollbackSql: string;
+  readonly rollbackNote: string;
+}
+
+/**
+ * Where this run writes. The first run writes the seed. Once a seed exists,
+ * `--update` writes a new update migration (the seed may already be applied);
+ * `--force` rewrites the latest migration of that kind, only before it is applied.
+ */
+const chooseTarget = (update: boolean, force: boolean): Target => {
+  const all = glossaryMigrations();
+  const suffix = update ? UPDATE_SUFFIX : SEED_SUFFIX;
+  const ofKind = all.filter((name) => name.endsWith(`${suffix}.sql`));
+  const latest = ofKind[ofKind.length - 1];
+  if (!update && latest && !force) {
     console.error(
-      `${existing} already exists. Pass --force to rewrite it (only before it has been applied).`,
+      `${latest} already exists. Pass --update to write a new migration after it, or --force ` +
+        "to rewrite it (only before it has been applied).",
     );
     process.exit(1);
   }
-  const stamp = existing?.slice(0, 14) ?? utcStamp(new Date());
+  if (update && all.length === 0) {
+    console.error("No glossary seed migration yet. Run without --update first.");
+    process.exit(1);
+  }
+  const rewrite = force && latest !== undefined;
+  const stamp = rewrite ? latest.slice(0, 14) : utcStamp(new Date());
+  const before = all.filter((name) => name.slice(0, 14) < stamp);
+  const previous = before[before.length - 1];
+  return previous && update
+    ? {
+        suffix,
+        stamp,
+        rollbackSql: migrationBody(previous),
+        rollbackNote: `puts back the glossary exactly as ${previous} left it`,
+      }
+    : { suffix, stamp, rollbackSql: ROLLBACK_SQL, rollbackNote: "puts the tracer back" };
+};
+
+async function main() {
+  const force = process.argv.includes("--force");
+  const update = process.argv.includes("--update");
+  const target = chooseTarget(update, force);
+  const { stamp } = target;
 
   const env = requireEnv(["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]);
   const supabase = createClient<Database>(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
@@ -169,17 +224,20 @@ async function main() {
       .map((row): [Locale, string] => [row.locale as Locale, row.name]),
   ]);
 
-  const migrationName = `${stamp}${SEED_SUFFIX}.sql`;
+  const migrationName = `${stamp}${target.suffix}.sql`;
+  const rollbackName = `${stamp}${target.suffix}_down.sql`;
   const header = [
-    `-- Spec 0084 (technique glossary links), build plan task 4: the reviewed seed.`,
+    update
+      ? `-- Spec 0084 (technique glossary links): a reviewed glossary update.`
+      : `-- Spec 0084 (technique glossary links), build plan task 4: the reviewed seed.`,
     `--`,
     `-- Generated by packages/shared/scripts/apply-glossary-terms.ts from the`,
-    `-- reviewed tagging/glossary-proposals.json (${validation.entries.length} terms). Replaces the`,
-    `-- dry-shake tracer row from 20261205150000_technique_glossary.sql. Do not edit`,
-    `-- by hand: fix the proposals file and rerun with --force before it is applied.`,
+    `-- reviewed tagging/glossary-proposals.json (${validation.entries.length} terms). Replaces every`,
+    `-- glossary row. Do not edit by hand: fix the proposals file and rerun with`,
+    `-- --force before it is applied, or with --update after.`,
     `--`,
     `-- Applied by hand in the dashboard SQL editor. Rollback:`,
-    `-- supabase/rollbacks/${stamp}${SEED_SUFFIX}_down.sql (puts the tracer back).`,
+    `-- supabase/rollbacks/${rollbackName} (${target.rollbackNote}).`,
     `-- Spec: docs/specs/0084-technique-glossary-links/index.md`,
     ``,
     ``,
@@ -189,10 +247,9 @@ async function main() {
     header + buildGlossarySeedSql(validation.entries),
   );
 
-  const rollbackName = `${stamp}${SEED_SUFFIX}_down.sql`;
-  const rollbackHeader = `-- Rollback of ${migrationName}: removes the reviewed glossary and puts the\n-- one term tracer seed back. Spec 0084.\n\n`;
+  const rollbackHeader = `-- Rollback of ${migrationName}: ${target.rollbackNote}. Spec 0084.\n\n`;
   if (!existsSync(`${ROLLBACKS_DIR}${rollbackName}`) || force) {
-    writeFileSync(`${ROLLBACKS_DIR}${rollbackName}`, rollbackHeader + ROLLBACK_SQL);
+    writeFileSync(`${ROLLBACKS_DIR}${rollbackName}`, rollbackHeader + target.rollbackSql);
   }
 
   writeFileSync(
