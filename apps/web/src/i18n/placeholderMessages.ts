@@ -141,6 +141,10 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "admin.errorNoTranslationRow": ["language"],
   "admin.translationNotesSaveFailed": ["message"],
   "admin.notesSaveFailed": ["message"],
+  // Spec 0085 AC-9: the picker slot number and the pairings save error; ru.json
+  // phrases both as label plus value ("Закуска {position}").
+  "admin.foodPairingSlot": ["position"],
+  "admin.pairingsSaveFailed": ["message"],
   "admin.allergensFor": ["name"],
   "admin.saveAllergensFailed": ["message"],
   "admin.pageOf": ["page", "pages"],

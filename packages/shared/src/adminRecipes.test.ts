@@ -6,6 +6,8 @@ import {
   isChangedUpstream,
   parseFameScore,
   saveAdminRecipe,
+  compactPairingSlots,
+  pairingsChanged,
   setRecipeTranslationNotes,
   splitNameList,
   toAdminIngredientPayload,
@@ -122,6 +124,8 @@ const formValues: AdminRecipeFormValues = {
   drinkStyleNote: "A tequila sour.",
   bartenderTip: "  Shake hard.  ",
   presentationTip: "",
+  foodPairings: [null, null, null],
+  loadedFoodPairings: [],
 };
 
 describe("validateAdminRecipeForm notes (spec 0043 AC-10)", () => {
@@ -198,6 +202,108 @@ describe("saveAdminRecipe notes (spec 0043 AC-10)", () => {
     const result = await saveAdminRecipe(client, { ...formValues, bartenderTip: "a".repeat(241) });
     expect(result.error?.reason).toBe("validation");
     expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("food pairings in the admin save (spec 0085 AC-9)", () => {
+  const recipeId = "d6aa9b01-16e2-49e9-a02b-5386edd831a8";
+
+  function clientWith(pairingsError: { message: string } | null) {
+    const rpc = vi.fn((name: string) =>
+      Promise.resolve(
+        name === "admin_upsert_recipe"
+          ? { data: recipeId, error: null }
+          : name === "admin_set_recipe_pairings"
+            ? { data: null, error: pairingsError }
+            : { data: null, error: null },
+      ),
+    );
+    return { rpc, client: { rpc } as unknown as SupabaseClient<Database> };
+  }
+
+  const rpcNames = (rpc: ReturnType<typeof vi.fn>) =>
+    (rpc.mock.calls as unknown[][]).map(([name]) => name);
+
+  it("compacts empty slots, keeping the filled slots in order", () => {
+    expect(compactPairingSlots([null, "brie", "oysters"])).toEqual(["brie", "oysters"]);
+    expect(compactPairingSlots(["brie", null, "oysters"])).toEqual(["brie", "oysters"]);
+    expect(compactPairingSlots([null, null, null])).toEqual([]);
+  });
+
+  it("compares the ordered lists, so a reorder counts as a change", () => {
+    expect(pairingsChanged(["brie", "oysters"], ["brie", "oysters"])).toBe(false);
+    expect(pairingsChanged(["oysters", "brie"], ["brie", "oysters"])).toBe(true);
+    expect(pairingsChanged([], ["brie", "oysters"])).toBe(true);
+  });
+
+  it("rejects exactly one food and saves nothing", async () => {
+    const values = { ...formValues, foodPairings: [null, "brie", null] };
+    expect(validateAdminRecipeForm(values)).toEqual([{ field: "foodPairings", reason: "count" }]);
+
+    const { rpc, client } = clientWith(null);
+    const result = await saveAdminRecipe(client, values);
+    expect(result.error?.reason).toBe("validation");
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("accepts 0, 2, or 3 foods", () => {
+    for (const slots of [
+      [null, null, null],
+      ["brie", null, "oysters"],
+      ["brie", "oysters", "salted_nuts"],
+    ]) {
+      expect(validateAdminRecipeForm({ ...formValues, foodPairings: slots })).toEqual([]);
+    }
+  });
+
+  it("sends no pairing call when the picker is unchanged, so an unreviewed recipe stays unreviewed", async () => {
+    const { rpc, client } = clientWith(null);
+    await saveAdminRecipe(client, formValues);
+    expect(rpcNames(rpc)).toEqual(["admin_upsert_recipe", "admin_set_recipe_notes"]);
+
+    const loaded = {
+      ...formValues,
+      foodPairings: ["brie", "oysters", null],
+      loadedFoodPairings: ["brie", "oysters"],
+    };
+    const second = clientWith(null);
+    await saveAdminRecipe(second.client, loaded);
+    expect(rpcNames(second.rpc)).not.toContain("admin_set_recipe_pairings");
+  });
+
+  it("sends the compacted ids after the notes when they changed", async () => {
+    const { rpc, client } = clientWith(null);
+    await expect(
+      saveAdminRecipe(client, { ...formValues, foodPairings: [null, "oysters", "brie"] }),
+    ).resolves.toEqual({ data: { id: recipeId }, error: null });
+    expect(rpcNames(rpc)).toEqual([
+      "admin_upsert_recipe",
+      "admin_set_recipe_notes",
+      "admin_set_recipe_pairings",
+    ]);
+    expect(rpc).toHaveBeenLastCalledWith("admin_set_recipe_pairings", {
+      p_recipe_id: recipeId,
+      p_food_ids: ["oysters", "brie"],
+    });
+  });
+
+  it("sends an empty list when every slot is cleared on a recipe that had pairings", async () => {
+    const { rpc, client } = clientWith(null);
+    await saveAdminRecipe(client, { ...formValues, loadedFoodPairings: ["brie", "oysters"] });
+    expect(rpc).toHaveBeenLastCalledWith("admin_set_recipe_pairings", {
+      p_recipe_id: recipeId,
+      p_food_ids: [],
+    });
+  });
+
+  it("returns pairings_failed with the saved id when only the pairing call fails", async () => {
+    const { client } = clientWith({ message: "not authorized" });
+    await expect(
+      saveAdminRecipe(client, { ...formValues, foodPairings: ["brie", "oysters", null] }),
+    ).resolves.toEqual({
+      data: null,
+      error: { reason: "pairings_failed", id: recipeId, message: "not authorized" },
+    });
   });
 });
 

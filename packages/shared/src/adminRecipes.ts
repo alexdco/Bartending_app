@@ -12,6 +12,7 @@ import {
 import { NON_DEFAULT_LOCALES, type NonDefaultLocale } from "./locale";
 import { isRecipeMethod, toRecipeMethod, type RecipeMethod } from "./recipes";
 import { isTasteAxis, type TasteAxis } from "./tasteProfile";
+import { validatePairingSelection } from "./foodPairings";
 
 export const ADMIN_RECIPE_NAME_MAX_LENGTH = 200;
 export const ADMIN_RECIPE_INSTRUCTIONS_MAX_LENGTH = 10000;
@@ -225,6 +226,8 @@ export interface AdminRecipeDetail {
   translationNotes: AdminTranslationNotesByLocale;
   /** Ingredients with no allergen review yet, for the form's hint (spec 0043). */
   unreviewedAllergenCount: number;
+  /** Food pairing ids in position order; empty when none (spec 0085 AC-9). */
+  foodPairings: readonly string[];
 }
 
 export interface AdminTranslationNotes {
@@ -274,7 +277,8 @@ export async function fetchAdminRecipeDetail(
        drink_style, drink_style_note, bartender_tip, presentation_tip,
        recipe_ingredients ( measure, sort_order, ingredients ( name, allergens ) ),
        recipe_tags ( tags ( name, kind ) ),
-       recipe_translations ( locale, drink_style_note, bartender_tip, presentation_tip )`,
+       recipe_translations ( locale, drink_style_note, bartender_tip, presentation_tip ),
+       recipe_food_pairings ( food_id, position )`,
     )
     .eq("id", id)
     .maybeSingle();
@@ -325,6 +329,9 @@ export async function fetchAdminRecipeDetail(
     unreviewedAllergenCount: data.recipe_ingredients.filter(
       (ri) => ri.ingredients.allergens === null,
     ).length,
+    foodPairings: [...data.recipe_food_pairings]
+      .sort((a, b) => a.position - b.position)
+      .map((pairing) => pairing.food_id),
   };
 }
 
@@ -372,6 +379,13 @@ export interface AdminRecipeFormValues {
   drinkStyleNote: string;
   bartenderTip: string;
   presentationTip: string;
+  /**
+   * The picker's three ordered slots, null for an empty one (spec 0085 AC-9).
+   * Compacted before validation and sending; filled slots keep their order.
+   */
+  foodPairings: readonly (string | null)[];
+  /** The compacted ids as loaded, `[]` on create; pairings are sent only when they differ. */
+  loadedFoodPairings: readonly string[];
 }
 
 export type AdminRecipeValidationError =
@@ -384,7 +398,8 @@ export type AdminRecipeValidationError =
   | { field: "drinkStyle"; reason: "invalid" }
   | { field: "drinkStyleNote"; reason: "too_long" | "needs_style" }
   | { field: "bartenderTip"; reason: "too_long" }
-  | { field: "presentationTip"; reason: "too_long" };
+  | { field: "presentationTip"; reason: "too_long" }
+  | { field: "foodPairings"; reason: "count" };
 
 const isNoteTooLong = (text: string) => noteLength(text.trim()) > RECIPE_NOTE_MAX_LENGTH;
 
@@ -473,14 +488,31 @@ export function validateAdminRecipeForm(
     errors.push({ field: "presentationTip", reason: "too_long" });
   }
 
+  // The form disables a food picked in another slot, so only the count can be
+  // wrong here; a duplicate is still refused by the RPC.
+  const pairingCheck = validatePairingSelection(compactPairingSlots(values.foodPairings));
+  if (!pairingCheck.ok && pairingCheck.reason === "count") {
+    errors.push({ field: "foodPairings", reason: "count" });
+  }
+
   return errors;
 }
+
+/** The picker's slots without the empty ones, filled slots in order (spec 0085 AC-9). */
+export const compactPairingSlots = (slots: readonly (string | null)[]): readonly string[] =>
+  slots.filter((slot): slot is string => slot !== null && slot !== "");
+
+/** Whether two ordered id lists differ; order is the rank, so it counts. */
+export const pairingsChanged = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length !== b.length || a.some((id, index) => id !== b[index]);
 
 export type SaveAdminRecipeError =
   | { reason: "validation"; errors: AdminRecipeValidationError[] }
   | { reason: "request_failed"; message: string }
   /** The recipe saved under `id` but its notes did not; retry with that id (spec 0043). */
-  | { reason: "notes_failed"; id: string; message: string };
+  | { reason: "notes_failed"; id: string; message: string }
+  /** The recipe and notes saved under `id` but its food pairings did not (spec 0085 AC-9). */
+  | { reason: "pairings_failed"; id: string; message: string };
 
 export type SaveAdminRecipeResult =
   { data: { id: string }; error: null } | { data: null; error: SaveAdminRecipeError };
@@ -576,6 +608,9 @@ export function toFlavorProfilePayload(
  * fails (AC-8). Then admin_set_recipe_notes saves the English style and tips
  * (spec 0043 AC-10); if only that call fails, the result is `notes_failed`
  * with the saved id, so a retry updates that recipe instead of creating one.
+ * Last, only when the compacted picker differs from what loaded,
+ * admin_set_recipe_pairings replaces the food pairings (spec 0085 AC-9); its
+ * failure is `pairings_failed`, with the same retry rule.
  */
 export async function saveAdminRecipe(
   client: SupabaseClient<Database>,
@@ -627,6 +662,20 @@ export async function saveAdminRecipe(
 
   if (notes.error) {
     return { data: null, error: { reason: "notes_failed", id, message: notes.error.message } };
+  }
+
+  const foodIds = compactPairingSlots(values.foodPairings);
+  if (pairingsChanged(foodIds, values.loadedFoodPairings)) {
+    const pairings = await client.rpc("admin_set_recipe_pairings", {
+      p_recipe_id: id,
+      p_food_ids: [...foodIds],
+    });
+    if (pairings.error) {
+      return {
+        data: null,
+        error: { reason: "pairings_failed", id, message: pairings.error.message },
+      };
+    }
   }
 
   return { data: { id }, error: null };

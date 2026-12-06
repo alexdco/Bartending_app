@@ -20,6 +20,8 @@ const values: AdminRecipeFormValues = {
   drinkStyleNote: "",
   bartenderTip: "",
   presentationTip: "",
+  foodPairings: [null, null, null],
+  loadedFoodPairings: [],
 };
 
 describe("approveRecipeSubmission (spec 0075 AC-1)", () => {
