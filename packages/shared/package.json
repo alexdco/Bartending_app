@@ -46,7 +46,9 @@
     "draft-glossary-terms": "tsx scripts/draft-glossary-terms.ts",
     "apply-glossary-terms": "tsx scripts/apply-glossary-terms.ts",
     "propose-pairing-foods": "tsx scripts/propose-pairing-foods.ts",
-    "apply-pairing-foods": "tsx scripts/apply-pairing-foods.ts"
+    "apply-pairing-foods": "tsx scripts/apply-pairing-foods.ts",
+    "propose-recipe-pairings": "tsx scripts/propose-recipe-pairings.ts",
+    "apply-recipe-pairings": "tsx scripts/apply-recipe-pairings.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",

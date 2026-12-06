@@ -4,12 +4,14 @@ import {
   buildFoodListUpdateSql,
   buildFoodPairingSeedRollbackSql,
   buildFoodPairingSeedSql,
+  countPairingSets,
   diffFoodLists,
   isEmptyDiff,
   removedFoodsInUse,
   summarizeCatalogForFoods,
   toLiveFoodList,
   validateFoodProposals,
+  validateRecipePairingProposals,
   type PairingFoodSeedRow,
 } from "./foodPairingSeed";
 
@@ -292,5 +294,100 @@ describe("toLiveFoodList", () => {
     );
     expect(list.map((f) => f.id)).toEqual(["nuts", "olives", "brie"]);
     expect(list[2]?.names).toEqual({ fr: "Brie" });
+  });
+});
+
+describe("validateRecipePairingProposals", () => {
+  const R1 = "11111111-1111-4111-8111-111111111111";
+  const R2 = "22222222-2222-4222-8222-222222222222";
+  const R3 = "33333333-3333-4333-8333-333333333333";
+  const context = {
+    foodIds: new Set(["salted_nuts", "brie", "oysters", "dark_chocolate"]),
+    recipeIds: new Set([R1, R2, R3]),
+    requireNoneReason: false,
+  };
+  const pick = (food_id: string) => ({ food_id, food_name: food_id, reason: "fits" });
+  const recipe = (id: string, foods: readonly string[], none_reason: string | null = null) => ({
+    id,
+    name: `Recipe ${id.slice(0, 1)}`,
+    pairings: foods.map(pick),
+    none_reason,
+  });
+
+  it("returns the payload in file order with reasons and names stripped", () => {
+    const result = validateRecipePairingProposals(
+      [
+        recipe(R1, ["oysters", "salted_nuts", "brie"]),
+        recipe(R2, ["dark_chocolate", "brie"]),
+        recipe(R3, [], "A shot, no food fits"),
+      ],
+      context,
+    );
+    expect(result).toEqual({
+      ok: true,
+      rows: [
+        { id: R1, food_ids: ["oysters", "salted_nuts", "brie"] },
+        { id: R2, food_ids: ["dark_chocolate", "brie"] },
+        { id: R3, food_ids: [] },
+      ],
+    });
+  });
+
+  it("accepts a reviewed none with no reason on apply, and refuses it on propose", () => {
+    expect(validateRecipePairingProposals([recipe(R1, [])], context).ok).toBe(true);
+    const propose = validateRecipePairingProposals([recipe(R1, [])], {
+      ...context,
+      requireNoneReason: true,
+    });
+    expect(propose.ok).toBe(false);
+  });
+
+  it.each([
+    ["one food", [recipe(R1, ["brie"])], "0, 2, or 3"],
+    [
+      "four foods",
+      [recipe(R1, ["brie", "oysters", "salted_nuts", "dark_chocolate"])],
+      "0, 2, or 3",
+    ],
+    ["a duplicate food", [recipe(R1, ["brie", "brie"])], "same food twice"],
+    ["an unknown food", [recipe(R1, ["brie", "caviar"])], '"caviar" is not on the food list'],
+    [
+      "an unknown recipe",
+      [recipe("44444444-4444-4444-8444-444444444444", [])],
+      "unknown or deleted",
+    ],
+    ["a non uuid id", [recipe("margarita", [])], "recipe uuid"],
+    ["foods and a none_reason", [recipe(R1, ["brie", "oysters"], "nothing fits")], "keep one"],
+    ["a recipe listed twice", [recipe(R1, []), recipe(R1, ["brie", "oysters"])], "more than once"],
+  ])("rejects %s", (_label, file, message) => {
+    const result = validateRecipePairingProposals(file, context);
+    expect(result.ok).toBe(false);
+    expect(result.ok ? "" : result.errors.join(" ")).toContain(message);
+  });
+
+  it("rejects a file that is not an array, or an entry missing pairings", () => {
+    expect(validateRecipePairingProposals({}, context).ok).toBe(false);
+    expect(validateRecipePairingProposals([{ id: R1 }], context).ok).toBe(false);
+  });
+
+  it("ignores edited review fields: food_name, reason, current", () => {
+    const result = validateRecipePairingProposals(
+      [{ id: R1, current: ["Brie"], pairings: [{ food_id: "brie" }, { food_id: "oysters" }] }],
+      context,
+    );
+    expect(result).toEqual({ ok: true, rows: [{ id: R1, food_ids: ["brie", "oysters"] }] });
+  });
+});
+
+describe("countPairingSets", () => {
+  it("counts recipes with none, 2, and 3 foods", () => {
+    expect(
+      countPairingSets([
+        { id: "a", food_ids: [] },
+        { id: "b", food_ids: ["x", "y"] },
+        { id: "c", food_ids: ["x", "y", "z"] },
+        { id: "d", food_ids: ["x", "y"] },
+      ]),
+    ).toEqual({ none: 1, two: 2, three: 1 });
   });
 });

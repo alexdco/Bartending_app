@@ -1,11 +1,13 @@
 /**
  * Food pairing suggestions (spec 0085), the food list pipeline: the review
  * file validator, the catalog summary the propose prompt sends, and the SQL
- * builders for the reviewed seed and later `--update` migrations. Pure, no
- * I/O. Kept out of the `index.ts` barrel, like `glossarySeed.ts`.
+ * builders for the reviewed seed and later `--update` migrations; and the
+ * recipe picks pipeline: the picks review file validator and the payload the
+ * apply RPC takes. Pure, no I/O. Kept out of the `index.ts` barrel, like
+ * `glossarySeed.ts`.
  */
 import { z } from "zod/v4";
-import { FOOD_GROUPS, isFoodGroup, type FoodGroup } from "./foodPairings";
+import { FOOD_GROUPS, isFoodGroup, validatePairingSelection, type FoodGroup } from "./foodPairings";
 import { sqlLiteral } from "./ingredientSubstituteProposals";
 import { NON_DEFAULT_LOCALES, type NonDefaultLocale } from "./locale";
 
@@ -491,3 +493,137 @@ export function toLiveFoodList(
         (a.id < b.id ? -1 : 1),
     );
 }
+
+// Recipe picks (AC-7, AC-8) ------------------------------------------------------------------
+
+const RECIPE_ID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** One ranked pick as the review file holds it; name and reason are for review only. */
+export interface RecipePairingPick {
+  readonly food_id: string;
+  readonly food_name: string;
+  readonly reason: string;
+}
+
+/** One recipe as the picks review file holds it (AC-7). */
+export interface RecipePairingProposal {
+  readonly id: string;
+  readonly name: string;
+  /** The recipe's existing food names, by position; `--all` runs only. */
+  readonly current?: readonly string[];
+  readonly pairings: readonly RecipePairingPick[];
+  readonly none_reason: string | null;
+}
+
+/** One recipe's row in the `apply_recipe_pairings` payload: array order is position. */
+export interface RecipePairingPayloadRow {
+  readonly id: string;
+  readonly food_ids: readonly string[];
+}
+
+export type RecipePairingProposalsValidation =
+  | { readonly ok: true; readonly rows: readonly RecipePairingPayloadRow[] }
+  | { readonly ok: false; readonly errors: readonly string[] };
+
+export interface RecipePairingCheckContext {
+  /** Every food id on the list. */
+  readonly foodIds: ReadonlySet<string>;
+  /** The recipes the file may name: live recipes on apply, the batch on propose. */
+  readonly recipeIds: ReadonlySet<string>;
+  /** Propose only: a recipe with no foods must say why. */
+  readonly requireNoneReason: boolean;
+}
+
+// Only what apply recomputes from is required; names, reasons, and `current`
+// are for review and may be edited or dropped by hand.
+const PickEntrySchema = z.object({
+  id: z.string(),
+  name: z.string().optional(),
+  pairings: z.array(z.object({ food_id: z.string() }).loose()),
+  none_reason: z.string().nullable().optional(),
+});
+
+const isBlank = (value: string | null | undefined): boolean =>
+  value === null || value === undefined || value.trim() === "";
+
+/**
+ * Every AC-8 check over a whole picks review file, collecting all problems:
+ * each recipe id is a uuid, in `recipeIds`, and listed once; each food id is
+ * on the list; each recipe has 0, 2, or 3 distinct foods; a `none_reason`
+ * only on a recipe with no foods. Returns the payload with reasons and names
+ * stripped, foods in file order.
+ */
+export function validateRecipePairingProposals(
+  raw: unknown,
+  context: RecipePairingCheckContext,
+): RecipePairingProposalsValidation {
+  if (!Array.isArray(raw)) return { ok: false, errors: ["The file must hold a JSON array."] };
+
+  const parsed = raw.map((entry, index) => ({ index, result: PickEntrySchema.safeParse(entry) }));
+  const shapeErrors = parsed
+    .filter(({ result }) => !result.success)
+    .map(
+      ({ index }) =>
+        `Entry ${index + 1}: needs id (string), pairings (array of { food_id }), and none_reason (string or null).`,
+    );
+  if (shapeErrors.length > 0) return { ok: false, errors: shapeErrors };
+
+  const entries = parsed.flatMap(({ result }) => (result.success ? [result.data] : []));
+
+  const entryErrors = entries.flatMap((entry, index) => {
+    const at = `Entry ${index + 1} (${entry.name ?? entry.id})`;
+    const foodIds = entry.pairings.map((p) => p.food_id);
+    const selection = validatePairingSelection(foodIds);
+    return [
+      !RECIPE_ID_PATTERN.test(entry.id)
+        ? `${at}: id must be a recipe uuid.`
+        : context.recipeIds.has(entry.id)
+          ? null
+          : `${at}: unknown or deleted recipe.`,
+      ...foodIds
+        .filter((id) => !context.foodIds.has(id))
+        .map((id) => `${at}: "${id}" is not on the food list.`),
+      selection.ok
+        ? null
+        : selection.reason === "count"
+          ? `${at}: has ${foodIds.length} foods; a recipe needs 0, 2, or 3.`
+          : `${at}: names the same food twice.`,
+      foodIds.length > 0 && !isBlank(entry.none_reason)
+        ? `${at}: has foods and a none_reason; keep one.`
+        : null,
+      context.requireNoneReason && foodIds.length === 0 && isBlank(entry.none_reason)
+        ? `${at}: has no foods and no none_reason.`
+        : null,
+    ].filter((error): error is string => error !== null);
+  });
+
+  const ids = entries.map((e) => e.id.toLowerCase());
+  const repeatErrors = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))].map(
+    (id) => `The recipe ${id} is listed more than once.`,
+  );
+
+  const errors = [...entryErrors, ...repeatErrors];
+  if (errors.length > 0) return { ok: false, errors };
+  return {
+    ok: true,
+    rows: entries.map((entry) => ({
+      id: entry.id,
+      food_ids: entry.pairings.map((p) => p.food_id),
+    })),
+  };
+}
+
+export interface PairingCountSummary {
+  readonly none: number;
+  readonly two: number;
+  readonly three: number;
+}
+
+/** How many recipes get no foods, 2, or 3 (the apply report, build task 4). */
+export const countPairingSets = (
+  rows: readonly RecipePairingPayloadRow[],
+): PairingCountSummary => ({
+  none: rows.filter((r) => r.food_ids.length === 0).length,
+  two: rows.filter((r) => r.food_ids.length === 2).length,
+  three: rows.filter((r) => r.food_ids.length === 3).length,
+});
