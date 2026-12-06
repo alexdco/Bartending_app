@@ -133,3 +133,30 @@ export function requireEnv<const K extends string>(names: readonly K[]): Record<
     string
   >;
 }
+
+const PAGE_SIZE = 1000;
+
+/**
+ * Reads every row of a query past the 1,000 row API page, one page at a
+ * time. `page` runs the query for one `.range(from, to)`; the run stops on
+ * the first error.
+ */
+export async function fetchAllRows<T>(
+  label: string,
+  page: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+): Promise<readonly T[]> {
+  const read = async (from: number, acc: readonly T[]): Promise<readonly T[]> => {
+    const { data, error } = await page(from, from + PAGE_SIZE - 1);
+    if (error) {
+      console.error(`Failed to read ${label}:`, error.message);
+      process.exit(1);
+    }
+    const rows = data ?? [];
+    const all = [...acc, ...rows];
+    return rows.length < PAGE_SIZE ? all : read(from + PAGE_SIZE, all);
+  };
+  return read(0, []);
+}
