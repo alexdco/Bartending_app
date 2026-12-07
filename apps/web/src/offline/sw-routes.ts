@@ -16,7 +16,7 @@ export const stalePageCaches = (names: readonly string[], version: string): read
   names.filter((name) => name.startsWith(PAGES_CACHE_PREFIX) && name !== pagesCacheName(version));
 
 /** The page sections whose cookieless shell the worker keeps (AC-15). */
-export const CACHED_PAGE_SECTIONS = ["offline"] as const;
+export const CACHED_PAGE_SECTIONS = ["offline", "favorites", "pantry"] as const;
 
 const STATIC_PATH_PATTERN = /^\/(?:_next\/static|fonts|icons)\//;
 

@@ -317,9 +317,6 @@ importers:
       '@tailwindcss/postcss':
         specifier: ^4.3.3
         version: 4.3.3
-      '@tanstack/query-async-storage-persister':
-        specifier: ^5.102.8
-        version: 5.102.8
       '@tanstack/query-persist-client-core':
         specifier: 5.102.8
         version: 5.102.8
@@ -332,6 +329,9 @@ importers:
       heic2any:
         specifier: ^0.0.4
         version: 0.0.4
+      idb-keyval:
+        specifier: ^6.3.0
+        version: 6.3.0
       next:
         specifier: 16.3.4
         version: 16.3.4(@babel/core@7.29.7(supports-color@8.1.1))(@types/node@20.19.43)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -4814,6 +4814,9 @@ packages:
 
   icu-minify@4.14.4:
     resolution: {integrity: sha512-pjDoO7XstE5obIDsMeDEpsSm7tdi/azbsGotEc9ktxMrGAugM7aISXyvVzdMOpdNSybX0SIMpOmpMmD/87UWOQ==}
+
+  idb-keyval@6.3.0:
+    resolution: {integrity: sha512-um+2dgAWmYsu615EXpWVwSmapJhON0G43t3Ka/EVaohzPQXSMqKEqeDK/oIW3Ow+BXaF2PvSc+oBTFp793A5Ow==}
 
   ignore@5.3.2:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
@@ -12316,6 +12319,8 @@ snapshots:
   icu-minify@4.14.4:
     dependencies:
       '@formatjs/icu-messageformat-parser': 3.5.23
+
+  idb-keyval@6.3.0: {}
 
   ignore@5.3.2: {}
 

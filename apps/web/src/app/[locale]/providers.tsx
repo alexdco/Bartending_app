@@ -1,6 +1,5 @@
 "use client";
 
-import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -11,40 +10,42 @@ import { getCookieConsent, subscribeToConsent } from "@/consent/consent-storage"
 import { canShowConsentBanner, canStartAnalytics } from "@/consent/consent-gate";
 import { identify, initAnalyticsIfConsented } from "@/analytics/posthog-client";
 import { useSession } from "@/auth/use-session";
-import { webLocalStoragePersisterAdapter } from "@/service/local-storage-persister";
 import { useBarRemovalEviction } from "@/service/use-bar-removal-eviction";
 import { AgeGate } from "@/age-gate/age-gate";
 import { NavigationHistoryProvider } from "@/components/navigation-history-provider";
 import { APP_CONTENT_ID, useAgeGateState, useMocktailsState } from "@/age-gate/age-gate-store";
 import { OfflineRegistration } from "@/offline/offline-registration";
-import { matchesKeyPaths, shouldPersistQuery, USER_KEY_PATHS } from "@/offline/persist-keys";
+import { createPersistFilter, isUserQueryKey, recipeKeepSet } from "@/offline/persist-keys";
+import { clearStoredUserQueries, createOwnedIdbPersister } from "@/offline/query-persister";
+import { favoriteRecipeIdsQueryKey } from "@/favorites/use-favorites";
+import { getRecentlyViewedRecipeIds } from "@/recipes/recently-viewed-storage";
 
-// Bartender Mode's offline requirement (spec 0023-quick-build-mode.md,
-// AC-6): a bartender's already opened recipes must render with no network
-// connection even after the browser tab is fully closed and reopened, which
-// an in memory QueryClient alone can't do. Only the key paths in
-// src/offline/persist-keys.ts are persisted: Quick Build Mode's and the
-// Service screen's, plus recipe details for the offline web app (spec
-// 0086); everything else keeps the plain in memory cache. Mirrors apps/mobile/src/app/
-// _layout.tsx's AsyncStorage-backed persister, swapped for a localStorage
-// backed adapter (see local-storage-persister.ts for why raw
-// window.localStorage can't be passed in directly).
-const webQueryPersister = createAsyncStoragePersister({
-  storage: webLocalStoragePersisterAdapter,
-  key: "bartenderModeQueryCache",
-});
+// Offline data (spec 0023 Quick Build AC-6, spec 0086): the queries a
+// returning visitor needs with no network survive a closed tab in
+// IndexedDB. Only the key paths in src/offline/persist-keys.ts are saved;
+// everything else keeps the plain in memory cache. The entry is stamped
+// with the user whose data it holds, and user entries are dropped on
+// restore when that isn't the signed in user (AC-16).
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-const PERSIST_OPTIONS = {
-  persister: webQueryPersister,
-  // Bump this when a persisted query's shape changes incompatibly, so a
-  // stale shape from a previous build is never deserialized. Kept in sync
-  // with mobile's buster string per the umbrella spec's cross child contract.
-  buster: "bartender-mode-v2",
-  maxAge: 24 * 60 * 60 * 1000,
-  dehydrateOptions: {
-    shouldDehydrateQuery: shouldPersistQuery,
-  },
-};
+/** Bump when a persisted query's shape changes incompatibly (replaces spec 0023's bartender-mode-v2 on web). */
+const PERSIST_BUSTER = "offline-v1";
+
+/** Holds the cache's owning user outside React state: it is read only when writing. */
+function createCacheOwner() {
+  let userId: string | null = null;
+  return {
+    get: (): string | null => userId,
+    set: (next: string | null): void => {
+      userId = next;
+    },
+  };
+}
+
+async function readCurrentUserId(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.id ?? null;
+}
 
 // Spec 0086 AC-13: restored data must outlive the default 5 minute gcTime,
 // or it is dropped from memory and then from storage. Infinity, not 30 days:
@@ -127,8 +128,27 @@ function useHasMounted() {
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(createQueryClient);
-  const { session } = useSession();
+  const { session, isLoading: sessionLoading } = useSession();
   const lastUserIdRef = useRef<string | null | undefined>(undefined);
+  // The user whose data the in memory cache holds, stamped on every write.
+  const [cacheOwner] = useState(createCacheOwner);
+  const [persistOptions] = useState(() => ({
+    persister: createOwnedIdbPersister({
+      getOwner: cacheOwner.get,
+      readCurrentUserId,
+      onRestoredOwner: cacheOwner.set,
+    }),
+    buster: PERSIST_BUSTER,
+    maxAge: THIRTY_DAYS_MS,
+    dehydrateOptions: {
+      shouldDehydrateQuery: createPersistFilter(() =>
+        recipeKeepSet(
+          getRecentlyViewedRecipeIds(),
+          queryClient.getQueryData<string[]>(favoriteRecipeIdsQueryKey),
+        ),
+      ),
+    },
+  }));
 
   // PersistQueryClientProvider doesn't establish its QueryClient context
   // synchronously on Next.js's server-executed static prerender pass, so any
@@ -140,13 +160,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
   // or in-flight query is lost when persistence takes over post-mount.
   const hasMounted = useHasMounted();
 
-  // Shared-terminal cache safety (web only, per the umbrella spec's Cross
-  // child contract): a back-bar browser terminal is a named web use case
-  // unlike mobile's one-phone-per-person default, so the entire persisted
-  // cache is cleared on sign-out and whenever the signed-in user changes,
-  // so a departing bartender's bar data is never rehydrated for the next
-  // person who signs in on the same browser.
+  // Shared-terminal cache safety (spec 0023's cross child contract, widened
+  // by spec 0086 AC-16): every user entry is removed from memory and from
+  // IndexedDB on sign out and whenever the signed in user changes, so a
+  // departing bartender's data is never shown to the next person on the
+  // same browser. Public recipe details are kept. Waits for the first
+  // session read, so the initial null never counts as a change.
   useEffect(() => {
+    if (sessionLoading) return;
     const currentUserId = session?.user.id ?? null;
 
     if (lastUserIdRef.current === undefined) {
@@ -155,15 +176,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
     }
 
     if (lastUserIdRef.current !== currentUserId) {
-      const cache = queryClient.getQueryCache();
-      for (const query of cache.getAll()) {
-        if (matchesKeyPaths(query.queryKey, USER_KEY_PATHS)) {
-          queryClient.removeQueries({ queryKey: query.queryKey });
-        }
-      }
+      queryClient.removeQueries({ predicate: (query) => isUserQueryKey(query.queryKey) });
+      cacheOwner.set(currentUserId);
+      void clearStoredUserQueries(currentUserId);
       lastUserIdRef.current = currentUserId;
     }
-  }, [session?.user.id, queryClient]);
+  }, [sessionLoading, session?.user.id, queryClient, cacheOwner]);
 
   // Spec 0063 AC-13: no PostHog init in mocktails only mode, even when
   // consent was stored on an earlier visit (consent outlives the tab's mode).
@@ -237,7 +255,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <PersistQueryClientProvider client={queryClient} persistOptions={PERSIST_OPTIONS}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <BarRemovalEvictionRunner />
       <OfflineRegistration />
       <AppContent>{children}</AppContent>
