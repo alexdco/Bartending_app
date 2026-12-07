@@ -1731,6 +1731,7 @@
     "intro": "Você ainda pode abrir o que este navegador salvou: seus favoritos, sua despensa e as receitas que você viu.",
     "savedLinks": "Salvo neste dispositivo",
     "notAvailableTitle": "Indisponível offline",
-    "notAvailableBody": "Esta receita não está salva neste dispositivo. Abra-a uma vez com conexão para tê-la depois."
+    "notAvailableBody": "Esta receita não está salva neste dispositivo. Abra-a uma vez com conexão para tê-la depois.",
+    "seeSaved": "Ver tudo o que foi salvo"
   }
 }

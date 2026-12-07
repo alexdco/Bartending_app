@@ -2,13 +2,17 @@
 // 0086). The worker serves the /[locale]/offline shell at any URL it has no
 // copy of, so the page decides from the pathname, never from its own route.
 import { extractIdFromRecipeSlug, type Locale } from "@bartendingapp/shared";
+import type { QuickBuildKind } from "@/service/use-quick-build-recipe";
 import { localeFromPath } from "./sw-routes";
+
+const isQuickBuildKind = (value: string): value is QuickBuildKind =>
+  value === "recipe" || value === "bar_recipe";
 
 export type OfflineView =
   | { readonly view: "recipe"; readonly id: string; readonly locale: Locale }
   | {
       readonly view: "quickBuild";
-      readonly kind: string;
+      readonly kind: QuickBuildKind;
       readonly id: string;
       readonly locale: Locale;
     }
@@ -24,7 +28,7 @@ export function resolveOfflineView(pathname: string): OfflineView {
     if (id) return { view: "recipe", id, locale };
   }
 
-  if (section === "service" && first === "build" && second && third) {
+  if (section === "service" && first === "build" && second && isQuickBuildKind(second) && third) {
     return { view: "quickBuild", kind: second, id: third, locale };
   }
 

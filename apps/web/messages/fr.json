@@ -1731,6 +1731,7 @@
     "intro": "Vous pouvez encore ouvrir ce que ce navigateur a enregistré : vos favoris, votre garde-manger et les recettes consultées.",
     "savedLinks": "Enregistré sur cet appareil",
     "notAvailableTitle": "Indisponible hors ligne",
-    "notAvailableBody": "Cette recette n'est pas enregistrée sur cet appareil. Ouvrez-la une fois en ligne pour la garder."
+    "notAvailableBody": "Cette recette n'est pas enregistrée sur cet appareil. Ouvrez-la une fois en ligne pour la garder.",
+    "seeSaved": "Voir tout ce qui est enregistré"
   }
 }

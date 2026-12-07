@@ -4,30 +4,53 @@ import { useState } from "react";
 import Image from "next/image";
 import { useIsRestoring, useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { fetchRecipeDetail, type ConvertibleUnit, type Locale } from "@bartendingapp/shared";
+import {
+  isRecipeImageBucketUrl,
+  recipeImageUrl,
+  type ConvertibleUnit,
+  type Locale,
+} from "@bartendingapp/shared";
 import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
-import { supabase } from "@/lib/supabase";
+
 import { alcoholicStatusKey } from "@/recipes/format";
 import { IngredientList } from "@/recipes/ingredient-list";
-import { recipeDetailQueryKey } from "@/recipes/use-recipe-detail";
-import { OfflineLinks } from "./offline-links";
+import { recipeDetailQueryOptions } from "@/recipes/use-recipe-detail";
+import { OfflineNotAvailable } from "./offline-not-available";
+import { RECIPE_PLACEHOLDER_PATH } from "./sw-routes";
 
 const NO_PICK = () => undefined;
-const PLACEHOLDER = "/recipe-placeholder.svg";
 
-/** The hero photo if the browser kept it, else the placeholder (spec 0086 AC-5). */
-function OfflinePhoto({ src, alt }: { src: string | null; alt: string }) {
-  const [failed, setFailed] = useState(false);
+/**
+ * The photos to try, in order (spec 0086 AC-5): the hero the recipe page
+ * showed, then the card the favorites prefetch saved (the same URL for a
+ * TheCocktailDB photo, a sibling file for our bucket), then the placeholder.
+ */
+export function offlinePhotoSources(imageUrl: string | null): readonly string[] {
+  const card = recipeImageUrl(imageUrl, "card");
+  return [
+    ...new Set([imageUrl, card].filter((url): url is string => url !== null)),
+    RECIPE_PLACEHOLDER_PATH,
+  ];
+}
+
+/** The hero photo if the browser kept it, else the card, else the placeholder. */
+function OfflinePhoto({ imageUrl, alt }: { imageUrl: string | null; alt: string }) {
+  const sources = offlinePhotoSources(imageUrl);
+  const [attempt, setAttempt] = useState(0);
+  const src = sources[Math.min(attempt, sources.length - 1)] ?? RECIPE_PLACEHOLDER_PATH;
   return (
     <div className="relative aspect-video mx-auto w-full max-w-3xl overflow-hidden rounded-medium">
       <Image
-        src={failed || !src ? PLACEHOLDER : src}
+        key={src}
+        src={src}
         alt={alt}
         fill
         sizes="(min-width: 768px) 768px, 100vw"
         className="object-cover"
-        onError={() => setFailed(true)}
+        // Cards are already 400px in our bucket and render unoptimized, as on recipe cards.
+        unoptimized={src !== imageUrl && isRecipeImageBucketUrl(src)}
+        onError={() => setAttempt((current) => current + 1)}
       />
     </div>
   );
@@ -39,22 +62,18 @@ function OfflinePhoto({ src, alt }: { src: string | null; alt: string }) {
  * recipes, food pairings, journal, versions, and allergens are left out.
  */
 export function OfflineRecipeView({ id, locale }: { id: string; locale: Locale }) {
-  const t = useTranslations("offline");
   const tRecipe = useTranslations("recipe");
   const tStatus = useTranslations("alcoholicStatus");
   const tMethods = useTranslations("methods");
   const isRestoring = useIsRestoring();
   const [unit, setUnit] = useState<ConvertibleUnit>("oz");
-  const { data: recipe, fetchStatus } = useQuery({
-    queryKey: recipeDetailQueryKey(id, locale),
-    queryFn: () => fetchRecipeDetail(supabase, id, locale),
-  });
+  const { data: recipe, fetchStatus } = useQuery(recipeDetailQueryOptions(id, locale));
 
   // AC-20: render whenever data exists, even while the query is paused.
   if (recipe) {
     return (
       <article className="flex flex-col gap-four">
-        <OfflinePhoto src={recipe.imageUrl} alt={recipe.name} />
+        <OfflinePhoto imageUrl={recipe.imageUrl} alt={recipe.name} />
         <Text variant="display" as="h1">
           {recipe.name}
         </Text>
@@ -110,15 +129,5 @@ export function OfflineRecipeView({ id, locale }: { id: string; locale: Locale }
   }
 
   // AC-6: not saved on this browser.
-  return (
-    <section className="flex flex-col gap-four">
-      <Text variant="display" as="h1">
-        {t("notAvailableTitle")}
-      </Text>
-      <Text variant="body" muted>
-        {t("notAvailableBody")}
-      </Text>
-      <OfflineLinks locale={locale} />
-    </section>
-  );
+  return <OfflineNotAvailable locale={locale} />;
 }

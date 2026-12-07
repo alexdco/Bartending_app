@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { Text } from "@/components/text";
 import { OfflineLinks } from "./offline-links";
+import { OfflineQuickBuildView } from "./offline-quick-build-view";
 import { OfflineRecipeView } from "./offline-recipe-view";
 import { resolveOfflineView } from "./resolve-offline-view";
 
@@ -35,6 +36,10 @@ export function OfflinePageClient() {
   const view = resolveOfflineView(path);
 
   if (view.view === "recipe") return <OfflineRecipeView id={view.id} locale={view.locale} />;
+
+  if (view.view === "quickBuild") {
+    return <OfflineQuickBuildView kind={view.kind} id={view.id} locale={view.locale} />;
+  }
 
   return (
     <section className="flex flex-col gap-four">

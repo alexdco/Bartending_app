@@ -17,6 +17,7 @@ import { APP_CONTENT_ID, useAgeGateState, useMocktailsState } from "@/age-gate/a
 import { OfflineRegistration } from "@/offline/offline-registration";
 import { createPersistFilter, isUserQueryKey, recipeKeepSet } from "@/offline/persist-keys";
 import { clearStoredUserQueries, createOwnedIdbPersister } from "@/offline/query-persister";
+import { clearPrefetchStamp, useOfflinePrefetch } from "@/offline/use-offline-prefetch";
 import { favoriteRecipeIdsQueryKey } from "@/favorites/use-favorites";
 import { getRecentlyViewedRecipeIds } from "@/recipes/recently-viewed-storage";
 
@@ -57,6 +58,12 @@ const createQueryClient = () =>
 
 function BarRemovalEvictionRunner() {
   useBarRemovalEviction();
+  return null;
+}
+
+// Spec 0086 AC-12: saves the 50 most recent favorites for offline use.
+function OfflinePrefetchRunner({ userId }: { userId: string | null }) {
+  useOfflinePrefetch(userId);
   return null;
 }
 
@@ -179,6 +186,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       queryClient.removeQueries({ predicate: (query) => isUserQueryKey(query.queryKey) });
       cacheOwner.set(currentUserId);
       void clearStoredUserQueries(currentUserId);
+      if (lastUserIdRef.current !== null) clearPrefetchStamp(lastUserIdRef.current);
       lastUserIdRef.current = currentUserId;
     }
   }, [sessionLoading, session?.user.id, queryClient, cacheOwner]);
@@ -257,6 +265,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       <BarRemovalEvictionRunner />
+      <OfflinePrefetchRunner userId={session?.user.id ?? null} />
       <OfflineRegistration />
       <AppContent>{children}</AppContent>
     </PersistQueryClientProvider>

@@ -4,6 +4,10 @@
 import {
   classifyRequest,
   extractStaticAssetPaths,
+  IMAGES_CACHE,
+  imageSourceUrl,
+  imagesToEvict,
+  RECIPE_PLACEHOLDER_PATH,
   isCachedPagePath,
   localeFromPath,
   offlinePath,
@@ -60,9 +64,16 @@ async function warmShell(path: string): Promise<void> {
   await cacheStaticAssets(extractStaticAssetPaths(html));
 }
 
-/** A warm failure never fails install; the next online visit warms again. */
+/**
+ * A warm failure never fails install; the next online visit warms again.
+ * The recipe placeholder rides along, since the offline recipe view shows it
+ * for any photo the browser didn't keep.
+ */
 async function warmLocale(locale: Locale): Promise<void> {
-  await Promise.allSettled(shellPathsFor(locale).map(warmShell));
+  await Promise.allSettled([
+    ...shellPathsFor(locale).map(warmShell),
+    cacheStaticAssets([RECIPE_PLACEHOLDER_PATH]),
+  ]);
 }
 
 async function registeringLocales(): Promise<readonly Locale[]> {
@@ -163,6 +174,44 @@ function handleStatic(event: FetchEvent): void {
   );
 }
 
+/** Only a non opaque 200 photo is kept (AC-15). */
+const isStorableImage = (response: Response): boolean =>
+  response.ok && (response.type === "basic" || response.type === "cors");
+
+/**
+ * The live photo. A cross origin photo is asked for with CORS, so the host's
+ * answer is readable and can be kept; a host that refuses CORS falls back to
+ * the page's own request, whose opaque answer is passed through, not stored.
+ */
+async function fetchImage(request: Request): Promise<Response> {
+  if (new URL(request.url).origin === self.location.origin) return fetch(request);
+  try {
+    return await fetch(request.url, { mode: "cors", credentials: "omit" });
+  } catch {
+    return fetch(request);
+  }
+}
+
+async function storeImage(key: string, response: Response): Promise<void> {
+  const cache = await caches.open(IMAGES_CACHE);
+  await cache.put(key, response);
+  const keys = await cache.keys();
+  await Promise.all(imagesToEvict(keys).map((request) => cache.delete(request)));
+}
+
+/** Cache first by source URL, filled from the network, at most 100 entries (AC-13, AC-15). */
+function handleImage(event: FetchEvent, key: string): void {
+  event.respondWith(
+    caches.open(IMAGES_CACHE).then(async (cache) => {
+      const cached = await cache.match(key);
+      if (cached) return cached;
+      const response = await fetchImage(event.request);
+      if (isStorableImage(response)) event.waitUntil(storeImage(key, response.clone()));
+      return response;
+    }),
+  );
+}
+
 self.addEventListener("fetch", (event) => {
   const kind = classifyRequest(
     {
@@ -181,6 +230,11 @@ self.addEventListener("fetch", (event) => {
     case "static":
       handleStatic(event);
       return;
+    case "image": {
+      const key = imageSourceUrl(event.request.url, self.location.origin);
+      if (key) handleImage(event, key);
+      return;
+    }
     case "rsc":
       // Offline, fail at once so Next falls back to a full navigation, which
       // the navigation route answers. Online, the browser handles it.

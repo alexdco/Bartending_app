@@ -1,13 +1,19 @@
 // Pure request rules for the offline service worker (spec 0086). Shared by
 // the worker bundle (sw.ts) and vitest, so it uses only APIs both have (URL)
-// and imports only the dependency free locale module.
+// and imports only dependency free modules.
 import { DEFAULT_LOCALE, isSupportedLocale, type Locale } from "@bartendingapp/shared/locale";
+import { RECIPE_IMAGES_BUCKET } from "@bartendingapp/shared/recipe-images";
+import { isAllowedRemoteImageUrl, REMOTE_IMAGE_PATTERNS } from "../lib/remote-image-patterns";
 
 /** Every cache this feature owns starts with this, so the kill switch can find them (AC-19). */
 export const CACHE_PREFIX = "cocktailist-";
 export const PAGES_CACHE_PREFIX = `${CACHE_PREFIX}pages-`;
 /** Not versioned: its entries are content hashed, so an old tab keeps finding its chunks (AC-17). */
 export const STATIC_CACHE = `${CACHE_PREFIX}static`;
+
+/** Recipe photos, keyed by source URL; capped, not versioned (AC-13, AC-15). */
+export const IMAGES_CACHE = `${CACHE_PREFIX}images-v1`;
+export const IMAGES_CACHE_LIMIT = 100;
 
 export const pagesCacheName = (version: string): string => `${PAGES_CACHE_PREFIX}${version}`;
 
@@ -20,7 +26,58 @@ export const CACHED_PAGE_SECTIONS = ["offline", "favorites", "pantry"] as const;
 
 const STATIC_PATH_PATTERN = /^\/(?:_next\/static|fonts|icons)\//;
 
-export type RequestKind = "navigation" | "rsc" | "static" | "other";
+/**
+ * The offline recipe view's fallback photo. next/image serves an SVG as is,
+ * never through /_next/image, so it is kept with the static assets.
+ */
+export const RECIPE_PLACEHOLDER_PATH = "/recipe-placeholder.svg";
+
+const isStaticPath = (pathname: string): boolean =>
+  STATIC_PATH_PATTERN.test(pathname) || pathname === RECIPE_PLACEHOLDER_PATH;
+
+const RECIPE_IMAGE_BUCKET_PREFIX = `/storage/v1/object/public/${RECIPE_IMAGES_BUCKET}/`;
+
+/**
+ * The photo hosts the worker may keep (AC-15): TheCocktailDB and our public
+ * `recipe-images` bucket, picked from the shared remote image list. Comment
+ * photos and any other host are never stored.
+ */
+export const OFFLINE_IMAGE_PATTERNS = REMOTE_IMAGE_PATTERNS.filter(
+  (pattern) =>
+    pattern.hostname === "www.thecocktaildb.com" ||
+    pattern.pathname?.startsWith(RECIPE_IMAGE_BUCKET_PREFIX) === true,
+);
+
+/**
+ * The source URL an image request shows, or null when the worker must not
+ * keep it (AC-15). `/_next/image` is keyed by its `url` parameter, ignoring
+ * `w` and `q`, so one photo is stored once whatever size asked for it, and a
+ * card photo saved by the prefetch also answers the optimizer's request.
+ */
+export function imageSourceUrl(url: string, origin: string): string | null {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return null;
+  }
+  if (parsed.origin !== origin) {
+    return isAllowedRemoteImageUrl(parsed.href, OFFLINE_IMAGE_PATTERNS) ? parsed.href : null;
+  }
+  if (parsed.pathname !== "/_next/image") return null;
+  const inner = parsed.searchParams.get("url");
+  if (!inner) return null;
+  if (inner.startsWith("/") && !inner.startsWith("//")) return new URL(inner, origin).href;
+  return isAllowedRemoteImageUrl(inner, OFFLINE_IMAGE_PATTERNS) ? new URL(inner).href : null;
+}
+
+/** The oldest image entries past the cap, removed first (AC-13). Keys come in insertion order. */
+export const imagesToEvict = <T>(
+  keys: readonly T[],
+  limit: number = IMAGES_CACHE_LIMIT,
+): readonly T[] => keys.slice(0, Math.max(0, keys.length - limit));
+
+export type RequestKind = "navigation" | "rsc" | "static" | "image" | "other";
 
 /** The parts of a Request the classifier reads, so tests need no Request polyfill. */
 export interface RequestFacts {
@@ -32,17 +89,19 @@ export interface RequestFacts {
 }
 
 /**
- * Which worker route handles a request (AC-15). Non GET and cross origin
- * requests are never handled; RSC requests are checked before navigations
- * so a router fetch never gets an HTML shell.
+ * Which worker route handles a request (AC-15). Non GET requests and cross
+ * origin requests other than allowlisted photos are never handled; RSC
+ * requests are checked before navigations so a router fetch never gets an
+ * HTML shell.
  */
 export function classifyRequest(request: RequestFacts, origin: string): RequestKind {
   if (request.method !== "GET") return "other";
   const url = new URL(request.url);
-  if (url.origin !== origin) return "other";
+  if (url.origin !== origin) return imageSourceUrl(url.href, origin) ? "image" : "other";
   if (request.rscHeader === "1" || url.searchParams.has("_rsc")) return "rsc";
   if (request.mode === "navigate") return "navigation";
-  if (STATIC_PATH_PATTERN.test(url.pathname)) return "static";
+  if (isStaticPath(url.pathname)) return "static";
+  if (imageSourceUrl(url.href, origin)) return "image";
   return "other";
 }
 
