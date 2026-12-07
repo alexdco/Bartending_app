@@ -13,6 +13,7 @@ import { processPhoto } from "@/comments/process-photo";
 import { drinkIdeasQueryKeyPrefix } from "@/drink-ideas/use-drink-ideas";
 import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
 import { pantryQueryKeyPrefix } from "./use-pantry";
+import { offlineGuarded, whenOnline } from "@/offline/offline-guard";
 import { unlockIngredientsQueryKeyPrefix } from "./use-unlock-ingredients";
 
 const recommendationsQueryKeyPrefix = ["recommendations"] as const;
@@ -62,7 +63,8 @@ export function useAddPantryItems() {
   const queryClient = useQueryClient();
 
   return useMutation<void, Error, readonly string[]>({
-    mutationFn: (ingredientIds) => addPantryItems(supabase, ingredientIds),
+    ...offlineGuarded,
+    mutationFn: (ingredientIds) => whenOnline(() => addPantryItems(supabase, ingredientIds)),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: pantryQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: drinkIdeasQueryKeyPrefix });

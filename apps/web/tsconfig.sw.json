@@ -9,5 +9,5 @@
     "moduleResolution": "bundler",
     "isolatedModules": true
   },
-  "files": ["src/offline/sw.ts"]
+  "files": ["src/offline/sw.ts", "src/offline/sw-stub.ts"]
 }

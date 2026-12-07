@@ -18,6 +18,7 @@ import {
 } from "@bartendingapp/shared";
 import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem } from "@/pantry/use-pantry-mutations";
+import { useOfflineLock } from "@/offline/use-is-offline";
 import { useShoppingList } from "@/shopping-list/use-shopping-list";
 import { useAddShoppingListItem } from "@/shopping-list/use-shopping-list-mutations";
 import { lineAmountText } from "./line-amount";
@@ -59,6 +60,7 @@ export function IngredientList({
   const swapAmountText = useSwapAmountText(unit);
   const pantry = usePantry();
   const addPantryItem = useAddPantryItem();
+  const offline = useOfflineLock();
   const pantryIds = new Set((pantry.data ?? []).map((item) => item.ingredientId));
   const shoppingList = useShoppingList();
   const addShoppingListItem = useAddShoppingListItem();
@@ -155,7 +157,8 @@ export function IngredientList({
                 <div className="flex items-center gap-two print:hidden [:root:lang(zh-Hans)_&]:ml-auto">
                   <Button
                     variant={inPantry ? "secondary" : "primary"}
-                    disabled={inPantry}
+                    disabled={inPantry || offline.locked}
+                    aria-label={offline.label}
                     onClick={() =>
                       addPantryItem.mutate({
                         ingredientId: ingredient.ingredientId,
@@ -168,7 +171,8 @@ export function IngredientList({
                   {!inPantry && (
                     <Button
                       variant="secondary"
-                      disabled={onShoppingList}
+                      disabled={onShoppingList || offline.locked}
+                      aria-label={offline.label}
                       onClick={() =>
                         addShoppingListItem.mutate({
                           ingredientId: ingredient.ingredientId,

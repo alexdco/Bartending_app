@@ -120,7 +120,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 107 | Drink of the day and seasonal picks | Slice 40 | in-progress |
 | 108 | Technique glossary links | Slice 40 | in-progress |
 | 109 | Food pairing suggestions | Slice 40 | in-progress |
-| 110 | Offline web app | Slice 40 | planned |
+| 110 | Offline web app | Slice 40 | in-progress |
 | 111 | Weekly drink idea digest | Slice 40 | planned |
 | 112 | Pour cost and menu pricing | Slice 40 | planned |
 | 113 | Guest menu with QR code | Slice 40 | planned |
@@ -1513,10 +1513,18 @@ Two or three food pairings per recipe from its flavor tags, generated once by a 
 - [ ] Test it: `/test food pairing suggestions`
 Spec [0085](../specs/0085-food-pairing-suggestions/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web`, `apps/mobile`
 
-### 110. Offline web app · needs a decision
+### 110. Offline web app · in-progress
 The site has a web manifest but no service worker. Add one that caches favorites, the pantry, and recently viewed recipes, so the web app works behind a bar with bad signal, matching the mobile offline cache (N-18).
 **Done when:** with the network off, a returning visitor can open their favorites, pantry, and recently viewed recipes on web.
-- [ ] Design it (spec): `/architect offline web app`
+- [x] Design it (spec): [0086](../specs/0086-offline-web-app/index.md)
+- [x] Build it: `/develop offline web app`
+  - [x] Tracer thread: hand written service worker, offline page with the recipe view, recipe seeding on view, proven against a closed tab, an offline click, and a redeploy, satisfies AC-1, AC-2, AC-5, AC-11, AC-17, AC-21
+  - [x] Storage and ownership: IndexedDB persister (30 days, keep set pruning, owner stamp), favorites, pantry, gear, and profile persisted, cookieless page shells warmed, sign out clearing, satisfies AC-3, AC-4, AC-13 to AC-16, AC-20
+  - [x] Offline page complete plus favorites prefetch and recipe photos, satisfies AC-6, AC-7, AC-8, AC-12, AC-13
+  - [x] Offline banner, disabled edit controls with hook guards, kill switch stub worker, and error reporting, satisfies AC-9, AC-10, AC-18, AC-19
+- [ ] Verify it: `/check verify offline web app`
+- [ ] Test it: `/test offline web app`
+Spec [0086](../specs/0086-offline-web-app/index.md) · code in `apps/web`
 
 ### 111. Weekly drink idea digest · needs a decision
 An opt in weekly email or push listing new drinks the user can make from their pantry. Needs explicit consent, an unsubscribe, and feature 21's cron monitoring (N-19).
@@ -1571,6 +1579,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Screen shared collection names**: run shared names through the spec 0068 Haiku pipeline if abusive shared names get reported (feature 96) · from spec 0073
 - **Manual order in a collection**: a `position` column and drag to reorder, if users ask for menu style lists (feature 96) · needs a decision · from spec 0073
 - **Open shared links in the app**: universal links and Android app links so a shared recipe link opens the mobile app when installed (needs `associatedDomains`, `intentFilters`, and the well known files on web) (feature 94) · needs a decision · from spec 0071
+- **Mobile offline parity**: persist favorites, pantry, gear, profile, and recipe detail in mobile's AsyncStorage persister, matching web's keys, keep set, and owner stamp (feature 110) · from spec 0086
 - **Shared matching CTE**: one SQL helper for the "missing ingredients per recipe" logic used by drink ideas and the unlock ranking, so they cannot drift (feature 93) · from spec 0070
 - **Dismiss an unlock suggestion**: let a user hide an ingredient they will never buy from the ranking, if usage shows people skipping the top row (feature 93) · needs a decision · from spec 0070
 - **Mobile pantry strings to i18next**: the existing mobile pantry screen still has hardcoded English (feature 93) · from spec 0070

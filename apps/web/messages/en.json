@@ -1732,6 +1732,8 @@
     "savedLinks": "Saved on this device",
     "notAvailableTitle": "Not available offline",
     "notAvailableBody": "This recipe isn't saved on this device. Open it once while you're online to keep it for later.",
-    "seeSaved": "See everything saved"
+    "seeSaved": "See everything saved",
+    "banner": "You're offline. Showing saved copies.",
+    "unavailable": "Unavailable offline"
   }
 }

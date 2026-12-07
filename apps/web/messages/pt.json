@@ -1732,6 +1732,8 @@
     "savedLinks": "Salvo neste dispositivo",
     "notAvailableTitle": "Indisponível offline",
     "notAvailableBody": "Esta receita não está salva neste dispositivo. Abra-a uma vez com conexão para tê-la depois.",
-    "seeSaved": "Ver tudo o que foi salvo"
+    "seeSaved": "Ver tudo o que foi salvo",
+    "banner": "Você está offline. Mostrando cópias salvas.",
+    "unavailable": "Indisponível offline"
   }
 }

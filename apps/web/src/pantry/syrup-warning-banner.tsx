@@ -14,6 +14,7 @@ import { Text } from "@/components/text";
 import { SyrupStateIcon } from "./homemade-syrup-tracker";
 import { useSetHomemadeBatch } from "./use-homemade-batch";
 import { useRemovePantryItem } from "./use-pantry-mutations";
+import { useOfflineLock } from "@/offline/use-is-offline";
 
 type BannerAction = "fresh_batch" | "remove";
 
@@ -115,6 +116,7 @@ interface BannerEntryProps {
 function BannerEntry({ entry, pending, failure, onFreshBatch, onRemove }: BannerEntryProps) {
   const t = useTranslations("homemadeSyrup.banner");
   const tCommon = useTranslations("common");
+  const offline = useOfflineLock();
   const { item, freshness } = entry;
 
   return (
@@ -129,16 +131,16 @@ function BannerEntry({ entry, pending, failure, onFreshBatch, onRemove }: Banner
       <div className="flex flex-wrap gap-two">
         <Button
           variant="primary"
-          disabled={pending}
-          aria-label={t("freshBatchLabel", { name: item.name })}
+          disabled={pending || offline.locked}
+          aria-label={offline.label ?? t("freshBatchLabel", { name: item.name })}
           onClick={onFreshBatch}
         >
           {t("freshBatch")}
         </Button>
         <Button
           variant="secondary"
-          disabled={pending}
-          aria-label={t("removeLabel", { name: item.name })}
+          disabled={pending || offline.locked}
+          aria-label={offline.label ?? t("removeLabel", { name: item.name })}
           onClick={onRemove}
         >
           {tCommon("remove")}

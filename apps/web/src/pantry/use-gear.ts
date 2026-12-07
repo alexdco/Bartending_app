@@ -18,6 +18,7 @@ import { supabase } from "@/lib/supabase";
 import { useSession } from "@/auth/use-session";
 import { drinkIdeasQueryKeyPrefix } from "@/drink-ideas/query-keys";
 import { track } from "@/analytics/posthog-client";
+import { isBrowserOffline } from "@/offline/offline-guard";
 
 /** Spec 0075: the caller's gear. One row per user, owner only under RLS. */
 export const gearQueryKey = ["gear"] as const;
@@ -111,6 +112,8 @@ export function useGearEditor(): GearEditor {
 
   const change = useCallback(
     (update: (gear: UserGear) => UserGear, immediate = false) => {
+      // Spec 0086 AC-10: no gear save starts or queues while offline.
+      if (isBrowserOffline()) return;
       const current = queryClient.getQueryData<UserGear>(gearQueryKey);
       if (!current) return;
       const next = update(current);
@@ -124,6 +127,7 @@ export function useGearEditor(): GearEditor {
 
   const setOnlyMyGear = useCallback(
     (enabled: boolean, surface: OnlyMyGearSurface) => {
+      if (isBrowserOffline()) return;
       change((gear) => ({ ...gear, onlyMyGear: enabled }), true);
       const event = buildOnlyMyGearToggledEvent({ enabled, surface });
       track(event.name, event.properties);

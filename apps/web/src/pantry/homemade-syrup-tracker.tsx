@@ -17,6 +17,7 @@ import { Input } from "@/components/input";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Text } from "@/components/text";
 import { useDeleteHomemadeBatch, useSetHomemadeBatch } from "./use-homemade-batch";
+import { useOfflineLock } from "@/offline/use-is-offline";
 
 /** State shown as text and an icon, never by color alone (spec 0082 AC-3). */
 export function SyrupStateIcon({ state }: { state: SyrupState }) {
@@ -80,7 +81,8 @@ export function HomemadeSyrupTracker({
   const setBatch = useSetHomemadeBatch();
   const deleteBatch = useDeleteHomemadeBatch();
   const { batch, kind } = syrup;
-  const pending = setBatch.isPending || deleteBatch.isPending;
+  const offline = useOfflineLock();
+  const pending = setBatch.isPending || deleteBatch.isPending || offline.locked;
 
   const save = (madeOn: string, variant: SyrupVariant) => {
     setOpen(false);
@@ -110,7 +112,10 @@ export function HomemadeSyrupTracker({
           <div className="flex flex-wrap items-center gap-x-two gap-y-half text-body-small">
             <Popover.Trigger
               disabled={pending}
-              aria-label={`${t("age", { days: freshness.ageDays })}. ${t("editLabel", { name })}`}
+              aria-label={
+                offline.label ??
+                `${t("age", { days: freshness.ageDays })}. ${t("editLabel", { name })}`
+              }
               className="rounded-small text-text underline decoration-dotted underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
             >
               {t("age", { days: freshness.ageDays })}
@@ -128,7 +133,7 @@ export function HomemadeSyrupTracker({
         ) : (
           <Popover.Trigger
             disabled={pending}
-            aria-label={t("addDateLabel", { name })}
+            aria-label={offline.label ?? t("addDateLabel", { name })}
             className="self-start rounded-small text-body-small text-text-muted underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
           >
             {t("addDate")}

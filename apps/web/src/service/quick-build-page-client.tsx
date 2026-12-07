@@ -27,6 +27,7 @@ import {
 } from "@/service/quick-build-unit-storage";
 import { recordBartenderRecentlyViewed } from "@/service/bartender-recently-viewed-storage";
 import { usePinnedRecipes, usePinRecipe, useUnpinRecipe } from "@/service/use-pinned-recipes";
+import { useOfflineLock } from "@/offline/use-is-offline";
 import { useCurrentBar } from "@/service/use-current-bar";
 import { useBarServiceData } from "@/service/use-bar-service-data";
 import { SubstituteBanner } from "@/service/substitute-banner";
@@ -149,6 +150,7 @@ export function QuickBuildPageClient({ kind, id }: QuickBuildPageClientProps) {
   const [unit, setUnit] = useState<QuickBuildUnit | null>(null);
   const wakeLock = useWakeLock();
   const pin = usePinForRecipe(kind, id);
+  const offline = useOfflineLock();
 
   const recipe = useQuickBuildRecipe(kind, id);
 
@@ -363,7 +365,8 @@ export function QuickBuildPageClient({ kind, id }: QuickBuildPageClientProps) {
       <div className="flex flex-col gap-two">
         <Button
           variant={pin.isPinned ? "primary" : "secondary"}
-          disabled={pin.isPending}
+          disabled={pin.isPending || offline.locked}
+          aria-label={offline.label}
           onClick={pin.toggle}
         >
           {pin.isPinned ? t("pinned") : t("pinThis")}

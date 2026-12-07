@@ -6,14 +6,23 @@ export interface ChipProps {
   selected?: boolean;
   onSelectedChange?: (selected: boolean) => void;
   disabled?: boolean;
+  /** Replaces the visible text as the accessible name, e.g. "Unavailable offline". */
+  ariaLabel?: string;
 }
 
-export function Chip({ children, selected = false, onSelectedChange, disabled }: ChipProps) {
+export function Chip({
+  children,
+  selected = false,
+  onSelectedChange,
+  disabled,
+  ariaLabel,
+}: ChipProps) {
   return (
     <Toggle.Root
       pressed={selected}
       onPressedChange={onSelectedChange}
       disabled={disabled}
+      aria-label={ariaLabel}
       className="inline-flex items-center rounded-full border border-border bg-surface px-three py-one text-label text-text transition-colors data-[state=on]:bg-accent data-[state=on]:text-accent-text data-[state=on]:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
     >
       {children}

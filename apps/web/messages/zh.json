@@ -1732,6 +1732,8 @@
     "savedLinks": "已保存在此设备上",
     "notAvailableTitle": "离线时不可用",
     "notAvailableBody": "此配方未保存在此设备上。联网时打开一次，之后即可离线查看。",
-    "seeSaved": "查看所有已保存内容"
+    "seeSaved": "查看所有已保存内容",
+    "banner": "你已离线。正在显示已保存的副本。",
+    "unavailable": "离线时不可用"
   }
 }

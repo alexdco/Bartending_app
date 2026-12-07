@@ -4,9 +4,10 @@
 import { DEFAULT_LOCALE, isSupportedLocale, type Locale } from "@bartendingapp/shared/locale";
 import { RECIPE_IMAGES_BUCKET } from "@bartendingapp/shared/recipe-images";
 import { isAllowedRemoteImageUrl, REMOTE_IMAGE_PATTERNS } from "../lib/remote-image-patterns";
+import { CACHE_PREFIX } from "./cache-names";
 
-/** Every cache this feature owns starts with this, so the kill switch can find them (AC-19). */
-export const CACHE_PREFIX = "cocktailist-";
+export { CACHE_PREFIX, offlineCacheNames } from "./cache-names";
+
 export const PAGES_CACHE_PREFIX = `${CACHE_PREFIX}pages-`;
 /** Not versioned: its entries are content hashed, so an old tab keeps finding its chunks (AC-17). */
 export const STATIC_CACHE = `${CACHE_PREFIX}static`;

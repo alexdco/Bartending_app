@@ -18,6 +18,7 @@ import {
   STATIC_CACHE,
 } from "./sw-routes";
 import { DEFAULT_LOCALE, isSupportedLocale, type Locale } from "@bartendingapp/shared/locale";
+import { isFallbackStatusMessage, SERVED_FALLBACK_MESSAGE } from "./offline-status";
 
 declare const self: ServiceWorkerGlobalScope;
 /** Injected by esbuild `define` at prebuild: the commit SHA, else a timestamp. */
@@ -102,8 +103,33 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/**
+ * The pages this worker answered with a saved copy (AC-9), by the client ID
+ * the navigation created. A page asks once it can listen, and its entry is
+ * dropped when answered. Kept small: a page that never asks ages out.
+ */
+const fallbackClientIds = new Set<string>();
+const MAX_FALLBACK_CLIENTS = 20;
+
+function rememberFallbackClient(clientId: string): void {
+  if (!clientId) return;
+  fallbackClientIds.add(clientId);
+  const overflow = [...fallbackClientIds].slice(0, -MAX_FALLBACK_CLIENTS);
+  overflow.forEach((id) => fallbackClientIds.delete(id));
+}
+
+function answerFallbackStatus(source: ExtendableMessageEvent["source"]): void {
+  if (!(source instanceof Client) || !fallbackClientIds.has(source.id)) return;
+  fallbackClientIds.delete(source.id);
+  source.postMessage({ type: SERVED_FALLBACK_MESSAGE });
+}
+
 self.addEventListener("message", (event) => {
   const data: unknown = event.data;
+  if (isFallbackStatusMessage(data)) {
+    answerFallbackStatus(event.source);
+    return;
+  }
   if (
     typeof data === "object" &&
     data !== null &&
@@ -151,10 +177,16 @@ function handleNavigation(event: FetchEvent): void {
     );
   }
 
+  const fallback = (): Promise<Response> =>
+    fallbackFor(url).then((response) => {
+      if (response.type !== "error") rememberFallbackClient(event.resultingClientId);
+      return response;
+    });
+
   event.respondWith(
     Promise.race([live, timeout(NAVIGATION_TIMEOUT_MS)]).then(
-      (result) => (result === "timeout" ? fallbackFor(url) : result),
-      () => fallbackFor(url),
+      (result) => (result === "timeout" ? fallback() : result),
+      fallback,
     ),
   );
 }

@@ -24,6 +24,7 @@ import { MyGearSection } from "./my-gear-section";
 import { HomemadeSyrupTracker } from "./homemade-syrup-tracker";
 import { SyrupWarningBanner } from "./syrup-warning-banner";
 import { useSyrupWarningShown } from "./use-syrup-warning-shown";
+import { useOfflineLock } from "@/offline/use-is-offline";
 
 const DEBOUNCE_MS = 300;
 
@@ -48,6 +49,7 @@ export function PantryPageClient() {
   const addPantryItem = useAddPantryItem();
   const removePantryItem = useRemovePantryItem();
   const drinkIdeas = useDrinkIdeas();
+  const offline = useOfflineLock();
 
   const pantryIds = useMemo(
     () => new Set((pantry.data ?? []).map((item) => item.ingredientId)),
@@ -87,6 +89,7 @@ export function PantryPageClient() {
         <Input
           label={t("addIngredient")}
           placeholder={t("addIngredientPlaceholder")}
+          disabled={offline.locked}
           value={inputValue}
           onChange={(event) => setInputValue(event.target.value)}
         />
@@ -123,7 +126,8 @@ export function PantryPageClient() {
                     <Text variant="body">{ingredient.name}</Text>
                     <Button
                       variant="secondary"
-                      disabled={alreadyAdded}
+                      disabled={alreadyAdded || offline.locked}
+                      aria-label={offline.label}
                       onClick={() =>
                         addPantryItem.mutate(
                           { ingredientId: ingredient.id, name: ingredient.name },
@@ -201,6 +205,8 @@ export function PantryPageClient() {
                 <Button
                   variant="secondary"
                   className="shrink-0"
+                  disabled={offline.locked}
+                  aria-label={offline.label}
                   onClick={() => removePantryItem.mutate({ ingredientId: item.ingredientId })}
                 >
                   {tCommon("remove")}

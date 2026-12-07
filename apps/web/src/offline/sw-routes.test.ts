@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { classifyRequest, imageSourceUrl, imagesToEvict, type RequestFacts } from "./sw-routes";
+import {
+  classifyRequest,
+  imageSourceUrl,
+  imagesToEvict,
+  offlineCacheNames,
+  type RequestFacts,
+} from "./sw-routes";
 
 const ORIGIN = "https://cocktailist.app";
 const BUCKET = "https://ctuzjhhpnkkhooneporu.supabase.co/storage/v1/object/public";
@@ -76,5 +82,19 @@ describe("imagesToEvict (AC-13)", () => {
   it("removes nothing at or under the cap", () => {
     expect(imagesToEvict(["a", "b"], 2)).toEqual([]);
     expect(imagesToEvict([], 100)).toEqual([]);
+  });
+});
+
+describe("offlineCacheNames (spec 0086 AC-19)", () => {
+  it("picks only the caches this feature owns", () => {
+    expect(
+      offlineCacheNames([
+        "cocktailist-pages-abc",
+        "cocktailist-static",
+        "cocktailist-images-v1",
+        "next-data",
+        "other-cocktailist-pages",
+      ]),
+    ).toEqual(["cocktailist-pages-abc", "cocktailist-static", "cocktailist-images-v1"]);
   });
 });

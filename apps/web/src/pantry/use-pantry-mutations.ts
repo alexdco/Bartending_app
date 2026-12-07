@@ -13,6 +13,7 @@ import { supabase } from "@/lib/supabase";
 import { track } from "@/analytics/posthog-client";
 import { drinkIdeasQueryKeyPrefix } from "@/drink-ideas/use-drink-ideas";
 import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
+import { offlineGuarded, whenOnline } from "@/offline/offline-guard";
 import { pantryQueryKey, pantryQueryKeyPrefix } from "./use-pantry";
 import { unlockIngredientsQueryKeyPrefix } from "./use-unlock-ingredients";
 
@@ -28,8 +29,9 @@ export function useAddPantryItem() {
   const queryKey = pantryQueryKey(locale, useMocktailsQuery().mocktailsOnly);
 
   return useMutation({
+    ...offlineGuarded,
     mutationFn: ({ ingredientId }: { ingredientId: string; name: string }) =>
-      addPantryItem(supabase, ingredientId),
+      whenOnline(() => addPantryItem(supabase, ingredientId)),
     onMutate: async ({ ingredientId, name }): Promise<MutationContext> => {
       await queryClient.cancelQueries({ queryKey });
       const previousItems = queryClient.getQueryData<PantryItem[]>(queryKey);
@@ -68,8 +70,9 @@ export function useRemovePantryItem() {
   const queryKey = pantryQueryKey(locale, useMocktailsQuery().mocktailsOnly);
 
   return useMutation({
+    ...offlineGuarded,
     mutationFn: ({ ingredientId }: { ingredientId: string }) =>
-      removePantryItem(supabase, ingredientId),
+      whenOnline(() => removePantryItem(supabase, ingredientId)),
     onMutate: async ({ ingredientId }): Promise<MutationContext> => {
       await queryClient.cancelQueries({ queryKey });
       const previousItems = queryClient.getQueryData<PantryItem[]>(queryKey);

@@ -1732,6 +1732,8 @@
     "savedLinks": "Guardado en este dispositivo",
     "notAvailableTitle": "No disponible sin conexión",
     "notAvailableBody": "Esta receta no está guardada en este dispositivo. Ábrela una vez con conexión para tenerla después.",
-    "seeSaved": "Ver todo lo guardado"
+    "seeSaved": "Ver todo lo guardado",
+    "banner": "Sin conexión. Mostrando copias guardadas.",
+    "unavailable": "No disponible sin conexión"
   }
 }
