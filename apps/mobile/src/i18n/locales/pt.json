@@ -636,7 +636,15 @@
     "customDilutionLabel": "Porcentagem de diluição personalizada",
     "customDilutionPlaceholder": "ex.: 18",
     "dateHint": "Formato: AAAA-MM-DD",
-    "dateError": "Digite uma data no formato AAAA-MM-DD ou deixe em branco."
+    "dateError": "Digite uma data no formato AAAA-MM-DD ou deixe em branco.",
+    "shareLink": "Link de compartilhamento",
+    "share": "Compartilhar",
+    "resetLink": "Redefinir link",
+    "confirmUnshare": "Desativar o compartilhamento? Quem tiver o link perderá o acesso.",
+    "confirmReset": "Redefinir o link? O link antigo deixará de funcionar.",
+    "turnOff": "Desativar",
+    "sharingFailed": "Não foi possível atualizar o compartilhamento, tente novamente",
+    "signInToShare": "Entre para compartilhar este plano"
   },
   "saved": {
     "title": "Salvos",

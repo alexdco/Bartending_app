@@ -619,7 +619,15 @@
     "customDilutionLabel": "自定义稀释比例",
     "customDilutionPlaceholder": "例如 18",
     "dateHint": "格式：YYYY-MM-DD",
-    "dateError": "请按 YYYY-MM-DD 格式输入日期，或留空。"
+    "dateError": "请按 YYYY-MM-DD 格式输入日期，或留空。",
+    "shareLink": "分享链接",
+    "share": "分享",
+    "resetLink": "重置链接",
+    "confirmUnshare": "关闭分享？拥有链接的人将无法再访问。",
+    "confirmReset": "重置链接？旧链接将失效。",
+    "turnOff": "关闭",
+    "sharingFailed": "无法更新分享设置，请重试",
+    "signInToShare": "登录后即可分享此派对计划"
   },
   "saved": {
     "title": "已保存",

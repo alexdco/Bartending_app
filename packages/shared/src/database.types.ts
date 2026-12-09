@@ -1258,6 +1258,8 @@ export type Database = {
           id: string;
           name: string;
           party_date: string | null;
+          share_token: string | null;
+          shared_at: string | null;
           unit: string;
           updated_at: string;
           user_id: string;
@@ -1270,6 +1272,8 @@ export type Database = {
           id?: string;
           name: string;
           party_date?: string | null;
+          share_token?: string | null;
+          shared_at?: string | null;
           unit?: string;
           updated_at?: string;
           user_id?: string;
@@ -1281,6 +1285,8 @@ export type Database = {
           id?: string;
           name?: string;
           party_date?: string | null;
+          share_token?: string | null;
+          shared_at?: string | null;
           unit?: string;
           updated_at?: string;
           user_id?: string;
@@ -3671,6 +3677,22 @@ export type Database = {
           owner_display_name: string;
         }[];
       };
+      fetch_shared_party_plan: {
+        Args: { p_token: string };
+        Returns: {
+          cover_base_name: string;
+          cover_name: string;
+          cover_recipe_id: string;
+          drinks: Json;
+          drinks_per_guest: number;
+          guest_count: number;
+          name: string;
+          owned_plan_id: string;
+          owner_display_name: string;
+          party_date: string;
+          unit: string;
+        }[];
+      };
       fetch_shared_collection_recipes: {
         Args: {
           p_locale?: string;
@@ -3828,6 +3850,7 @@ export type Database = {
         Args: { p: Json };
         Returns: Json;
       };
+      party_plan_id_for_token: { Args: { p_token: string }; Returns: string };
       photo_own_visible: { Args: { p_photo_id: string }; Returns: boolean };
       popular_recipes_by_region: {
         Args: {
@@ -4142,6 +4165,10 @@ export type Database = {
         Returns: string;
       };
       set_display_name: { Args: { p_name: string }; Returns: Json };
+      set_party_plan_sharing: {
+        Args: { p_action: string; p_plan_id: string };
+        Returns: string;
+      };
       similar_recipes: {
         Args: {
           locale?: string;

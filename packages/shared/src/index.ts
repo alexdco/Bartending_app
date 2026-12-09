@@ -13,6 +13,7 @@ export * from "./partyPlan";
 export * from "./partyPlans";
 export * from "./favorites";
 export * from "./collections";
+export * from "./shareLinks";
 export * from "./recipeJournal";
 export * from "./recipeVersions";
 export * from "./recipeVersionStart";

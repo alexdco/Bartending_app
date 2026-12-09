@@ -21,6 +21,7 @@ import {
   buildPartyPlanCreatedEvent,
   buildPartyPlanDrinkAddedEvent,
   buildPartyPlanPrintedEvent,
+  buildPartyPlanSharedEvent,
   buildRecipePrintedEvent,
   buildRecipeSharedEvent,
   buildCollectionCopiedEvent,
@@ -183,9 +184,27 @@ describe("recipe share and print events (spec 0071 AC-12)", () => {
 });
 
 describe("party plan events (spec 0072 AC-18)", () => {
-  it("party_plan_created and party_plan_printed carry no properties", () => {
+  it("party_plan_created carries no properties", () => {
     expect(buildPartyPlanCreatedEvent()).toEqual({ name: "party_plan_created", properties: {} });
-    expect(buildPartyPlanPrintedEvent()).toEqual({ name: "party_plan_printed", properties: {} });
+  });
+
+  it("party_plan_printed carries exactly source (spec 0089 AC-12)", () => {
+    expect(buildPartyPlanPrintedEvent({ source: "owner" })).toEqual({
+      name: "party_plan_printed",
+      properties: { source: "owner" },
+    });
+    const event = buildPartyPlanPrintedEvent({ source: "shared", name: "Saturday" } as {
+      source: "shared";
+    });
+    expect(event).toEqual({ name: "party_plan_printed", properties: { source: "shared" } });
+  });
+
+  it("party_plan_shared carries exactly action, never the token (spec 0089 AC-12)", () => {
+    const event = buildPartyPlanSharedEvent({
+      action: "enable",
+      token: "abcdefghijklmnopqrstuv",
+    } as { action: "enable" });
+    expect(event).toEqual({ name: "party_plan_shared", properties: { action: "enable" } });
   });
 
   it("party_plan_drink_added carries exactly source", () => {

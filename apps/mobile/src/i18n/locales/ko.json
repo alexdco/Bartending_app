@@ -619,7 +619,15 @@
     "customDilutionLabel": "희석 비율(%) 직접 입력",
     "customDilutionPlaceholder": "예: 18",
     "dateHint": "형식: YYYY-MM-DD",
-    "dateError": "날짜를 YYYY-MM-DD 형식으로 입력하거나 비워 두세요."
+    "dateError": "날짜를 YYYY-MM-DD 형식으로 입력하거나 비워 두세요.",
+    "shareLink": "공유 링크",
+    "share": "공유",
+    "resetLink": "링크 재설정",
+    "confirmUnshare": "공유를 끌까요? 링크가 있는 사람은 더 이상 볼 수 없어요.",
+    "confirmReset": "링크를 재설정할까요? 이전 링크는 더 이상 작동하지 않아요.",
+    "turnOff": "끄기",
+    "sharingFailed": "공유 설정을 바꾸지 못했어요. 다시 시도해 주세요",
+    "signInToShare": "이 플랜을 공유하려면 로그인하세요"
   },
   "saved": {
     "title": "저장됨",

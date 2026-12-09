@@ -636,7 +636,15 @@
     "customDilutionLabel": "Custom dilution percent",
     "customDilutionPlaceholder": "e.g. 18",
     "dateHint": "Format: YYYY-MM-DD",
-    "dateError": "Enter a date as YYYY-MM-DD, or leave it empty."
+    "dateError": "Enter a date as YYYY-MM-DD, or leave it empty.",
+    "shareLink": "Share link",
+    "share": "Share",
+    "resetLink": "Reset link",
+    "confirmUnshare": "Turn off sharing? Anyone with the link will lose access.",
+    "confirmReset": "Reset link? The old link will stop working.",
+    "turnOff": "Turn off",
+    "sharingFailed": "Couldn't update sharing, try again",
+    "signInToShare": "Sign in to share this plan"
   },
   "saved": {
     "title": "Saved",

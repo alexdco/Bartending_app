@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   DILUTION_LEVELS,
@@ -21,6 +21,7 @@ import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { Link } from "@/i18n/navigation";
 import { BatchResultLines } from "@/recipes/batch-result-lines";
+import { useDilutionLabel } from "./dilution-label";
 import { useAutosaveField } from "./use-autosave-field";
 import { useRemovePartyPlanDrink, useUpdatePartyPlanDrink } from "./use-party-plans";
 
@@ -34,15 +35,35 @@ export function partyDrinkElementId(recipeId: string) {
 
 type ServingsValue = number | "even";
 
-export interface PartyDrinkCardProps {
+interface EditableDrinkCardProps {
   planId: string;
   drink: PlannedDrink;
 }
 
-export function PartyDrinkCard({ planId, drink }: PartyDrinkCardProps) {
+/**
+ * The owner's editable card, or (readOnly, spec 0089 AC-2, AC-5) the shared
+ * plan's card: servings and dilution as text, no Remove, no fields.
+ */
+export type PartyDrinkCardProps =
+  (EditableDrinkCardProps & { readOnly?: false }) | { readOnly: true; drink: PlannedDrink };
+
+export function PartyDrinkCard(props: PartyDrinkCardProps) {
+  return props.readOnly ? (
+    <DrinkCardView
+      drink={props.drink}
+      readOnly
+      removeButton={null}
+      removeError={null}
+      settings={<ReadOnlySettings drink={props.drink} />}
+    />
+  ) : (
+    <EditableDrinkCard planId={props.planId} drink={props.drink} />
+  );
+}
+
+function EditableDrinkCard({ planId, drink }: EditableDrinkCardProps) {
   const t = useTranslations("party");
   const tCommon = useTranslations("common");
-  const tMocktails = useTranslations("mocktails");
   const removeDrink = useRemovePartyPlanDrink(planId);
 
   const removeButton = (
@@ -60,6 +81,49 @@ export function PartyDrinkCard({ planId, drink }: PartyDrinkCardProps) {
       {t("removeDrinkFailed")}
     </Text>
   ) : null;
+
+  return (
+    <DrinkCardView
+      drink={drink}
+      readOnly={false}
+      removeButton={removeButton}
+      removeError={removeError}
+      settings={
+        <>
+          <ServingsField planId={planId} drink={drink} />
+          <DilutionField planId={planId} drink={drink} />
+        </>
+      }
+    />
+  );
+}
+
+/** Spec 0089 AC-2: the saved dilution (or the method default) as text. */
+function ReadOnlySettings({ drink }: { drink: PlannedDrink }) {
+  const tBatch = useTranslations("batch");
+  const { describe } = useDilutionLabel();
+  return (
+    <Text variant="bodySmall" muted>
+      {`${tBatch("dilution")}: ${describe(drink.dilutionLevel, drink.customDilutionPercent)}`}
+    </Text>
+  );
+}
+
+function DrinkCardView({
+  drink,
+  readOnly,
+  removeButton,
+  removeError,
+  settings,
+}: {
+  drink: PlannedDrink;
+  readOnly: boolean;
+  removeButton: ReactNode;
+  removeError: ReactNode;
+  settings: ReactNode;
+}) {
+  const t = useTranslations("party");
+  const tMocktails = useTranslations("mocktails");
 
   const id = partyDrinkElementId(drink.recipeId);
 
@@ -111,17 +175,16 @@ export function PartyDrinkCard({ planId, drink }: PartyDrinkCardProps) {
       </div>
       {removeError}
 
-      <ServingsField planId={planId} drink={drink} />
-      <DilutionField planId={planId} drink={drink} />
+      {settings}
 
       {drink.state === "zero_servings" && (
         <Text variant="body" role="status">
-          {t("zeroServings")}
+          {readOnly ? t("sharedZeroServings") : t("zeroServings")}
         </Text>
       )}
       {drink.state === "over_cap" && (
         <Text variant="body" className="text-danger" role="alert">
-          {t("overCap")}
+          {readOnly ? t("sharedOverCap") : t("overCap")}
         </Text>
       )}
       {drink.batch !== null && <BatchResultLines result={drink.batch} />}
@@ -129,7 +192,7 @@ export function PartyDrinkCard({ planId, drink }: PartyDrinkCardProps) {
   );
 }
 
-function ServingsField({ planId, drink }: PartyDrinkCardProps) {
+function ServingsField({ planId, drink }: EditableDrinkCardProps) {
   const t = useTranslations("party");
   const locale = useLocale() as Locale;
   const updateDrink = useUpdatePartyPlanDrink(planId);
@@ -183,7 +246,7 @@ function ServingsField({ planId, drink }: PartyDrinkCardProps) {
   );
 }
 
-function DilutionField({ planId, drink }: PartyDrinkCardProps) {
+function DilutionField({ planId, drink }: EditableDrinkCardProps) {
   const t = useTranslations("batch");
   const tParty = useTranslations("party");
   const locale = useLocale() as Locale;
@@ -223,12 +286,7 @@ function DilutionField({ planId, drink }: PartyDrinkCardProps) {
     }
   };
 
-  const label = (level: DilutionLevel) =>
-    level === "none"
-      ? t("dilutionNone")
-      : level === "custom"
-        ? t("dilutionCustom")
-        : t("percent", { value: Number(level) });
+  const { label } = useDilutionLabel();
 
   return (
     <div className="flex flex-col gap-one print:hidden">

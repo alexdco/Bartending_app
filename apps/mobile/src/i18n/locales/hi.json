@@ -636,7 +636,15 @@
     "customDilutionLabel": "पानी का प्रतिशत",
     "customDilutionPlaceholder": "जैसे 18",
     "dateHint": "प्रारूप: YYYY-MM-DD",
-    "dateError": "तारीख YYYY-MM-DD के रूप में लिखें, या इसे खाली छोड़ दें।"
+    "dateError": "तारीख YYYY-MM-DD के रूप में लिखें, या इसे खाली छोड़ दें।",
+    "shareLink": "शेयर लिंक",
+    "share": "शेयर करें",
+    "resetLink": "लिंक रीसेट करें",
+    "confirmUnshare": "शेयर करना बंद करें? लिंक वाले किसी भी व्यक्ति की पहुँच खत्म हो जाएगी।",
+    "confirmReset": "लिंक रीसेट करें? पुराना लिंक काम करना बंद कर देगा।",
+    "turnOff": "बंद करें",
+    "sharingFailed": "शेयरिंग अपडेट नहीं हो सकी, फिर से कोशिश करें",
+    "signInToShare": "यह प्लान शेयर करने के लिए साइन इन करें"
   },
   "saved": {
     "title": "सहेजे गए",

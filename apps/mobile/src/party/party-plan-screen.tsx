@@ -30,6 +30,7 @@ import { useMocktailsQuery } from "@/mocktails/mocktails-context";
 import { usePantry } from "@/pantry/use-pantry";
 import { PartyDrinkCard } from "./party-drink-card";
 import { PartyMergedList } from "./party-merged-list";
+import { PartyPlanSharing } from "./party-plan-sharing";
 import { confirmPlanDelete, UnitChips } from "./party-plans-screen";
 import { PartyRecipeSearch } from "./party-recipe-search";
 import { useAutosaveField } from "./use-autosave-field";
@@ -186,6 +187,8 @@ function PlanSheetView({ plan }: { plan: PartyPlan }) {
             actual: formatNumber(sheet.actualTotal, locale, 0),
           })}
         </Text>
+        {/* Spec 0089 AC-1: an older cached plan has no field and reads as off. */}
+        <PartyPlanSharing planId={plan.id} name={plan.name} shareToken={plan.shareToken ?? null} />
 
         <View
           style={styles.section}

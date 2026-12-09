@@ -636,7 +636,15 @@
     "customDilutionLabel": "Pourcentage de dilution personnalisé",
     "customDilutionPlaceholder": "ex. 18",
     "dateHint": "Format : AAAA-MM-JJ",
-    "dateError": "Saisissez une date au format AAAA-MM-JJ, ou laissez vide."
+    "dateError": "Saisissez une date au format AAAA-MM-JJ, ou laissez vide.",
+    "shareLink": "Lien de partage",
+    "share": "Partager",
+    "resetLink": "Réinitialiser le lien",
+    "confirmUnshare": "Désactiver le partage ? Toute personne ayant le lien perdra l'accès.",
+    "confirmReset": "Réinitialiser le lien ? L'ancien lien ne fonctionnera plus.",
+    "turnOff": "Désactiver",
+    "sharingFailed": "Impossible de modifier le partage, réessayez",
+    "signInToShare": "Connectez-vous pour partager ce plan"
   },
   "saved": {
     "title": "Enregistrés",

@@ -1683,12 +1683,12 @@ A read only link to a party plan, reusing the sharing pattern named collections 
 - [x] Design it (spec): [0089](../specs/0089-party-plan-sharing/index.md)
 - [ ] Build it: `/develop party plan sharing with a co-host`
   - [ ] Thread: one migration (share columns, grant narrowing, definer touch trigger, `set_party_plan_sharing`, `fetch_shared_party_plan`) with rollback and checks, shared client and share URL helper, web switch and read only `/p/[token]` page, satisfies AC-2, AC-10, AC-11
-  - [ ] Web sharing and shared page: share control extracted from collections, reset, disable, guest and offline states, viewer mocktails mode, drink states, unit control, 404, metadata, owner link, print, satisfies AC-1, AC-3 to AC-9
-  - [ ] Mobile share control on the plan screen, analytics, strings in every locale, satisfies AC-1, AC-12, AC-13
+  - [x] Web sharing and shared page: share control extracted from collections, reset, disable, guest and offline states, viewer mocktails mode, drink states, unit control, 404, metadata, owner link, print, satisfies AC-1, AC-3 to AC-9
+  - [x] Mobile share control on the plan screen, analytics, strings in every locale, satisfies AC-1, AC-12, AC-13
   - [ ] Integration checks: grant and guest denial, cross user, plan editing regression under narrowed grants, reset, cascades, satisfies AC-10, AC-11
 - [ ] Verify it: `/check verify party plan sharing with a co-host`
 - [ ] Test it: `/test party plan sharing with a co-host`
-Spec [0089](../specs/0089-party-plan-sharing/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/party`, `apps/web/src/app/[locale]/p`, `apps/mobile/src/party`, `apps/web/src/collections`, `apps/mobile/src/collections`
+Spec [0089](../specs/0089-party-plan-sharing/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/party`, `apps/web/src/app/[locale]/p`, `apps/mobile/src/party`, `apps/web/src/collections`, `apps/mobile/src/collections`, `apps/web/src/share`, `apps/mobile/src/share`
 
 **Mobile (128 to 130)**
 

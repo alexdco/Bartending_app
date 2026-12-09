@@ -26,6 +26,7 @@ export const ANALYTICS_EVENT_NAMES = {
   partyPlanDrinkAdded: "party_plan_drink_added",
   partyListSent: "party_list_sent",
   partyPlanPrinted: "party_plan_printed",
+  partyPlanShared: "party_plan_shared",
   collectionCreated: "collection_created",
   collectionRecipeAdded: "collection_recipe_added",
   collectionShared: "collection_shared",
@@ -283,8 +284,29 @@ export function buildPartyListSentEvent({
   return { name: ANALYTICS_EVENT_NAMES.partyListSent, properties: { line_count } };
 }
 
-export function buildPartyPlanPrintedEvent(): AnalyticsEvent<NoProperties> {
-  return { name: ANALYTICS_EVENT_NAMES.partyPlanPrinted, properties: {} };
+// Spec 0089 AC-12: sharing events carry fixed values only, never a plan name,
+// a share token, or any free text.
+
+export type PartyPlanPrintedSource = "owner" | "shared";
+
+export interface PartyPlanPrintedProperties {
+  source: PartyPlanPrintedSource;
+}
+
+export interface PartyPlanSharedProperties {
+  action: "enable" | "reset";
+}
+
+export function buildPartyPlanPrintedEvent({
+  source,
+}: PartyPlanPrintedProperties): AnalyticsEvent<PartyPlanPrintedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.partyPlanPrinted, properties: { source } };
+}
+
+export function buildPartyPlanSharedEvent({
+  action,
+}: PartyPlanSharedProperties): AnalyticsEvent<PartyPlanSharedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.partyPlanShared, properties: { action } };
 }
 
 // Spec 0073 AC-14: collection events never carry a collection name, a share

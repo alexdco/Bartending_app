@@ -619,7 +619,15 @@
     "customDilutionLabel": "加水率（%）",
     "customDilutionPlaceholder": "例：18",
     "dateHint": "形式: YYYY-MM-DD",
-    "dateError": "日付をYYYY-MM-DDの形式で入力するか、空欄のままにしてください。"
+    "dateError": "日付をYYYY-MM-DDの形式で入力するか、空欄のままにしてください。",
+    "shareLink": "共有リンク",
+    "share": "共有",
+    "resetLink": "リンクをリセット",
+    "confirmUnshare": "共有をオフにしますか？リンクを持つ人はアクセスできなくなります。",
+    "confirmReset": "リンクをリセットしますか？古いリンクは使えなくなります。",
+    "turnOff": "オフにする",
+    "sharingFailed": "共有設定を更新できませんでした。もう一度お試しください",
+    "signInToShare": "このプランを共有するにはサインインしてください"
   },
   "saved": {
     "title": "保存済み",
