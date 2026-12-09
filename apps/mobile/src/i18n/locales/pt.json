@@ -6,7 +6,9 @@
     "retry": "Tentar de novo",
     "somethingWentWrong": "Algo deu errado",
     "cancel": "Cancelar",
-    "remove": "Remover"
+    "remove": "Remover",
+    "add": "Adicionar",
+    "added": "Adicionado"
   },
   "nav": {
     "home": "Início",
@@ -540,7 +542,18 @@
       "done": "Concluído"
     },
     "starterKitLink": "Monte um kit inicial",
-    "emptyStarterKit": "Não sabe por onde começar? Veja um kit inicial"
+    "emptyStarterKit": "Não sabe por onde começar? Veja um kit inicial",
+    "title": "Sua despensa",
+    "addIngredient": "Adicionar um ingrediente",
+    "addIngredientPlaceholder": "Limão, gim, xarope simples...",
+    "searchingIngredients": "Buscando ingredientes",
+    "noMatchingIngredients": "Nenhum ingrediente encontrado.",
+    "addFailed": "Não foi possível adicionar esse ingrediente. Verifique sua conexão e tente de novo.",
+    "removeFailed": "Não foi possível remover esse ingrediente. Verifique sua conexão e tente de novo.",
+    "loadError": "Não conseguimos carregar sua despensa. Verifique sua conexão e tente de novo.",
+    "loading": "Carregando despensa",
+    "emptyTitle": "Sua despensa está vazia",
+    "emptyDescription": "Busque um ingrediente acima para adicioná-lo à sua despensa."
   },
   "party": {
     "title": "Planos de festa",

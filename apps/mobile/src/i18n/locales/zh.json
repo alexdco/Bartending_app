@@ -6,7 +6,9 @@
     "retry": "重试",
     "somethingWentWrong": "出了点问题",
     "cancel": "取消",
-    "remove": "移除"
+    "remove": "移除",
+    "add": "添加",
+    "added": "已添加"
   },
   "nav": {
     "home": "首页",
@@ -526,7 +528,18 @@
       "done": "完成"
     },
     "starterKitLink": "生成入门套装",
-    "emptyStarterKit": "不知从何开始？看看入门套装"
+    "emptyStarterKit": "不知从何开始？看看入门套装",
+    "title": "你的原料柜",
+    "addIngredient": "添加原料",
+    "addIngredientPlaceholder": "青柠、金酒、糖浆…",
+    "searchingIngredients": "正在搜索原料",
+    "noMatchingIngredients": "没有匹配的原料。",
+    "addFailed": "无法添加该原料。请检查网络后重试。",
+    "removeFailed": "无法移除该原料。请检查网络后重试。",
+    "loadError": "无法加载原料柜。请检查网络后重试。",
+    "loading": "正在加载原料柜",
+    "emptyTitle": "原料柜还是空的",
+    "emptyDescription": "在上方搜索原料，将其加入原料柜。"
   },
   "party": {
     "title": "派对计划",

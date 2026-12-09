@@ -101,23 +101,37 @@ function localizedNote(item: BarSubstituteItem, locale: Locale): string | null {
     : item.note;
 }
 
+/**
+ * The allergens a swap adds over the original, in the substitute's order
+ * (spec 0065 AC-7). A null original counts as none; a null substitute means
+ * its allergens are not reviewed, so nothing is listed and `unknown` is set
+ * ("check allergens"). Shared by Quick Build and the swap admin editor
+ * (spec 0087 AC-4).
+ */
+export function addedAllergens(
+  original: readonly Allergen[] | null,
+  substitute: readonly Allergen[] | null,
+): { readonly added: readonly Allergen[]; readonly unknown: boolean } {
+  const originalList = original ?? [];
+  return substitute === null
+    ? { added: [], unknown: true }
+    : { added: substitute.filter((allergen) => !originalList.includes(allergen)), unknown: false };
+}
+
 function toPicked(
   item: BarSubstituteItem,
   originalAllergens: readonly Allergen[] | null,
   recipeIngredientIds: readonly string[],
   locale: Locale,
 ): PickedSubstitute {
-  const original = originalAllergens ?? [];
+  const allergens = addedAllergens(originalAllergens, item.allergens);
   return {
     substituteIngredientId: item.substituteIngredientId,
     name: localizedName(item, locale),
     note: localizedNote(item, locale),
     ratio: item.ratio,
-    addedAllergens:
-      item.allergens === null
-        ? []
-        : item.allergens.filter((allergen) => !original.includes(allergen)),
-    allergensUnknown: item.allergens === null,
+    addedAllergens: allergens.added,
+    allergensUnknown: allergens.unknown,
     alreadyInDrink: recipeIngredientIds.includes(item.substituteIngredientId),
   };
 }
@@ -167,6 +181,11 @@ export function pickSubstitutes(input: PickSubstitutesInput): PickedSubstitutes 
 /** The phrase steps for a swap whose original amount can't be parsed (AC-4). */
 export const SUBSTITUTE_RATIO_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 1.25, 1.5, 2, 3, 4] as const;
 export type SubstituteRatioStep = (typeof SUBSTITUTE_RATIO_STEPS)[number];
+
+/** The ratio choices in the swap admin editor: the phrase steps plus 1 (spec 0087 AC-4). */
+export const SUBSTITUTE_RATIO_PRESETS = [
+  0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4,
+] as const;
 
 /** UI string key per ratio step, shared by both apps' message files. */
 export const SUBSTITUTE_RATIO_PHRASE_KEYS = {

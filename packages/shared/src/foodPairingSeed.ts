@@ -268,10 +268,12 @@ const insertTranslations = (rows: readonly (readonly [string, string, string])[]
 
 /**
  * Clears every pairing and every food: recipes that had pairings go back to
- * unreviewed, so the next default propose run picks them up again.
+ * unpaired (both pairings_reviewed_at and pairings_source null, as the
+ * recipes check requires), so the next default propose run picks them up.
  */
 const CLEAR_ALL_SQL = `update public.recipes r
-set pairings_reviewed_at = null
+set pairings_reviewed_at = null,
+    pairings_source = null
 where r.id in (select distinct p.recipe_id from public.recipe_food_pairings p);
 
 delete from public.recipe_food_pairings;
@@ -612,6 +614,81 @@ export function validateRecipePairingProposals(
     })),
   };
 }
+
+// Recipe picks prompt (AC-7, AC-13) ----------------------------------------------------------
+// One copy, read by propose-recipe-pairings and by the drift test of the
+// auto-pair-recipes Edge Function's hand copy (supabase/functions/
+// auto-pair-recipes/pairing-checks.ts). Change both in the same commit.
+
+/** One food as the picks prompt lists it. */
+export interface PairingPromptFood {
+  readonly id: string;
+  readonly name: string;
+  readonly foodGroup: FoodGroup;
+}
+
+/** One recipe as the picks prompt describes it. */
+export interface PairingPromptRecipe {
+  readonly id: string;
+  readonly name: string;
+  /** The raw `recipes.drink_style`, or `unknown` when null. */
+  readonly drinkStyle: string;
+  /** Mapped taste axes from `recipe_taste_axes`. */
+  readonly axes: readonly string[];
+  /** Ingredient lines with measures, in recipe order (`recipeIngredientLines`). */
+  readonly ingredients: readonly string[];
+}
+
+/** One `recipe_ingredients` row with its ingredient name, as both callers read it. */
+export interface PairingIngredientRow {
+  readonly measure: string | null;
+  readonly sort_order: number;
+  readonly ingredients: { readonly name: string } | null;
+}
+
+/** The system prompt: the food list by group, then the picking rules. */
+export const buildRecipePairingSystemPrompt = (foods: readonly PairingPromptFood[]): string =>
+  [
+    "You suggest food for a cocktail app's 'Pairs well with' line on each recipe page.",
+    "Pick only from this food list (id: name), grouped by food group:",
+    ...FOOD_GROUPS.flatMap((group) => [
+      `${group}:`,
+      ...foods.filter((f) => f.foodGroup === group).map((f) => `  ${f.id}: ${f.name}`),
+    ]),
+    "",
+    "For each drink, either:",
+    "- pick 2 or 3 different foods from the list, ranked best match first, each with a short",
+    "  reason (one sentence, plain text, about the flavors that meet), and none_reason null; or",
+    "- pick no foods and give a short none_reason.",
+    "Rules:",
+    "- Match the drink's flavor, weight, and style: bright citrus drinks with seafood and light",
+    "  snacks, rich or stirred drinks with cheese, cured meat, or chocolate, creamy or sweet",
+    "  drinks with desserts.",
+    "- When two foods fit equally well, prefer foods from different groups.",
+    "- No foods is better than a weak pick. A shooter, a hot toddy, or a drink you would not",
+    "  serve alongside food may get none.",
+    "- Use only ids from the list, exactly as written. Return one entry per drink, echoing its",
+    "  id exactly.",
+  ].join("\n");
+
+/** One recipe's block in the user message; blocks are joined with `\n---\n`. */
+export const describeRecipeForPairing = (recipe: PairingPromptRecipe): string =>
+  [
+    `id: ${recipe.id}`,
+    `name: ${recipe.name}`,
+    `drink style: ${recipe.drinkStyle}`,
+    `taste: ${recipe.axes.length > 0 ? recipe.axes.join(", ") : "unknown"}`,
+    `ingredients: ${recipe.ingredients.join("; ")}`,
+  ].join("\n");
+
+/** "2 oz Gin" lines in `sort_order`, skipping a row with neither measure nor name. */
+export const recipeIngredientLines = (
+  rows: readonly PairingIngredientRow[] | null,
+): readonly string[] =>
+  [...(rows ?? [])]
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((ri) => [ri.measure?.trim(), ri.ingredients?.name].filter(Boolean).join(" "))
+    .filter((line) => line.length > 0);
 
 export interface PairingCountSummary {
   readonly none: number;

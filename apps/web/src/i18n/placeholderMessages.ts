@@ -233,4 +233,27 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // phrases both as label plus value ("Основа: {recipe}").
   "recipe.riffOn": ["recipe"],
   "admin.recipeSubmissions.basedOn": ["recipe"],
+  // Spec 0087: the swap editor's custom ratio, translation status, save
+  // error, and empty save confirm; ru.json phrases each as label plus value
+  // ("Своя: {value}", "Ингредиент: {ingredient}.").
+  "admin.swapRatioCustom": ["value"],
+  "admin.swapTranslated": ["n", "total"],
+  "admin.swapSaveFailed": ["message"],
+  "admin.swapConfirmEmpty": ["ingredient"],
+  // Spec 0088: the glossary admin. Counts shown outside a plural block, the
+  // save and delete errors, the form being checked, the other term that owns
+  // it, and the term being deleted; ru.json phrases each as label plus value
+  // ("Без форм: {count}", "Термин: {other}. Форма: «{form}».").
+  "admin.glossaryCoverage": ["current", "total"],
+  "admin.glossaryMissingCount": ["count"],
+  "admin.glossaryNoFormsIn": ["count"],
+  "admin.glossarySaveFailed": ["message"],
+  "admin.glossaryFormBad": ["form"],
+  "admin.glossaryFormTooShort": ["form"],
+  "admin.glossaryFormDuplicate": ["form"],
+  "admin.glossaryFormTakenByOther": ["form", "other"],
+  "admin.glossaryRemoveForm": ["form"],
+  "admin.glossaryConfirmDelete": ["name"],
+  "admin.glossaryDeleteFailed": ["message"],
+  "admin.glossaryInsideLonger": ["words"],
 };

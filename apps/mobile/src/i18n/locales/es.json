@@ -6,7 +6,9 @@
     "retry": "Reintentar",
     "somethingWentWrong": "Algo salió mal",
     "cancel": "Cancelar",
-    "remove": "Quitar"
+    "remove": "Quitar",
+    "add": "Agregar",
+    "added": "Agregado"
   },
   "nav": {
     "home": "Inicio",
@@ -540,7 +542,18 @@
       "done": "Listo"
     },
     "starterKitLink": "Arma un kit de inicio",
-    "emptyStarterKit": "¿No sabes por dónde empezar? Mira un kit de inicio"
+    "emptyStarterKit": "¿No sabes por dónde empezar? Mira un kit de inicio",
+    "title": "Tu despensa",
+    "addIngredient": "Agrega un ingrediente",
+    "addIngredientPlaceholder": "Lima, gin, jarabe simple...",
+    "searchingIngredients": "Buscando ingredientes",
+    "noMatchingIngredients": "No hay ingredientes que coincidan.",
+    "addFailed": "No pudimos agregar ese ingrediente. Revisa tu conexión e inténtalo de nuevo.",
+    "removeFailed": "No pudimos quitar ese ingrediente. Revisa tu conexión e inténtalo de nuevo.",
+    "loadError": "No pudimos cargar tu despensa. Revisa tu conexión e inténtalo de nuevo.",
+    "loading": "Cargando despensa",
+    "emptyTitle": "Tu despensa está vacía",
+    "emptyDescription": "Busca un ingrediente arriba para agregarlo a tu despensa."
   },
   "party": {
     "title": "Planes de fiesta",

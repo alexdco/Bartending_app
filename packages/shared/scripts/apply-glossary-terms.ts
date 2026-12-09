@@ -1,27 +1,32 @@
-// Apply step for spec 0084 (technique glossary links), AC-13, build task 4.
-// Reads tagging/glossary-proposals.json and refuses to write anything when a
-// reviewed term has no en row, two forms in one locale fold to the same
-// text, a ja, ko, or zh form is shorter than 2 characters, or a value breaks
-// a database rule. Otherwise writes:
-//   - supabase/migrations/<timestamp>_technique_glossary_seed.sql (replaces
-//     the tracer term with every reviewed term), run it in the SQL editor
-//   - supabase/rollbacks/<timestamp>_technique_glossary_seed_down.sql
-//   - tagging/glossary-match-report.md (matches per term and locale, forms
-//     that match nothing, ja/ko/zh forms inside longer words, no Read more)
+// Apply step for the technique glossary (spec 0084 AC-13, made add only by
+// spec 0088 AC-14). Glossary content is edited in the web admin, so this
+// script only adds terms that don't exist yet, and never deletes or updates.
+//
+// Reads tagging/glossary-proposals.json and the live database. It leaves out
+// every reviewed term whose slug already exists (printing their slugs), and
+// refuses to write anything when a reviewed term has no en row, two forms in
+// one locale fold to the same text (in the file, or against a form already in
+// the database), a ja, ko, or zh form is shorter than 2 characters, or a value
+// breaks a database rule. Otherwise writes:
+//   - supabase/migrations/<timestamp>_glossary_terms_add.sql: inserts the new
+//     terms; it raises "apply blocked" and changes nothing if any of its slugs
+//     exists when it runs. Run it in the SQL editor.
+//   - supabase/rollbacks/<timestamp>_glossary_terms_add_down.sql: deletes only
+//     the slugs that file added.
+//   - tagging/glossary-match-report.md (the new terms: matches per locale,
+//     forms that match nothing, ja/ko/zh forms inside longer words, no Read more)
 // It never writes to the database itself.
 //
 // Usage:
 //   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... pnpm apply-glossary-terms
-//   --update    write a new update migration after an applied seed (or update);
-//               its rollback puts back the glossary the previous migration left
-//   --force     rewrite the latest migration of that kind, keeping its file name
-//               (only before it has been applied)
-import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/database.types";
 import {
+  buildGlossaryInsertRollbackSql,
+  buildGlossaryInsertSql,
   buildGlossaryMatchReport,
-  buildGlossarySeedSql,
+  glossaryFormClashes,
   validateGlossaryProposals,
   type GlossaryScanText,
 } from "../src/glossarySeed";
@@ -30,38 +35,13 @@ import { fetchAllRows, readReviewFile, requireEnv, reviewFilePath, utcStamp } fr
 
 const PROPOSALS_FILE_PATH = reviewFilePath("glossary-proposals.json");
 const REPORT_FILE_PATH = reviewFilePath("glossary-match-report.md");
-const SEED_SUFFIX = "_technique_glossary_seed";
-const UPDATE_SUFFIX = "_technique_glossary_update";
+const SUFFIX = "_glossary_terms_add";
 
 const repoPath = (relative: string): string =>
   new URL(`../../../${relative}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 
 const MIGRATIONS_DIR = repoPath("supabase/migrations/");
 const ROLLBACKS_DIR = repoPath("supabase/rollbacks/");
-
-/** The tracer row from 20261205150000_technique_glossary.sql, put back on rollback. */
-const ROLLBACK_SQL = `begin;
-
-delete from public.glossary_terms;
-
-with term as (
-  insert into public.glossary_terms (slug, link_in_text, learn_article_id)
-  values ('dry-shake', true, null)
-  returning id
-), tr as (
-  insert into public.glossary_term_translations (term_id, locale, name, definition)
-  select id, 'en', 'Dry shake',
-    'Shaking a drink without ice first, so ingredients like egg white or aquafaba whip into a rich foam. Then add ice and shake again to chill it.'
-  from term
-  returning term_id, locale
-)
-insert into public.glossary_term_forms (term_id, locale, form)
-select tr.term_id, tr.locale, v.form
-from tr
-cross join (values ('dry shake'), ('dry-shake'), ('dry shaking'), ('dry-shaking')) as v (form);
-
-commit;
-`;
 
 const byLocale = <T>(rows: readonly (readonly [Locale, T])[]): Record<Locale, readonly T[]> =>
   Object.fromEntries(
@@ -71,67 +51,14 @@ const byLocale = <T>(rows: readonly (readonly [Locale, T])[]): Record<Locale, re
     ]),
   ) as unknown as Record<Locale, readonly T[]>;
 
-/** Every glossary seed and update migration, oldest first. */
-const glossaryMigrations = (): readonly string[] =>
-  readdirSync(MIGRATIONS_DIR)
-    .filter((name) => name.endsWith(`${SEED_SUFFIX}.sql`) || name.endsWith(`${UPDATE_SUFFIX}.sql`))
-    .sort();
-
-/** A seed or update migration's SQL from `begin;` on, without its header comments. */
-const migrationBody = (name: string): string => {
-  const text = readFileSync(`${MIGRATIONS_DIR}${name}`, "utf-8");
-  const start = text.indexOf("begin;");
-  return start === -1 ? text : text.slice(start);
-};
-
-interface Target {
-  readonly suffix: string;
-  readonly stamp: string;
-  /** What the rollback restores: the tracer, or the previous glossary migration. */
-  readonly rollbackSql: string;
-  readonly rollbackNote: string;
-}
-
-/**
- * Where this run writes. The first run writes the seed. Once a seed exists,
- * `--update` writes a new update migration (the seed may already be applied);
- * `--force` rewrites the latest migration of that kind, only before it is applied.
- */
-const chooseTarget = (update: boolean, force: boolean): Target => {
-  const all = glossaryMigrations();
-  const suffix = update ? UPDATE_SUFFIX : SEED_SUFFIX;
-  const ofKind = all.filter((name) => name.endsWith(`${suffix}.sql`));
-  const latest = ofKind[ofKind.length - 1];
-  if (!update && latest && !force) {
+async function main() {
+  if (process.argv.includes("--update") || process.argv.includes("--force")) {
     console.error(
-      `${latest} already exists. Pass --update to write a new migration after it, or --force ` +
-        "to rewrite it (only before it has been applied).",
+      "--update and --force were removed (spec 0088): edit existing terms in the web admin. " +
+        "This script only adds new terms.",
     );
     process.exit(1);
   }
-  if (update && all.length === 0) {
-    console.error("No glossary seed migration yet. Run without --update first.");
-    process.exit(1);
-  }
-  const rewrite = force && latest !== undefined;
-  const stamp = rewrite ? latest.slice(0, 14) : utcStamp(new Date());
-  const before = all.filter((name) => name.slice(0, 14) < stamp);
-  const previous = before[before.length - 1];
-  return previous && update
-    ? {
-        suffix,
-        stamp,
-        rollbackSql: migrationBody(previous),
-        rollbackNote: `puts back the glossary exactly as ${previous} left it`,
-      }
-    : { suffix, stamp, rollbackSql: ROLLBACK_SQL, rollbackNote: "puts the tracer back" };
-};
-
-async function main() {
-  const force = process.argv.includes("--force");
-  const update = process.argv.includes("--update");
-  const target = chooseTarget(update, force);
-  const { stamp } = target;
 
   const env = requireEnv(["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]);
   const supabase = createClient<Database>(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
@@ -146,20 +73,58 @@ async function main() {
     new Set(articles.map((article) => article.id)),
   );
   if (!validation.ok) {
-    console.error("Checks failed, no seed written:");
+    console.error("Checks failed, nothing written:");
     for (const e of validation.errors) console.error(`  - ${e}`);
     process.exit(1);
   }
   if (validation.unreviewed.length > 0) {
     console.warn(`Skipping terms not marked reviewed: ${validation.unreviewed.join(", ")}`);
   }
-  for (const warning of validation.warnings) console.warn(warning);
-  if (validation.entries.length === 0) {
-    console.error('No term is marked "reviewed": true, so there is nothing to seed.');
+
+  // AC-14: the database is the source of truth; existing slugs are left out.
+  const terms = await fetchAllRows("glossary terms", (from, to) =>
+    supabase.from("glossary_terms").select("id, slug").order("id").range(from, to),
+  );
+  const existing = new Set(terms.map((term) => term.slug));
+  const skipped = validation.entries.filter((entry) => existing.has(entry.slug));
+  if (skipped.length > 0) {
+    console.warn(
+      `Already in the database, left out (edit them in the admin): ${skipped.map((e) => e.slug).join(", ")}`,
+    );
+  }
+  const entries = validation.entries.filter((entry) => !existing.has(entry.slug));
+  if (entries.length === 0) {
+    console.error("No new reviewed term to add, so nothing was written.");
     process.exit(1);
   }
+
+  const slugOf = new Map(terms.map((term) => [term.id, term.slug]));
+  const forms = await fetchAllRows("glossary forms", (from, to) =>
+    supabase
+      .from("glossary_term_forms")
+      .select("term_id, locale, form")
+      .order("id")
+      .range(from, to),
+  );
+  const clashes = glossaryFormClashes(
+    entries,
+    forms.map((row) => ({
+      slug: slugOf.get(row.term_id) ?? row.term_id,
+      locale: row.locale,
+      form: row.form,
+    })),
+  );
+  if (clashes.length > 0) {
+    console.error("Forms clash with forms already in the database, nothing written:");
+    for (const clash of clashes) console.error(`  - ${clash}`);
+    process.exit(1);
+  }
+
+  for (const warning of validation.warnings) {
+    if (entries.some((entry) => warning.startsWith(`"${entry.slug}"`))) console.warn(warning);
+  }
   const published = new Set(articles.filter((a) => a.status === "published").map((a) => a.id));
-  const unpublished = validation.entries.filter(
+  const unpublished = entries.filter(
     (entry) => entry.learn_article_id !== null && !published.has(entry.learn_article_id),
   );
   if (unpublished.length > 0) {
@@ -205,12 +170,12 @@ async function main() {
     ...recipes
       .filter((r) => r.instructions.trim().length > 0)
       .map((r): [Locale, GlossaryScanText] => ["en", { recipeName: r.name, text: r.instructions }]),
-    // AC-4: a locale's text is its translation only when it is not blank.
+    // A locale's text is its translation only when it is not blank.
     ...liveTranslations
-      .filter((row) => row.instructions.trim().length > 0)
+      .filter((row) => (row.instructions ?? "").trim().length > 0)
       .map((row): [Locale, GlossaryScanText] => [
         row.locale as Locale,
-        { recipeName: live.get(row.recipe_id) ?? row.name, text: row.instructions },
+        { recipeName: live.get(row.recipe_id) ?? row.name, text: row.instructions ?? "" },
       ]),
   ]);
   const namesByLocale = byLocale<string>([
@@ -222,37 +187,35 @@ async function main() {
       .map((row): [Locale, string] => [row.locale as Locale, row.name]),
   ]);
 
-  const migrationName = `${stamp}${target.suffix}.sql`;
-  const rollbackName = `${stamp}${target.suffix}_down.sql`;
+  const stamp = utcStamp(new Date());
+  const migrationName = `${stamp}${SUFFIX}.sql`;
+  const rollbackName = `${stamp}${SUFFIX}_down.sql`;
+  const slugs = entries.map((entry) => entry.slug).sort();
   const header = [
-    update
-      ? `-- Spec 0084 (technique glossary links): a reviewed glossary update.`
-      : `-- Spec 0084 (technique glossary links), build plan task 4: the reviewed seed.`,
+    `-- Adds ${entries.length} reviewed glossary terms (spec 0084, add only since spec 0088):`,
+    `-- ${slugs.join(", ")}.`,
     `--`,
     `-- Generated by packages/shared/scripts/apply-glossary-terms.ts from the`,
-    `-- reviewed tagging/glossary-proposals.json (${validation.entries.length} terms). Replaces every`,
-    `-- glossary row. Do not edit by hand: fix the proposals file and rerun with`,
-    `-- --force before it is applied, or with --update after.`,
+    `-- reviewed tagging/glossary-proposals.json. It never deletes or updates, and`,
+    `-- changes nothing if any of these slugs already exists. Edit live terms in`,
+    `-- the web admin, not here.`,
     `--`,
-    `-- Applied by hand in the dashboard SQL editor. Rollback:`,
-    `-- supabase/rollbacks/${rollbackName} (${target.rollbackNote}).`,
-    `-- Spec: docs/specs/0084-technique-glossary-links/index.md`,
+    `-- Applied by hand in the dashboard SQL editor. Rollback (deletes only these`,
+    `-- slugs): supabase/rollbacks/${rollbackName}.`,
+    `-- Spec: docs/specs/0088-glossary-admin-tab/index.md`,
     ``,
     ``,
   ].join("\n");
+  writeFileSync(`${MIGRATIONS_DIR}${migrationName}`, header + buildGlossaryInsertSql(entries));
   writeFileSync(
-    `${MIGRATIONS_DIR}${migrationName}`,
-    header + buildGlossarySeedSql(validation.entries),
+    `${ROLLBACKS_DIR}${rollbackName}`,
+    `-- Rollback of ${migrationName}: deletes only the terms it added. Spec 0088 AC-14.\n\n` +
+      buildGlossaryInsertRollbackSql(entries),
   );
-
-  const rollbackHeader = `-- Rollback of ${migrationName}: ${target.rollbackNote}. Spec 0084.\n\n`;
-  if (!existsSync(`${ROLLBACKS_DIR}${rollbackName}`) || force) {
-    writeFileSync(`${ROLLBACKS_DIR}${rollbackName}`, rollbackHeader + target.rollbackSql);
-  }
 
   writeFileSync(
     REPORT_FILE_PATH,
-    buildGlossaryMatchReport({ entries: validation.entries, textsByLocale, namesByLocale }),
+    buildGlossaryMatchReport({ entries, textsByLocale, namesByLocale }),
   );
   console.log(
     `Wrote supabase/migrations/${migrationName}, its rollback, and ${REPORT_FILE_PATH}. ` +

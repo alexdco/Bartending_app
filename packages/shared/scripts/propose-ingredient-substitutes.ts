@@ -9,9 +9,12 @@
 //
 // Usage:
 //   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... ANTHROPIC_API_KEY=... pnpm propose-ingredient-substitutes
-//   --all       every ingredient, not only the ones with no substitutes_reviewed_at
-//   --limit n   only the first n ingredients, for a thin test run
-//   --force     replace an existing review file
+//   --all            every ingredient, not only the ones with no substitutes_reviewed_at,
+//                    except ingredients an admin edited in the web admin (spec 0087)
+//   --include-admin  with --all only: include admin edited ingredients too, listing
+//                    each one's stored swaps as "current" in its review entry
+//   --limit n        only the first n ingredients, for a thin test run
+//   --force          replace an existing review file
 import { createClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -20,7 +23,10 @@ import type { Database } from "../src/database.types";
 import { isAlcoholicCategory } from "../src/ingredientCategory";
 import {
   sanitizeProposedSubstitutes,
+  substituteProposeTarget,
+  withCurrentSubstitutes,
   type CatalogIngredientRef,
+  type CurrentSubstitute,
   type SubstituteReviewEntry,
 } from "../src/ingredientSubstituteProposals";
 import {
@@ -154,10 +160,43 @@ async function proposeBatch(
   });
 }
 
+/** The stored swaps of the given ingredients, read only (spec 0087 AC-11). */
+async function readCurrentSubstitutes(
+  supabase: ReturnType<typeof createClient<Database>>,
+  ingredientIds: ReadonlySet<string>,
+  byId: ReadonlyMap<string, { readonly name: string }>,
+): Promise<ReadonlyMap<string, readonly CurrentSubstitute[]>> {
+  if (ingredientIds.size === 0) return new Map();
+  const { data, error } = await supabase
+    .from("ingredient_substitutes")
+    .select("ingredient_id, substitute_ingredient_id, rank, ratio, note")
+    .in("ingredient_id", [...ingredientIds])
+    .order("rank");
+  if (error) {
+    console.error("Failed to read the current swaps of admin edited ingredients:", error);
+    process.exit(1);
+  }
+  return (data ?? []).reduce((map, row) => {
+    const swap: CurrentSubstitute = {
+      id: row.substitute_ingredient_id,
+      name: byId.get(row.substitute_ingredient_id)?.name ?? "",
+      rank: row.rank,
+      ratio: Number(row.ratio),
+      note: row.note,
+    };
+    return new Map(map).set(row.ingredient_id, [...(map.get(row.ingredient_id) ?? []), swap]);
+  }, new Map<string, readonly CurrentSubstitute[]>());
+}
+
 async function main() {
   const all = process.argv.includes("--all");
+  const includeAdmin = process.argv.includes("--include-admin");
   const force = process.argv.includes("--force");
   const limit = parseLimitFlag();
+  if (includeAdmin && !all) {
+    console.error("--include-admin only works together with --all.");
+    process.exit(1);
+  }
   refuseToOverwrite(REVIEW_FILE_PATH, force);
 
   const env = requireEnv(["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "ANTHROPIC_API_KEY"]);
@@ -168,7 +207,7 @@ async function main() {
 
   const { data, error } = await supabase
     .from("ingredients")
-    .select("id, name, category, is_staple, substitutes_reviewed_at")
+    .select("id, name, category, is_staple, substitutes_reviewed_at, substitutes_source")
     .order("name");
   if (error) {
     console.error("Failed to read ingredients:", error);
@@ -187,13 +226,31 @@ async function main() {
   const byKey = new Map(catalog.map((ingredient) => [ingredient.key, ingredient]));
   const byId = new Map(catalog.map((ingredient) => [ingredient.id, ingredient]));
 
-  // Staples (Ice, Water) never get a banner block (AC-1), so they are not asked about.
-  const targets = catalog
-    .filter((ingredient, index) => {
-      const row = rows[index];
-      return row !== undefined && !row.is_staple && (all || row.substitutes_reviewed_at === null);
-    })
-    .slice(0, limit);
+  // Staples (Ice, Water) never get a banner block (AC-1), so they are not
+  // asked about. Admin edits are left alone unless --include-admin (spec 0087 AC-11).
+  const decisions = rows.map((row) => substituteProposeTarget(row, { all, includeAdmin }));
+  const targets = catalog.filter((_, index) => decisions[index] === "target").slice(0, limit);
+  const adminSkipped = decisions.filter((decision) => decision === "admin_skipped").length;
+  if (adminSkipped > 0) {
+    console.log(
+      `Skipped ${adminSkipped} admin edited ingredients. Pass --include-admin to propose for them too.`,
+    );
+  }
+
+  const adminTargetIds = new Set(
+    targets
+      .filter(
+        (ingredient) =>
+          rows.find((row) => row.id === ingredient.id)?.substitutes_source === "admin",
+      )
+      .map((ingredient) => ingredient.id),
+  );
+  const currentById = await readCurrentSubstitutes(supabase, adminTargetIds, byId);
+  if (adminTargetIds.size > 0) {
+    console.warn(
+      `Warning: ${adminTargetIds.size} admin edited ingredients are included. Their review entries list the stored swaps as "current"; applying replaces them.`,
+    );
+  }
 
   const system = `${INSTRUCTIONS}\n\nCatalog (key: name (category)):\n${catalogText(catalog)}`;
   console.log(
@@ -208,7 +265,9 @@ async function main() {
       proposeBatch(anthropic, system, batch, byKey, byId),
     );
     if (result) {
-      entries = [...entries, ...result].sort((a, b) => a.name.localeCompare(b.name));
+      entries = [...entries, ...withCurrentSubstitutes(result, currentById)].sort((a, b) =>
+        a.name.localeCompare(b.name),
+      );
       writeReviewFile(REVIEW_FILE_PATH, entries);
       console.log(`Proposed ${entries.length} of ${targets.length}.`);
     } else {

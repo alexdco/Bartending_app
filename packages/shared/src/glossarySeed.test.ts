@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { foldGlossaryText } from "./glossary";
 import {
   buildGlossaryMatchReport,
-  buildGlossarySeedSql,
+  buildGlossaryInsertRollbackSql,
+  buildGlossaryInsertSql,
   countGlossaryCandidates,
   GLOSSARY_CANDIDATES,
+  glossaryFormClashes,
   nameWords,
   uncoveredGlossaryPhrases,
   validateGlossaryProposals,
@@ -131,20 +133,69 @@ describe("validateGlossaryProposals", () => {
   });
 });
 
-describe("buildGlossarySeedSql", () => {
-  it("replaces every row and quotes text", () => {
-    const sql = buildGlossarySeedSql([
-      proposal({
-        learn_article_id: ARTICLE_ID,
-        locales: {
-          en: { name: "Dry shake", definition: "Don't add ice yet.", forms: ["dry shake"] },
-        },
-      }),
-    ]);
-    expect(sql).toContain("delete from public.glossary_terms;");
+describe("buildGlossaryInsertSql (spec 0088 AC-14)", () => {
+  const withSpanish = proposal({
+    learn_article_id: ARTICLE_ID,
+    locales: {
+      en: { name: "Dry shake", definition: "Don't add ice yet.", forms: ["dry shake"] },
+      es: { name: "Batido en seco", definition: "Sin hielo primero.", forms: ["batido en seco"] },
+      fr: { name: " ", definition: "", forms: [] },
+    },
+  });
+  const sql = buildGlossaryInsertSql([withSpanish, proposal({ slug: "stir" })]);
+
+  it("never deletes or updates, and quotes text", () => {
+    expect(sql).not.toMatch(/\bdelete\b/i);
+    expect(sql).not.toMatch(/\bupdate\b/i);
     expect(sql).toContain("'Don''t add ice yet.'");
     expect(sql).toContain(`where a.id = '${ARTICLE_ID}'::uuid`);
     expect(sql.trim().endsWith("commit;")).toBe(true);
+  });
+
+  it("refuses at run time if any of its slugs already exists", () => {
+    const guard = sql.indexOf("apply blocked: terms already exist");
+    expect(sql.indexOf("begin;")).toBeLessThan(guard);
+    expect(guard).toBeLessThan(sql.indexOf("insert into public.glossary_terms"));
+    expect(sql).toContain("where t.slug in ('dry-shake', 'stir');");
+  });
+
+  it("inserts English before the others, which read its content_hash", () => {
+    const english = sql.indexOf("('dry-shake', 'en',");
+    const spanish = sql.indexOf("('dry-shake', 'es',");
+    expect(english).toBeGreaterThan(-1);
+    expect(spanish).toBeGreaterThan(english);
+    expect(sql.slice(english, spanish)).toContain("source_en_hash");
+    expect(sql).toContain("select en.content_hash from public.glossary_term_translations en");
+  });
+
+  it("leaves a blank locale out", () => {
+    expect(sql).not.toContain("'fr'");
+  });
+});
+
+describe("buildGlossaryInsertRollbackSql", () => {
+  it("deletes only the slugs the file added", () => {
+    const sql = buildGlossaryInsertRollbackSql([proposal({ slug: "stir" }), proposal()]);
+    expect(sql).toContain(
+      "delete from public.glossary_terms\nwhere slug in ('dry-shake', 'stir');",
+    );
+    expect(sql).not.toMatch(/delete from public\.glossary_terms;/);
+  });
+});
+
+describe("glossaryFormClashes", () => {
+  it("lists a new form equal after folding to one in the database", () => {
+    expect(
+      glossaryFormClashes(
+        [proposal()],
+        [
+          { slug: "shake", locale: "en", form: "Dry  Shake" },
+          { slug: "agitar", locale: "es", form: "dry shake" },
+        ],
+      ),
+    ).toEqual([
+      'en: "dry shake" (dry-shake) is the same after folding as "Dry  Shake" (shake) in the database.',
+    ]);
   });
 });
 

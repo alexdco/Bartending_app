@@ -714,9 +714,11 @@ export type Database = {
       };
       glossary_term_translations: {
         Row: {
+          content_hash: string;
           definition: string;
           locale: string;
           name: string;
+          source_en_hash: string | null;
           term_id: string;
         };
         ComputedFields: never;
@@ -724,12 +726,14 @@ export type Database = {
           definition: string;
           locale: string;
           name: string;
+          source_en_hash?: string | null;
           term_id: string;
         };
         Update: {
           definition?: string;
           locale?: string;
           name?: string;
+          source_en_hash?: string | null;
           term_id?: string;
         };
         Relationships: [
@@ -973,6 +977,7 @@ export type Database = {
           normalized_name: string | null;
           strength_reviewed_at: string | null;
           substitutes_reviewed_at: string | null;
+          substitutes_source: string | null;
           syrup_kind: string | null;
           updated_at: string;
           volume_role: string | null;
@@ -991,6 +996,7 @@ export type Database = {
           normalized_name?: never;
           strength_reviewed_at?: string | null;
           substitutes_reviewed_at?: string | null;
+          substitutes_source?: string | null;
           syrup_kind?: string | null;
           updated_at?: string;
           volume_role?: string | null;
@@ -1008,6 +1014,7 @@ export type Database = {
           normalized_name?: never;
           strength_reviewed_at?: string | null;
           substitutes_reviewed_at?: string | null;
+          substitutes_source?: string | null;
           syrup_kind?: string | null;
           updated_at?: string;
           volume_role?: string | null;
@@ -2221,7 +2228,9 @@ export type Database = {
           method_source_name_hash: string | null;
           name: string;
           name_search: unknown;
+          pairings_attempted_at: string | null;
           pairings_reviewed_at: string | null;
+          pairings_source: string | null;
           popularity_rank: number | null;
           presentation_tip: string | null;
           region: string | null;
@@ -2260,7 +2269,9 @@ export type Database = {
           method_source_name_hash?: string | null;
           name: string;
           name_search?: never;
+          pairings_attempted_at?: string | null;
           pairings_reviewed_at?: string | null;
+          pairings_source?: string | null;
           popularity_rank?: number | null;
           presentation_tip?: string | null;
           region?: string | null;
@@ -2298,7 +2309,9 @@ export type Database = {
           method_source_name_hash?: string | null;
           name?: string;
           name_search?: never;
+          pairings_attempted_at?: string | null;
           pairings_reviewed_at?: string | null;
+          pairings_source?: string | null;
           popularity_rank?: number | null;
           presentation_tip?: string | null;
           region?: string | null;
@@ -3027,6 +3040,10 @@ export type Database = {
         };
         Returns: string;
       };
+      admin_clear_ingredient_substitutes_review: {
+        Args: { p_ingredient_id: string };
+        Returns: undefined;
+      };
       admin_clear_moderation: {
         Args: {
           p_comment_id: string;
@@ -3039,6 +3056,7 @@ export type Database = {
         Args: { p_photo_id: string };
         Returns: Json;
       };
+      admin_delete_glossary_term: { Args: { p_term_id: string }; Returns: undefined };
       admin_delete_recipe: { Args: { p_recipe_id: string }; Returns: undefined };
       admin_display_name_review_candidates: {
         Args: Record<PropertyKey, never>;
@@ -3085,6 +3103,29 @@ export type Database = {
           submitted_at: string;
           text_screening: string;
           updated_at: string;
+        }[];
+      };
+      admin_list_ingredient_substitutes: {
+        Args: {
+          p_doesnt_fit?: boolean;
+          p_missing_na?: boolean;
+          p_not_reviewed?: boolean;
+          p_page?: number;
+          p_query?: string;
+          p_translations_pending?: boolean;
+          p_used_live?: boolean;
+        };
+        Returns: {
+          bar_count: number;
+          category: string;
+          doesnt_fit: boolean;
+          id: string;
+          na_count: number;
+          name: string;
+          reviewed_at: string;
+          source: string;
+          total_count: number;
+          translations_pending: boolean;
         }[];
       };
       admin_list_recipe_submissions: {
@@ -3151,12 +3192,24 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_save_glossary_term: {
+        Args: { p_expected_updated_at?: string; p_term: Json; p_term_id?: string };
+        Returns: Json;
+      };
+      admin_set_glossary_term_linked: {
+        Args: { p_expected_updated_at: string; p_linked: boolean; p_term_id: string };
+        Returns: Json;
+      };
       admin_set_ingredient_allergens: {
         Args: { p_allergens: string[]; p_ingredient_id: string };
         Returns: undefined;
       };
       admin_set_ingredient_strength: {
         Args: { p_abv?: number; p_id: string; p_volume_role?: string };
+        Returns: undefined;
+      };
+      admin_set_ingredient_substitutes: {
+        Args: { p_ingredient_id: string; p_swaps: Json };
         Returns: undefined;
       };
       admin_set_ingredient_syrup_kind: {
@@ -3214,6 +3267,10 @@ export type Database = {
           p_tags: Json;
         };
         Returns: string;
+      };
+      apply_auto_recipe_pairings: {
+        Args: { proposals: Json };
+        Returns: string[];
       };
       apply_display_name: {
         Args: { p_name: string; p_user_id: string };

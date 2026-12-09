@@ -6,7 +6,9 @@
     "retry": "Retry",
     "somethingWentWrong": "Something went wrong",
     "cancel": "Cancel",
-    "remove": "Remove"
+    "remove": "Remove",
+    "add": "Add",
+    "added": "Added"
   },
   "nav": {
     "home": "Home",
@@ -540,7 +542,18 @@
       "done": "Done"
     },
     "starterKitLink": "Build a starter kit",
-    "emptyStarterKit": "Not sure where to start? See a starter kit"
+    "emptyStarterKit": "Not sure where to start? See a starter kit",
+    "title": "Your pantry",
+    "addIngredient": "Add an ingredient",
+    "addIngredientPlaceholder": "Lime, gin, simple syrup...",
+    "searchingIngredients": "Searching ingredients",
+    "noMatchingIngredients": "No matching ingredients.",
+    "addFailed": "Couldn't add that ingredient. Check your connection and try again.",
+    "removeFailed": "Couldn't remove that ingredient. Check your connection and try again.",
+    "loadError": "We couldn't load your pantry. Check your connection and try again.",
+    "loading": "Loading pantry",
+    "emptyTitle": "Your pantry is empty",
+    "emptyDescription": "Search for an ingredient above to add it to your pantry."
   },
   "party": {
     "title": "Party plans",

@@ -12,6 +12,19 @@ import {
   GLOSSARY_SUBSTRING_LOCALES,
   type GlossaryTerm,
 } from "./glossary";
+import {
+  formOccurrenceCount,
+  longerWordsForForm,
+  termLinkCounts,
+  toGlossaryCheckTexts,
+} from "./glossaryChecks";
+import {
+  EMPTY_GLOSSARY_LOCALE,
+  isGlossaryLocaleBlank,
+  validateGlossaryTermDraft,
+  type GlossaryIssue,
+  type GlossaryTermDraft,
+} from "./adminGlossary";
 import { sqlLiteral } from "./ingredientSubstituteProposals";
 import { SUPPORTED_LOCALES, type Locale } from "./locale";
 
@@ -297,9 +310,6 @@ const ProposalSchema = z.object({
 
 const ProposalsFileSchema = z.array(ProposalSchema);
 
-/** The database's slug rule (AC-12). */
-const SLUG_FORMAT = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-
 /** Character count by code point, as Postgres `char_length` counts. */
 const charLength = (text: string): number => [...text].length;
 
@@ -317,53 +327,79 @@ const localeEntries = (
 ): readonly (readonly [Locale, GlossaryLocaleEntry])[] =>
   SUPPORTED_LOCALES.flatMap((locale) => {
     const entry = proposal.locales[locale];
-    return entry ? [[locale, entry] as const] : [];
+    // A blank non English entry is absent, as in the admin (spec 0088 AC-6).
+    return entry && (locale === "en" || !isGlossaryLocaleBlank(entry))
+      ? [[locale, entry] as const]
+      : [];
   });
+
+const draftOf = (proposal: GlossaryProposal): GlossaryTermDraft => ({
+  slug: proposal.slug,
+  linkInText: proposal.link_in_text,
+  learnArticleId: proposal.learn_article_id,
+  locales: Object.fromEntries(
+    SUPPORTED_LOCALES.map((locale) => [locale, proposal.locales[locale] ?? EMPTY_GLOSSARY_LOCALE]),
+  ) as Record<Locale, GlossaryLocaleEntry>,
+});
+
+/** One shared validator issue as a line of the script's error list. */
+const issueMessage = (proposal: GlossaryProposal, issue: GlossaryIssue): string => {
+  const at = `"${proposal.slug}"`;
+  const where = `${at} ${issue.locale ?? ""}`;
+  const definition = issue.locale
+    ? charLength((proposal.locales[issue.locale]?.definition ?? "").trim())
+    : 0;
+  switch (issue.code) {
+    case "slugRequired":
+    case "slugFormat":
+      return `${at}: slug must be lowercase kebab case, 1 to 60 characters.`;
+    case "nameRequired":
+    case "nameTooLong":
+      return `${where}: name must be 1 to 60 characters.`;
+    case "definitionRequired":
+    case "definitionTooLong":
+      return `${where}: definition must be 1 to 280 characters (it is ${definition}).`;
+    case "formBad":
+      return `${where}: form "${issue.form ?? ""}" must be trimmed and 1 to 40 characters.`;
+    case "formTooShort":
+      return `${where}: form "${issue.form ?? ""}" is shorter than 2 characters.`;
+    case "formDuplicate":
+      return `${where}: form "${issue.form ?? ""}" is the same after folding as another form of this term.`;
+    case "formTakenByOther":
+      return `${where}: form "${issue.form ?? ""}" is already a form of ${issue.other ?? "another term"}.`;
+    case "neverLinks":
+      return `${where}: never links.`;
+  }
+};
 
 const entryErrors = (
   proposal: GlossaryProposal,
   knownArticleIds: ReadonlySet<string>,
 ): readonly string[] => {
   const at = `"${proposal.slug}"`;
-  const slugErrors =
-    SLUG_FORMAT.test(proposal.slug) && charLength(proposal.slug) <= 60
-      ? []
-      : [`${at}: slug must be lowercase kebab case, 1 to 60 characters.`];
   const enErrors = proposal.locales.en ? [] : [`${at}: has no en row.`];
   const articleErrors =
     proposal.learn_article_id === null || knownArticleIds.has(proposal.learn_article_id)
       ? []
       : [`${at}: learn_article_id ${proposal.learn_article_id} is not a Learn article.`];
-  const localeErrors = localeEntries(proposal).flatMap(([locale, entry]) => {
-    const where = `${at} ${locale}`;
-    const name = charLength(entry.name.trim());
-    const definition = charLength(entry.definition.trim());
-    return [
-      ...(name >= 1 && name <= 60 ? [] : [`${where}: name must be 1 to 60 characters.`]),
-      ...(definition >= 1 && definition <= 280
-        ? []
-        : [`${where}: definition must be 1 to 280 characters (it is ${definition}).`]),
-      ...entry.forms.flatMap((form) => [
-        ...(form === form.trim() && charLength(form) >= 1 && charLength(form) <= 40
-          ? []
-          : [`${where}: form "${form}" must be trimmed and 1 to 40 characters.`]),
-        ...(GLOSSARY_SUBSTRING_LOCALES.includes(locale) && charLength(form) < 2
-          ? [`${where}: form "${form}" is shorter than 2 characters.`]
-          : []),
-      ]),
-    ];
-  });
-  return [...slugErrors, ...enErrors, ...articleErrors, ...localeErrors];
+  // Spec 0088: the same per entry rules the admin editor and server action run.
+  const issues = validateGlossaryTermDraft(draftOf(proposal), []).errors.filter(
+    (issue) => proposal.locales.en !== undefined || issue.locale !== "en",
+  );
+  const issueErrors = issues.map((issue) => issueMessage(proposal, issue));
+  return [...enErrors, ...articleErrors, ...issueErrors];
 };
 
 /** Forms in one locale that fold to the same text, across every term (AC-13). */
 const collidingForms = (entries: readonly GlossaryProposal[]): readonly string[] =>
   SUPPORTED_LOCALES.flatMap((locale) => {
     const owners = entries.flatMap((proposal) =>
-      (proposal.locales[locale]?.forms ?? []).map((form) => ({
-        key: folded(form),
-        label: `"${form}" (${proposal.slug})`,
-      })),
+      // Repeats within one term are the shared validator's formDuplicate.
+      [
+        ...new Map(
+          (proposal.locales[locale]?.forms ?? []).map((form) => [folded(form), form] as const),
+        ),
+      ].map(([key, form]) => ({ key, label: `"${form}" (${proposal.slug})` })),
     );
     const byKey = owners.reduce<ReadonlyMap<string, readonly string[]>>(
       (acc, owner) => new Map(acc).set(owner.key, [...(acc.get(owner.key) ?? []), owner.label]),
@@ -413,16 +449,52 @@ export function validateGlossaryProposals(
   return { ok: true, entries, unreviewed, warnings };
 }
 
-// Seed SQL --------------------------------------------------------------------
-
 const valuesList = (rows: readonly string[]): string => rows.map((row) => `    ${row}`).join(",\n");
 
+// Insert only SQL (spec 0088 AC-14) --------------------------------------------------
+
+/** One form already in the database, for the fold check against new terms. */
+export interface ExistingGlossaryForm {
+  readonly slug: string;
+  readonly locale: string;
+  readonly form: string;
+}
+
 /**
- * The seed migration body: replaces every glossary row (the tracer included)
- * with the reviewed terms, in one transaction. A Read more article missing
- * from the database (a fresh local reset) becomes null instead of failing.
+ * New forms that fold to the same text as a form already in the database
+ * (AC-14). The apply script refuses to write a file when any exist.
  */
-export function buildGlossarySeedSql(entries: readonly GlossaryProposal[]): string {
+export function glossaryFormClashes(
+  entries: readonly GlossaryProposal[],
+  existing: readonly ExistingGlossaryForm[],
+): readonly string[] {
+  const byKey = new Map(existing.map((row) => [`${row.locale}\u0000${folded(row.form)}`, row]));
+  return entries.flatMap((proposal) =>
+    localeEntries(proposal).flatMap(([locale, entry]) =>
+      entry.forms.flatMap((form) => {
+        const clash = byKey.get(`${locale}\u0000${folded(form)}`);
+        return clash
+          ? [
+              `${locale}: "${form}" (${proposal.slug}) is the same after folding as "${clash.form}" (${clash.slug}) in the database.`,
+            ]
+          : [];
+      }),
+    ),
+  );
+}
+
+const slugList = (entries: readonly GlossaryProposal[]): string =>
+  entries.map((proposal) => sqlLiteral(proposal.slug)).join(", ");
+
+/**
+ * The migration body that adds new terms only (AC-14). It never deletes or
+ * updates: right after `begin;` it refuses, changing nothing, if any of its
+ * slugs exists at that moment. Terms, then English translations, then the
+ * others are separate statements, so each non English row's source_en_hash
+ * can read the English row's content_hash written just before it. A Read more
+ * article missing from the database (a fresh local reset) becomes null.
+ */
+export function buildGlossaryInsertSql(entries: readonly GlossaryProposal[]): string {
   const sorted = [...entries].sort((a, b) => a.slug.localeCompare(b.slug));
   const termRows = sorted.map((proposal) => {
     const article =
@@ -431,11 +503,15 @@ export function buildGlossarySeedSql(entries: readonly GlossaryProposal[]): stri
         : `(select a.id from public.learn_articles a where a.id = ${sqlLiteral(proposal.learn_article_id)}::uuid)`;
     return `(${sqlLiteral(proposal.slug)}, ${proposal.link_in_text}, ${article})`;
   });
-  const translationRows = sorted.flatMap((proposal) =>
-    localeEntries(proposal).map(
-      ([locale, entry]) =>
-        `(${sqlLiteral(proposal.slug)}, ${sqlLiteral(locale)}, ${sqlLiteral(entry.name.trim())}, ${sqlLiteral(entry.definition.trim())})`,
-    ),
+  const translationRow = (slug: string, locale: Locale, entry: GlossaryLocaleEntry): string =>
+    `(${sqlLiteral(slug)}, ${sqlLiteral(locale)}, ${sqlLiteral(entry.name.trim())}, ${sqlLiteral(entry.definition.trim())})`;
+  const englishRows = sorted.flatMap((proposal) =>
+    proposal.locales.en ? [translationRow(proposal.slug, "en", proposal.locales.en)] : [],
+  );
+  const otherRows = sorted.flatMap((proposal) =>
+    localeEntries(proposal)
+      .filter(([locale]) => locale !== "en")
+      .map(([locale, entry]) => translationRow(proposal.slug, locale, entry)),
   );
   const formRows = sorted.flatMap((proposal) =>
     localeEntries(proposal).flatMap(([locale, entry]) =>
@@ -449,9 +525,20 @@ export function buildGlossarySeedSql(entries: readonly GlossaryProposal[]): stri
   return [
     "begin;",
     "",
-    "-- Every glossary row is seed only, so the reviewed file replaces them all",
-    "-- (translations and forms cascade).",
-    "delete from public.glossary_terms;",
+    "-- Glossary content is edited in the admin (spec 0088), so this file only",
+    "-- adds terms that don't exist yet. It changes nothing if any of them does.",
+    "do $guard$",
+    "declare",
+    "  v_existing text;",
+    "begin",
+    "  select string_agg(t.slug, ', ' order by t.slug) into v_existing",
+    "  from public.glossary_terms t",
+    `  where t.slug in (${slugList(sorted)});`,
+    "  if v_existing is not null then",
+    "    raise exception 'apply blocked: terms already exist: %; edit them in the admin', v_existing;",
+    "  end if;",
+    "end;",
+    "$guard$;",
     "",
     "insert into public.glossary_terms (slug, link_in_text, learn_article_id)",
     "select v.slug, v.link_in_text, v.learn_article_id",
@@ -462,9 +549,23 @@ export function buildGlossarySeedSql(entries: readonly GlossaryProposal[]): stri
     "insert into public.glossary_term_translations (term_id, locale, name, definition)",
     "select t.id, v.locale, v.name, v.definition",
     "from (values",
-    valuesList(translationRows),
+    valuesList(englishRows),
     ") as v (slug, locale, name, definition)",
     "join public.glossary_terms t on t.slug = v.slug;",
+    ...(otherRows.length > 0
+      ? [
+          "",
+          "-- Written from the English row inserted above, so every one starts Current.",
+          "insert into public.glossary_term_translations (term_id, locale, name, definition, source_en_hash)",
+          "select t.id, v.locale, v.name, v.definition,",
+          "  (select en.content_hash from public.glossary_term_translations en",
+          "   where en.term_id = t.id and en.locale = 'en')",
+          "from (values",
+          valuesList(otherRows),
+          ") as v (slug, locale, name, definition)",
+          "join public.glossary_terms t on t.slug = v.slug;",
+        ]
+      : []),
     ...(formRows.length > 0
       ? [
           "",
@@ -476,6 +577,20 @@ export function buildGlossarySeedSql(entries: readonly GlossaryProposal[]): stri
           "join public.glossary_terms t on t.slug = v.slug;",
         ]
       : []),
+    "",
+    "commit;",
+    "",
+  ].join("\n");
+}
+
+/** The rollback for one insert file: deletes only the slugs it added (translations and forms cascade). */
+export function buildGlossaryInsertRollbackSql(entries: readonly GlossaryProposal[]): string {
+  const sorted = [...entries].sort((a, b) => a.slug.localeCompare(b.slug));
+  return [
+    "begin;",
+    "",
+    "delete from public.glossary_terms",
+    `where slug in (${slugList(sorted)});`,
     "",
     "commit;",
     "",
@@ -508,45 +623,6 @@ const termsIn = (entries: readonly GlossaryProposal[], locale: Locale): readonly
       : [];
   });
 
-/** Every occurrence check for one form, using a matcher of that form alone. */
-const formOccurs = (
-  form: string,
-  locale: Locale,
-  texts: readonly { readonly raw: string; readonly folded: string }[],
-): boolean => {
-  const key = folded(form);
-  const matcher = createGlossaryMatcher(
-    [{ slug: "probe", name: form, definition: form, forms: [form], learnArticle: null }],
-    locale,
-  );
-  return texts.some(
-    (text) => text.folded.includes(key) && termSegments(matcher, text.raw).length > 0,
-  );
-};
-
-/** For ja, ko, zh: names, and for ko space separated words, that hold the form inside a longer word. */
-const longerWords = (
-  form: string,
-  locale: Locale,
-  names: readonly string[],
-  texts: readonly { readonly raw: string; readonly folded: string }[],
-): readonly string[] => {
-  const key = folded(form);
-  const inNames = names.filter((name) => {
-    const f = folded(name);
-    return f !== key && f.includes(key);
-  });
-  const inWords =
-    locale === "ko"
-      ? texts.flatMap((text) =>
-          text.folded
-            .split(/[\s.,;:!?()"“”]+/u)
-            .filter((word) => word.includes(key) && !word.startsWith(key)),
-        )
-      : [];
-  return [...new Set([...inNames, ...inWords])].slice(0, 5);
-};
-
 /**
  * The AC-13 report, as Markdown: per term and locale the recipes it links
  * in, any form that matches nothing, ja, ko, and zh forms found inside a
@@ -555,28 +631,17 @@ const longerWords = (
 export function buildGlossaryMatchReport(input: GlossaryReportInput): string {
   const sorted = [...input.entries].sort((a, b) => a.slug.localeCompare(b.slug));
   const perLocale = SUPPORTED_LOCALES.map((locale) => {
-    const texts = input.textsByLocale[locale].map((entry) => ({
-      raw: entry.text,
-      folded: folded(entry.text),
-    }));
-    const matcher = createGlossaryMatcher(termsIn(sorted, locale), locale);
-    const counts = texts.reduce<ReadonlyMap<string, number>>(
-      (acc, text) =>
-        termSegments(matcher, text.raw).reduce(
-          (inner, segment) => new Map(inner).set(segment.slug, (inner.get(segment.slug) ?? 0) + 1),
-          acc,
-        ),
-      new Map(),
-    );
+    const texts = toGlossaryCheckTexts(input.textsByLocale[locale].map((entry) => entry.text));
+    const counts = termLinkCounts(termsIn(sorted, locale), locale, texts);
     const unmatched = sorted.flatMap((proposal) =>
       (proposal.locales[locale]?.forms ?? [])
-        .filter((form) => !formOccurs(form, locale, texts))
+        .filter((form) => formOccurrenceCount(form, locale, texts) === 0)
         .map((form) => `${proposal.slug}: "${form}"`),
     );
     const inside = GLOSSARY_SUBSTRING_LOCALES.includes(locale)
       ? sorted.flatMap((proposal) =>
           (proposal.locales[locale]?.forms ?? []).flatMap((form) => {
-            const words = longerWords(form, locale, input.namesByLocale[locale], texts);
+            const words = longerWordsForForm(form, locale, input.namesByLocale[locale], texts);
             return words.length > 0
               ? [`${proposal.slug}: "${form}" inside ${words.map((w) => `"${w}"`).join(", ")}`]
               : [];

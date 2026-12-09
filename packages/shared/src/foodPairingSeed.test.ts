@@ -196,7 +196,7 @@ describe("buildFoodPairingSeedSql", () => {
     const sql = buildFoodPairingSeedSql([food("o_brien", "O'Brien crisps", "snack", 1)]);
     const order = [
       "begin;",
-      "set pairings_reviewed_at = null",
+      "set pairings_reviewed_at = null,\n    pairings_source = null",
       "delete from public.recipe_food_pairings;",
       "delete from public.pairing_foods;",
       "insert into public.pairing_foods",

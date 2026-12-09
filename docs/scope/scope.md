@@ -126,6 +126,33 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 113 | Guest menu with QR code | Slice 40 | planned |
 | 114 | Community creator pages | Slice 40 | planned |
 | 115 | Admin Learn article management | Slice 41 | in-progress |
+| 116 | Substitute aware pantry matching | Slice 42 | planned |
+| 117 | Dismiss an unlock suggestion | Slice 42 | planned |
+| 118 | Mobile pantry strings to i18next | Slice 42 | done |
+| 119 | Swap editing admin page | Slice 42 | in-progress |
+| 120 | Strainer and muddler as gear | Slice 42 | planned |
+| 121 | Classify recipes with no method | Slice 42 | planned |
+| 122 | Public starter kit page | Slice 42 | planned |
+| 123 | Strength data upkeep | Slice 42 | planned |
+| 124 | Glossary admin tab | Slice 42 | in-progress |
+| 125 | More syrup kinds and Learn coverage | Slice 42 | planned |
+| 126 | Mocktail version beyond the recipe page | Slice 42 | planned |
+| 127 | Party plan sharing with a co-host | Slice 42 | in-progress |
+| 128 | Open shared links in the app | Slice 42 | planned |
+| 129 | Mobile accessibility lint | Slice 42 | planned |
+| 130 | Mobile offline parity | Slice 42 | planned |
+| 131 | Manual order in a collection | Slice 42 | planned |
+| 132 | Suspend posting for repeat offenders | Slice 42 | planned |
+| 133 | AI drink idea name variety | Slice 42 | planned |
+| 134 | Haiku 5.5 for drink ideas | Slice 42 | planned |
+| 135 | Connected accounts section | Slice 42 | planned |
+| 136 | Apple revoke on web and Android deletes | Slice 42 | planned |
+| 137 | Set a password for provider only accounts | Slice 42 | planned |
+| 138 | Translated merge aliases | Slice 42 | planned |
+| 139 | Caching for other public pages | Slice 42 | planned |
+| 140 | Store keyword tuning | Slice 42 | planned |
+| 141 | Bartender search 86'd marker | Slice 42 | planned |
+| 142 | Scale whole items as prep counts | Slice 42 | planned |
 
 ## Foundations
 
@@ -1508,7 +1535,8 @@ Two or three food pairings per recipe from its flavor tags, generated once by a 
   - [x] Thin thread: migration (three tables, RLS, both write RPCs, `fetch_recipe_detail` with `food_pairings`, three tracer foods), shared `foodPairings.ts`, and the section on web and mobile proven on one hand paired recipe, satisfies AC-1 to AC-4, AC-10, AC-12
   - [x] Food list pipeline: propose, your review, apply writes the reviewed seed migration replacing the tracer foods, satisfies AC-5, AC-6, AC-10
   - [x] Recipe picks pipeline: propose, your review, apply for every live recipe, satisfies AC-7, AC-8, AC-1
-  - [ ] Admin picker in the recipe form, plus `food_pairings_check.sql` and the strings check, satisfies AC-9 to AC-12
+  - [x] Admin picker in the recipe form, plus `food_pairings_check.sql` and the strings check, satisfies AC-9 to AC-12
+  - [ ] Daily auto pairing: `pairings_source` and `pairings_attempted_at` migration, the `auto-pair-recipes` Edge Function (dry run first), its 05:15 UTC cron, plus `--auto` and the admin hint, satisfies AC-13 to AC-16
 - [ ] Verify it: `/check verify food pairing suggestions`
 - [ ] Test it: `/test food pairing suggestions`
 Spec [0085](../specs/0085-food-pairing-suggestions/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web`, `apps/mobile`
@@ -1565,60 +1593,224 @@ An Articles tab in the web admin area to list every Learn article (any status), 
 - [ ] Test it: `/test admin learn article management`
 Spec [0069](../specs/0069-admin-learn-articles/index.md) · code in `supabase/migrations`, `supabase/functions/draft-learn-article`, `packages/shared`, `apps/web/src/admin`, `apps/web/src/app/[locale]/admin/articles`, `apps/web/src/app/[locale]/learn`
 
+## Slice 42: Promoted from Deferred (Dec 2026)
+
+Items promoted from the Deferred list on 2026-12-06.
+
+**Pantry and swaps (116 to 119)**
+
+### 116. Substitute aware pantry matching · needs a decision
+Owning a reviewed swap counts as owning the ingredient, changed in `match_recipes_to_pantry` and `rank_unlock_ingredients` together (moved from Deferred, from spec 0070, feature 93).
+**Done when:** a pantry holding a reviewed swap matches the recipes that swap covers, drink ideas and the unlock ranking agree, and the UI shows which line a swap is covering.
+- [ ] Design it (spec): `/architect substitute aware pantry matching`
+
+### 117. Dismiss an unlock suggestion · needs a decision
+Let a user hide an ingredient they will never buy from the unlock ranking (moved from Deferred, from spec 0070, feature 93).
+**Done when:** a user can dismiss an ingredient from the ranking, it stays hidden across sessions (and devices when signed in), and they can bring it back.
+- [ ] Design it (spec): `/architect dismiss an unlock suggestion`
+
+### 118. Mobile pantry strings to i18next · done
+The mobile pantry screen still has hardcoded English (moved from Deferred, from spec 0070, feature 93).
+**Done when:** every user facing string on the mobile pantry screen comes from i18next, with keys in all nine locales.
+- [x] Build it: `/develop mobile pantry strings to i18next` (built 2026-12-06: the 16 English literals on the pantry screen now read from i18next, reusing the web app's reviewed pantry wording in all nine locales; new keys `pantry.title`, `addIngredient`, `addIngredientPlaceholder`, `searchingIngredients`, `noMatchingIngredients`, `addFailed`, `removeFailed`, `loadError`, `loading`, `emptyTitle`, `emptyDescription`, plus `common.add` and `common.added`. The pantry components under `src/pantry/` were already wrapped)
+- code in `apps/mobile/src/app/pantry.tsx` and `apps/mobile/src/i18n/locales/`
+
+### 119. Swap editing admin page · in-progress
+Edit, add, and reorder ingredient swaps in the web admin instead of review files (moved from Deferred, from spec 0065, feature 65).
+**Done when:** an admin can add, edit, reorder, and remove swaps from the admin area, and changes show on the next load without a migration.
+- [x] Design it (spec): [0087](../specs/0087-swap-editing-admin-page/index.md)
+- [ ] Build it: `/develop swap editing admin page`
+  - [ ] Thin thread: one transaction migration (`substitutes_source` with backfill and paired check, deferrable rank key, the save, clear, and list RPCs), shared `adminSubstitutes.ts` with the validator and `addedAllergens` extract, and the `/admin/swaps/[id]` editor saving one real edit that shows in Quick Build, satisfies AC-3, AC-4, AC-6, AC-8, AC-9, AC-10, AC-12 (built, migration live, DB check passed; the signed in browser save into Quick Build is still owed)
+  - [x] Full editor: add swap combobox with disabled reasons, category chips, allergen tags, translation status, empty save confirm, Mark as not reviewed, leave guard, and the "Doesn't fit anymore" handling, satisfies AC-4, AC-5, AC-6, AC-7, AC-12, AC-13
+  - [x] Swaps tab and list: nav tab, search, five filters, review state, pending and doesn't fit markers, pages of 50, satisfies AC-1, AC-2
+  - [x] Scripts and strings: `propose --all` admin skip and `--include-admin`, the locking apply guard and `script` stamp, and every new admin string in all web locales, satisfies AC-10, AC-11, AC-14
+- [ ] Verify it: `/check verify swap editing admin page`
+- [ ] Test it: `/test swap editing admin page`
+Spec [0087](../specs/0087-swap-editing-admin-page/index.md) · code in `supabase/migrations`, `packages/shared/src`, `packages/shared/scripts`, `apps/web/src/admin`, `apps/web/src/app/[locale]/admin/swaps`
+
+**Gear (120 to 121)**
+
+### 120. Strainer and muddler as gear · needs a decision
+More ownable tools, which needs straining and instructions classified per recipe (moved from Deferred, from spec 0075, feature 104).
+**Done when:** users can mark a strainer and a muddler as owned, recipes that need them are classified, and the gear filter honors both.
+- [ ] Design it (spec): `/architect strainer and muddler as gear`
+
+### 121. Classify recipes with no method
+Run the method classifier on the 42 recipes with a null method so they get a tool requirement (moved from Deferred, from spec 0075, feature 104).
+**Done when:** no published recipe has a null method unless an admin marked it as unclassifiable, and the gear filter covers those recipes.
+- [ ] Build it: `/develop classify recipes with no method`
+
+**Starter kit, strength, syrups, and glossary (122 to 125)**
+
+### 122. Public starter kit page · needs a decision
+A server rendered, indexed "best starter bottles" page (moved from Deferred, from spec 0077, feature 99).
+**Done when:** a public page lists the recommended starter bottles in every locale, sits in the sitemap with hreflang, and links into the app's starter kit.
+- [ ] Design it (spec): `/architect public starter kit page`
+
+### 123. Strength data upkeep
+Clear `strength_reviewed_at` when an ingredient is reclassified across the alcoholic line, and run a measure review pass for the 60 recipes with an unmeasured alcoholic line (moved from Deferred, from spec 0078, feature 97).
+**Done when:** reclassifying an ingredient clears its review stamp automatically, and each of the 60 recipes has measured alcoholic lines or a reviewed "no estimate" mark.
+- [ ] Build it: `/develop strength data upkeep`
+
+### 124. Glossary admin tab · in-progress
+Edit glossary terms, definitions, and forms in the web admin (like the Articles tab from spec 0069) instead of seed migrations (moved from Deferred, from spec 0084, feature 108).
+**Done when:** an admin can add, edit, and remove glossary terms and forms from the admin area, and recipe links pick up the changes on the next load.
+- [x] Design it (spec): [0088](../specs/0088-glossary-admin-tab/index.md)
+- [x] Build it: `/develop glossary admin tab`
+  - [x] Thin thread: migration (source hashes, checks, save RPC), shared admin glossary reads and validator, nav tab, editor, save server action with Learn refresh, leave guard, first RPC checks, satisfies AC-1, AC-4, AC-6, AC-7, AC-10, AC-11, AC-13, AC-15. Migration `20261208120000_glossary_admin` applied and checked live 2026-12-09: both hash columns, both checks, all three RPCs, new table comments; 216 non English rows backfilled, none stale
+  - [x] List, hide, show, delete, and new term: filters in the URL, hide and delete RPCs, suggested slug, satisfies AC-2, AC-3, AC-5, AC-12
+  - [x] Form checks and AI draft: shared check functions and paging helper, `checkGlossaryForms`, the `draft-glossary-translations` Edge Function with shared prompt rules, draft, Redraft, and Undo, satisfies AC-8, AC-9. Function deployed 2026-12-09 (a call with no session gets 401)
+  - [x] Seed scripts add only and finish: insert only apply with guard and scoped rollback, strings in all 9 locales, remaining SQL checks, satisfies AC-13, AC-14, AC-16. Lint and the glossary tests pass; `glossary_admin_check.sql` not yet run live
+- [ ] Verify it: `/check verify glossary admin tab`
+- [ ] Test it: `/test glossary admin tab`
+Spec [0088](../specs/0088-glossary-admin-tab/index.md) · code in `supabase/migrations`, `supabase/functions/draft-glossary-translations`, `packages/shared/src/adminGlossary.ts`, `packages/shared/src/glossaryChecks.ts`, `packages/shared/scripts`, `apps/web/src/admin`, `apps/web/src/app/[locale]/admin/glossary`
+
+### 125. More syrup kinds and Learn coverage · needs a decision
+Rich honey syrup, shrubs, and cordials once there is a sourced window, plus the honey, orgeat, and flavored syrup guidance in the Learn article (moved from Deferred, from spec 0082, feature 105).
+**Done when:** each new kind has a sourced shelf life window the tracker uses, and the Learn article covers every tracked kind.
+- [ ] Design it (spec): `/architect more syrup kinds and learn coverage`
+
+**Party and mocktails (126 to 127)**
+
+### 126. Mocktail version beyond the recipe page · needs a decision
+A search chip for recipes with a mocktail version, drink ideas that count a non alcoholic swap you own as covering a spirit line, and a mocktail option in the party planner (moved from Deferred, from spec 0076, feature 98).
+**Done when:** search can filter to drinks with a mocktail version, drink ideas count an owned non alcoholic swap, and the party planner can plan mocktail servings.
+- [ ] Design it (spec): `/architect mocktail version beyond the recipe page`
+
+### 127. Party plan sharing with a co-host · in-progress
+A read only link to a party plan, reusing the sharing pattern named collections settled (moved from Deferred, from spec 0072, features 95 and 96).
+**Done when:** an owner can share and revoke a read only link, and a co-host without an account sees the plan and its shopping totals.
+- [x] Design it (spec): [0089](../specs/0089-party-plan-sharing/index.md)
+- [ ] Build it: `/develop party plan sharing with a co-host`
+  - [ ] Thread: one migration (share columns, grant narrowing, definer touch trigger, `set_party_plan_sharing`, `fetch_shared_party_plan`) with rollback and checks, shared client and share URL helper, web switch and read only `/p/[token]` page, satisfies AC-2, AC-10, AC-11
+  - [ ] Web sharing and shared page: share control extracted from collections, reset, disable, guest and offline states, viewer mocktails mode, drink states, unit control, 404, metadata, owner link, print, satisfies AC-1, AC-3 to AC-9
+  - [ ] Mobile share control on the plan screen, analytics, strings in every locale, satisfies AC-1, AC-12, AC-13
+  - [ ] Integration checks: grant and guest denial, cross user, plan editing regression under narrowed grants, reset, cascades, satisfies AC-10, AC-11
+- [ ] Verify it: `/check verify party plan sharing with a co-host`
+- [ ] Test it: `/test party plan sharing with a co-host`
+Spec [0089](../specs/0089-party-plan-sharing/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/party`, `apps/web/src/app/[locale]/p`, `apps/mobile/src/party`, `apps/web/src/collections`, `apps/mobile/src/collections`
+
+**Mobile (128 to 130)**
+
+### 128. Open shared links in the app · needs a decision
+Universal links and Android app links so a shared recipe link opens the mobile app when it is installed. Needs `associatedDomains`, `intentFilters`, and the well known files on web (moved from Deferred, from spec 0071, feature 94).
+**Done when:** a shared recipe link opens the matching screen in the installed app on iOS and Android, and still opens the web page when the app is not installed.
+- [ ] Design it (spec): `/architect open shared links in the app`
+
+### 129. Mobile accessibility lint
+Adopt a React Native accessibility ESLint plugin once one declares ESLint 9 or flat config support (moved from Deferred, from spec 0058, feature 61). Blocked until such a plugin exists.
+**Done when:** `expo lint` runs an accessibility rule set on mobile and passes clean in pre-commit and CI.
+- [ ] Build it: `/develop mobile accessibility lint`
+
+### 130. Mobile offline parity
+Persist favorites, pantry, gear, profile, and recipe detail in mobile's AsyncStorage persister, matching web's keys, keep set, and owner stamp (moved from Deferred, from spec 0086, feature 110).
+**Done when:** with no network, a mobile user sees their favorites, pantry, gear, profile, and recently opened recipes, and another account's cache never shows after a switch.
+- [ ] Build it: `/develop mobile offline parity`
+
+**Collections and community (131 to 132)**
+
+### 131. Manual order in a collection · needs a decision
+A `position` column and drag to reorder, for menu style lists (moved from Deferred, from spec 0073, feature 96).
+**Done when:** an owner can drag recipes into an order on web and mobile, the order persists, and shared links show it.
+- [ ] Design it (spec): `/architect manual order in a collection`
+
+### 132. Suspend posting for repeat offenders · needs a decision
+An admin switch that stops an account from commenting, using report history (moved from Deferred, from spec 0062, feature 63).
+**Done when:** an admin can suspend and lift posting for an account from the moderation UI, a suspended account cannot post comments or photos (enforced server side), and it is told why.
+- [ ] Design it (spec): `/architect suspend posting for repeat offenders`
+
+**AI (133 to 134)**
+
+### 133. AI drink idea name variety · needs a decision
+The same pantry gives the same name on every request; a temperature or per request style hint would change every idea (moved from Deferred, from spec 0059, feature 81).
+**Done when:** repeat requests with the same pantry usually give different names, with no drop in idea quality and no change to quota or cost limits.
+- [ ] Design it (spec): `/architect ai drink idea name variety`
+
+### 134. Haiku 5.5 for drink ideas
+Move `generate-drink-idea` off Haiku 4.5 so both AI functions share a model (moved from Deferred, from spec 0074, features 54 and 100).
+**Done when:** `generate-drink-idea` calls Haiku 5.5, its prompt tests pass, and a sample review shows no quality drop.
+- [ ] Build it: `/develop haiku 5.5 for drink ideas`
+
+**Accounts (135 to 137)**
+
+### 135. Connected accounts section · needs a decision
+View, link, and unlink Google, Apple, and email on the account screen (moved from Deferred, from spec 0044, feature 53).
+**Done when:** a signed in user sees every linked sign in method, can link a new one, and can unlink any method except the last.
+- [ ] Design it (spec): `/architect connected accounts section`
+
+### 136. Apple revoke on web and Android deletes · needs a decision
+Sign in with Apple JS for a fresh code at delete time, so deleting an account on web or Android revokes the Apple token like iOS does (moved from Deferred, from spec 0044, feature 53).
+**Done when:** deleting an Apple linked account on web and on Android revokes its Apple token.
+- [ ] Design it (spec): `/architect apple revoke on web and android deletes`
+
+### 137. Set a password for provider only accounts · needs a decision
+A backup sign in method for accounts that signed up with Google or Apple only (moved from Deferred, from spec 0044, feature 53).
+**Done when:** a provider only user can set a password, then sign in with email and that password.
+- [ ] Design it (spec): `/architect set a password for provider only accounts`
+
+**Search, caching, and stores (138 to 140)**
+
+### 138. Translated merge aliases · needs a decision
+Find a merged duplicate's old name in non English search too (moved from Deferred, from spec 0056, feature 59).
+**Done when:** searching a merged recipe's old translated name in any locale finds the surviving recipe.
+- [ ] Design it (spec): `/architect translated merge aliases`
+
+### 139. Caching for other public pages · needs a decision
+Quizzes, recipes, popular, and home also render per request because no page calls `setRequestLocale`; decide whether to cache them, possibly as a cross cutting standard or a Cache Components switch (moved from Deferred, from spec 0053, feature 56).
+**Done when:** each public page has one deliberate caching mode written in a spec, and the cached pages serve without a per request render.
+- [ ] Design it (spec): `/architect caching for other public pages`
+
+### 140. Store keyword tuning
+Revisit listing keywords with App Store and Play search analytics about a month after launch (moved from Deferred, from spec 0057, feature 60). Wait for a month of launch data before starting.
+**Done when:** keywords in every listing locale are updated from a month of search data, with the changes and reasons written down.
+- [ ] Build it: `/develop store keyword tuning`
+
+**Recipes and bartender mode (141 to 142)**
+
+### 141. Bartender search 86'd marker
+The search result part of spec 0023 AC-10, still unbuilt (moved from Deferred, from spec 0065, feature 26).
+**Done when:** in bartender mode, search results mark drinks that use an 86'd item, on web and mobile.
+- [ ] Build it: `/develop bartender search 86'd marker`
+
+### 142. Scale whole items as prep counts
+`1 wedge`, `2 slices`, `1 twist`, `1 sprig` × servings, as counts only (moved from Deferred, from spec 0054, feature 57).
+**Done when:** the batch panel on web and mobile scales wedges, slices, twists, and sprigs as whole counts.
+- [ ] Build it: `/develop scale whole items as prep counts`
+
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
-- **Mocktail version beyond the recipe page**: a search chip for recipes with a mocktail version, drink ideas that count a non alcoholic swap you own as covering a spirit line, and a mocktail option in the party planner (feature 98) · needs a decision · from spec 0076
-- **Party plan sharing with a co-host**: read only link, reusing the pattern named collections (feature 96) settles (feature 95) · needs a decision · from spec 0072
+- **Translate swap notes on save**: an admin only Edge Function that calls Haiku when an admin edits a swap note, if waiting for `translate-catalog` gets painful (feature 119) · from spec 0087
+- **Where is this used as a swap**: a reverse view of which ingredients list an ingredient as a substitute, for renames and merges (feature 119) · from spec 0087
+- **Stale save check for swaps**: reject a swap save when someone else saved since you loaded it, once there are more admins (feature 119) · from spec 0087
+- **Glossary version stamp on mobile**: the app checks a glossary version on launch and refetches when it changed, if a one day delay for admin edits on mobile becomes a complaint (feature 124) · from spec 0088
 - **Per ingredient bottle sizes**: a `bottle_size_ml` on `ingredients` with the category fallback, if users report wrong bottle counts (feature 95) · from spec 0072
 - **Citrus as a fruit count and mobile plan print**: "about 24 limes" from a juice per fruit table, and a print or share image path on mobile (feature 95) · from spec 0072
-- **AI drink idea name variety**: the same pantry gives the same name on every request; a temperature or per request style hint would change every idea (feature 81) · needs a decision · from spec 0059
-- **Store keyword tuning**: revisit listing keywords with App Store and Play search analytics about a month after launch (feature 60) · from spec 0057
 - **Korean, Hindi, and Russian store listings**: they see the English listing until those markets show installs (feature 60) · from spec 0057
 - **Store preview video**: an App Store preview and a Play promo video, likely reusing the screenshot Maestro flows with `record_screen`, once launch data shows it is worth it (feature 82) · from spec 0060
-- **Substitute aware pantry matching**: owning a reviewed swap counts as owning the ingredient, changed in `match_recipes_to_pantry` and `rank_unlock_ingredients` together (feature 93) · needs a decision · from spec 0070
 - **Screen shared collection names**: run shared names through the spec 0068 Haiku pipeline if abusive shared names get reported (feature 96) · from spec 0073
-- **Manual order in a collection**: a `position` column and drag to reorder, if users ask for menu style lists (feature 96) · needs a decision · from spec 0073
-- **Open shared links in the app**: universal links and Android app links so a shared recipe link opens the mobile app when installed (needs `associatedDomains`, `intentFilters`, and the well known files on web) (feature 94) · needs a decision · from spec 0071
-- **Mobile offline parity**: persist favorites, pantry, gear, profile, and recipe detail in mobile's AsyncStorage persister, matching web's keys, keep set, and owner stamp (feature 110) · from spec 0086
+- **Co-host copy or send**: let a co-host save their own copy of a shared party plan, or send its totals to their own shopping list, if co-hosts ask for more than a read only view (feature 127) · from spec 0089
+- **Screen shared party plan names**: run shared plan names through the spec 0068 pipeline if abusive shared names get reported (feature 127) · from spec 0089
+- **Shared party plan view in the app**: open `/p/{token}` links as an in app screen once feature 128 lands (feature 127) · from spec 0089
 - **Shared matching CTE**: one SQL helper for the "missing ingredients per recipe" logic used by drink ideas and the unlock ranking, so they cannot drift (feature 93) · from spec 0070
-- **Dismiss an unlock suggestion**: let a user hide an ingredient they will never buy from the ranking, if usage shows people skipping the top row (feature 93) · needs a decision · from spec 0070
-- **Mobile pantry strings to i18next**: the existing mobile pantry screen still has hardcoded English (feature 93) · from spec 0070
-- **Glossary admin tab**: edit glossary terms, definitions, and forms in the web admin (like spec 0069) instead of seed migrations, if terms need frequent edits (feature 108) · needs a decision · from spec 0084
 - **Syrup reminders beyond the pantry**: a home page nudge, then mobile push, if `syrup_window_warning_shown` shows warnings going unseen (feature 105) · needs a decision · from spec 0082
 - **Tag new syrup rows on import**: tag `syrup_kind` during the catalog import, or add a "syrup kind not reviewed" admin filter, so new syrups aren't missed (feature 105) · from spec 0082
-- **More syrup kinds and Learn coverage**: rich honey syrup, shrubs, and cordials once there's a sourced window, plus the honey, orgeat, and flavored guidance in the Learn article (feature 105) · needs a decision · from spec 0082
 - **Ads or subscription monetization**: no monetization in this build pass; revisit once there is usage · needs a decision
 - **ML/collaborative recommendations**: usage based recommendation model once there is a real user base · needs a decision
-- **Connected accounts section**: view, link, and unlink Google, Apple, and email on the account screen (feature 53) · needs a decision · from spec 0044
-- **Apple revoke on web and Android deletes**: Sign in with Apple JS for a fresh code at delete (feature 53) · needs a decision · from spec 0044
-- **Set a password for provider only accounts**: a backup sign in method (feature 53) · needs a decision · from spec 0044
 - **Google One Tap on web**: GSI script, nonce, cookie consent review (features 13, 53) · needs a decision · from spec 0044
 - **Canadian French**: a separate `fr-CA` locale beside `fr`, with region aware detection and fallback, like European Portuguese (feature 69) · needs a decision · from spec 0046
 - **Accessibility scans of filled and signed in pages**: extend the axe suite to pantry, favorites, and shopping list with seeded rows, and the account page, once the current set is stable (the empty anonymous states are already in feature 61) · from spec 0058
-- **Mobile accessibility lint**: adopt a React Native accessibility ESLint plugin once one declares ESLint 9 or flat config support (feature 61) · from spec 0058
-- **Scale whole items as prep counts**: `1 wedge`, `2 slices`, `1 twist`, `1 sprig` × servings, as counts only (feature 57) · from spec 0054
 - **Translate straining**: a checked list plus labels in nine locales, like method (feature 57) · needs a decision · from spec 0054
-- **Caching for other public pages**: quizzes, recipes, popular, and home also render per request because no page calls `setRequestLocale`; decide whether to cache them, possibly as a cross cutting standard or a Cache Components switch (feature 56) · needs a decision · from spec 0053
 - **Decimal separator rule in drink idea steps**: a per locale separator line in the idea prompt, if steps show mixed separators in review (feature 58) · from spec 0055
 - **No break space between number and unit**: French typography, so `4,5` and `cl` never wrap apart (feature 58) · needs a decision · from spec 0055
-- **Translated merge aliases**: find a merged duplicate's old name in non English search too (feature 59) · needs a decision · from spec 0056
-- **Suspend posting for repeat offenders**: an admin switch that stops an account from commenting, using report history (feature 63) · needs a decision · from spec 0062
 - **Screen comment text**: run the Haiku check on comment text too, if text abuse shows up (feature 63) · needs a decision · from spec 0062
 - **Comment photo sweep cron key**: move the spec 0032 orphan photo sweep cron to the `secret_key` on `apikey` pattern; it still sends the legacy Bearer key (feature 34) · from spec 0062
-- **Bartender search 86'd marker**: the search result part of spec 0023 AC-10, still unbuilt (feature 26) · from spec 0065
-- **Classify recipes with no method**: run the method classifier on the 42 recipes with a null method so they get a tool requirement (feature 104) · from spec 0075
 - **Gear on the recipe page**: "Needs a shaker, you don't have one" on recipe pages, reusing `required_tool_of` and `glass_family_of` (feature 104) · needs a decision · from spec 0075
-- **Strainer and muddler as gear**: more ownable tools, needing classification of straining and instructions (feature 104) · needs a decision · from spec 0075
 - **Bar specific swaps**: an owner adds or hides a swap for their bar, once catalog swaps fall short in real use (feature 65) · needs a decision · from spec 0065
 - **Starter kit budget tier**: per ingredient price tiers (seeded by a propose and review script) so the kit can respect a budget (feature 99) · needs a decision · from spec 0077
 - **Gear aware starter kit**: count only drinks the user's tools allow, using `user_gear` (feature 99) · needs a decision · from spec 0077
-- **Public starter kit page**: a server rendered, indexed "best starter bottles" page, if analytics show interest (feature 99) · needs a decision · from spec 0077
-- **Swap editing admin page**: edit, add, and reorder swaps in the admin UI if review files get painful (feature 65) · from spec 0065
 - **Swaps for home users**: show substitutes on recipe pages and in pantry drink ideas, reusing the swap table (feature 65) · needs a decision · from spec 0065
 - **Flag unreviewed new ingredients**: have the import job or freshness checks surface ingredients with no swap review (features 59, 65) · from spec 0065
 - **Shared photo shrink helpers**: move `process-photo.ts` out of `comments/` into a neutral `photos/` folder in each app once a third feature needs it (feature 100) · from spec 0074
-- **Haiku 5.5 for drink ideas**: move `generate-drink-idea` off Haiku 4.5 so both AI functions share a model (features 54, 100) · from spec 0074
-- **Strength data upkeep**: clear `strength_reviewed_at` when an ingredient is reclassified across the alcoholic line, and a measure review pass for the 60 recipes with an unmeasured alcoholic line (feature 97) · from spec 0078
 - **Strength beyond the recipe page**: ABV in the batch panel and party planner, a strength badge on cards, and community recipe pages (feature 97) · needs a decision · from spec 0078
 - **Shelf scan quality review**: a month after launch, check the unmatched share in `shelf_scan_completed`; a high share means missing catalog ingredients or prompt tuning (feature 100) · from spec 0074
 

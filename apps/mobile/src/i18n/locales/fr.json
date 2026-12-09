@@ -6,7 +6,9 @@
     "retry": "Réessayer",
     "somethingWentWrong": "Une erreur s’est produite",
     "cancel": "Annuler",
-    "remove": "Retirer"
+    "remove": "Retirer",
+    "add": "Ajouter",
+    "added": "Ajouté"
   },
   "nav": {
     "home": "Accueil",
@@ -540,7 +542,18 @@
       "done": "Terminé"
     },
     "starterKitLink": "Composer un kit de départ",
-    "emptyStarterKit": "Vous ne savez pas par où commencer ? Voir un kit de départ"
+    "emptyStarterKit": "Vous ne savez pas par où commencer ? Voir un kit de départ",
+    "title": "Votre garde-manger",
+    "addIngredient": "Ajouter un ingrédient",
+    "addIngredientPlaceholder": "Citron vert, gin, sirop de sucre...",
+    "searchingIngredients": "Recherche d’ingrédients",
+    "noMatchingIngredients": "Aucun ingrédient correspondant.",
+    "addFailed": "Impossible d’ajouter cet ingrédient. Vérifiez votre connexion et réessayez.",
+    "removeFailed": "Impossible de retirer cet ingrédient. Vérifiez votre connexion et réessayez.",
+    "loadError": "Nous n’avons pas pu charger votre garde-manger. Vérifiez votre connexion et réessayez.",
+    "loading": "Chargement du garde-manger",
+    "emptyTitle": "Votre garde-manger est vide",
+    "emptyDescription": "Recherchez un ingrédient ci-dessus pour l’ajouter à votre garde-manger."
   },
   "party": {
     "title": "Plans de soirée",

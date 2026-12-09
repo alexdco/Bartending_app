@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addedAllergens,
   buildSubstituteBanner,
   formatSubstituteAmount,
   hasSubstituteAvailable,
@@ -402,5 +403,22 @@ describe("wine and beer swaps (spec 0066 AC-5)", () => {
       pickSubstitutes(input({ ingredientId: "syrup", substitutes: [unknown], alcoholFree: true }))
         .outcome,
     ).toBe("none_known");
+  });
+});
+
+describe("addedAllergens (spec 0087 AC-4)", () => {
+  it("lists what the substitute adds over the original", () => {
+    expect(addedAllergens(["milk"], ["egg", "milk", "soy"])).toEqual({
+      added: ["egg", "soy"],
+      unknown: false,
+    });
+  });
+
+  it("counts a null original as none", () => {
+    expect(addedAllergens(null, ["egg"])).toEqual({ added: ["egg"], unknown: false });
+  });
+
+  it("marks a null substitute as unknown with nothing added", () => {
+    expect(addedAllergens(["milk"], null)).toEqual({ added: [], unknown: true });
   });
 });

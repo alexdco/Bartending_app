@@ -20,7 +20,15 @@ import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod/v4";
 import type { Database } from "../src/database.types";
-import { validateRecipePairingProposals, type RecipePairingProposal } from "../src/foodPairingSeed";
+import {
+  buildRecipePairingSystemPrompt,
+  describeRecipeForPairing,
+  recipeIngredientLines,
+  validateRecipePairingProposals,
+  type PairingPromptFood,
+  type PairingPromptRecipe,
+  type RecipePairingProposal,
+} from "../src/foodPairingSeed";
 import { FOOD_GROUPS, type FoodGroup } from "../src/foodPairings";
 import {
   assertSameIds,
@@ -40,18 +48,9 @@ const MODEL = "claude-haiku-5-5";
 const BATCH_SIZE = 10;
 const PROPOSALS_FILE_PATH = reviewFilePath("recipe-pairings-proposals.json");
 
-interface FoodOption {
-  readonly id: string;
-  readonly name: string;
-  readonly foodGroup: FoodGroup;
-}
+type FoodOption = PairingPromptFood;
 
-interface RecipeInput {
-  readonly id: string;
-  readonly name: string;
-  readonly drinkStyle: string;
-  readonly axes: readonly string[];
-  readonly ingredients: readonly string[];
+interface RecipeInput extends PairingPromptRecipe {
   readonly current: readonly string[];
 }
 
@@ -74,39 +73,6 @@ const responseSchema = (foodIds: readonly [string, ...string[]]) =>
     ),
   });
 
-const systemPrompt = (foods: readonly FoodOption[]): string =>
-  [
-    "You suggest food for a cocktail app's 'Pairs well with' line on each recipe page.",
-    "Pick only from this food list (id: name), grouped by food group:",
-    ...FOOD_GROUPS.flatMap((group) => [
-      `${group}:`,
-      ...foods.filter((f) => f.foodGroup === group).map((f) => `  ${f.id}: ${f.name}`),
-    ]),
-    "",
-    "For each drink, either:",
-    "- pick 2 or 3 different foods from the list, ranked best match first, each with a short",
-    "  reason (one sentence, plain text, about the flavors that meet), and none_reason null; or",
-    "- pick no foods and give a short none_reason.",
-    "Rules:",
-    "- Match the drink's flavor, weight, and style: bright citrus drinks with seafood and light",
-    "  snacks, rich or stirred drinks with cheese, cured meat, or chocolate, creamy or sweet",
-    "  drinks with desserts.",
-    "- When two foods fit equally well, prefer foods from different groups.",
-    "- No foods is better than a weak pick. A shooter, a hot toddy, or a drink you would not",
-    "  serve alongside food may get none.",
-    "- Use only ids from the list, exactly as written. Return one entry per drink, echoing its",
-    "  id exactly.",
-  ].join("\n");
-
-const describeRecipe = (recipe: RecipeInput): string =>
-  [
-    `id: ${recipe.id}`,
-    `name: ${recipe.name}`,
-    `drink style: ${recipe.drinkStyle}`,
-    `taste: ${recipe.axes.length > 0 ? recipe.axes.join(", ") : "unknown"}`,
-    `ingredients: ${recipe.ingredients.join("; ")}`,
-  ].join("\n");
-
 async function proposeBatch(
   anthropic: Anthropic,
   foods: readonly FoodOption[],
@@ -118,8 +84,8 @@ async function proposeBatch(
   const message = await anthropic.messages.parse({
     model: MODEL,
     max_tokens: 4096,
-    system: systemPrompt(foods),
-    messages: [{ role: "user", content: batch.map(describeRecipe).join("\n---\n") }],
+    system: buildRecipePairingSystemPrompt(foods),
+    messages: [{ role: "user", content: batch.map(describeRecipeForPairing).join("\n---\n") }],
     output_config: { format: zodOutputFormat(responseSchema([first, ...rest])) },
   });
   const parsed = message.parsed_output;
@@ -162,18 +128,6 @@ async function proposeBatch(
   }
   return proposals;
 }
-
-type IngredientRow = {
-  measure: string | null;
-  sort_order: number;
-  ingredients: { name: string } | null;
-};
-
-const ingredientLines = (rows: readonly IngredientRow[] | null): readonly string[] =>
-  [...(rows ?? [])]
-    .sort((a, b) => a.sort_order - b.sort_order)
-    .map((ri) => [ri.measure?.trim(), ri.ingredients?.name].filter(Boolean).join(" "))
-    .filter((line) => line.length > 0);
 
 async function main() {
   const all = process.argv.includes("--all");
@@ -272,7 +226,7 @@ async function main() {
     name: r.name,
     drinkStyle: r.drink_style ?? "unknown",
     axes: axesByRecipe.get(r.id) ?? [],
-    ingredients: ingredientLines(r.recipe_ingredients),
+    ingredients: recipeIngredientLines(r.recipe_ingredients),
     current: currentByRecipe.get(r.id) ?? [],
   }));
 

@@ -152,4 +152,4 @@ Tracer Bullet: one real term goes through every layer on web first, then mobile,
 ## Follow-up
 
 - [ ] When feature 64 (Translate Learn) ships, match Learn bodies in the article's locale instead of `en`.
-- [ ] If terms need frequent edits later, consider an admin tab (like spec 0069) instead of seed migrations.
+- [x] If terms need frequent edits later, consider an admin tab (like spec 0069) instead of seed migrations. Designed in [0088](../0088-glossary-admin-tab/index.md), which replaces AC-12's "seed migrations only" write rule with admin RPCs.

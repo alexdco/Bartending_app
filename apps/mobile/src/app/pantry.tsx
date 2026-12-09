@@ -74,7 +74,7 @@ export default function PantryScreen() {
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <View style={styles.header}>
         <BackButton />
-        <Text variant="display">Your pantry</Text>
+        <Text variant="display">{t("pantry.title")}</Text>
         {/* Spec 0074 AC-1: waits for the pantry so the review can mark owned bottles. */}
         <Button
           variant="secondary"
@@ -99,8 +99,8 @@ export default function PantryScreen() {
         {/* Spec 0082 AC-5: built from the same fetched list as the rows (AC-15). */}
         {pantry.data && <SyrupWarningBanner items={pantry.data} today={today} />}
         <Input
-          label="Add an ingredient"
-          placeholder="Lime, gin, simple syrup..."
+          label={t("pantry.addIngredient")}
+          placeholder={t("pantry.addIngredientPlaceholder")}
           value={inputValue}
           onChangeText={setInputValue}
         />
@@ -113,11 +113,11 @@ export default function PantryScreen() {
           >
             {ingredientSearch.isPending ? (
               <View style={styles.centered}>
-                <Spinner label="Searching ingredients" />
+                <Spinner label={t("pantry.searchingIngredients")} />
               </View>
             ) : (ingredientSearch.data ?? []).length === 0 ? (
               <Text variant="bodySmall" muted>
-                No matching ingredients.
+                {t("pantry.noMatchingIngredients")}
               </Text>
             ) : (
               (ingredientSearch.data ?? []).map((ingredient) => {
@@ -135,7 +135,7 @@ export default function PantryScreen() {
                         )
                       }
                     >
-                      {alreadyAdded ? "Added" : "Add"}
+                      {alreadyAdded ? t("common.added") : t("common.add")}
                     </Button>
                   </View>
                 );
@@ -145,25 +145,25 @@ export default function PantryScreen() {
         )}
         {addPantryItem.isError && (
           <Text variant="bodySmall" style={{ color: theme.danger }}>
-            Couldn&apos;t add that ingredient. Check your connection and try again.
+            {t("pantry.addFailed")}
           </Text>
         )}
         {removePantryItem.isError && (
           <Text variant="bodySmall" style={{ color: theme.danger }}>
-            Couldn&apos;t remove that ingredient. Check your connection and try again.
+            {t("pantry.removeFailed")}
           </Text>
         )}
       </View>
 
       {pantry.error ? (
         <EmptyState
-          title="Something went wrong"
-          description="We couldn't load your pantry. Check your connection and try again."
-          action={<Button onPress={() => pantry.refetch()}>Retry</Button>}
+          title={t("common.somethingWentWrong")}
+          description={t("pantry.loadError")}
+          action={<Button onPress={() => pantry.refetch()}>{t("common.retry")}</Button>}
         />
       ) : pantry.isPending ? (
         <View style={styles.centered}>
-          <Spinner label="Loading pantry" />
+          <Spinner label={t("pantry.loading")} />
         </View>
       ) : (
         <FlatList
@@ -193,7 +193,7 @@ export default function PantryScreen() {
                 variant="secondary"
                 onPress={() => removePantryItem.mutate({ ingredientId: item.ingredientId })}
               >
-                Remove
+                {t("common.remove")}
               </Button>
             </View>
           )}
@@ -215,8 +215,8 @@ export default function PantryScreen() {
           }
           ListEmptyComponent={
             <EmptyState
-              title="Your pantry is empty"
-              description="Search for an ingredient above to add it to your pantry."
+              title={t("pantry.emptyTitle")}
+              description={t("pantry.emptyDescription")}
               action={
                 <Pressable
                   accessibilityRole="link"

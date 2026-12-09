@@ -6,7 +6,9 @@
     "retry": "다시 시도",
     "somethingWentWrong": "문제가 생겼어요",
     "cancel": "취소",
-    "remove": "삭제"
+    "remove": "삭제",
+    "add": "추가",
+    "added": "추가됨"
   },
   "nav": {
     "home": "홈",
@@ -526,7 +528,18 @@
       "done": "완료"
     },
     "starterKitLink": "스타터 키트 만들기",
-    "emptyStarterKit": "어디서 시작할지 모르겠다면 스타터 키트를 보세요"
+    "emptyStarterKit": "어디서 시작할지 모르겠다면 스타터 키트를 보세요",
+    "title": "내 재료",
+    "addIngredient": "재료 추가",
+    "addIngredientPlaceholder": "라임, 진, 심플 시럽...",
+    "searchingIngredients": "재료 검색 중",
+    "noMatchingIngredients": "일치하는 재료가 없어요.",
+    "addFailed": "재료를 추가하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+    "removeFailed": "재료를 삭제하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+    "loadError": "내 재료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+    "loading": "내 재료 불러오는 중",
+    "emptyTitle": "내 재료가 비어 있어요",
+    "emptyDescription": "위에서 재료를 검색해 내 재료에 추가해 보세요."
   },
   "party": {
     "title": "파티 플랜",
