@@ -18,10 +18,14 @@
 // structured output). The classifier writes method_source = 'classifier'
 // with a non null method, and never changes method or method_source on a
 // recipe an admin set (method_source = 'admin'), even with --all; straining
-// and aliases are still written there. A null result clears a classifier
-// method and still stamps the hash, so an unclear recipe stays null until
-// its instructions change or --all runs. A failed batch writes nothing, so
-// its hashes stay old and the next run retries it.
+// and aliases are still written there. That includes an admin's "No method"
+// mark (method null with source admin, spec 0090 AC-4). A null result clears
+// a classifier method and still stamps the hash, so a normal run skips an
+// unclear recipe until its instructions change; --null-only (spec 0090 AC-5)
+// retries every Not set recipe (method and source both null) whatever its
+// hash, and --all retries everything. A failed batch writes nothing, so its
+// hashes stay old and the next run retries it. Every run ends by listing the
+// recipes still Not set, for an admin to finish in the list's Not set filter.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -119,8 +123,15 @@ async function classifyBatch(anthropic: Anthropic, batch: RecipeInput[]) {
           "drink is mixed: shake for shaken drinks (a dry shake or whip shake is still " +
           "shake), stir for stirred drinks (a throw or a roll is stir), build for drinks " +
           "made in the serving glass (a swizzle is build), blend for blender drinks, and " +
-          "layer for drinks floated in layers. Use null when the instructions don't clearly " +
-          "indicate one, or when you are unsure.\n\n" +
+          "layer for drinks floated in layers.\n" +
+          "- Pouring or mixing in the serving glass, with no shaker, mixing glass, or blender, " +
+          "is build.\n" +
+          '- Instructions that offer a blender or a shaker (for example "prepare in a blender ' +
+          'or shaker") are blend, because the blender is the stricter tool.\n' +
+          "- A shot or a short drink that is only poured is build.\n" +
+          "- Use null for drinks that are cooked, heated, steeped, infused, aged, or batched " +
+          "off the bar (hot chocolate, mulled wine, a homemade liqueur, jello shots), for " +
+          "instructions with no preparation step at all, and when you are otherwise unsure.\n\n" +
           'Straining is a short phrase (e.g. "Double strain", "Fine strain", "No strain") ' +
           "when the method involves straining, or null if not applicable.\n\n" +
           "Aliases are up to 5 short, common bartender abbreviations or nicknames a working " +
@@ -145,20 +156,34 @@ async function classifyBatch(anthropic: Anthropic, batch: RecipeInput[]) {
 
 export interface ClassifyMethodAndAliasesOptions {
   reprocessAll?: boolean;
+  /**
+   * Spec 0090 AC-5: classify only Not set recipes (method and method_source
+   * both null), ignoring the hash. Can't be combined with reprocessAll.
+   */
+  nullOnly?: boolean;
 }
 
 // Classifies every recipe whose method_source_name_hash no longer matches
-// its current instructions (or every row, with reprocessAll) into a
-// method, straining technique, and a set of generated shorthand aliases.
+// its current instructions (or every row, with reprocessAll, or every Not
+// set row, with nullOnly) into a method, straining technique, and a set of
+// generated shorthand aliases.
 export async function classifyMethodAndAliases(
   supabase: SupabaseClient<Database>,
   anthropic: Anthropic,
-  { reprocessAll = false }: ClassifyMethodAndAliasesOptions = {},
+  { reprocessAll = false, nullOnly = false }: ClassifyMethodAndAliasesOptions = {},
 ): Promise<void> {
-  const { data: recipes, error } = await supabase
+  if (reprocessAll && nullOnly) {
+    throw new Error("--all and --null-only can't be used together.");
+  }
+
+  const baseQuery = supabase
     .from("recipes")
     .select("id, name, instructions, method_source, method_source_name_hash")
     .is("deleted_at", null);
+
+  const { data: recipes, error } = nullOnly
+    ? await baseQuery.is("method", null).is("method_source", null)
+    : await baseQuery;
 
   if (error) {
     throw new Error(`Failed to read recipes: ${error.message}`);
@@ -173,7 +198,7 @@ export async function classifyMethodAndAliases(
       currentHash: r.method_source_name_hash,
       methodSource: r.method_source,
     }))
-    .filter((r) => reprocessAll || r.currentHash !== r.hash)
+    .filter((r) => reprocessAll || nullOnly || r.currentHash !== r.hash)
     .map(({ id, name, instructions, hash, methodSource }) => ({
       id,
       name,
@@ -271,5 +296,35 @@ export async function classifyMethodAndAliases(
     `Method/alias classification done. ${classified} classified, ${skipped} failed after ` +
       `retries, ${adminKept} admin methods kept.\nMethods written: ${perMethod}.` +
       (skipped > 0 ? " Rerun to retry failed recipes." : ""),
+  );
+
+  await reportNotSet(supabase);
+}
+
+/**
+ * Spec 0090 AC-5: lists the published recipes still Not set (method and
+ * source both null), including any from failed batches, so an admin can
+ * finish them in the admin list's Not set filter.
+ */
+async function reportNotSet(supabase: SupabaseClient<Database>): Promise<void> {
+  const { data, error } = await supabase
+    .from("recipes")
+    .select("name")
+    .is("deleted_at", null)
+    .is("method", null)
+    .is("method_source", null)
+    .order("name");
+
+  if (error) {
+    console.error(`Failed to list recipes still Not set: ${error.message}`);
+    return;
+  }
+
+  const names = (data ?? []).map((row) => row.name);
+  console.log(
+    names.length === 0
+      ? "No published recipe is Not set."
+      : `${names.length} published recipes still Not set (finish them in the admin list's ` +
+          `Not set filter):\n${names.map((name) => `  - ${name}`).join("\n")}`,
   );
 }

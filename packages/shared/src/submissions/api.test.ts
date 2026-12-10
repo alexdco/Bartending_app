@@ -15,6 +15,7 @@ const values: AdminRecipeFormValues = {
   tags: [],
   flavorProfile: null,
   method: "build",
+  setMethod: true,
   fameScore: "",
   drinkStyle: null,
   drinkStyleNote: "",

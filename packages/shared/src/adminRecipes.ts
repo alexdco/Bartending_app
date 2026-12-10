@@ -10,7 +10,7 @@ import {
   type DrinkStyle,
 } from "./drinkStyle";
 import { NON_DEFAULT_LOCALES, type NonDefaultLocale } from "./locale";
-import { isRecipeMethod, toRecipeMethod, type RecipeMethod } from "./recipes";
+import { RECIPE_METHODS, isRecipeMethod, toRecipeMethod, type RecipeMethod } from "./recipes";
 import { isTasteAxis, type TasteAxis } from "./tasteProfile";
 import { validatePairingSelection } from "./foodPairings";
 
@@ -85,12 +85,29 @@ export function isAdminRecipeSort(value: string): value is AdminRecipeSort {
   return (ADMIN_RECIPE_SORTS as readonly string[]).includes(value);
 }
 
+/**
+ * The admin list's Method filter (spec 0090 AC-7): any, not set (method and
+ * source both null), no method (null method, source admin), or one method.
+ */
+export const ADMIN_METHOD_FILTERS = ["any", "not_set", "none", ...RECIPE_METHODS] as const;
+
+export type AdminMethodFilter = (typeof ADMIN_METHOD_FILTERS)[number];
+
+/** Reads the `method` URL param; a missing or unknown value is "any". Pure. */
+export function parseAdminMethodFilter(raw: string | null | undefined): AdminMethodFilter {
+  return (ADMIN_METHOD_FILTERS as readonly string[]).includes(raw ?? "")
+    ? (raw as AdminMethodFilter)
+    : "any";
+}
+
 export interface FetchAdminRecipesParams {
   query?: string;
   /** Defaults to "live"; "deleted" lists soft deleted recipes instead. */
   status?: AdminRecipeStatus;
   /** Defaults to "newest" (created_at descending). */
   sort?: AdminRecipeSort;
+  /** Defaults to "any" (spec 0090 AC-7). */
+  method?: AdminMethodFilter;
   /** ISO timestamp; only recipes created at or after it. */
   addedFrom?: string;
   /** ISO timestamp; only recipes created strictly before it. */
@@ -121,6 +138,7 @@ export async function fetchAdminRecipes(
     query = "",
     status = "live",
     sort = "newest",
+    method = "any",
     addedFrom,
     addedBefore,
     pageLimit = ADMIN_RECIPES_PAGE_SIZE,
@@ -142,6 +160,14 @@ export async function fetchAdminRecipes(
 
   dbQuery =
     status === "deleted" ? dbQuery.not("deleted_at", "is", null) : dbQuery.is("deleted_at", null);
+
+  if (method === "not_set") {
+    dbQuery = dbQuery.is("method", null).is("method_source", null);
+  } else if (method === "none") {
+    dbQuery = dbQuery.is("method", null).eq("method_source", "admin");
+  } else if (method !== "any") {
+    dbQuery = dbQuery.eq("method", method);
+  }
 
   const trimmedQuery = query.trim();
 
@@ -210,6 +236,11 @@ export interface AdminRecipeDetail {
   deletedAt: string | null;
   /** Build method, whoever set it (classifier or admin); null when none (spec 0054 AC-11). */
   method: RecipeMethod | null;
+  /**
+   * Who set the method (spec 0090). Null with a null method is "not set";
+   * admin with a null method is an admin's "No method" mark.
+   */
+  methodSource: AdminMethodSource | null;
   /** 0 to 100; null means the next import scores it (spec 0056 AC-10). */
   fameScore: number | null;
   ingredients: AdminRecipeIngredient[];
@@ -228,6 +259,52 @@ export interface AdminRecipeDetail {
   unreviewedAllergenCount: number;
   /** Food pairing ids in position order; empty when none (spec 0085 AC-9). */
   foodPairings: readonly string[];
+}
+
+export const ADMIN_METHOD_SOURCES = ["classifier", "admin"] as const;
+
+export type AdminMethodSource = (typeof ADMIN_METHOD_SOURCES)[number];
+
+/** Narrows a stored method_source: anything else reads as null. */
+export function toAdminMethodSource(raw: unknown): AdminMethodSource | null {
+  return typeof raw === "string" && (ADMIN_METHOD_SOURCES as readonly string[]).includes(raw)
+    ? (raw as AdminMethodSource)
+    : null;
+}
+
+/** The admin form's "No method" pick: stored as a null method with source admin (spec 0090). */
+export const ADMIN_NO_METHOD = "none";
+
+/** What the admin form's Method field can hold once picked (spec 0090 AC-3). */
+export type AdminMethodPick = RecipeMethod | typeof ADMIN_NO_METHOD;
+
+export function isAdminMethodPick(value: unknown): value is AdminMethodPick {
+  return value === ADMIN_NO_METHOD || isRecipeMethod(value);
+}
+
+/**
+ * The pick a recipe opens with (spec 0090 AC-3): its method, "none" when an
+ * admin marked it as having no method, or null (the placeholder) when it is
+ * not set yet. Pure.
+ */
+export function loadedMethodPick(recipe: {
+  method: RecipeMethod | null;
+  methodSource: AdminMethodSource | null;
+}): AdminMethodPick | null {
+  if (recipe.method !== null) return recipe.method;
+  return recipe.methodSource === "admin" ? ADMIN_NO_METHOD : null;
+}
+
+/**
+ * Whether a save sends p_set_method = true (spec 0090 AC-3): always, unless
+ * the pick equals a loaded method or "No method" mark, so an unrelated edit
+ * never turns a classifier pick into an admin pick. Pure.
+ */
+export function shouldSetMethod(
+  pick: AdminMethodPick | null,
+  loaded: AdminMethodPick | null,
+): boolean {
+  return loaded === null || pick !== loaded;
 }
 
 export interface AdminTranslationNotes {
@@ -272,7 +349,7 @@ export async function fetchAdminRecipeDetail(
   const { data, error } = await client
     .from("recipes")
     .select(
-      `id, name, instructions, image_url, glass, alcoholic_status, region, source, method, fame_score, admin_locked_at,
+      `id, name, instructions, image_url, glass, alcoholic_status, region, source, method, method_source, fame_score, admin_locked_at,
        source_hash, latest_source_hash, deleted_at,
        drink_style, drink_style_note, bartender_tip, presentation_tip,
        recipe_ingredients ( measure, sort_order, ingredients ( name, allergens ) ),
@@ -317,6 +394,7 @@ export async function fetchAdminRecipeDetail(
     changedUpstream: isChangedUpstream(data),
     deletedAt: data.deleted_at,
     method: toRecipeMethod(data.method),
+    methodSource: toAdminMethodSource(data.method_source),
     fameScore: data.fame_score,
     ingredients,
     tags,
@@ -362,11 +440,17 @@ export interface AdminRecipeFormValues {
    */
   flavorProfile: AdminRecipeFormFlavor[] | null;
   /**
-   * Always sent with p_set_method = true (spec 0054 AC-11): a method stores it
-   * as an admin pick the classifier never overwrites; null clears it, leaving
-   * the recipe free for the classifier's next run.
+   * The Method pick (spec 0090 AC-3): a method, or "none" for "No method".
+   * Null is the unpicked placeholder, which the validator rejects. Stored as
+   * an admin pick the classifier never overwrites.
    */
-  method: RecipeMethod | null;
+  method: AdminMethodPick | null;
+  /**
+   * Sent as p_set_method. False only when editing and the pick equals the
+   * loaded method or mark (`shouldSetMethod`), so the stored source stays.
+   * Submission approval always sets the method, whatever this says.
+   */
+  setMethod: boolean;
   /**
    * The fame score field's raw text (spec 0056 AC-10). Always sent with
    * p_set_fame_score = true: a whole number 0 to 100 is saved, blank saves
@@ -392,7 +476,7 @@ export type AdminRecipeValidationError =
   | { field: "name"; reason: "required" | "too_long" }
   | { field: "instructions"; reason: "required" | "too_long" }
   | { field: "alcoholicStatus"; reason: "invalid" }
-  | { field: "method"; reason: "invalid" }
+  | { field: "method"; reason: "required" | "invalid" }
   | { field: "fameScore"; reason: "invalid" }
   | { field: "ingredients"; reason: "required" }
   | { field: "drinkStyle"; reason: "invalid" }
@@ -456,7 +540,10 @@ export function validateAdminRecipeForm(
     errors.push({ field: "alcoholicStatus", reason: "invalid" });
   }
 
-  if (values.method !== null && !isRecipeMethod(values.method)) {
+  // Spec 0090 AC-3: a pick is required, so a save never leaves a gap.
+  if (values.method === null) {
+    errors.push({ field: "method", reason: "required" });
+  } else if (!isAdminMethodPick(values.method)) {
     errors.push({ field: "method", reason: "invalid" });
   }
 
@@ -638,7 +725,7 @@ export async function saveAdminRecipe(
     p_ingredients: toAdminIngredientPayload(nonEmptyIngredients),
     p_tags: nonEmptyTags.map((tag) => ({ name: tag.name.trim() })),
     p_flavor_profile: toFlavorProfilePayload(values.flavorProfile),
-    p_set_method: true,
+    p_set_method: values.setMethod,
     p_method: values.method,
     // Validated above, so data is the score or null.
     p_set_fame_score: true,

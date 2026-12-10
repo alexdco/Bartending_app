@@ -131,7 +131,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 118 | Mobile pantry strings to i18next | Slice 42 | done |
 | 119 | Swap editing admin page | Slice 42 | in-progress |
 | 120 | Strainer and muddler as gear | Slice 42 | planned |
-| 121 | Classify recipes with no method | Slice 42 | planned |
+| 121 | Classify recipes with no method | Slice 42 | in-progress |
 | 122 | Public starter kit page | Slice 42 | planned |
 | 123 | Strength data upkeep | Slice 42 | planned |
 | 124 | Glossary admin tab | Slice 42 | in-progress |
@@ -1635,10 +1635,19 @@ More ownable tools, which needs straining and instructions classified per recipe
 **Done when:** users can mark a strainer and a muddler as owned, recipes that need them are classified, and the gear filter honors both.
 - [ ] Design it (spec): `/architect strainer and muddler as gear`
 
-### 121. Classify recipes with no method
+### 121. Classify recipes with no method · in-progress
 Run the method classifier on the 42 recipes with a null method so they get a tool requirement (moved from Deferred, from spec 0075, feature 104).
 **Done when:** no published recipe has a null method unless an admin marked it as unclassifiable, and the gear filter covers those recipes.
+- [x] Design it (spec): [0090](../specs/0090-classify-recipes-no-method.md)
 - [ ] Build it: `/develop classify recipes with no method`
+  - [ ] Thin thread: migration (pairing rule, `_upsert_recipe_core` with `none` and the required pick, rollback), shared admin types, validator, and save, and the admin form's required Method with "No method" and the unchanged method rule, used by submission review too, satisfies AC-1, AC-2, AC-3, AC-8, AC-11
+  - [x] Admin list Method filter in the URL and query key, satisfies AC-7
+  - [x] Classifier `--null-only`, sharper prompt, and the closing Not set list, satisfies AC-4, AC-5, AC-6
+  - [x] Strings in all 9 web locales and `classify_recipes_no_method_check.sql`, satisfies AC-1, AC-2, AC-10
+  - [ ] Live backfill: migration applied, `--null-only` run, leftovers finished by an admin, Not set count is 0, satisfies AC-9
+- [ ] Verify it: `/check verify classify recipes with no method`
+- [ ] Test it: `/test classify recipes with no method`
+Spec [0090](../specs/0090-classify-recipes-no-method.md) · code in `supabase/migrations`, `packages/shared/src/adminRecipes.ts`, `packages/shared/src/methodAndAliasClassification.ts`, `packages/shared/scripts`, `apps/web/src/admin`, `supabase/functions/admin-approve-submission`
 
 **Starter kit, strength, syrups, and glossary (122 to 125)**
 

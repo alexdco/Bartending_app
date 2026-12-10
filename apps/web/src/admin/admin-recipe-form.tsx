@@ -5,19 +5,24 @@ import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ADMIN_ALCOHOLIC_STATUSES,
+  ADMIN_NO_METHOD,
   DRINK_STYLES,
   FOOD_GROUPS,
   NON_DEFAULT_LOCALES,
   RECIPE_METHODS,
   TASTE_AXES,
+  isAdminMethodPick,
+  loadedMethodPick,
   normalizeTagName,
   saveAdminRecipe,
   setRecipeImage,
+  shouldSetMethod,
   splitIngredientLines,
   splitNameList,
   uploadRecipeImage,
   validateAdminRecipeForm,
   type AdminAlcoholicStatus,
+  type AdminMethodPick,
   type AdminRecipeDetail,
   type AdminRecipeFormFlavor,
   type AdminRecipeFormIngredient,
@@ -26,7 +31,6 @@ import {
   type AdminRecipeValidationError,
   type DrinkStyle,
   type FoodGroup,
-  type RecipeMethod,
   type SetRecipeImageError,
   type TasteAxis,
   type UploadRecipeImageError,
@@ -62,7 +66,7 @@ function errorFor(
 
   switch (match.reason) {
     case "required":
-      return t("errorRequired");
+      return field === "method" ? t("errorMethodRequired") : t("errorRequired");
     case "too_long":
       return field === "name"
         ? t("errorNameTooLong")
@@ -198,7 +202,10 @@ export function AdminRecipeForm({
       "unknown",
   );
   const [region, setRegion] = useState(existingRecipe?.region ?? "");
-  const [method, setMethod] = useState<RecipeMethod | null>(existingRecipe?.method ?? null);
+  // Spec 0090 AC-3: the placeholder (null) until a pick; a recipe already set
+  // or marked "No method" opens on that pick.
+  const loadedMethod = existingRecipe ? loadedMethodPick(existingRecipe) : null;
+  const [method, setMethod] = useState<AdminMethodPick | null>(loadedMethod);
   const [fameScore, setFameScore] = useState(
     existingRecipe?.fameScore == null ? "" : String(existingRecipe.fameScore),
   );
@@ -325,6 +332,7 @@ export function AdminRecipeForm({
         ? null
         : flavorProfile.map(flavorToSend),
       method,
+      setMethod: shouldSetMethod(method, loadedMethod),
       fameScore,
       drinkStyle,
       drinkStyleNote,
@@ -536,19 +544,23 @@ export function AdminRecipeForm({
           id="method"
           value={method ?? ""}
           onChange={(event) =>
-            setMethod(event.target.value === "" ? null : (event.target.value as RecipeMethod))
+            setMethod(isAdminMethodPick(event.target.value) ? event.target.value : null)
           }
           aria-describedby="method-hint"
+          aria-invalid={errorFor(t, errors, "method") ? true : undefined}
           className={`rounded-small border bg-surface px-three py-two text-body text-text ${
             errorFor(t, errors, "method") ? "border-danger" : "border-border"
           }`}
         >
-          <option value="">{t("methodNone")}</option>
+          <option value="" disabled>
+            {t("methodPlaceholder")}
+          </option>
           {RECIPE_METHODS.map((value) => (
             <option key={value} value={value}>
               {tMethods(value)}
             </option>
           ))}
+          <option value={ADMIN_NO_METHOD}>{t("methodNone")}</option>
         </select>
         <Text id="method-hint" variant="bodySmall" muted>
           {t("methodHint")}

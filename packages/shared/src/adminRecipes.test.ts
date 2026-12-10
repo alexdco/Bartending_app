@@ -4,7 +4,10 @@ import type { Database } from "./database.types";
 import {
   canOpenAdminRecipe,
   isChangedUpstream,
+  loadedMethodPick,
+  parseAdminMethodFilter,
   parseFameScore,
+  shouldSetMethod,
   saveAdminRecipe,
   compactPairingSlots,
   pairingsChanged,
@@ -118,7 +121,8 @@ const formValues: AdminRecipeFormValues = {
   ingredients: [{ name: "Tequila", measure: "2 oz" }],
   tags: [],
   flavorProfile: null,
-  method: null,
+  method: "shake",
+  setMethod: true,
   fameScore: "",
   drinkStyle: "sour",
   drinkStyleNote: "A tequila sour.",
@@ -307,6 +311,29 @@ describe("food pairings in the admin save (spec 0085 AC-9)", () => {
   });
 });
 
+describe("method picks (spec 0090)", () => {
+  it("opens on the method, on No method for an admin mark, else on the placeholder", () => {
+    expect(loadedMethodPick({ method: "stir", methodSource: "classifier" })).toBe("stir");
+    expect(loadedMethodPick({ method: null, methodSource: "admin" })).toBe("none");
+    expect(loadedMethodPick({ method: null, methodSource: null })).toBeNull();
+  });
+
+  it("sets the method unless the pick equals a loaded pick", () => {
+    expect(shouldSetMethod("stir", "stir")).toBe(false);
+    expect(shouldSetMethod("none", "none")).toBe(false);
+    expect(shouldSetMethod("shake", "stir")).toBe(true);
+    expect(shouldSetMethod("shake", null)).toBe(true);
+  });
+
+  it("reads the list filter from the URL, falling back to any (AC-7)", () => {
+    expect(parseAdminMethodFilter("not_set")).toBe("not_set");
+    expect(parseAdminMethodFilter("none")).toBe("none");
+    expect(parseAdminMethodFilter("layer")).toBe("layer");
+    expect(parseAdminMethodFilter("bogus")).toBe("any");
+    expect(parseAdminMethodFilter(null)).toBe("any");
+  });
+});
+
 describe("saveAdminRecipe method (spec 0054 AC-11)", () => {
   function upsertArgs(rpc: ReturnType<typeof vi.fn>) {
     const call = (rpc.mock.calls as unknown[][]).find(([name]) => name === "admin_upsert_recipe");
@@ -328,10 +355,24 @@ describe("saveAdminRecipe method (spec 0054 AC-11)", () => {
     expect(upsertArgs(rpc)).toMatchObject({ p_set_method: true, p_method: "stir" });
   });
 
-  it("sends a blank pick as null, which clears the method", async () => {
+  it("requires a pick: the placeholder is a field error and nothing is sent (spec 0090 AC-3)", async () => {
     const { rpc, client: c } = client();
-    await saveAdminRecipe(c, formValues);
-    expect(upsertArgs(rpc)).toMatchObject({ p_set_method: true, p_method: null });
+    const values = { ...formValues, method: null };
+    expect(validateAdminRecipeForm(values)).toEqual([{ field: "method", reason: "required" }]);
+    expect((await saveAdminRecipe(c, values)).error?.reason).toBe("validation");
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("sends No method as 'none' (spec 0090 AC-2)", async () => {
+    const { rpc, client: c } = client();
+    await saveAdminRecipe(c, { ...formValues, method: "none" });
+    expect(upsertArgs(rpc)).toMatchObject({ p_set_method: true, p_method: "none" });
+  });
+
+  it("sends p_set_method = false when the pick is unchanged (spec 0090 AC-3)", async () => {
+    const { rpc, client: c } = client();
+    await saveAdminRecipe(c, { ...formValues, method: "stir", setMethod: false });
+    expect(upsertArgs(rpc)).toMatchObject({ p_set_method: false });
   });
 
   it("rejects an unknown method before the round trip", async () => {
