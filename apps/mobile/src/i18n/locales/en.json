@@ -125,7 +125,8 @@
     "loadingBar": "Loading bar data",
     "loadBarFailed": "Couldn't load this bar",
     "checkConnection": "Check your connection and try again.",
-    "amountError": "Enter a number greater than 0."
+    "amountError": "Enter a number greater than 0.",
+    "is86d": "86'd"
   },
   "ratings": {
     "none": "No ratings yet. Be the first to rate it.",

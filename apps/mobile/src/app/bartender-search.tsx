@@ -1,7 +1,12 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ScrollView, SafeAreaView, StyleSheet, View } from "react-native";
-import type { BartenderSearchResult, SearchResultTier } from "@bartendingapp/shared";
+import {
+  searchResultKey,
+  type BartenderSearchResult,
+  type SearchResultTier,
+} from "@bartendingapp/shared";
 
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
@@ -13,6 +18,7 @@ import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useCurrentBar } from "@/service/use-current-bar";
 import { useBartenderSearch } from "@/service/use-bartender-search";
+import { useSearch86Marks } from "@/service/use-search-86-marks";
 import { useBartenderModeGuard } from "@/service/use-bartender-mode-guard";
 import { withMocktailsHidden } from "@/mocktails/with-mocktails-hidden";
 
@@ -29,7 +35,10 @@ const TIER_LABELS: Record<SearchResultTier, string> = {
   7: "By ingredients",
 };
 
-function ResultRow({ result }: { result: BartenderSearchResult }) {
+// uses86: the recipe uses an ingredient 86'd at the current bar (spec 0023
+// AC-10); the label matches the Service screen's menu list marker.
+function ResultRow({ result, uses86 }: { result: BartenderSearchResult; uses86: boolean }) {
+  const { t } = useTranslation();
   const router = useRouter();
 
   return (
@@ -43,7 +52,7 @@ function ResultRow({ result }: { result: BartenderSearchResult }) {
         )
       }
     >
-      {result.name}
+      {uses86 ? `${result.name}  ⚠ ${t("service.is86d")}` : result.name}
     </Button>
   );
 }
@@ -51,9 +60,11 @@ function ResultRow({ result }: { result: BartenderSearchResult }) {
 function TierSection({
   tier,
   results,
+  marked86,
 }: {
   tier: SearchResultTier;
   results: BartenderSearchResult[];
+  marked86: ReadonlySet<string>;
 }) {
   const [expanded, setExpanded] = useState(false);
 
@@ -67,7 +78,11 @@ function TierSection({
     <View style={styles.tierSection}>
       <Text variant="subheading">{TIER_LABELS[tier]}</Text>
       {visible.map((result) => (
-        <ResultRow key={`${result.kind}-${result.id}`} result={result} />
+        <ResultRow
+          key={`${result.kind}-${result.id}`}
+          result={result}
+          uses86={marked86.has(searchResultKey(result))}
+        />
       ))}
       {!expanded && results.length > TIER_PREVIEW_COUNT && (
         <Button variant="secondary" onPress={() => setExpanded(true)}>
@@ -95,6 +110,7 @@ function BartenderSearchScreen() {
 
   const barId = currentBar.currentBar?.id ?? null;
   const search = useBartenderSearch(debouncedQuery, barId);
+  const marked86 = useSearch86Marks(search.data, barId);
 
   if (!bartenderModeAllowed) {
     return null;
@@ -141,7 +157,12 @@ function BartenderSearchScreen() {
           <EmptyState title="No matches" description="Try a different name or ingredient." />
         ) : (
           ([1, 2, 3, 4, 5, 6, 7] as SearchResultTier[]).map((tier) => (
-            <TierSection key={tier} tier={tier} results={resultsByTier.get(tier) ?? []} />
+            <TierSection
+              key={tier}
+              tier={tier}
+              results={resultsByTier.get(tier) ?? []}
+              marked86={marked86}
+            />
           ))
         )}
       </ScrollView>

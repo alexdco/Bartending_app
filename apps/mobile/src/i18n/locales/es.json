@@ -125,7 +125,8 @@
     "loadingBar": "Cargando datos del bar",
     "loadBarFailed": "No pudimos cargar este bar",
     "checkConnection": "Revisa tu conexión e inténtalo de nuevo.",
-    "amountError": "Ingresa un número mayor que 0."
+    "amountError": "Ingresa un número mayor que 0.",
+    "is86d": "Agotado (86)"
   },
   "ratings": {
     "none": "Todavía no hay calificaciones. Sé el primero en calificarla.",

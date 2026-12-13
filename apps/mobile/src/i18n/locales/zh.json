@@ -125,7 +125,8 @@
     "loadingBar": "正在加载酒吧数据",
     "loadBarFailed": "无法加载这家酒吧",
     "checkConnection": "请检查网络后重试。",
-    "amountError": "请输入大于 0 的数字。"
+    "amountError": "请输入大于 0 的数字。",
+    "is86d": "已售罄"
   },
   "ratings": {
     "none": "暂无评分，来写下第一条吧。",

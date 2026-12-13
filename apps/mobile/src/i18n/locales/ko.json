@@ -125,7 +125,8 @@
     "loadingBar": "바 정보 불러오는 중",
     "loadBarFailed": "이 바를 불러오지 못했어요",
     "checkConnection": "인터넷 연결을 확인하고 다시 시도해 주세요.",
-    "amountError": "0보다 큰 숫자를 입력해 주세요."
+    "amountError": "0보다 큰 숫자를 입력해 주세요.",
+    "is86d": "품절"
   },
   "ratings": {
     "none": "아직 평가가 없어요. 첫 번째로 평가해 보세요.",

@@ -65,6 +65,7 @@ export * from "./ingredientCategory";
 export * from "./batch";
 export * from "./strength";
 export * from "./bar";
+export * from "./bartenderSearch86";
 export * from "./bartenderRecentlyViewed";
 export * from "./parts";
 export * from "./quickBuildInstructions";

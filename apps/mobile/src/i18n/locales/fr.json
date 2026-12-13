@@ -125,7 +125,8 @@
     "loadingBar": "Chargement des données du bar",
     "loadBarFailed": "Impossible de charger ce bar",
     "checkConnection": "Vérifiez votre connexion et réessayez.",
-    "amountError": "Saisissez un nombre supérieur à 0."
+    "amountError": "Saisissez un nombre supérieur à 0.",
+    "is86d": "En rupture (86)"
   },
   "ratings": {
     "none": "Pas encore de note. Soyez le premier à la noter.",
