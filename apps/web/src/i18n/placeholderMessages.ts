@@ -26,6 +26,9 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // Spec 0071 AC-13: the Share and Print icon labels; ru.json phrases them as
   // label plus name ("Поделиться: {name}").
   "recipe.shareLabel": ["name"],
+  // Spec 0093 AC-1: the hide icon's label; ru.json phrases it as label plus
+  // name ("Скрыть из подсказок: {name}").
+  "pantry.unlockHide": ["name"],
   "recipe.printLabel": ["name"],
   // Spec 0078 AC-4: the strength estimate. Each value is an already formatted
   // number or range; ru.json keeps every one standing alone after its label.

@@ -32,6 +32,7 @@ export * from "./saveQueue";
 export * from "./tasteProfile";
 export * from "./tasteAnalytics";
 export * from "./unlockIngredients";
+export * from "./unlockDismissals";
 export * from "./starterKit";
 export * from "./generateDrinkIdea";
 export * from "./shelfScan";

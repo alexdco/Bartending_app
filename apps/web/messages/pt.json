@@ -396,6 +396,8 @@
     "unlockShowMore": "Ver mais",
     "unlockAddFailed": "Não foi possível adicionar à sua lista de compras. Tente novamente.",
     "unlockOwnedFailed": "Não foi possível adicionar à sua despensa. Tente novamente.",
+    "unlockHide": "Ocultar {name} das sugestões",
+    "unlockHideFailed": "Não foi possível ocultar. Tente de novo.",
     "unlockedDrinks": "{count, plural, one {# drink desbloqueado} other {# drinks desbloqueados}}",
     "starterKitLink": "Monte um kit inicial",
     "emptyStarterKit": "Não sabe por onde começar? Veja um kit inicial"

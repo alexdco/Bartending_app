@@ -2653,6 +2653,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      unlock_dismissals: {
+        Row: {
+          created_at: string;
+          ingredient_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          ingredient_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          ingredient_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "unlock_dismissals_ingredient_id_fkey";
+            columns: ["ingredient_id"];
+            isOneToOne: false;
+            referencedRelation: "ingredients";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_blocks: {
         Row: {
           blocked_id: string;
@@ -3804,6 +3831,15 @@ export type Database = {
         }[];
       };
       locale_search_config: { Args: { p_locale: string }; Returns: unknown };
+      list_unlock_dismissals: {
+        Args: { locale?: string; mocktails_only?: boolean };
+        Returns: {
+          dismissed_at: string;
+          ingredient_id: string;
+          name: string;
+          unlock_count: number;
+        }[];
+      };
       match_recipes_to_pantry: {
         Args: {
           locale?: string;
@@ -4227,6 +4263,13 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      unlock_recipe_pairs: {
+        Args: { p_mocktails_only: boolean };
+        Returns: {
+          ingredient_id: string;
+          recipe_id: string;
+        }[];
       };
       version_is_mocktail_safe: {
         Args: { p_version_id: string };

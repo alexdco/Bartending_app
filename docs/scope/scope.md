@@ -127,7 +127,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 114 | Community creator pages | Slice 40 | planned |
 | 115 | Admin Learn article management | Slice 41 | in-progress |
 | 116 | Substitute aware pantry matching | Slice 42 | planned |
-| 117 | Dismiss an unlock suggestion | Slice 42 | planned |
+| 117 | Dismiss an unlock suggestion | Slice 42 | in-progress |
 | 118 | Mobile pantry strings to i18next | Slice 42 | done |
 | 119 | Swap editing admin page | Slice 42 | in-progress |
 | 120 | Strainer and muddler as gear | Slice 42 | planned |
@@ -1604,10 +1604,18 @@ Owning a reviewed swap counts as owning the ingredient, changed in `match_recipe
 **Done when:** a pantry holding a reviewed swap matches the recipes that swap covers, drink ideas and the unlock ranking agree, and the UI shows which line a swap is covering.
 - [ ] Design it (spec): `/architect substitute aware pantry matching`
 
-### 117. Dismiss an unlock suggestion · needs a decision
+### 117. Dismiss an unlock suggestion · in-progress
 Let a user hide an ingredient they will never buy from the unlock ranking (moved from Deferred, from spec 0070, feature 93).
 **Done when:** a user can dismiss an ingredient from the ranking, it stays hidden across sessions (and devices when signed in), and they can bring it back.
-- [ ] Design it (spec): `/architect dismiss an unlock suggestion`
+- [x] Design it (spec): [0093](../specs/0093-dismiss-unlock-suggestion/index.md)
+- [ ] Build it: `/develop dismiss an unlock suggestion`
+  - [x] Thin thread on web: migration (`unlock_dismissals` with RLS, `unlock_recipe_pairs`, the one line `not exists` in `rank_unlock_ingredients`, `list_unlock_dismissals`), you run it in the SQL editor then regenerate types, shared `unlockDismissals.ts`, a plain web hide, then the ranking before and after check, satisfies AC-1, AC-2, AC-5, AC-6, AC-8, AC-15
+  - [ ] Web hide flow and hidden list: optimistic hide with Undo line, hidden list under the `["unlockIngredients"]` prefix, "Hidden (N)" toggle with Show again, the slim section state table, errors, and the two PostHog events, satisfies AC-2, AC-3, AC-4, AC-7, AC-9, AC-10, AC-12, AC-13, AC-14
+  - [ ] Mobile: the same icon, hide flow, hidden list in the `FlatList` footer, slim section, and events, satisfies AC-1 to AC-4, AC-7 to AC-10, AC-12 to AC-14
+  - [ ] Strings in all nine locales on both apps with key coverage tests, plus a check that drink ideas, the starter kit, and recommendations are unchanged, satisfies AC-11, AC-16
+- [ ] Verify it: `/check verify dismiss an unlock suggestion`
+- [ ] Test it: `/test dismiss an unlock suggestion`
+Spec [0093](../specs/0093-dismiss-unlock-suggestion/index.md) · code in `supabase/migrations`, `packages/shared/src/unlockDismissals.ts`, `apps/web/src/pantry`, `apps/mobile/src/pantry`, `apps/mobile/src/app/pantry.tsx`
 
 ### 118. Mobile pantry strings to i18next · done
 The mobile pantry screen still has hardcoded English (moved from Deferred, from spec 0070, feature 93).
@@ -1800,7 +1808,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Co-host copy or send**: let a co-host save their own copy of a shared party plan, or send its totals to their own shopping list, if co-hosts ask for more than a read only view (feature 127) · from spec 0089
 - **Screen shared party plan names**: run shared plan names through the spec 0068 pipeline if abusive shared names get reported (feature 127) · from spec 0089
 - **Shared party plan view in the app**: open `/p/{token}` links as an in app screen once feature 128 lands (feature 127) · from spec 0089
-- **Shared matching CTE**: one SQL helper for the "missing ingredients per recipe" logic used by drink ideas and the unlock ranking, so they cannot drift (feature 93) · from spec 0070
+- **Shared matching CTE**: one SQL helper for the "missing ingredients per recipe" logic used by drink ideas and the unlock ranking, so they cannot drift (feature 93) · from spec 0070. Spec 0093 adds `unlock_recipe_pairs` as a start and leaves the ranking holding a second copy of the rules: fold `rank_unlock_ingredients` onto it here, before feature 116 changes the rules · from spec 0093
 - **Syrup reminders beyond the pantry**: a home page nudge, then mobile push, if `syrup_window_warning_shown` shows warnings going unseen (feature 105) · needs a decision · from spec 0082
 - **Tag new syrup rows on import**: tag `syrup_kind` during the catalog import, or add a "syrup kind not reviewed" admin filter, so new syrups aren't missed (feature 105) · from spec 0082
 - **Ads or subscription monetization**: no monetization in this build pass; revisit once there is usage · needs a decision

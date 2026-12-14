@@ -396,6 +396,8 @@
     "unlockShowMore": "더 보기",
     "unlockAddFailed": "장보기 목록에 추가하지 못했어요. 다시 시도해 주세요.",
     "unlockOwnedFailed": "내 재료에 추가하지 못했어요. 다시 시도해 주세요.",
+    "unlockHide": "{name} 추천에서 숨기기",
+    "unlockHideFailed": "숨기지 못했어요. 다시 시도해 주세요.",
     "unlockedDrinks": "{count, plural, other {#잔을 새로 만들 수 있어요}}",
     "starterKitLink": "스타터 키트 만들기",
     "emptyStarterKit": "어디서 시작할지 모르겠다면 스타터 키트를 보세요"

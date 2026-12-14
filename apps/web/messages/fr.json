@@ -396,6 +396,8 @@
     "unlockShowMore": "Voir plus",
     "unlockAddFailed": "Impossible de l'ajouter à votre liste de courses. Réessayez.",
     "unlockOwnedFailed": "Impossible de l'ajouter à votre garde-manger. Réessayez.",
+    "unlockHide": "Masquer {name} des suggestions",
+    "unlockHideFailed": "Impossible de le masquer. Réessayez.",
     "unlockedDrinks": "{count, plural, one {# boisson débloquée} other {# boissons débloquées}}",
     "starterKitLink": "Composer un kit de départ",
     "emptyStarterKit": "Vous ne savez pas par où commencer ? Voir un kit de départ"

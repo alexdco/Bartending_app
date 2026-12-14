@@ -396,6 +396,8 @@
     "unlockShowMore": "もっと見る",
     "unlockAddFailed": "買い物リストに追加できませんでした。もう一度お試しください。",
     "unlockOwnedFailed": "パントリーに追加できませんでした。もう一度お試しください。",
+    "unlockHide": "{name}を候補から非表示",
+    "unlockHideFailed": "非表示にできませんでした。もう一度お試しください。",
     "unlockedDrinks": "{count, plural, other {#杯のドリンクが作れるようになりました}}",
     "starterKitLink": "スターターキットを作る",
     "emptyStarterKit": "何から始めればいいか迷ったら、スターターキットを見てみましょう"

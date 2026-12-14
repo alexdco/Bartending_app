@@ -396,6 +396,8 @@
     "unlockShowMore": "Show more",
     "unlockAddFailed": "Couldn't add that to your shopping list. Try again.",
     "unlockOwnedFailed": "Couldn't add that to your pantry. Try again.",
+    "unlockHide": "Hide {name} from suggestions",
+    "unlockHideFailed": "Couldn't hide that. Try again.",
     "unlockedDrinks": "{count, plural, one {Unlocked # drink} other {Unlocked # drinks}}",
     "starterKitLink": "Build a starter kit",
     "emptyStarterKit": "Not sure where to start? See a starter kit"

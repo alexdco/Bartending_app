@@ -18,10 +18,21 @@ import { EmptyState } from "@/components/empty-state";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { useAddShoppingListItem } from "@/shopping-list/use-shopping-list-mutations";
+import { useDismissUnlock } from "./use-dismiss-unlock";
 import { useMarkUnlockOwned } from "./use-mark-unlock-owned";
 import { unlockIngredientsQueryKeyPrefix, useUnlockIngredients } from "./use-unlock-ingredients";
 
-type RowAction = "add" | "owned";
+type RowAction = "add" | "owned" | "hide";
+
+const rowErrorKey = {
+  add: "unlockAddFailed",
+  owned: "unlockOwnedFailed",
+  hide: "unlockHideFailed",
+} as const;
+
+// Spec 0093 AC-1: a 44px square icon button, the share and print icon style.
+const hideButtonClass =
+  "flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-text transition-colors hover:bg-surface-selected disabled:cursor-not-allowed disabled:opacity-50";
 
 const withId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => new Set([...set, id]);
 const withoutId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> =>
@@ -48,6 +59,7 @@ export function UnlockIngredientsSection({
   const unlock = useUnlockIngredients({ enabled: hasPantryItems });
   const addToList = useAddShoppingListItem();
   const markOwned = useMarkUnlockOwned();
+  const dismiss = useDismissUnlock();
 
   // Keyed by ingredient id so they survive a reorder after refetch.
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
@@ -88,6 +100,10 @@ export function UnlockIngredientsSection({
           { queryKey: unlockIngredientsQueryKeyPrefix },
           { cancelRefetch: false },
         );
+      } else if (action === "hide") {
+        // Spec 0093 AC-2: the refetch drops the row. The optimistic removal,
+        // Undo line, and events come with build tasks 3 and 5.
+        await dismiss.mutateAsync({ ingredientId: row.ingredientId });
       } else {
         await markOwned.mutateAsync({ ingredientId: row.ingredientId });
         const event = buildUnlockIngredientMarkedOwnedEvent(eventProperties);
@@ -186,6 +202,15 @@ export function UnlockIngredientsSection({
                   <Button disabled={pending} onClick={() => runRowAction(row, "owned")}>
                     {t("unlockHaveIt")}
                   </Button>
+                  <button
+                    type="button"
+                    className={hideButtonClass}
+                    aria-label={t("unlockHide", { name: row.name })}
+                    disabled={pending}
+                    onClick={() => runRowAction(row, "hide")}
+                  >
+                    <HideIcon />
+                  </button>
                 </div>
               </div>
 
@@ -213,7 +238,7 @@ export function UnlockIngredientsSection({
 
               {error && (
                 <Text variant="bodySmall" className="text-danger" role="alert">
-                  {error === "add" ? t("unlockAddFailed") : t("unlockOwnedFailed")}
+                  {t(rowErrorKey[error])}
                 </Text>
               )}
             </li>
@@ -226,5 +251,13 @@ export function UnlockIngredientsSection({
         </Button>
       )}
     </section>
+  );
+}
+
+function HideIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
   );
 }
