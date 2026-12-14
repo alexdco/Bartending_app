@@ -1611,7 +1611,7 @@ Let a user hide an ingredient they will never buy from the unlock ranking (moved
 - [ ] Build it: `/develop dismiss an unlock suggestion`
   - [x] Thin thread on web: migration (`unlock_dismissals` with RLS, `unlock_recipe_pairs`, the one line `not exists` in `rank_unlock_ingredients`, `list_unlock_dismissals`), you run it in the SQL editor then regenerate types, shared `unlockDismissals.ts`, a plain web hide, then the ranking before and after check, satisfies AC-1, AC-2, AC-5, AC-6, AC-8, AC-15
   - [x] Web hide flow and hidden list: optimistic hide with Undo line, hidden list under the `["unlockIngredients"]` prefix, "Hidden (N)" toggle with Show again, the slim section state table, errors, and the two PostHog events, satisfies AC-2, AC-3, AC-4, AC-7, AC-9, AC-10, AC-12, AC-13, AC-14
-  - [ ] Mobile: the same icon, hide flow, hidden list in the `FlatList` footer, slim section, and events, satisfies AC-1 to AC-4, AC-7 to AC-10, AC-12 to AC-14
+  - [x] Mobile: the same icon, hide flow, hidden list in the `FlatList` footer, slim section, and events, satisfies AC-1 to AC-4, AC-7 to AC-10, AC-12 to AC-14
   - [ ] Strings in all nine locales on both apps with key coverage tests, plus a check that drink ideas, the starter kit, and recommendations are unchanged, satisfies AC-11, AC-16
 - [ ] Verify it: `/check verify dismiss an unlock suggestion`
 - [ ] Test it: `/test dismiss an unlock suggestion`

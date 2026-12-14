@@ -33,6 +33,13 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "pantry.unlockCount": ["value"],
   "pantry.unlockMoreDrinks": ["value"],
   "pantry.unlockedDrinks": ["value"],
+  // Spec 0093 AC-16: the hide label and the "hidden" line take the
+  // ingredient's localized name, label plus value in ru (same strings as
+  // web); the "Hidden (N)" toggle takes the preformatted count, and its
+  // `_zero` form (no count) is the label after a failed load (AC-12).
+  "pantry.unlockHide": ["name"],
+  "pantry.unlockHidden": ["name"],
+  "pantry.unlockHiddenToggle": ["value"],
   // The starter kit's counts (spec 0077 AC-4, AC-6, AC-7, AC-8, AC-17): same
   // pattern, `count` picks the plural form and `value` is the formatted number.
   "starterKit.baseline": ["value"],

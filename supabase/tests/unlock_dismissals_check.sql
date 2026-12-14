@@ -1,5 +1,5 @@
 -- Hand run database checks for spec 0093 (dismiss an unlock suggestion),
--- build tasks 1 and 2. Paste into the Supabase SQL editor after applying
+-- build tasks 1, 2 and 8. Paste into the Supabase SQL editor after applying
 -- 20261214120000_unlock_dismissals.sql.
 --
 -- Runs inside begin ... rollback. The DO block always ends by raising an
@@ -66,6 +66,18 @@ as $$
     p_mocktails, p_from, p_to);
 $$;
 
+-- Build task 8 (AC-11): one md5 over drink ideas, recommendations, and the
+-- starter kit, each in its own output order, so any change shows up.
+create function pg_temp.others_sql()
+returns text
+language sql
+as $$
+  select 'select md5('
+    || '(select coalesce(json_agg(m)::text, '''') from public.match_recipes_to_pantry(1.0, 500, 0, ''en'', false) m)'
+    || ' || ''#'' || (select coalesce(json_agg(r)::text, '''') from public.recommend_recipes(''{}''::uuid[], null, 100, 0, ''en'', false) r)'
+    || ' || ''#'' || public.starter_kit_catalog(''en'', false)::text)';
+$$;
+
 do $check$
 declare
   v_report text := '';
@@ -79,6 +91,7 @@ declare
   v_before text;
   v_res text;
   v_res2 text;
+  v_others text;
 begin
   insert into auth.users (id, aud, role, is_anonymous, created_at, updated_at)
   values
@@ -208,11 +221,20 @@ begin
   v_report := v_report || pg_temp.line(exists (select 1 from public.unlock_dismissals where user_id = v_a and ingredient_id = v_top),
     'AC-11 a pantry add and remove leaves the dismissal', 'row kept');
 
+  -- AC-11, build task 8: drink ideas, recommendations, and the starter kit
+  -- read the same with A's dismissals present as with none (compared below).
+  v_others := pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.others_sql());
+  v_report := v_report || pg_temp.must(v_others);
+
   -- AC-4, AC-9: restoring brings the ranking back exactly.
   v_report := v_report || pg_temp.must(pg_temp.run_as('authenticated', pg_temp.claims(v_a),
     format('delete from public.unlock_dismissals where user_id = %L', v_a)));
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.rank_sql(false, 1, 20));
   v_report := v_report || pg_temp.line(v_res = v_before, 'AC-4 restore returns the ranking to its original output', left(v_res, 40));
+
+  v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.others_sql());
+  v_report := v_report || pg_temp.line(v_res = v_others and v_res not like 'ERR:%',
+    'AC-11 drink ideas, recommendations, and starter kit unchanged by dismissals', v_res);
 
   -- AC-6: deleting the user removes the dismissals.
   insert into public.unlock_dismissals (user_id, ingredient_id) values (v_b, v_top);

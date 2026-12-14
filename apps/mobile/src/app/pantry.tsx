@@ -9,7 +9,7 @@ import {
 } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { formatNumber, localToday } from "@bartendingapp/shared";
+import { localToday } from "@bartendingapp/shared";
 
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
@@ -23,11 +23,17 @@ import { useIngredientSearch } from "@/pantry/use-ingredient-search";
 import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem, useRemovePantryItem } from "@/pantry/use-pantry-mutations";
 import { UnlockIngredientsSection } from "@/pantry/unlock-ingredients-section";
+import {
+  clearIfHidden,
+  UnlockStatusLine,
+  useUnlockStatusText,
+  type UnlockStatus,
+} from "@/pantry/unlock-status-line";
+import { useMocktailsQuery } from "@/mocktails/mocktails-context";
 import { MyGearSection } from "@/pantry/my-gear-section";
 import { HomemadeSyrupTracker } from "@/pantry/homemade-syrup-tracker";
 import { SyrupWarningBanner } from "@/pantry/syrup-warning-banner";
 import { useSyrupWarningShown } from "@/pantry/use-syrup-warning-shown";
-import { useActiveLocale } from "@/i18n";
 
 const DEBOUNCE_MS = 300;
 
@@ -35,11 +41,22 @@ export default function PantryScreen() {
   const theme = useTheme();
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  // Spec 0070 AC-7: lives outside the section so it survives the last row leaving.
-  const [unlockedCount, setUnlockedCount] = useState<number | null>(null);
+  // Spec 0070 AC-7, spec 0093 AC-3: lives outside the section so it survives
+  // the last row leaving.
+  const [unlockStatus, setUnlockStatus] = useState<UnlockStatus | null>(null);
+  const statusText = useUnlockStatusText();
   const { t } = useTranslation();
-  const locale = useActiveLocale();
   const router = useRouter();
+
+  // Spec 0093 AC-3: a mocktails mode or filter change clears the line, so an
+  // alcoholic name never stays on screen in the mode. Adjusted during render,
+  // the way the section closes its hidden list.
+  const { mocktailsOnly } = useMocktailsQuery();
+  const [statusMocktailsOnly, setStatusMocktailsOnly] = useState(mocktailsOnly);
+  if (statusMocktailsOnly !== mocktailsOnly) {
+    setStatusMocktailsOnly(mocktailsOnly);
+    setUnlockStatus(null);
+  }
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedQuery(inputValue.trim()), DEBOUNCE_MS);
@@ -59,13 +76,11 @@ export default function PantryScreen() {
   useSyrupWarningShown(pantry.data, today);
 
   const hasPantryItems = (pantry.data ?? []).length > 0;
-  const unlockedLine = (count: number) =>
-    t("pantry.unlockedDrinks", { count, value: formatNumber(count, locale, 0) });
 
-  const handleUnlocked = (count: number) => {
-    setUnlockedCount(count);
+  const showUnlockStatus = (status: UnlockStatus) => {
+    setUnlockStatus(status);
     // iOS ignores live regions, so announce directly too.
-    AccessibilityInfo.announceForAccessibility(unlockedLine(count));
+    AccessibilityInfo.announceForAccessibility(statusText(status));
   };
 
   const pantryIds = new Set((pantry.data ?? []).map((item) => item.ingredientId));
@@ -199,15 +214,13 @@ export default function PantryScreen() {
           )}
           ListFooterComponent={
             <View>
-              {unlockedCount !== null && (
-                <Text variant="bodySmall" accessibilityLiveRegion="polite" style={styles.status}>
-                  {unlockedLine(unlockedCount)}
-                </Text>
-              )}
+              <UnlockStatusLine status={unlockStatus} setStatus={setUnlockStatus} />
               <UnlockIngredientsSection
                 hasPantryItems={hasPantryItems}
-                onUnlocked={handleUnlocked}
-                onAction={() => setUnlockedCount(null)}
+                onUnlocked={(count) => showUnlockStatus({ kind: "unlocked", count })}
+                onHidden={(row) => showUnlockStatus({ kind: "hidden", ...row, undoError: false })}
+                onRestored={(ingredientId) => setUnlockStatus(clearIfHidden(ingredientId))}
+                onAction={() => setUnlockStatus(null)}
               />
               {/* Spec 0075 AC-4: My gear, below the bottles. */}
               <MyGearSection />
@@ -275,9 +288,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     gap: Spacing.half,
     paddingRight: Spacing.two,
-  },
-  status: {
-    paddingTop: Spacing.four,
   },
   starterKitLink: {
     alignSelf: "flex-start",

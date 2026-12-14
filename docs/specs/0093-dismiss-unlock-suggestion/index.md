@@ -162,8 +162,8 @@ Tracer Bullet: one hide on web travels end to end through a real table and the r
 3. [x] Web hide flow: the optimistic update (cancel, remove from every ranking variant, add to every hidden list variant, invalidate on error), the status line union with "hidden · Undo" and its clearing rules, Undo and its error, and the hidden list query under the `["unlockIngredients"]` prefix, satisfies **AC-2**, **AC-3**, **AC-4**, **AC-12**, **AC-13**.
 4. [x] Web hidden list: the "Hidden (N)" toggle, entries with counts and Show again, the slim section, and the error and Retry state, satisfies **AC-7**, **AC-8**, **AC-9**, **AC-10**, **AC-12**.
 5. [x] Analytics: add `unlockIngredientDismissed` and `unlockIngredientRestored` to `packages/shared/src/analytics.ts` with typed property builders, wired on web, satisfies **AC-14**.
-6. Mobile: the same icon, optimistic hide, status line, Undo, hidden list toggle in the `FlatList` footer, slim section, and events, satisfies **AC-1** to **AC-4**, **AC-7** to **AC-10**, **AC-12** to **AC-14**.
-7. Strings in all nine locales on both apps, with each app's key coverage test extended, listed for a native speaker check, satisfies **AC-16**.
+6. [x] Mobile: the same icon, optimistic hide, status line, Undo, hidden list toggle in the `FlatList` footer, slim section, and events, satisfies **AC-1** to **AC-4**, **AC-7** to **AC-10**, **AC-12** to **AC-14**.
+7. [x] Strings in all nine locales on both apps, with each app's key coverage test extended, listed for a native speaker check, satisfies **AC-16**.
 8. Check that nothing else moved: drink ideas, the starter kit, and recommendations are unchanged with a dismissal present, satisfies **AC-11**.
 
 ## Consequences
