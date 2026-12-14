@@ -1,7 +1,7 @@
 # 0093. Let users hide ingredients from the unlock ranking
 
 **Date**: 2026-12-14
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
