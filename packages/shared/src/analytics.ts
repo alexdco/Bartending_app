@@ -20,6 +20,8 @@ export const ANALYTICS_EVENT_NAMES = {
   substitutesShown: "substitutes_shown",
   unlockIngredientAddedToList: "unlock_ingredient_added_to_list",
   unlockIngredientMarkedOwned: "unlock_ingredient_marked_owned",
+  unlockIngredientDismissed: "unlock_ingredient_dismissed",
+  unlockIngredientRestored: "unlock_ingredient_restored",
   recipeShared: "recipe_shared",
   recipePrinted: "recipe_printed",
   partyPlanCreated: "party_plan_created",
@@ -81,6 +83,16 @@ export interface UnlockIngredientEventProperties {
   unlock_count: number;
   /** 1 based position in the full ordered list of up to 20. */
   rank: number;
+}
+
+/** Spec 0093 AC-14: which control brought a hidden ingredient back. */
+export type UnlockIngredientRestoredSource = "undo" | "hidden_list";
+
+/** Spec 0093 AC-14: the count shown at tap time, null when none was shown. */
+export interface UnlockIngredientRestoredProperties {
+  ingredient_id: string;
+  unlock_count: number | null;
+  source: UnlockIngredientRestoredSource;
 }
 
 export type DrinkIdeaGeneratedSource = "matched" | "ai";
@@ -191,6 +203,28 @@ export function buildUnlockIngredientMarkedOwnedEvent(
   return {
     name: ANALYTICS_EVENT_NAMES.unlockIngredientMarkedOwned,
     properties: unlockEventProperties(properties),
+  };
+}
+
+/** Spec 0093 AC-14: the same three fields as the 0070 events. */
+export function buildUnlockIngredientDismissedEvent(
+  properties: UnlockIngredientEventProperties,
+): AnalyticsEvent<UnlockIngredientEventProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.unlockIngredientDismissed,
+    properties: unlockEventProperties(properties),
+  };
+}
+
+// Picks the three fields explicitly so a wider object can never leak extra properties.
+export function buildUnlockIngredientRestoredEvent({
+  ingredient_id,
+  unlock_count,
+  source,
+}: UnlockIngredientRestoredProperties): AnalyticsEvent<UnlockIngredientRestoredProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.unlockIngredientRestored,
+    properties: { ingredient_id, unlock_count, source },
   };
 }
 

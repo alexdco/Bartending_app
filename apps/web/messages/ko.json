@@ -398,6 +398,13 @@
     "unlockOwnedFailed": "내 재료에 추가하지 못했어요. 다시 시도해 주세요.",
     "unlockHide": "{name} 추천에서 숨기기",
     "unlockHideFailed": "숨기지 못했어요. 다시 시도해 주세요.",
+    "unlockHidden": "{name} 숨김",
+    "unlockUndo": "실행 취소",
+    "unlockHiddenToggle": "{count, plural, =0 {숨긴 항목} other {숨긴 항목 (#)}}",
+    "unlockShowAgain": "다시 표시",
+    "unlockAllHidden": "모든 추천을 숨겼어요.",
+    "unlockRestoreFailed": "다시 표시하지 못했어요. 다시 시도해 주세요.",
+    "unlockHiddenLoadError": "숨긴 재료를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
     "unlockedDrinks": "{count, plural, other {#잔을 새로 만들 수 있어요}}",
     "starterKitLink": "스타터 키트 만들기",
     "emptyStarterKit": "어디서 시작할지 모르겠다면 스타터 키트를 보세요"

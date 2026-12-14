@@ -398,6 +398,13 @@
     "unlockOwnedFailed": "आपकी पैंट्री में नहीं जोड़ा जा सका। फिर से कोशिश करें।",
     "unlockHide": "{name} को सुझावों से छिपाएँ",
     "unlockHideFailed": "इसे छिपाया नहीं जा सका। फिर से कोशिश करें।",
+    "unlockHidden": "{name} छिपाया गया",
+    "unlockUndo": "पूर्ववत करें",
+    "unlockHiddenToggle": "{count, plural, =0 {छिपाए गए} one {छिपाए गए (#)} other {छिपाए गए (#)}}",
+    "unlockShowAgain": "फिर से दिखाएं",
+    "unlockAllHidden": "आपने सभी सुझाव छिपा दिए हैं।",
+    "unlockRestoreFailed": "इसे वापस नहीं लाया जा सका। फिर से कोशिश करें।",
+    "unlockHiddenLoadError": "आपकी छिपाई गई सामग्री लोड नहीं हो सकी। अपना कनेक्शन जांचें और फिर से कोशिश करें।",
     "unlockedDrinks": "{count, plural, one {# ड्रिंक अनलॉक हुई} other {# ड्रिंक अनलॉक हुईं}}",
     "starterKitLink": "स्टार्टर किट बनाएं",
     "emptyStarterKit": "समझ नहीं आ रहा कहां से शुरू करें? स्टार्टर किट देखें"

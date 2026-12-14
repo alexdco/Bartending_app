@@ -17,6 +17,8 @@ import {
   buildRecipeSubmissionWithdrawnEvent,
   buildUnlockIngredientAddedToListEvent,
   buildUnlockIngredientMarkedOwnedEvent,
+  buildUnlockIngredientDismissedEvent,
+  buildUnlockIngredientRestoredEvent,
   buildPartyListSentEvent,
   buildPartyPlanCreatedEvent,
   buildPartyPlanDrinkAddedEvent,
@@ -163,6 +165,29 @@ describe("unlock ingredient events (spec 0070 AC-11)", () => {
     expect(event.name).toBe("unlock_ingredient_marked_owned");
     expect(event.properties).toEqual({ ingredient_id: "campari", unlock_count: 7, rank: 2 });
   });
+});
+
+// covers: AC-14 (spec 0093)
+describe("unlock dismiss and restore events (spec 0093 AC-14)", () => {
+  it("unlock_ingredient_dismissed carries exactly ingredient_id, unlock_count, rank", () => {
+    const wider = { ingredient_id: "campari", unlock_count: 7, rank: 2, user_id: "u1" };
+    const event = buildUnlockIngredientDismissedEvent(wider);
+    expect(event.name).toBe("unlock_ingredient_dismissed");
+    expect(event.properties).toEqual({ ingredient_id: "campari", unlock_count: 7, rank: 2 });
+  });
+
+  it.each([
+    ["undo", 7],
+    ["hidden_list", null],
+  ] as const)(
+    "unlock_ingredient_restored from %s carries exactly three fields",
+    (source, count) => {
+      const wider = { ingredient_id: "campari", unlock_count: count, source, user_id: "u1" };
+      const event = buildUnlockIngredientRestoredEvent(wider);
+      expect(event.name).toBe("unlock_ingredient_restored");
+      expect(event.properties).toEqual({ ingredient_id: "campari", unlock_count: count, source });
+    },
+  );
 });
 
 // covers: AC-12 (spec 0071)

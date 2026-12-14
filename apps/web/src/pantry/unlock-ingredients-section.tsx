@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import {
   buildRecipeSlugPath,
   buildUnlockIngredientAddedToListEvent,
+  buildUnlockIngredientDismissedEvent,
   buildUnlockIngredientMarkedOwnedEvent,
   splitUnlockPreview,
   UNLOCK_INGREDIENTS_VISIBLE,
@@ -20,6 +21,8 @@ import { Text } from "@/components/text";
 import { useAddShoppingListItem } from "@/shopping-list/use-shopping-list-mutations";
 import { useDismissUnlock } from "./use-dismiss-unlock";
 import { useMarkUnlockOwned } from "./use-mark-unlock-owned";
+import { UnlockHiddenList } from "./unlock-hidden-list";
+import { useUnlockDismissals } from "./use-unlock-dismissals";
 import { unlockIngredientsQueryKeyPrefix, useUnlockIngredients } from "./use-unlock-ingredients";
 
 type RowAction = "add" | "owned" | "hide";
@@ -42,6 +45,10 @@ export interface UnlockIngredientsSectionProps {
   hasPantryItems: boolean;
   /** AC-7: the page owns the "Unlocked N drinks" line so it outlives the section. */
   onUnlocked: (unlockCount: number) => void;
+  /** Spec 0093 AC-3: the "Campari hidden · Undo" line, set after the write lands. */
+  onHidden: (row: { ingredientId: string; name: string; unlockCount: number }) => void;
+  /** Spec 0093 AC-3: a Show again for the ingredient the line names clears it. */
+  onRestored: (ingredientId: string) => void;
   /** AC-7: any new ranking action clears that line. */
   onAction: () => void;
 }
@@ -51,6 +58,8 @@ export interface UnlockIngredientsSectionProps {
 export function UnlockIngredientsSection({
   hasPantryItems,
   onUnlocked,
+  onHidden,
+  onRestored,
   onAction,
 }: UnlockIngredientsSectionProps) {
   const t = useTranslations("pantry");
@@ -60,13 +69,21 @@ export function UnlockIngredientsSection({
   const addToList = useAddShoppingListItem();
   const markOwned = useMarkUnlockOwned();
   const dismiss = useDismissUnlock();
+  const dismissals = useUnlockDismissals({ enabled: hasPantryItems });
 
   // Keyed by ingredient id so they survive a reorder after refetch.
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
   const [rowErrors, setRowErrors] = useState<ReadonlyMap<string, RowAction>>(new Map());
   const [showAll, setShowAll] = useState(false);
+  // Spec 0093 AC-7, AC-9: collapsed by default, stays open after a Show
+  // again, and closes once nothing is hidden, so it reopens collapsed.
+  const [hiddenOpen, setHiddenOpen] = useState(false);
   const inFlight = useRef<ReadonlySet<string>>(new Set());
+
+  if (hiddenOpen && dismissals.isSuccess && dismissals.data.length === 0) {
+    setHiddenOpen(false);
+  }
 
   if (!hasPantryItems) {
     return null;
@@ -101,9 +118,12 @@ export function UnlockIngredientsSection({
           { cancelRefetch: false },
         );
       } else if (action === "hide") {
-        // Spec 0093 AC-2: the refetch drops the row. The optimistic removal,
-        // Undo line, and events come with build tasks 3 and 5.
-        await dismiss.mutateAsync({ ingredientId: row.ingredientId });
+        // Spec 0093 AC-2: the row leaves the cached ranking at once; on
+        // failure the refetch brings it back with the error below (AC-12).
+        await dismiss.mutateAsync({ row });
+        const event = buildUnlockIngredientDismissedEvent(eventProperties);
+        track(event.name, event.properties);
+        onHidden({ ingredientId: row.ingredientId, name: row.name, unlockCount: row.unlockCount });
       } else {
         await markOwned.mutateAsync({ ingredientId: row.ingredientId });
         const event = buildUnlockIngredientMarkedOwnedEvent(eventProperties);
@@ -155,9 +175,34 @@ export function UnlockIngredientsSection({
     );
   }
 
-  // AC-1: no qualifiers, no section.
+  // Spec 0093 AC-10: the toggle renders itself only once the hidden list
+  // has loaded with entries, or failed (AC-12).
+  const hiddenList = (
+    <UnlockHiddenList
+      dismissals={dismissals}
+      open={hiddenOpen}
+      onToggle={() => setHiddenOpen((current) => !current)}
+      onRestored={onRestored}
+    />
+  );
+
   if (rows.length === 0) {
-    return null;
+    // Spec 0093 AC-10: everything that would rank is hidden, so a slim form
+    // keeps those entries restorable. Otherwise, 0070 AC-1: no section.
+    const someHiddenWouldRank =
+      dismissals.isSuccess && dismissals.data.some((entry) => entry.unlockCount !== null);
+    if (!someHiddenWouldRank) {
+      return null;
+    }
+    return (
+      <section className="flex flex-col gap-two" aria-labelledby="unlock-ingredients-heading">
+        {heading}
+        <Text variant="bodySmall" muted>
+          {t("unlockAllHidden")}
+        </Text>
+        {hiddenList}
+      </section>
+    );
   }
 
   const visibleRows = showAll ? rows : rows.slice(0, UNLOCK_INGREDIENTS_VISIBLE);
@@ -250,6 +295,7 @@ export function UnlockIngredientsSection({
           {t("unlockShowMore")}
         </Button>
       )}
+      {hiddenList}
     </section>
   );
 }

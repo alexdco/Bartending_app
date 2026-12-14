@@ -19,6 +19,8 @@ import { usePantry } from "./use-pantry";
 import { useAddPantryItem, useRemovePantryItem } from "./use-pantry-mutations";
 import { PantryShoppingSwitcher } from "./pantry-shopping-switcher";
 import { UnlockIngredientsSection } from "./unlock-ingredients-section";
+import { clearIfHidden, UnlockStatusLine, type UnlockStatus } from "./unlock-status-line";
+import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
 import { ShelfScan } from "./shelf-scan";
 import { MyGearSection } from "./my-gear-section";
 import { HomemadeSyrupTracker } from "./homemade-syrup-tracker";
@@ -33,8 +35,18 @@ export function PantryPageClient() {
   const tCommon = useTranslations("common");
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  // Spec 0070 AC-7: lives outside the section so it survives the last row leaving.
-  const [unlockedCount, setUnlockedCount] = useState<number | null>(null);
+  // Spec 0070 AC-7, spec 0093 AC-3: lives outside the section so it survives
+  // the last row leaving.
+  const [unlockStatus, setUnlockStatus] = useState<UnlockStatus | null>(null);
+  // Spec 0093 AC-3: a mode or filter change clears the line, so an alcoholic
+  // name never stays on screen in mocktails mode. Adjusted during render, the
+  // React pattern for resetting state when a value changes.
+  const { mocktailsOnly } = useMocktailsQuery();
+  const [statusMocktailsOnly, setStatusMocktailsOnly] = useState(mocktailsOnly);
+  if (statusMocktailsOnly !== mocktailsOnly) {
+    setStatusMocktailsOnly(mocktailsOnly);
+    setUnlockStatus(null);
+  }
   // Spec 0074 AC-6: announced after a shelf scan's Add lands.
   const [scanAddedCount, setScanAddedCount] = useState<number | null>(null);
   const tScan = useTranslations("pantry.scan");
@@ -219,14 +231,14 @@ export function PantryPageClient() {
 
       <MyGearSection />
 
-      <Text variant="bodySmall" role="status" className={unlockedCount === null ? "sr-only" : ""}>
-        {unlockedCount === null ? "" : t("unlockedDrinks", { count: unlockedCount })}
-      </Text>
+      <UnlockStatusLine status={unlockStatus} setStatus={setUnlockStatus} />
 
       <UnlockIngredientsSection
         hasPantryItems={hasPantryItems}
-        onUnlocked={setUnlockedCount}
-        onAction={() => setUnlockedCount(null)}
+        onUnlocked={(count) => setUnlockStatus({ kind: "unlocked", count })}
+        onHidden={(row) => setUnlockStatus({ kind: "hidden", ...row, undoError: false })}
+        onRestored={(ingredientId) => setUnlockStatus(clearIfHidden(ingredientId))}
+        onAction={() => setUnlockStatus(null)}
       />
 
       {hasPantryItems && (

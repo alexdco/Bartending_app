@@ -398,6 +398,13 @@
     "unlockOwnedFailed": "Couldn't add that to your pantry. Try again.",
     "unlockHide": "Hide {name} from suggestions",
     "unlockHideFailed": "Couldn't hide that. Try again.",
+    "unlockHidden": "{name} hidden",
+    "unlockUndo": "Undo",
+    "unlockHiddenToggle": "{count, plural, =0 {Hidden} one {Hidden (#)} other {Hidden (#)}}",
+    "unlockShowAgain": "Show again",
+    "unlockAllHidden": "You've hidden every suggestion.",
+    "unlockRestoreFailed": "Couldn't bring that back. Try again.",
+    "unlockHiddenLoadError": "We couldn't load your hidden ingredients. Check your connection and try again.",
     "unlockedDrinks": "{count, plural, one {Unlocked # drink} other {Unlocked # drinks}}",
     "starterKitLink": "Build a starter kit",
     "emptyStarterKit": "Not sure where to start? See a starter kit"

@@ -398,6 +398,13 @@
     "unlockOwnedFailed": "Impossible de l'ajouter à votre garde-manger. Réessayez.",
     "unlockHide": "Masquer {name} des suggestions",
     "unlockHideFailed": "Impossible de le masquer. Réessayez.",
+    "unlockHidden": "Suggestion masquée : {name}",
+    "unlockUndo": "Annuler",
+    "unlockHiddenToggle": "{count, plural, =0 {Masqués} one {Masqués (#)} other {Masqués (#)}}",
+    "unlockShowAgain": "Réafficher",
+    "unlockAllHidden": "Vous avez masqué toutes les suggestions.",
+    "unlockRestoreFailed": "Impossible de le réafficher. Réessayez.",
+    "unlockHiddenLoadError": "Impossible de charger vos ingrédients masqués. Vérifiez votre connexion et réessayez.",
     "unlockedDrinks": "{count, plural, one {# boisson débloquée} other {# boissons débloquées}}",
     "starterKitLink": "Composer un kit de départ",
     "emptyStarterKit": "Vous ne savez pas par où commencer ? Voir un kit de départ"

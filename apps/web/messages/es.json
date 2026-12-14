@@ -398,6 +398,13 @@
     "unlockOwnedFailed": "No se pudo añadir a tu despensa. Inténtalo de nuevo.",
     "unlockHide": "Ocultar {name} de las sugerencias",
     "unlockHideFailed": "No se pudo ocultar. Inténtalo de nuevo.",
+    "unlockHidden": "Se ocultó {name}",
+    "unlockUndo": "Deshacer",
+    "unlockHiddenToggle": "{count, plural, =0 {Ocultos} one {Ocultos (#)} other {Ocultos (#)}}",
+    "unlockShowAgain": "Volver a mostrar",
+    "unlockAllHidden": "Ocultaste todas las sugerencias.",
+    "unlockRestoreFailed": "No se pudo volver a mostrar. Inténtalo de nuevo.",
+    "unlockHiddenLoadError": "No pudimos cargar tus ingredientes ocultos. Revisa tu conexión e inténtalo de nuevo.",
     "unlockedDrinks": "{count, plural, one {Desbloqueaste # bebida} other {Desbloqueaste # bebidas}}",
     "starterKitLink": "Arma un kit de inicio",
     "emptyStarterKit": "¿No sabes por dónde empezar? Mira un kit de inicio"
