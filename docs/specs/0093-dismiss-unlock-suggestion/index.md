@@ -164,7 +164,7 @@ Tracer Bullet: one hide on web travels end to end through a real table and the r
 5. [x] Analytics: add `unlockIngredientDismissed` and `unlockIngredientRestored` to `packages/shared/src/analytics.ts` with typed property builders, wired on web, satisfies **AC-14**.
 6. [x] Mobile: the same icon, optimistic hide, status line, Undo, hidden list toggle in the `FlatList` footer, slim section, and events, satisfies **AC-1** to **AC-4**, **AC-7** to **AC-10**, **AC-12** to **AC-14**.
 7. [x] Strings in all nine locales on both apps, with each app's key coverage test extended, listed for a native speaker check, satisfies **AC-16**.
-8. Check that nothing else moved: drink ideas, the starter kit, and recommendations are unchanged with a dismissal present, satisfies **AC-11**.
+8. [x] Check that nothing else moved: drink ideas, the starter kit, and recommendations are unchanged with a dismissal present, satisfies **AC-11**.
 
 ## Consequences
 
