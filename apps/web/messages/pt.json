@@ -330,6 +330,11 @@
     "countDash": "{count, plural, one {{value} dash} other {{value} dashes}}",
     "countSplash": "{count, plural, one {{value} chorinho} other {{value} chorinhos}}",
     "countDrop": "{count, plural, one {{value} gota} other {{value} gotas}}",
+    "countSlice": "{count, plural, one {{value} fatia} other {{value} fatias}}",
+    "countWedge": "{count, plural, one {{value} gomo} other {{value} gomos}}",
+    "countTwist": "{count, plural, one {{value} tira de casca} other {{value} tiras de casca}}",
+    "countSprig": "{count, plural, one {{value} raminho} other {{value} raminhos}}",
+    "countWheel": "{count, plural, one {{value} rodela} other {{value} rodelas}}",
     "approx": "(≈ {amount})",
     "methodHintStir": "Padrão para um drinque mexido",
     "methodHintShake": "Padrão para um drinque agitado",
@@ -398,12 +403,19 @@
     "unlockOwnedFailed": "Não foi possível adicionar à sua despensa. Tente novamente.",
     "unlockHide": "Ocultar {name} das sugestões",
     "unlockHideFailed": "Não foi possível ocultar. Tente de novo.",
+
     "unlockHidden": "Você ocultou {name}",
+
     "unlockUndo": "Desfazer",
+
     "unlockHiddenToggle": "{count, plural, =0 {Ocultos} one {Ocultos (#)} other {Ocultos (#)}}",
+
     "unlockShowAgain": "Mostrar de novo",
+
     "unlockAllHidden": "Você ocultou todas as sugestões.",
+
     "unlockRestoreFailed": "Não foi possível mostrar de novo. Tente de novo.",
+
     "unlockHiddenLoadError": "Não conseguimos carregar seus ingredientes ocultos. Verifique sua conexão e tente de novo.",
     "unlockedDrinks": "{count, plural, one {# drink desbloqueado} other {# drinks desbloqueados}}",
     "starterKitLink": "Monte um kit inicial",

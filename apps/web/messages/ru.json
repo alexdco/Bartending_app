@@ -330,6 +330,11 @@
     "countDash": "{count, plural, one {{value} дэш} few {{value} дэша} many {{value} дэшей} other {{value} дэша}}",
     "countSplash": "{count, plural, one {{value} сплэш} few {{value} сплэша} many {{value} сплэшей} other {{value} сплэша}}",
     "countDrop": "{count, plural, one {{value} капля} few {{value} капли} many {{value} капель} other {{value} капли}}",
+    "countSlice": "{count, plural, one {{value} ломтик} few {{value} ломтика} many {{value} ломтиков} other {{value} ломтика}}",
+    "countWedge": "{count, plural, one {{value} долька} few {{value} дольки} many {{value} долек} other {{value} дольки}}",
+    "countTwist": "{count, plural, one {{value} полоска цедры} few {{value} полоски цедры} many {{value} полосок цедры} other {{value} полоски цедры}}",
+    "countSprig": "{count, plural, one {{value} веточка} few {{value} веточки} many {{value} веточек} other {{value} веточки}}",
+    "countWheel": "{count, plural, one {{value} кружок} few {{value} кружка} many {{value} кружков} other {{value} кружка}}",
     "approx": "(≈ {amount})",
     "methodHintStir": "По умолчанию для перемешанного коктейля",
     "methodHintShake": "По умолчанию для встряхнутого коктейля",
@@ -398,12 +403,19 @@
     "unlockOwnedFailed": "Не удалось добавить в ваш бар. Попробуйте снова.",
     "unlockHide": "Скрыть из подсказок: {name}",
     "unlockHideFailed": "Не удалось скрыть. Попробуйте ещё раз.",
+
     "unlockHidden": "Скрыто: {name}",
+
     "unlockUndo": "Отменить",
+
     "unlockHiddenToggle": "{count, plural, =0 {Скрытые} one {Скрытые (#)} few {Скрытые (#)} many {Скрытые (#)} other {Скрытые (#)}}",
+
     "unlockShowAgain": "Показать снова",
+
     "unlockAllHidden": "Вы скрыли все подсказки.",
+
     "unlockRestoreFailed": "Не удалось вернуть. Попробуйте ещё раз.",
+
     "unlockHiddenLoadError": "Не удалось загрузить скрытые ингредиенты. Проверьте подключение и попробуйте ещё раз.",
     "unlockedDrinks": "{count, plural, one {Открыт # напиток} few {Открыто # напитка} many {Открыто # напитков} other {Открыто # напитка}}",
     "starterKitLink": "Собрать стартовый набор",

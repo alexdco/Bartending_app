@@ -330,6 +330,11 @@
     "countDash": "{count, plural, other {{value} ダッシュ}}",
     "countSplash": "{count, plural, other {{value} スプラッシュ}}",
     "countDrop": "{count, plural, other {{value} 滴}}",
+    "countSlice": "{count, plural, other {{value} スライス}}",
+    "countWedge": "{count, plural, other {{value} くし切り}}",
+    "countTwist": "{count, plural, other {{value} ツイスト}}",
+    "countSprig": "{count, plural, other {{value} 枝}}",
+    "countWheel": "{count, plural, other {{value} 輪切り}}",
     "approx": "(≈ {amount})",
     "methodHintStir": "ステアのドリンクの標準値",
     "methodHintShake": "シェイクのドリンクの標準値",
@@ -398,12 +403,19 @@
     "unlockOwnedFailed": "パントリーに追加できませんでした。もう一度お試しください。",
     "unlockHide": "{name}を候補から非表示",
     "unlockHideFailed": "非表示にできませんでした。もう一度お試しください。",
+
     "unlockHidden": "{name}を非表示にしました",
+
     "unlockUndo": "元に戻す",
+
     "unlockHiddenToggle": "{count, plural, =0 {非表示} other {非表示 (#)}}",
+
     "unlockShowAgain": "再表示",
+
     "unlockAllHidden": "すべての候補を非表示にしました。",
+
     "unlockRestoreFailed": "再表示できませんでした。もう一度お試しください。",
+
     "unlockHiddenLoadError": "非表示にした材料を読み込めませんでした。接続を確認して、もう一度お試しください。",
     "unlockedDrinks": "{count, plural, other {#杯のドリンクが作れるようになりました}}",
     "starterKitLink": "スターターキットを作る",

@@ -23,7 +23,7 @@ describe("planReparse (spec 0035 AC-9)", () => {
       row("1 shot", null, null),
       row("1 1/2 oz", 1.5, "oz"),
       row("2 dashes", 2, "dash"),
-      row("2 Wheels", null, null),
+      row("2 Fresh leaves", null, null),
     ]);
 
     expect(plan.updates).toEqual([
@@ -52,6 +52,28 @@ describe("planReparse (spec 0035 AC-9)", () => {
     ]);
     expect(plan.eachUpdates.map((u) => u.ingredient_id)).toEqual(["1"]);
     expect(plan.after.linesPerUnit).toEqual({ dash: 1, drop: 1, each: 2 });
+  });
+
+  it("writes the garnish units and counts them per unit (spec 0092 AC-2)", () => {
+    const plan = planReparse([
+      row("1 wedge", null, null),
+      row("1/2 slice", null, null),
+      row("1 twist of", null, null),
+      row("1 Sprig", null, null),
+      row("2-3 Wheels", null, null),
+      row("1 Large Sprig", null, null),
+    ]);
+
+    expect(
+      plan.updates.map((u) => [u.ingredient_id, u.amount_value, u.amount_max_value, u.amount_unit]),
+    ).toEqual([
+      ["1 wedge", 1, null, "wedge"],
+      ["1/2 slice", 0.5, null, "slice"],
+      ["1 twist of", 1, null, "twist"],
+      ["1 Sprig", 1, null, "sprig"],
+      ["2-3 Wheels", 2, 3, "wheel"],
+    ]);
+    expect(plan.after.linesPerUnit).toEqual({ wedge: 1, slice: 1, twist: 1, sprig: 1, wheel: 1 });
   });
 
   it("nulls both columns for a null or empty measure", () => {

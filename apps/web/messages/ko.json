@@ -330,6 +330,11 @@
     "countDash": "{count, plural, other {{value} 대시}}",
     "countSplash": "{count, plural, other {{value} 스플래시}}",
     "countDrop": "{count, plural, other {{value} 방울}}",
+    "countSlice": "{count, plural, other {{value} 슬라이스}}",
+    "countWedge": "{count, plural, other {{value} 웨지}}",
+    "countTwist": "{count, plural, other {{value} 트위스트}}",
+    "countSprig": "{count, plural, other {{value} 줄기}}",
+    "countWheel": "{count, plural, other {{value} 휠}}",
     "approx": "(≈ {amount})",
     "methodHintStir": "스터 음료의 기본값",
     "methodHintShake": "셰이크 음료의 기본값",
@@ -398,12 +403,19 @@
     "unlockOwnedFailed": "내 재료에 추가하지 못했어요. 다시 시도해 주세요.",
     "unlockHide": "{name} 추천에서 숨기기",
     "unlockHideFailed": "숨기지 못했어요. 다시 시도해 주세요.",
+
     "unlockHidden": "{name} 숨김",
+
     "unlockUndo": "실행 취소",
+
     "unlockHiddenToggle": "{count, plural, =0 {숨긴 항목} other {숨긴 항목 (#)}}",
+
     "unlockShowAgain": "다시 표시",
+
     "unlockAllHidden": "모든 추천을 숨겼어요.",
+
     "unlockRestoreFailed": "다시 표시하지 못했어요. 다시 시도해 주세요.",
+
     "unlockHiddenLoadError": "숨긴 재료를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
     "unlockedDrinks": "{count, plural, other {#잔을 새로 만들 수 있어요}}",
     "starterKitLink": "스타터 키트 만들기",

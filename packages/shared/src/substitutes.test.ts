@@ -198,6 +198,37 @@ describe("formatSubstituteAmount", () => {
     ).toMatchObject({ kind: "amount", text: "1/2–3/4" });
   });
 
+  it("rounds a garnish to a whole count, never below 1 (spec 0092 AC-9)", () => {
+    expect(
+      formatSubstituteAmount({
+        ...base,
+        amountValue: 1,
+        amountUnit: "sprig",
+        ratio: 1.5,
+        mode: "oz",
+      }),
+    ).toEqual({ kind: "amount", text: "2", unit: "sprig", count: 2 });
+    expect(
+      formatSubstituteAmount({
+        ...base,
+        amountValue: 1,
+        amountUnit: "wedge",
+        ratio: 0.25,
+        mode: "ml",
+      }),
+    ).toEqual({ kind: "amount", text: "1", unit: "wedge", count: 1 });
+    expect(
+      formatSubstituteAmount({
+        ...base,
+        amountValue: 2,
+        amountMaxValue: 3,
+        amountUnit: "wheel",
+        ratio: 1.5,
+        mode: "oz",
+      }),
+    ).toEqual({ kind: "amount", text: "3–5", unit: "wheel", count: 5 });
+  });
+
   it("keeps a counted or other unit and scales its number (AC-3)", () => {
     expect(
       formatSubstituteAmount({

@@ -330,6 +330,11 @@
     "countDash": "{count, plural, one {{value} dash} other {{value} dashes}}",
     "countSplash": "{count, plural, one {{value} splash} other {{value} splashes}}",
     "countDrop": "{count, plural, one {{value} drop} other {{value} drops}}",
+    "countSlice": "{count, plural, one {{value} slice} other {{value} slices}}",
+    "countWedge": "{count, plural, one {{value} wedge} other {{value} wedges}}",
+    "countTwist": "{count, plural, one {{value} twist} other {{value} twists}}",
+    "countSprig": "{count, plural, one {{value} sprig} other {{value} sprigs}}",
+    "countWheel": "{count, plural, one {{value} wheel} other {{value} wheels}}",
     "approx": "(≈ {amount})",
     "methodHintStir": "Default for a stirred drink",
     "methodHintShake": "Default for a shaken drink",
@@ -398,12 +403,19 @@
     "unlockOwnedFailed": "Couldn't add that to your pantry. Try again.",
     "unlockHide": "Hide {name} from suggestions",
     "unlockHideFailed": "Couldn't hide that. Try again.",
+
     "unlockHidden": "{name} hidden",
+
     "unlockUndo": "Undo",
+
     "unlockHiddenToggle": "{count, plural, =0 {Hidden} one {Hidden (#)} other {Hidden (#)}}",
+
     "unlockShowAgain": "Show again",
+
     "unlockAllHidden": "You've hidden every suggestion.",
+
     "unlockRestoreFailed": "Couldn't bring that back. Try again.",
+
     "unlockHiddenLoadError": "We couldn't load your hidden ingredients. Check your connection and try again.",
     "unlockedDrinks": "{count, plural, one {Unlocked # drink} other {Unlocked # drinks}}",
     "starterKitLink": "Build a starter kit",

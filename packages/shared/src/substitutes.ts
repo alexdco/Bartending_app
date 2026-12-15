@@ -7,6 +7,7 @@
 // Spec: docs/specs/0065-ingredient-substitution-suggestions/index.md
 
 import { toAllergenList, type Allergen } from "./allergens";
+import { batchCount, batchCountPluralValue, batchCountText } from "./batch";
 import { isAlcoholicCategory } from "./ingredientCategory";
 import type { Locale } from "./locale";
 import { formatNumber } from "./numberFormat";
@@ -14,6 +15,7 @@ import { formatParts } from "./parts";
 import {
   CONVERTIBLE_UNITS,
   formatAmountOrRangeInUnit,
+  isGarnishUnit,
   type ConvertibleUnit,
   type RecognizedUnit,
 } from "./units";
@@ -280,8 +282,9 @@ function roundToHundredth(value: number): number {
  * The adjusted amount for a swap (AC-3, AC-4): the original amount times the
  * swap's ratio. oz/ml/cl show in the toggle unit (in parts mode, their own
  * unit when the line has no parts value); parts mode scales the line's parts
- * value; any other unit (dash, tsp, each) scales and keeps its unit; an
- * unparseable amount gives a ratio phrase, or nothing at ratio 1.
+ * value; a garnish (spec 0092 AC-9) rounds to a whole count, never below 1,
+ * as the batch does; any other unit (dash, tsp, each) scales and keeps its
+ * unit; an unparseable amount gives a ratio phrase, or nothing at ratio 1.
  */
 export function formatSubstituteAmount(input: FormatSubstituteAmountInput): SubstituteAmount {
   const { amountValue, amountMaxValue, amountUnit, ratio, mode, locale } = input;
@@ -304,6 +307,16 @@ export function formatSubstituteAmount(input: FormatSubstituteAmountInput): Subs
     if (text !== null) {
       return { kind: "amount", text, unit: target, count: high ?? low };
     }
+  }
+
+  if (isGarnishUnit(amountUnit)) {
+    const count = batchCount(low, high, amountUnit);
+    return {
+      kind: "amount",
+      text: batchCountText(count, locale),
+      unit: amountUnit,
+      count: batchCountPluralValue(count),
+    };
   }
 
   const lowRounded = roundToHundredth(low);

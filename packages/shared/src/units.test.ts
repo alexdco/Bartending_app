@@ -144,7 +144,7 @@ describe("parseMeasure counted units (spec 0054 AC-1)", () => {
     expect(parseMeasure(measure)).toEqual({ value, maxValue: null, unit });
   });
 
-  const unparsed = ["0", "2.", "1 (optional)", "1 whole", "2 Wheels", "1 lime", "2 dashy"];
+  const unparsed = ["0", "2.", "1 (optional)", "1 whole", "1 lime", "2 dashy"];
 
   it.each(unparsed)("leaves %s unparsed", (measure) => {
     expect(parseMeasure(measure)).toBeNull();
@@ -190,7 +190,6 @@ describe("parseMeasure ranges (spec 0054 AC-2)", () => {
     "3-2 oz",
     "2-2 oz",
     "1 oz or 2 shots",
-    "2-3 Wheels",
     "3-4 crushed",
     "4-5 whole green",
     "1 oz - 2",
@@ -201,6 +200,56 @@ describe("parseMeasure ranges (spec 0054 AC-2)", () => {
 
   it.each(unparsed)("leaves %s unparsed", (measure) => {
     expect(parseMeasure(measure)).toBeNull();
+  });
+});
+
+describe("parseMeasure garnish units (spec 0092 AC-1)", () => {
+  const parses: readonly [string, number, number | null, string][] = [
+    ["1 slice", 1, null, "slice"],
+    ["1 Slice", 1, null, "slice"],
+    ["1/2 slice", 0.5, null, "slice"],
+    ["3 Slices", 3, null, "slice"],
+    ["1 wedge", 1, null, "wedge"],
+    ["2 Wedges", 2, null, "wedge"],
+    ["1 wedge.", 1, null, "wedge"],
+    ["1 twist of", 1, null, "twist"],
+    ["2 twists", 2, null, "twist"],
+    ["1 Sprig", 1, null, "sprig"],
+    ["4 Sprigs", 4, null, "sprig"],
+    ["1 Wheel", 1, null, "wheel"],
+    ["2 Wheels", 2, null, "wheel"],
+    ["2-3 Wheels", 2, 3, "wheel"],
+  ];
+
+  it.each(parses)("parses %s", (measure, value, maxValue, unit) => {
+    expect(parseMeasure(measure)).toEqual({ value, maxValue, unit });
+  });
+
+  const unparsed = [
+    "1 Large Sprig",
+    "1 wedge, to garnish",
+    "2 Fresh leaves",
+    "1 piece",
+    "1 cube",
+    "3 chunks",
+  ];
+
+  it.each(unparsed)("leaves %s unparsed", (measure) => {
+    expect(parseMeasure(measure)).toBeNull();
+  });
+
+  it("counts every garnish unit, after the four spec 0054 units", () => {
+    expect(COUNTED_UNITS).toEqual([
+      "dash",
+      "splash",
+      "drop",
+      "each",
+      "slice",
+      "wedge",
+      "twist",
+      "sprig",
+      "wheel",
+    ]);
   });
 });
 

@@ -30,10 +30,16 @@ export type VolumeUnit = (typeof VOLUME_UNITS)[number];
 
 /**
  * Units that count rather than measure (spec 0054 AC-1): dash, splash, drop,
- * and "each", a bare number with no unit word ("1" Lime). Dash and splash
- * also carry a conventional volume (COUNTED_UNIT_ML); drop and each do not.
+ * "each" (a bare number with no unit word, "1" Lime), and the garnish units
+ * slice, wedge, twist, sprig, and wheel (spec 0092 AC-1). Dash and splash
+ * also carry a conventional volume (COUNTED_UNIT_ML); the rest do not. The
+ * order matters: a shopping list row sends the first count in this order
+ * (spec 0092 AC-7), and the DB check constraints list the same units.
  */
-export const COUNTED_UNITS = ["dash", "splash", "drop", "each"] as const;
+export const GARNISH_UNITS = ["slice", "wedge", "twist", "sprig", "wheel"] as const;
+export type GarnishUnit = (typeof GARNISH_UNITS)[number];
+
+export const COUNTED_UNITS = ["dash", "splash", "drop", "each", ...GARNISH_UNITS] as const;
 export type CountedUnit = (typeof COUNTED_UNITS)[number];
 
 /**
@@ -76,6 +82,11 @@ export function isVolumeUnit(unit: RecognizedUnit): unit is VolumeUnit {
 
 export function isCountedUnit(unit: RecognizedUnit): unit is CountedUnit {
   return (COUNTED_UNITS as readonly string[]).includes(unit);
+}
+
+/** A garnish prep count unit (spec 0092): always shown as a whole count. */
+export function isGarnishUnit(unit: RecognizedUnit): unit is GarnishUnit {
+  return (GARNISH_UNITS as readonly string[]).includes(unit);
 }
 
 /**
@@ -187,6 +198,16 @@ const UNIT_SPELLINGS: ReadonlyMap<string, RecognizedUnit> = new Map(
     splashes: "splash",
     drop: "drop",
     drops: "drop",
+    slice: "slice",
+    slices: "slice",
+    wedge: "wedge",
+    wedges: "wedge",
+    twist: "twist",
+    twists: "twist",
+    sprig: "sprig",
+    sprigs: "sprig",
+    wheel: "wheel",
+    wheels: "wheel",
   } satisfies Record<string, RecognizedUnit>),
 );
 
@@ -318,11 +339,13 @@ function range(low: number, high: number, unit: RecognizedUnit): ParsedMeasure |
 
 /**
  * Parses a leading number followed by a unit token out of raw measure text
- * (spec 0021 AC-3, spec 0035 AC-1, spec 0054 AC-1 and AC-2). The unit is the
- * first word after the number (or the two words "fl oz"), matched as a whole
- * token, case insensitive, with one optional trailing dot; any further words
- * are ignored. A number with nothing after it is a plain count, unit "each"
- * ("1" Lime), when it is above 0.
+ * (spec 0021 AC-3, spec 0035 AC-1, spec 0054 AC-1 and AC-2, spec 0092 AC-1).
+ * The unit is the first word after the number (or the two words "fl oz"),
+ * matched as a whole token, case insensitive, with one optional trailing dot;
+ * any further words are ignored ("1 twist of" reads as 1 twist). A number
+ * with nothing after it is a plain count, unit "each" ("1" Lime), when it is
+ * above 0. The garnish words slice, wedge, twist, sprig, and wheel are
+ * counted units ("1/2 slice", "2-3 Wheels").
  *
  * A range reads into value (low) and maxValue (high): "2-3 oz", "2 - 3 oz",
  * "2–3 oz", "2 to 3 oz", "2 or 3 oz", "1 oz - 2 ounces" (the same unit both
@@ -330,9 +353,9 @@ function range(low: number, high: number, unit: RecognizedUnit): ParsedMeasure |
  * only when the high end is above the low end.
  *
  * Returns null for anything else: no number, a number followed by any other
- * character or word ("2.", "1 (optional)", "1 lime", "2 Wheels"), a range out
- * of order or in two units ("3-2 oz", "1 oz or 2 shots"), or a non volume
- * word ("sprig", "wedge", "to taste").
+ * character or word ("2.", "1 (optional)", "1 lime", "1 Large Sprig",
+ * "1 wedge, to garnish"), a range out of order or in two units ("3-2 oz",
+ * "1 oz or 2 shots"), or any other word ("leaf", "piece", "to taste").
  */
 export function parseMeasure(measure: string | null | undefined): ParsedMeasure | null {
   if (!measure) {
@@ -403,6 +426,8 @@ const COUNTED_MEASURE_WORDS: ReadonlySet<string> = new Set([
   "wedges",
   "twist",
   "twists",
+  "wheel",
+  "wheels",
   "piece",
   "pieces",
   "cube",

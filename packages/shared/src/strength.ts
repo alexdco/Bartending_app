@@ -81,7 +81,13 @@ function mlPerUnit(unit: StrengthLine["amountUnit"]): number | null {
       return COUNTED_UNIT_ML[unit];
     case "drop":
       return DROP_ML;
+    // A plain count and a garnish (spec 0092 AC-6) add no alcohol volume.
     case "each":
+    case "slice":
+    case "wedge":
+    case "twist":
+    case "sprig":
+    case "wheel":
       return null;
   }
 }

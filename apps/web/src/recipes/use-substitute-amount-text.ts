@@ -1,15 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import type { SubstituteAmount, SubstituteRatioPhrase } from "@bartendingapp/shared";
+import {
+  isCountedUnit,
+  type SubstituteAmount,
+  type SubstituteRatioPhrase,
+} from "@bartendingapp/shared";
+import { COUNT_KEYS } from "./count-keys";
 
-// Counted units read with batch's plural word strings (spec 0054); other
-// units show their token, as Quick Build already does for oz and ml.
-const COUNT_KEYS = {
-  dash: "countDash",
-  splash: "countSplash",
-  drop: "countDrop",
-} as const;
+// Counted units, garnish included (spec 0092 AC-9), read with batch's plural
+// word strings (spec 0054); other units show their token, as Quick Build
+// already does for oz and ml.
 
 /**
  * Turns a swap's adjusted amount into display text, shared by the Quick
@@ -37,7 +38,7 @@ export function useSubstituteAmountText() {
         if (amount.unit === "each") {
           return amount.text;
         }
-        if (amount.unit === "dash" || amount.unit === "splash" || amount.unit === "drop") {
+        if (isCountedUnit(amount.unit)) {
           return tBatch(COUNT_KEYS[amount.unit], { count: amount.count, value: amount.text });
         }
         return `${amount.text} ${amount.unit}`;

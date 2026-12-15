@@ -330,6 +330,11 @@
     "countDash": "{count, plural, one {{value} trait} other {{value} traits}}",
     "countSplash": "{count, plural, one {{value} filet} other {{value} filets}}",
     "countDrop": "{count, plural, one {{value} goutte} other {{value} gouttes}}",
+    "countSlice": "{count, plural, one {{value} tranche} other {{value} tranches}}",
+    "countWedge": "{count, plural, one {{value} quartier} other {{value} quartiers}}",
+    "countTwist": "{count, plural, one {{value} zeste} other {{value} zestes}}",
+    "countSprig": "{count, plural, one {{value} brin} other {{value} brins}}",
+    "countWheel": "{count, plural, one {{value} rondelle} other {{value} rondelles}}",
     "approx": "(≈ {amount})",
     "methodHintStir": "Par défaut pour un cocktail remué",
     "methodHintShake": "Par défaut pour un cocktail shaké",
@@ -398,12 +403,19 @@
     "unlockOwnedFailed": "Impossible de l'ajouter à votre garde-manger. Réessayez.",
     "unlockHide": "Masquer {name} des suggestions",
     "unlockHideFailed": "Impossible de le masquer. Réessayez.",
+
     "unlockHidden": "Suggestion masquée : {name}",
+
     "unlockUndo": "Annuler",
+
     "unlockHiddenToggle": "{count, plural, =0 {Masqués} one {Masqués (#)} other {Masqués (#)}}",
+
     "unlockShowAgain": "Réafficher",
+
     "unlockAllHidden": "Vous avez masqué toutes les suggestions.",
+
     "unlockRestoreFailed": "Impossible de le réafficher. Réessayez.",
+
     "unlockHiddenLoadError": "Impossible de charger vos ingrédients masqués. Vérifiez votre connexion et réessayez.",
     "unlockedDrinks": "{count, plural, one {# boisson débloquée} other {# boissons débloquées}}",
     "starterKitLink": "Composer un kit de départ",

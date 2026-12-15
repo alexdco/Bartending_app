@@ -330,6 +330,11 @@
     "countDash": "{count, plural, other {{value} 抖}}",
     "countSplash": "{count, plural, other {{value} 溅}}",
     "countDrop": "{count, plural, other {{value} 滴}}",
+    "countSlice": "{count, plural, other {{value} 片}}",
+    "countWedge": "{count, plural, other {{value} 角}}",
+    "countTwist": "{count, plural, other {{value} 条果皮}}",
+    "countSprig": "{count, plural, other {{value} 枝}}",
+    "countWheel": "{count, plural, other {{value} 圆片}}",
     "approx": "(≈ {amount})",
     "methodHintStir": "调和类饮品的默认值",
     "methodHintShake": "摇和类饮品的默认值",
@@ -398,12 +403,19 @@
     "unlockOwnedFailed": "无法加入你的原料柜。请重试。",
     "unlockHide": "从建议中隐藏{name}",
     "unlockHideFailed": "无法隐藏，请重试。",
+
     "unlockHidden": "已隐藏{name}",
+
     "unlockUndo": "撤销",
+
     "unlockHiddenToggle": "{count, plural, =0 {已隐藏} other {已隐藏（#）}}",
+
     "unlockShowAgain": "重新显示",
+
     "unlockAllHidden": "你已隐藏所有建议。",
+
     "unlockRestoreFailed": "无法重新显示，请重试。",
+
     "unlockHiddenLoadError": "无法加载已隐藏的原料。请检查网络连接后重试。",
     "unlockedDrinks": "{count, plural, other {解锁了 # 款饮品}}",
     "starterKitLink": "生成入门套装",

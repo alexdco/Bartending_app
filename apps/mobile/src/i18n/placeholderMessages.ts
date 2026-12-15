@@ -28,6 +28,12 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "batch.dash": ["value"],
   "batch.drop": ["value"],
   "batch.splash": ["value"],
+  // The garnish prep counts (spec 0092 AC-8).
+  "batch.slice": ["value"],
+  "batch.wedge": ["value"],
+  "batch.twist": ["value"],
+  "batch.sprig": ["value"],
+  "batch.wheel": ["value"],
   // The unlock ranking's counts (spec 0070 AC-4, AC-5, AC-7): `count` picks the
   // plural form, `value` is the same number preformatted for the locale.
   "pantry.unlockCount": ["value"],
