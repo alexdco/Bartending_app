@@ -723,6 +723,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          content_hash?: never;
           definition: string;
           locale: string;
           name: string;
@@ -730,6 +731,7 @@ export type Database = {
           term_id: string;
         };
         Update: {
+          content_hash?: never;
           definition?: string;
           locale?: string;
           name?: string;
@@ -3089,7 +3091,10 @@ export type Database = {
         Args: { p_photo_id: string };
         Returns: Json;
       };
-      admin_delete_glossary_term: { Args: { p_term_id: string }; Returns: undefined };
+      admin_delete_glossary_term: {
+        Args: { p_term_id: string };
+        Returns: undefined;
+      };
       admin_delete_recipe: { Args: { p_recipe_id: string }; Returns: undefined };
       admin_display_name_review_candidates: {
         Args: Record<PropertyKey, never>;
@@ -3226,11 +3231,19 @@ export type Database = {
         Returns: Json;
       };
       admin_save_glossary_term: {
-        Args: { p_expected_updated_at?: string; p_term: Json; p_term_id?: string };
+        Args: {
+          p_expected_updated_at?: string;
+          p_term: Json;
+          p_term_id?: string;
+        };
         Returns: Json;
       };
       admin_set_glossary_term_linked: {
-        Args: { p_expected_updated_at: string; p_linked: boolean; p_term_id: string };
+        Args: {
+          p_expected_updated_at: string;
+          p_linked: boolean;
+          p_term_id: string;
+        };
         Returns: Json;
       };
       admin_set_ingredient_allergens: {
@@ -3704,22 +3717,6 @@ export type Database = {
           owner_display_name: string;
         }[];
       };
-      fetch_shared_party_plan: {
-        Args: { p_token: string };
-        Returns: {
-          cover_base_name: string;
-          cover_name: string;
-          cover_recipe_id: string;
-          drinks: Json;
-          drinks_per_guest: number;
-          guest_count: number;
-          name: string;
-          owned_plan_id: string;
-          owner_display_name: string;
-          party_date: string;
-          unit: string;
-        }[];
-      };
       fetch_shared_collection_recipes: {
         Args: {
           p_locale?: string;
@@ -3734,6 +3731,22 @@ export type Database = {
           id: string;
           image_url: string;
           name: string;
+        }[];
+      };
+      fetch_shared_party_plan: {
+        Args: { p_token: string };
+        Returns: {
+          cover_base_name: string;
+          cover_name: string;
+          cover_recipe_id: string;
+          drinks: Json;
+          drinks_per_guest: number;
+          guest_count: number;
+          name: string;
+          owned_plan_id: string;
+          owner_display_name: string;
+          party_date: string;
+          unit: string;
         }[];
       };
       fetch_shopping_list_items: {
@@ -3830,7 +3843,6 @@ export type Database = {
           region_name: string;
         }[];
       };
-      locale_search_config: { Args: { p_locale: string }; Returns: unknown };
       list_unlock_dismissals: {
         Args: { locale?: string; mocktails_only?: boolean };
         Returns: {
@@ -3840,6 +3852,7 @@ export type Database = {
           unlock_count: number;
         }[];
       };
+      locale_search_config: { Args: { p_locale: string }; Returns: unknown };
       match_recipes_to_pantry: {
         Args: {
           locale?: string;
@@ -3860,6 +3873,13 @@ export type Database = {
           missing_ratio: number;
           missing_tool: string;
           name: string;
+        }[];
+      };
+      merge_alias_names: {
+        Args: { p_locale: string };
+        Returns: {
+          alias: string;
+          recipe_id: string;
         }[];
       };
       my_taste_weights: {
