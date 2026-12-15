@@ -5,9 +5,9 @@ Before any step: `20261209120000_party_plan_sharing.sql` is applied in the dashb
 
 ## Commands
 - [ ] Paste `supabase/tests/party_plan_sharing_check.sql` into the SQL editor → every report line is `PASS` → AC-1, AC-2, AC-6, AC-9, AC-10, AC-11
-- [ ] `pnpm test` → shareLinks, partyPlans, and analytics tests pass → AC-1, AC-2, AC-10, AC-12
+- [x] `pnpm test` → shareLinks, partyPlans, and analytics tests pass → AC-1, AC-2, AC-10, AC-12
 - [ ] Fetch `/{locale}/p/{live token}` with no cookies → 200, HTML has `<meta name="robots" content="noindex">`, `og:title` is the plan name, `twitter:card` is `summary_large_image`, no `<meta name="description">` → AC-7
-- [ ] Fetch `/sitemap.xml` → no `/p/` URL → AC-7
+- [x] Fetch `/sitemap.xml` → no `/p/` URL → AC-7
 
 ## UI / manual (web)
 - [ ] Sign in as a non guest owner, open `/en/party/{id}` → "Share link" switch is off; turn it on → link `https://{site}/en/p/{22 chars}` and a Share button show; Share copies (or opens the share sheet) with "Link copied" → AC-1

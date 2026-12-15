@@ -127,6 +127,12 @@ begin
     (select prosecdef from pg_proc where oid = 'public.party_plan_drinks_touch_plan()'::regprocedure),
     'AC-10 touch trigger is security definer', 'pg_proc');
 
+  -- set_updated_at would overwrite each back dating below with now(), and
+  -- now() is fixed for the whole transaction, so "after > before" could never
+  -- hold. Switch it off while back dating; the touch trigger under test sets
+  -- updated_at itself. Rolled back with everything else.
+  alter table public.party_plans disable trigger party_plans_set_updated_at;
+
   update public.party_plans set updated_at = now() - interval '1 day' where id = v_plan;
   select updated_at into v_before from public.party_plans where id = v_plan;
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
@@ -160,6 +166,8 @@ begin
   v_report := v_report || pg_temp.line(
     v_res = 'ok' and (select updated_at from public.party_plans where id = v_plan) > v_before,
     'AC-10 removing a drink works and bumps updated_at', v_res);
+
+  alter table public.party_plans enable trigger party_plans_set_updated_at;
 
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
     format($q$insert into public.party_plan_drinks (plan_id, recipe_id) values (%L, %L) returning 'ok'$q$,
@@ -212,7 +220,7 @@ begin
     format($q$select format('%%s|%%s|%%s|%%s|%%s|%%s|%%s',
                 s.name, s.guest_count, s.drinks_per_guest, s.unit,
                 coalesce(s.owned_plan_id::text, 'null'), jsonb_array_length(s.drinks),
-                s.cover_recipe_id is not null)
+                (s.cover_recipe_id is not null)::text)
               from public.fetch_shared_party_plan(%L) s$q$, v_token));
   v_report := v_report || pg_temp.line(
     v_res = 'Birthday bash|30|3|ml|null|3|true', 'AC-2, AC-11 anon reads the plan, no plan id', v_res);
