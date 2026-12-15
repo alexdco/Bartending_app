@@ -130,7 +130,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 117 | Dismiss an unlock suggestion | Slice 42 | done |
 | 118 | Mobile pantry strings to i18next | Slice 42 | done |
 | 119 | Swap editing admin page | Slice 42 | in-progress |
-| 120 | Strainer and muddler as gear | Slice 42 | planned |
+| 120 | Strainer and muddler as gear | Slice 42 | in-progress |
 | 121 | Classify recipes with no method | Slice 42 | in-progress |
 | 122 | Public starter kit page | Slice 42 | planned |
 | 123 | Strength data upkeep | Slice 42 | planned |
@@ -148,11 +148,12 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 135 | Connected accounts section | Slice 42 | planned |
 | 136 | Apple revoke on web and Android deletes | Slice 42 | planned |
 | 137 | Set a password for provider only accounts | Slice 42 | planned |
-| 138 | Translated merge aliases | Slice 42 | planned |
+| 138 | Translated merge aliases | Slice 42 | in-progress |
 | 139 | Caching for other public pages | Slice 42 | planned |
 | 140 | Store keyword tuning | Slice 42 | planned |
-| 141 | Bartender search 86'd marker | Slice 42 | planned |
-| 142 | Scale whole items as prep counts | Slice 42 | planned |
+| 141 | Bartender search 86'd marker | Slice 42 | in-progress |
+| 142 | Scale whole items as prep counts | Slice 42 | in-progress |
+| 143 | Fuzzy search on translated names | Slice 42 | planned |
 
 ## Foundations
 
@@ -1638,17 +1639,26 @@ Spec [0087](../specs/0087-swap-editing-admin-page/index.md) · code in `supabase
 
 **Gear (120 to 121)**
 
-### 120. Strainer and muddler as gear · needs a decision
+### 120. Strainer and muddler as gear · in-progress
 More ownable tools, which needs straining and instructions classified per recipe (moved from Deferred, from spec 0075, feature 104).
 **Done when:** users can mark a strainer and a muddler as owned, recipes that need them are classified, and the gear filter honors both.
-- [ ] Design it (spec): `/architect strainer and muddler as gear`
+- [x] Design it (spec): [0094](../specs/0094-strainer-muddler-gear/index.md)
+- [ ] Build it: `/develop strainer and muddler as gear`
+  - [ ] Thread: dual shape web mapper, migration A (`extra_tools` columns, widened `user_gear` check, `search_recipes` with `missing_tools`), classifier booleans and `--extra-tools-only` backfill, web My gear and search chips, satisfies AC-1, AC-2, AC-3, AC-5, AC-6, AC-7
+  - [ ] Web pantry drink ideas: migration B (`match_recipes_to_pantry` with `missing_tools`) and chips, satisfies AC-6, AC-7
+  - [ ] Admin override: migration C (three admin functions), form checkboxes with the edit rule, approval pass through, satisfies AC-4
+  - [ ] AI drink ideas and mobile: output booleans, check, and hint; mobile My gear and chips, satisfies AC-5, AC-7, AC-8
+  - [ ] Finish: nine locale strings, accessibility, mapper fallback removed, SQL checks, satisfies AC-9, AC-10, AC-11
+- [ ] Verify it: `/check verify strainer and muddler as gear`
+- [ ] Test it: `/test strainer and muddler as gear`
+Spec [0094](../specs/0094-strainer-muddler-gear/index.md) · code in `supabase/migrations`, `supabase/functions/generate-drink-idea`, `supabase/functions/admin-approve-submission`, `packages/shared/src`, `packages/shared/scripts`, `apps/web/src/pantry`, `apps/web/src/recipes`, `apps/web/src/drink-ideas`, `apps/web/src/admin`, `apps/mobile/src/pantry`, `apps/mobile/src/recipes`, `apps/mobile/src/app`
 
 ### 121. Classify recipes with no method · in-progress
 Run the method classifier on the 42 recipes with a null method so they get a tool requirement (moved from Deferred, from spec 0075, feature 104).
 **Done when:** no published recipe has a null method unless an admin marked it as unclassifiable, and the gear filter covers those recipes.
 - [x] Design it (spec): [0090](../specs/0090-classify-recipes-no-method.md)
 - [ ] Build it: `/develop classify recipes with no method`
-  - [ ] Thin thread: migration (pairing rule, `_upsert_recipe_core` with `none` and the required pick, rollback), shared admin types, validator, and save, and the admin form's required Method with "No method" and the unchanged method rule, used by submission review too, satisfies AC-1, AC-2, AC-3, AC-8, AC-11
+  - [x] Thin thread: migration (pairing rule, `_upsert_recipe_core` with `none` and the required pick, rollback), shared admin types, validator, and save, and the admin form's required Method with "No method" and the unchanged method rule, used by submission review too, satisfies AC-1, AC-2, AC-3, AC-8, AC-11
   - [x] Admin list Method filter in the URL and query key, satisfies AC-7
   - [x] Classifier `--null-only`, sharper prompt, and the closing Not set list, satisfies AC-4, AC-5, AC-6
   - [x] Strings in all 9 web locales and `classify_recipes_no_method_check.sql`, satisfies AC-1, AC-2, AC-10
@@ -1755,7 +1765,7 @@ View, link, and unlink Google, Apple, and email on the account screen (moved fro
 **Done when:** a signed in user sees every linked sign in method, can link a new one, and can unlink any method except the last.
 - [ ] Design it (spec): `/architect connected accounts section`
 
-### 136. Apple revoke on web and Android deletes · needs a decision
+### 136. Apple revoke on web and Android deletes · needs a decisionawa
 Sign in with Apple JS for a fresh code at delete time, so deleting an account on web or Android revokes the Apple token like iOS does (moved from Deferred, from spec 0044, feature 53).
 **Done when:** deleting an Apple linked account on web and on Android revokes its Apple token.
 - [ ] Design it (spec): `/architect apple revoke on web and android deletes`
@@ -1767,10 +1777,17 @@ A backup sign in method for accounts that signed up with Google or Apple only (m
 
 **Search, caching, and stores (138 to 140)**
 
-### 138. Translated merge aliases · needs a decision
+### 138. Translated merge aliases · in-progress
 Find a merged duplicate's old name in non English search too (moved from Deferred, from spec 0056, feature 59).
 **Done when:** searching a merged recipe's old translated name in any locale finds the surviving recipe.
-- [ ] Design it (spec): `/architect translated merge aliases`
+- [x] Design it (spec): [0091](../specs/0091-translated-merge-aliases/index.md)
+- [x] Build it: `/develop translated merge aliases`
+  - [x] Thin thread: migration with the `merge_alias_names` definer helper and the `search_recipes` alias tier over English plus old translated names (CJK rank first), with its rollback file and the `en` snapshot taken first, satisfies AC-1, AC-3, AC-4, AC-5, AC-6, AC-7
+  - [x] `translated_merge_aliases_check.sql` run as anon (RLS preconditions, locale isolation, dedupe, pointer removal, helper limits) and regenerated database types, satisfies AC-1 to AC-7
+  - [x] Live: migration applied in the SQL editor, the stored old names verified as anon (10 live: 5 es, 5 pt, each at position 1), `en` snapshot matches, satisfies AC-2, AC-6, AC-8 (English merge alias check SKIPs until spec 0056 slice 5 is applied live)
+- [ ] Verify it: `/check verify translated merge aliases`
+- [ ] Test it: `/test translated merge aliases`
+Spec [0091](../specs/0091-translated-merge-aliases/index.md) · code in `supabase/migrations`, `supabase/rollbacks`, `supabase/tests`, `packages/shared/src/database.types.ts`
 
 ### 139. Caching for other public pages · needs a decision
 Quizzes, recipes, popular, and home also render per request because no page calls `setRequestLocale`; decide whether to cache them, possibly as a cross cutting standard or a Cache Components switch (moved from Deferred, from spec 0053, feature 56).
@@ -1787,12 +1804,28 @@ Revisit listing keywords with App Store and Play search analytics about a month 
 ### 141. Bartender search 86'd marker
 The search result part of spec 0023 AC-10, still unbuilt (moved from Deferred, from spec 0065, feature 26).
 **Done when:** in bartender mode, search results mark drinks that use an 86'd item, on web and mobile.
-- [ ] Build it: `/develop bartender search 86'd marker`
+- [x] Build it: `/develop bartender search 86'd marker`
+Spec [0023](../specs/0023-bartender-mode/0023-bar-data-model.md) (AC-10) · code in `packages/shared/src/bartenderSearch86.ts`, `apps/web/src/service/use-search-86-marks.ts`, `apps/web/src/service/bartender-search-page-client.tsx`, `apps/mobile/src/service/use-search-86-marks.ts`, `apps/mobile/src/app/bartender-search.tsx`
 
-### 142. Scale whole items as prep counts
+### 142. Scale whole items as prep counts · in-progress
 `1 wedge`, `2 slices`, `1 twist`, `1 sprig` × servings, as counts only (moved from Deferred, from spec 0054, feature 57).
 **Done when:** the batch panel on web and mobile scales wedges, slices, twists, and sprigs as whole counts.
-- [ ] Build it: `/develop scale whole items as prep counts`
+- [x] Design it (spec): [0092](../specs/0092-garnish-prep-counts/index.md)
+- [x] Build it: `/develop scale whole items as prep counts`
+  - [x] Thin thread on web: migration (three unit constraints plus `send_party_list` and `save_my_recipe_version`), parser and batch counts for the five garnish units, web batch panel in `en` and `es`, reparse dry run then live, satisfies AC-1, AC-2, AC-3, AC-5
+  - [x] Ranges, batch control visibility, toggle and Quick Build, and substitute text on web and mobile, satisfies AC-4, AC-6, AC-9
+  - [x] Mobile batch panel, then party plan and shopping list on web and mobile, satisfies AC-3, AC-4, AC-5, AC-7
+  - [x] Plural words in all nine locales with the key coverage test, listed for a native speaker check, satisfies AC-8
+- [ ] Verify it: `/check verify scale whole items as prep counts`
+- [ ] Test it: `/test scale whole items as prep counts`
+Spec [0092](../specs/0092-garnish-prep-counts/index.md) · code in `packages/shared/src/units.ts`, `packages/shared/src/batch.ts`, `packages/shared/src/substitutes.ts`, `apps/web/src/recipes/count-keys.ts`, `apps/mobile/src/recipes/use-substitute-amount-text.ts`, `supabase/migrations/20261213120000_garnish_prep_counts.sql`
+
+**Search (143)**
+
+### 143. Fuzzy search on translated names · needs a decision
+Trigram (fuzzy) and accent insensitive matching on translated recipe names, so a misspelling or a missing accent outside English still finds the drink; today only the English name gets fuzzy matching (from spec 0091, feature 138).
+**Done when:** a misspelled or unaccented translated recipe name in any locale finds the drink, with ranking reviewed and an index on translated names.
+- [ ] Design it (spec): `/architect fuzzy search on translated names`
 
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
@@ -1808,6 +1841,8 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Co-host copy or send**: let a co-host save their own copy of a shared party plan, or send its totals to their own shopping list, if co-hosts ask for more than a read only view (feature 127) · from spec 0089
 - **Screen shared party plan names**: run shared plan names through the spec 0068 pipeline if abusive shared names get reported (feature 127) · from spec 0089
 - **Shared party plan view in the app**: open `/p/{token}` links as an in app screen once feature 128 lands (feature 127) · from spec 0089
+- **Several counts per shopping list row**: send wedges and wheels (or limes and wedges) together instead of the first counted unit only, if hosts ask (feature 142) · from spec 0092
+- **Plural measure text in saved versions**: write `2 wedges` and `2 dashes` localized instead of `2 wedge`, if users notice (feature 142) · from spec 0092
 - **Shared matching CTE**: one SQL helper for the "missing ingredients per recipe" logic used by drink ideas and the unlock ranking, so they cannot drift (feature 93) · from spec 0070. Spec 0093 adds `unlock_recipe_pairs` as a start and leaves the ranking holding a second copy of the rules: fold `rank_unlock_ingredients` onto it here, before feature 116 changes the rules · from spec 0093
 - **Syrup reminders beyond the pantry**: a home page nudge, then mobile push, if `syrup_window_warning_shown` shows warnings going unseen (feature 105) · needs a decision · from spec 0082
 - **Tag new syrup rows on import**: tag `syrup_kind` during the catalog import, or add a "syrup kind not reviewed" admin filter, so new syrups aren't missed (feature 105) · from spec 0082
