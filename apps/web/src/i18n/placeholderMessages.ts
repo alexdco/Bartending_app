@@ -59,6 +59,9 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "admin.articleSummaryHint": ["count"],
   "admin.articleTitleError": ["max", "min"],
   "admin.articleUpdatedOn": ["date"],
+  // Admin recipe list "Added {date}"; ru.json mirrors articleUpdatedOn
+  // ("Добавлен {date}"). Still owes the native reviewer's pass.
+  "admin.recipeAddedOn": ["date"],
   "admin.articleWordCount": ["max", "min"],
   "admin.recipeSubmissions.approveFailed": ["message"],
   "admin.recipeSubmissions.approveNotesFailed": ["message"],
@@ -75,6 +78,12 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "batch.countDash": ["value"],
   "batch.countSplash": ["value"],
   "batch.countDrop": ["value"],
+  // The garnish prep counts (spec 0092 AC-8).
+  "batch.countSlice": ["value"],
+  "batch.countWedge": ["value"],
+  "batch.countTwist": ["value"],
+  "batch.countSprig": ["value"],
+  "batch.countWheel": ["value"],
   "batch.approx": ["amount"],
   "drinkIdeas.quotaExceededUntil": ["time"],
   // The AI idea's garnish, label plus value in every locale (spec 0059 AC-2).
