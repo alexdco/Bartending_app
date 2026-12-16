@@ -5,10 +5,14 @@
 // plus before/after counts. The I/O (paging reads, updates) lives in
 // scripts/reparse-measures.ts. Kept out of the index barrel: only that
 // script uses it.
+// Each update also carries its measure, the stored amounts it replaces, and
+// the spec 0096 AC-2 rule behind the new amounts, so the dry run can list
+// every change in full (spec 0096 AC-3).
 // Specs: docs/specs/0035-batch-calculator-correctness/index.md,
-// docs/specs/0054-batch-calculator-v2/index.md
+// docs/specs/0054-batch-calculator-v2/index.md,
+// docs/specs/0096-strength-data-upkeep/index.md
 
-import { parseMeasure } from "./units";
+import { parseMeasureWithRule, type MeasureRule } from "./units";
 
 export interface StoredMeasureRow {
   recipe_id: string;
@@ -27,6 +31,20 @@ export interface MeasureUpdate {
   amount_unit: string | null;
 }
 
+/** The stored amounts an update replaces. */
+export type StoredAmounts = Pick<
+  StoredMeasureRow,
+  "amount_value" | "amount_max_value" | "amount_unit"
+>;
+
+/** An update plus what the dry run lists about it (spec 0096 AC-3). */
+export interface ReparseChange extends MeasureUpdate {
+  measure: string | null;
+  previous: StoredAmounts;
+  /** The spec 0096 AC-2 rule behind the new amounts; null for an earlier rule. */
+  rule: MeasureRule | null;
+}
+
 export interface MeasureCounts {
   parsedLines: number;
   /** Parsed lines with a high end (spec 0054 AC-3). */
@@ -35,13 +53,13 @@ export interface MeasureCounts {
 }
 
 export interface ReparsePlan {
-  updates: MeasureUpdate[];
+  updates: ReparseChange[];
   /**
    * The updates that turn a row into a plain count ("each"), listed in full
    * by the dry run so split errors ("2" + "–3 Dashes Worcestershire Sauce")
    * can be fixed before the live run (spec 0054 AC-3).
    */
-  eachUpdates: MeasureUpdate[];
+  eachUpdates: ReparseChange[];
   before: MeasureCounts;
   after: MeasureCounts;
 }
@@ -71,14 +89,21 @@ function countMeasures(
 
 /** Plans the reparse: a null or empty measure gives null for all three columns; unchanged rows are skipped. */
 export function planReparse(rows: readonly StoredMeasureRow[]): ReparsePlan {
-  const reparsed: MeasureUpdate[] = rows.map((row) => {
-    const parsed = parseMeasure(row.measure);
+  const reparsed: ReparseChange[] = rows.map((row) => {
+    const { parsed, rule } = parseMeasureWithRule(row.measure);
     return {
       recipe_id: row.recipe_id,
       ingredient_id: row.ingredient_id,
       amount_value: parsed?.value ?? null,
       amount_max_value: parsed?.maxValue ?? null,
       amount_unit: parsed?.unit ?? null,
+      measure: row.measure,
+      previous: {
+        amount_value: row.amount_value,
+        amount_max_value: row.amount_max_value,
+        amount_unit: row.amount_unit,
+      },
+      rule,
     };
   });
 

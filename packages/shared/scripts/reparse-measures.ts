@@ -1,5 +1,7 @@
 // Reparse for spec 0035 (batch calculator correctness), AC-9, rerun for
-// spec 0054 (counted units and ranges), AC-3.
+// spec 0054 (counted units and ranges), AC-3, and for spec 0096 (strength
+// data upkeep), AC-3: the dry run lists every changed row in full, tagged
+// with the spec 0096 AC-2 rule that changed it.
 // Rereads the measure of every recipe_ingredients row, whatever its source
 // (catalog, custom, admin), runs the shared parser, and updates
 // amount_value, amount_max_value, and amount_unit only where the result
@@ -13,9 +15,37 @@
 //   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... pnpm reparse-measures
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/database.types";
-import { planReparse, type MeasureCounts, type StoredMeasureRow } from "../src/reparseMeasures";
+import {
+  planReparse,
+  type MeasureCounts,
+  type ReparseChange,
+  type StoredAmounts,
+  type StoredMeasureRow,
+} from "../src/reparseMeasures";
 
 const PAGE_SIZE = 1000;
+
+function formatAmounts(amounts: StoredAmounts): string {
+  if (amounts.amount_value === null) {
+    return "null";
+  }
+  const max = amounts.amount_max_value === null ? "" : `-${amounts.amount_max_value}`;
+  return `${amounts.amount_value}${max} ${amounts.amount_unit ?? "null"}`;
+}
+
+function formatChange(
+  change: ReparseChange,
+  recipeNames: ReadonlyMap<string, string>,
+  ingredientNames: ReadonlyMap<string, string>,
+): string {
+  const recipe = recipeNames.get(change.recipe_id) ?? change.recipe_id;
+  const ingredient = ingredientNames.get(change.ingredient_id) ?? change.ingredient_id;
+  return (
+    `  [${change.rule ?? "earlier rule"}] ${recipe} / ${ingredient}: "${change.measure}" ` +
+    `${formatAmounts(change.previous)} -> ${formatAmounts(change)}` +
+    ` (recipe ${change.recipe_id}, ingredient ${change.ingredient_id})`
+  );
+}
 
 function printCounts(label: string, counts: MeasureCounts): void {
   console.log(`${label}: ${counts.parsedLines} parsed lines, ${counts.rangeLines} ranges`);
@@ -41,11 +71,12 @@ async function main() {
 
   const rows: StoredMeasureRow[] = [];
   const ingredientNames = new Map<string, string>();
+  const recipeNames = new Map<string, string>();
   for (let from = 0; ; from += PAGE_SIZE) {
     const { data, error } = await supabase
       .from("recipe_ingredients")
       .select(
-        "recipe_id, ingredient_id, measure, amount_value, amount_max_value, amount_unit, ingredients(name)",
+        "recipe_id, ingredient_id, measure, amount_value, amount_max_value, amount_unit, ingredients(name), recipes(name, source)",
       )
       .order("recipe_id")
       .order("ingredient_id")
@@ -56,19 +87,19 @@ async function main() {
       process.exit(1);
     }
 
-    for (const { ingredients, ...row } of data) {
+    for (const { ingredients, recipes, ...row } of data) {
       rows.push(row);
       if (ingredients) {
         ingredientNames.set(row.ingredient_id, ingredients.name);
+      }
+      if (recipes) {
+        recipeNames.set(row.recipe_id, `${recipes.name} (${recipes.source})`);
       }
     }
     if (data.length < PAGE_SIZE) {
       break;
     }
   }
-
-  const measureOf = (recipeId: string, ingredientId: string) =>
-    rows.find((r) => r.recipe_id === recipeId && r.ingredient_id === ingredientId)?.measure;
 
   const plan = planReparse(rows);
 
@@ -78,23 +109,16 @@ async function main() {
   console.log(`Rows to change: ${plan.updates.length}`);
 
   if (dryRun) {
-    for (const update of plan.updates.slice(0, 50)) {
-      const measure = measureOf(update.recipe_id, update.ingredient_id);
-      console.log(
-        `  "${measure}" -> ${update.amount_value ?? "null"}${update.amount_max_value === null ? "" : `-${update.amount_max_value}`} ${update.amount_unit ?? "null"}`,
-      );
-    }
-    if (plan.updates.length > 50) {
-      console.log(`  ...and ${plan.updates.length - 50} more`);
+    // Every changed row in full, tagged with its rule (spec 0096 AC-3).
+    for (const change of plan.updates) {
+      console.log(formatChange(change, recipeNames, ingredientNames));
     }
 
-    // Every row that would become a plain count, in full, so split errors
-    // can be fixed in the catalog before the live run (spec 0054 AC-3).
+    // Every row that would become a plain count, again on its own, so split
+    // errors can be fixed in the catalog before the live run (spec 0054 AC-3).
     console.log(`\nRows that would become "each": ${plan.eachUpdates.length}`);
-    for (const update of plan.eachUpdates) {
-      const measure = measureOf(update.recipe_id, update.ingredient_id);
-      const name = ingredientNames.get(update.ingredient_id) ?? update.ingredient_id;
-      console.log(`  "${measure}" ${name} (recipe ${update.recipe_id})`);
+    for (const change of plan.eachUpdates) {
+      console.log(formatChange(change, recipeNames, ingredientNames));
     }
     console.log("\nDry run: nothing written.");
     return;

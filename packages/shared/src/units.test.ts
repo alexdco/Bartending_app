@@ -11,6 +11,7 @@ import {
   isCountedUnit,
   isVolumeUnit,
   parseMeasure,
+  parseMeasureWithRule,
   splitIngredientLine,
   splitIngredientLines,
   toBarFormUnit,
@@ -106,15 +107,7 @@ describe("parseMeasure (spec 0035 AC-1)", () => {
   });
 
   // Ranges now parse (spec 0054 AC-2); two different units still do not.
-  const unparsed = [
-    "1 lime",
-    "1 oz or 2 shots",
-    "1 oz / 30 ml",
-    "Juice of 1/2",
-    "top up with",
-    "",
-    null,
-  ];
+  const unparsed = ["1 lime", "1 oz or 2 shots", "Juice of 1/2", "top up with", "", null];
 
   it.each(unparsed)("leaves %s unparsed (AC-11)", (measure) => {
     expect(parseMeasure(measure)).toBeNull();
@@ -195,7 +188,6 @@ describe("parseMeasure ranges (spec 0054 AC-2)", () => {
     "1 oz - 2",
     "2-ish oz",
     "1 to taste",
-    "1 oz / 30 ml",
   ];
 
   it.each(unparsed)("leaves %s unparsed", (measure) => {
@@ -442,5 +434,94 @@ describe("parseMeasure bracket rule (spec 0096 AC-2 rule 4)", () => {
     expect(parseMeasure("1 bottle (2 dashes)")).toBeNull();
     expect(parseMeasure("1 bottle (2)")).toBeNull();
     expect(parseMeasure("(Claret)")).toBeNull();
+  });
+});
+
+describe("parseMeasure fraction glyphs (spec 0096 AC-2 rule 1)", () => {
+  it.each([
+    ["⅙ oz", 1 / 6, "oz"],
+    ["⅚ oz", 5 / 6, "oz"],
+    ["1⅙ oz", 1 + 1 / 6, "oz"],
+    ["1 ⅚ cl", 1 + 5 / 6, "cl"],
+  ] as const)("parses %s", (measure, value, unit) => {
+    expect(parseMeasure(measure)).toEqual({ value, maxValue: null, unit });
+  });
+
+  it("leaves the existing glyphs unchanged", () => {
+    expect(parseMeasure("½ oz")).toEqual({ value: 0.5, maxValue: null, unit: "oz" });
+  });
+});
+
+describe("parseMeasure bare count words (spec 0096 AC-2 rule 2)", () => {
+  it.each([
+    ["Dash", "dash"],
+    ["dash", "dash"],
+    ["Dash, to garnish", "dash"],
+    ["Dash, on top", "dash"],
+    ["Dashes", "dash"],
+    ["Splash", "splash"],
+    ["splash of soda", "splash"],
+    ["DROPS", "drop"],
+    ["drop", "drop"],
+  ] as const)("reads %s as 1 of that unit", (measure, unit) => {
+    expect(parseMeasure(measure)).toEqual({ value: 1, maxValue: null, unit });
+  });
+
+  it("leaves a counted unit with a number unchanged", () => {
+    expect(parseMeasure("2 dashes")).toEqual({ value: 2, maxValue: null, unit: "dash" });
+  });
+
+  it.each(["Dashing", "Dash-y", "Splashy", "Garnish dash", "top up"])(
+    "leaves %s unparsed",
+    (measure) => {
+      expect(parseMeasure(measure)).toBeNull();
+    },
+  );
+});
+
+describe("parseMeasure dual volume (spec 0096 AC-2 rule 3)", () => {
+  it.each([
+    ["70ml/2fl oz", 70, "ml"],
+    ["1 oz / 30 ml", 1, "oz"],
+    ["1 oz/30ml", 1, "oz"],
+    ["2 cl / 3/4 oz", 2, "cl"],
+    ["1 1/2 oz / 45 ml Gin", 1.5, "oz"],
+    ["4 cl/1 1/3 oz", 4, "cl"],
+  ] as const)("reads %s as the first amount", (measure, value, unit) => {
+    expect(parseMeasure(measure)).toEqual({ value, maxValue: null, unit });
+  });
+
+  it("needs one metric side and one non metric side", () => {
+    expect(parseMeasure("1 oz/2 shots")).toBeNull();
+    expect(parseMeasure("1 oz / 2 shots")).toBeNull();
+    expect(parseMeasure("30 ml/3 cl")).toBeNull();
+  });
+
+  it("needs a volume amount on both sides", () => {
+    expect(parseMeasure("1 oz/2")).toBeNull();
+    expect(parseMeasure("1 oz / 2 dashes")).toBeNull();
+    expect(parseMeasure("2 dashes/1 ml")).toBeNull();
+    expect(parseMeasure("1 oz / 30 ml / 2 tbsp")).toBeNull();
+  });
+
+  it("leaves a bare fraction unaffected", () => {
+    expect(parseMeasure("1/2 oz")).toEqual({ value: 0.5, maxValue: null, unit: "oz" });
+  });
+});
+
+describe("parseMeasureWithRule (spec 0096 AC-3)", () => {
+  it.each([
+    ["⅙ oz", "fractionGlyph"],
+    ["Dash", "bareCount"],
+    ["70ml/2fl oz", "dualVolume"],
+    ["1 bottle (330 ml)", "bracket"],
+    ["1 1/2 oz", null],
+    ["leaf", null],
+  ] as const)("tags %s with %s", (measure, rule) => {
+    expect(parseMeasureWithRule(measure).rule).toBe(rule);
+  });
+
+  it("gives the same parse as parseMeasure", () => {
+    expect(parseMeasureWithRule("1 oz / 30 ml").parsed).toEqual(parseMeasure("1 oz / 30 ml"));
   });
 });

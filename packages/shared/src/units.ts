@@ -220,12 +220,29 @@ function unitFromToken(token: string): RecognizedUnit | null {
 }
 
 /**
+ * The glued dual volume form (spec 0096 AC-2 rule 3): a unit token with a
+ * "/" right after a volume unit ("ml/2fl", "oz/30ml") splits into the unit
+ * and the rest ("/2fl"), so the slash reads as a second amount. Only the
+ * unit tokens (the first, or the second after "fl") are split.
+ */
+function splitGluedSlash(tokens: readonly string[]): readonly string[] {
+  return tokens.flatMap((token, index) => {
+    const slash = token.indexOf("/");
+    if (index > 1 || slash <= 0) {
+      return [token];
+    }
+    const unit = unitFromToken(token.slice(0, slash));
+    return unit && isVolumeUnit(unit) ? [token.slice(0, slash), token.slice(slash)] : [token];
+  });
+}
+
+/**
  * Reads the unit at the start of the text after the number: the first word,
  * or the two words "fl oz" ("fl. oz"). Returns the unit and whatever text
  * follows it.
  */
 function readUnit(text: string): { unit: RecognizedUnit; after: string } | null {
-  const tokens = text.split(/\s+/).filter((token) => token.length > 0);
+  const tokens = splitGluedSlash(text.split(/\s+/).filter((token) => token.length > 0));
   if (tokens.length === 0) {
     return null;
   }
@@ -254,6 +271,8 @@ const UNICODE_FRACTIONS: Record<string, number> = {
   "⅓": 1 / 3,
   "⅔": 2 / 3,
   "⅕": 1 / 5,
+  "⅙": 1 / 6,
+  "⅚": 5 / 6,
   "⅛": 1 / 8,
   "⅜": 3 / 8,
   "⅝": 5 / 8,
@@ -352,6 +371,13 @@ function range(low: number, high: number, unit: RecognizedUnit): ParsedMeasure |
  * times), and the unitless "2-3", "2 to 3", "2 or 3" as "each". It parses
  * only when the high end is above the low end.
  *
+ * Spec 0096 AC-2 adds: the glyphs "⅙" and "⅚"; a bare "Dash", "Splash", or
+ * "Drop" (plural too, any case) with no number, alone or followed by a comma
+ * or space and other words, as 1 of that unit ("Dash, to garnish"); and a
+ * dual volume, two volume amounts joined by "/" with one side metric (ml,
+ * cl, dl, l) and the other not ("70ml/2fl oz", "1 oz / 30 ml"), as the first
+ * amount. "1 oz/2 shots" (neither side metric) stays null.
+ *
  * Bracket rule (spec 0096 AC-2 rule 4): when the above gives null and the
  * measure ends with exactly one parenthesized group whose whole content is a
  * volume ("1 bottle (330 ml)", "Top up (90 to 120 ml)", "1/3 (15 ml)"), the
@@ -364,42 +390,100 @@ function range(low: number, high: number, unit: RecognizedUnit): ParsedMeasure |
  * "1 oz or 2 shots"), or any other word ("leaf", "piece", "to taste").
  */
 export function parseMeasure(measure: string | null | undefined): ParsedMeasure | null {
+  return parseMeasureWithRule(measure).parsed;
+}
+
+/** The spec 0096 AC-2 rule that produced a parse; null for the earlier rules. */
+export type MeasureRule = "fractionGlyph" | "bareCount" | "dualVolume" | "bracket";
+
+/**
+ * parseMeasure plus the spec 0096 AC-2 rule that gave the result, so the
+ * reparse dry run can tag each changed row (AC-3). "fractionGlyph" means the
+ * leading number used "⅙" or "⅚"; null means none of the four rules applied.
+ */
+export function parseMeasureWithRule(measure: string | null | undefined): {
+  readonly parsed: ParsedMeasure | null;
+  readonly rule: MeasureRule | null;
+} {
   if (!measure) {
-    return null;
+    return { parsed: null, rule: null };
   }
-  return parseMain(measure)?.parsed ?? parseBracketVolume(measure);
+  const main = parseMain(measure);
+  if (main) {
+    return { parsed: main.parsed, rule: main.rule };
+  }
+  const bracket = parseBracketVolume(measure);
+  return { parsed: bracket, rule: bracket ? "bracket" : null };
 }
 
 /** A parse plus whatever text follows the amount (ignored by parseMeasure). */
 interface MainParse {
   readonly parsed: ParsedMeasure;
   readonly after: string;
+  readonly rule: MeasureRule | null;
 }
 
-function withAfter(parsed: ParsedMeasure | null, after: string): MainParse | null {
-  return parsed ? { parsed, after: after.trim() } : null;
+function withAfter(
+  parsed: ParsedMeasure | null,
+  after: string,
+  rule: MeasureRule | null = null,
+): MainParse | null {
+  return parsed ? { parsed, after: after.trim(), rule } : null;
+}
+
+// The two glyphs spec 0096 AC-2 rule 1 added, for the rule tag only.
+const NEW_FRACTION_GLYPHS = /[⅙⅚]/;
+
+// A count word with no number before it (spec 0096 AC-2 rule 2): the word,
+// then the end, a comma, or a space.
+const BARE_COUNT = /^(dash|dashes|splash|splashes|drop|drops)(?=$|[,\s])(.*)$/i;
+
+// Metric volume units; a dual volume pairs one of these with a non metric one.
+const METRIC_UNITS: ReadonlySet<RecognizedUnit> = new Set(["ml", "cl", "dl", "l"]);
+
+/**
+ * The dual volume second side (spec 0096 AC-2 rule 3): after the first
+ * volume's unit, "/" then a number and a volume unit, with exactly one of
+ * the two units metric. Returns the text after the second unit, or null
+ * when the slash isn't a dual volume.
+ */
+function readDualVolume(first: RecognizedUnit, after: string): string | null {
+  if (!after.startsWith("/") || !isVolumeUnit(first)) {
+    return null;
+  }
+  const second = parseLeadingNumber(after.slice(1));
+  const read = second ? readUnit(second.rest) : null;
+  return read &&
+    isVolumeUnit(read.unit) &&
+    METRIC_UNITS.has(first) !== METRIC_UNITS.has(read.unit) &&
+    !SECOND_AMOUNT_AFTER_UNIT.test(read.after)
+    ? read.after
+    : null;
 }
 
 /** parseMeasure without the bracket rule, keeping the trailing text. */
 function parseMain(measure: string): MainParse | null {
   const leading = parseLeadingNumber(measure);
   if (!leading) {
-    return null;
+    const bare = BARE_COUNT.exec(measure.trim());
+    const unit = bare ? unitFromToken(bare[1]) : null;
+    return bare && unit ? withAfter(single(1, unit), bare[2].replace(/^,/, ""), "bareCount") : null;
   }
+  const glyphRule: MeasureRule | null = NEW_FRACTION_GLYPHS.test(measure) ? "fractionGlyph" : null;
 
   if (leading.rest.length === 0) {
-    return withAfter(single(leading.value, "each"), "");
+    return withAfter(single(leading.value, "each"), "", glyphRule);
   }
 
   // "A-B unit", "A to B unit", "A or B unit", or the unitless "A-B".
   const high = readRangeHigh(leading.rest);
   if (high) {
     if (high.rest.length === 0) {
-      return withAfter(range(leading.value, high.value, "each"), "");
+      return withAfter(range(leading.value, high.value, "each"), "", glyphRule);
     }
     const read = readUnit(high.rest);
     return read && !SECOND_AMOUNT_AFTER_UNIT.test(read.after)
-      ? withAfter(range(leading.value, high.value, read.unit), read.after)
+      ? withAfter(range(leading.value, high.value, read.unit), read.after, glyphRule)
       : null;
   }
   if (/^[-–]/.test(leading.rest)) {
@@ -416,13 +500,19 @@ function parseMain(measure: string): MainParse | null {
   if (highAfterUnit) {
     const second = readUnit(highAfterUnit.rest);
     return second && second.unit === read.unit && !SECOND_AMOUNT_AFTER_UNIT.test(second.after)
-      ? withAfter(range(leading.value, highAfterUnit.value, read.unit), second.after)
+      ? withAfter(range(leading.value, highAfterUnit.value, read.unit), second.after, glyphRule)
       : null;
+  }
+
+  // "70ml/2fl oz", "1 oz / 30 ml": the first of two volumes (spec 0096 AC-2 rule 3).
+  const dualAfter = readDualVolume(read.unit, read.after);
+  if (dualAfter !== null) {
+    return withAfter(single(leading.value, read.unit), dualAfter, "dualVolume");
   }
 
   return SECOND_AMOUNT_AFTER_UNIT.test(read.after)
     ? null
-    : withAfter(single(leading.value, read.unit), read.after);
+    : withAfter(single(leading.value, read.unit), read.after, glyphRule);
 }
 
 // The measure's only parenthesized group, at its very end: no other "(" or
