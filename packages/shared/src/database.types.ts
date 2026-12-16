@@ -2220,6 +2220,8 @@ export type Database = {
           difficulty_source_name_hash: string | null;
           drink_style: string | null;
           drink_style_note: string | null;
+          extra_tools: string[] | null;
+          extra_tools_source: string | null;
           fame_score: number | null;
           flavor_profile_locked: boolean;
           glass: string | null;
@@ -2261,6 +2263,8 @@ export type Database = {
           difficulty_source_name_hash?: string | null;
           drink_style?: string | null;
           drink_style_note?: string | null;
+          extra_tools?: string[] | null;
+          extra_tools_source?: string | null;
           fame_score?: number | null;
           flavor_profile_locked?: boolean;
           glass?: string | null;
@@ -2301,6 +2305,8 @@ export type Database = {
           difficulty_source_name_hash?: string | null;
           drink_style?: string | null;
           drink_style_note?: string | null;
+          extra_tools?: string[] | null;
+          extra_tools_source?: string | null;
           fame_score?: number | null;
           flavor_profile_locked?: boolean;
           glass?: string | null;
@@ -4138,7 +4144,7 @@ export type Database = {
           id: string;
           image_url: string;
           missing_glass_family: string;
-          missing_tool: string;
+          missing_tools: string[];
           name: string;
         }[];
       };
