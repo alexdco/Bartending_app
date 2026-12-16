@@ -132,8 +132,8 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 119 | Swap editing admin page | Slice 42 | in-progress |
 | 120 | Strainer and muddler as gear | Slice 42 | in-progress |
 | 121 | Classify recipes with no method | Slice 42 | in-progress |
-| 122 | Public starter kit page | Slice 42 | planned |
-| 123 | Strength data upkeep | Slice 42 | planned |
+| 122 | Public starter kit page | Slice 42 | in-progress |
+| 123 | Strength data upkeep | Slice 42 | in-progress |
 | 124 | Glossary admin tab | Slice 42 | in-progress |
 | 125 | More syrup kinds and Learn coverage | Slice 42 | planned |
 | 126 | Mocktail version beyond the recipe page | Slice 42 | planned |
@@ -1669,15 +1669,31 @@ Spec [0090](../specs/0090-classify-recipes-no-method.md) · code in `supabase/mi
 
 **Starter kit, strength, syrups, and glossary (122 to 125)**
 
-### 122. Public starter kit page · needs a decision
+### 122. Public starter kit page · in-progress
 A server rendered, indexed "best starter bottles" page (moved from Deferred, from spec 0077, feature 99).
 **Done when:** a public page lists the recommended starter bottles in every locale, sits in the sitemap with hreflang, and links into the app's starter kit.
-- [ ] Design it (spec): `/architect public starter kit page`
+- [x] Design it (spec): [0095](../specs/0095-public-starter-kit-page/index.md)
+- [x] Build it: `/develop public starter kit page`
+  - [x] Thread: migration dropping the `starter_kit_catalog` session guard (rollback, no session check), server `getStarterBottles`, the `/best-starter-bottles` route with daily revalidate, 12 plain rows, and localized metadata with hreflang, satisfies AC-1, AC-2, AC-3, AC-7, AC-12. Migration `20261215120000_starter_kit_catalog_public_read` applied and checked live 2026-12-15 (anon call returns the session payload)
+  - [x] Content: drink links with the 6 plus `<details>` split, intro, method note, empty state, and tracked top and bottom CTAs, satisfies AC-4, AC-5, AC-6, AC-13
+  - [x] Discoverability and mocktails: sitemap entries, ItemList JSON-LD, the hide and notice handling under both mocktails switches, and the footer, Learn, and personal kit links, satisfies AC-8 to AC-11
+  - [x] Finish: strings in all nine web locales and the accessibility pass, satisfies AC-14, AC-15
+- [ ] Verify it: `/check verify public starter kit page`
+- [ ] Test it: `/test public starter kit page`
+Spec [0095](../specs/0095-public-starter-kit-page/index.md) · code in `supabase/migrations`, `packages/shared/src/starterKit.ts`, `packages/shared/src/analytics.ts`, `apps/web/src/starter-bottles`, `apps/web/src/app/[locale]/best-starter-bottles`, `apps/web/src/app/sitemap.ts`
 
-### 123. Strength data upkeep
+### 123. Strength data upkeep · in-progress
 Clear `strength_reviewed_at` when an ingredient is reclassified across the alcoholic line, and run a measure review pass for the 60 recipes with an unmeasured alcoholic line (moved from Deferred, from spec 0078, feature 97).
 **Done when:** reclassifying an ingredient clears its review stamp automatically, and each of the 60 recipes has measured alcoholic lines or a reviewed "no estimate" mark.
+- [x] Design it (spec): [0096](../specs/0096-strength-data-upkeep/index.md)
 - [ ] Build it: `/develop strength data upkeep`
+  - [ ] Thread: one migration (reclassification trigger with backfill, `no_measure_reviewed_at`, `apply_measure_review`, `fetch_recipe_detail` with the mark), the bracket parser rule, the `noEstimate` state, the review file scripts, and a two row apply shown on the web header, satisfies AC-1, AC-4 to AC-7, AC-11
+  - [ ] Parser general rules (`⅙`, bare dash, dual volume) and the reviewed reparse rerun, satisfies AC-2, AC-3
+  - [ ] Mobile, analytics, and strings in all nine locales on both apps, satisfies AC-11, AC-12
+  - [ ] The review pass: fill and apply the file, hand fix broken imports, retranslate, coverage check at 0, satisfies AC-8 to AC-10, AC-13
+- [ ] Verify it: `/check verify strength data upkeep`
+- [ ] Test it: `/test strength data upkeep`
+Spec [0096](../specs/0096-strength-data-upkeep/index.md) · code in `supabase/migrations`, `packages/shared/src/units.ts`, `packages/shared/src/strength.ts`, `packages/shared/src/measureReview.ts`, `packages/shared/scripts`, `apps/web/src/recipes`, `apps/mobile/src/recipes`
 
 ### 124. Glossary admin tab · in-progress
 Edit glossary terms, definitions, and forms in the web admin (like the Articles tab from spec 0069) instead of seed migrations (moved from Deferred, from spec 0084, feature 108).
@@ -1847,6 +1863,9 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Store preview video**: an App Store preview and a Play promo video, likely reusing the screenshot Maestro flows with `record_screen`, once launch data shows it is worth it (feature 82) · from spec 0060
 - **Screen shared collection names**: run shared names through the spec 0068 Haiku pipeline if abusive shared names get reported (feature 96) · from spec 0073
 - **Co-host copy or send**: let a co-host save their own copy of a shared party plan, or send its totals to their own shopping list, if co-hosts ask for more than a read only view (feature 127) · from spec 0089
+- **Keep bottle and top up wording**: a stored `amount_from_note` flag so bracketed measures show their text instead of a converted amount, if losing "bottle" and "top up" on recipe pages matters (feature 123) · from spec 0096
+- **Admin saves keep the no estimate mark**: carry `no_measure_reviewed_at` through the admin recipe editor's save, so edits stop dropping marks (feature 123) · from spec 0096
+- **Measure review after each import**: run `list-measure-review.ts` as part of catalog import upkeep (feature 123) · from spec 0096
 - **Screen shared party plan names**: run shared plan names through the spec 0068 pipeline if abusive shared names get reported (feature 127) · from spec 0089
 - **Shared party plan view in the app**: open `/p/{token}` links as an in app screen once feature 128 lands (feature 127) · from spec 0089
 - **Several counts per shopping list row**: send wedges and wheels (or limes and wedges) together instead of the first counted unit only, if hosts ask (feature 142) · from spec 0092
