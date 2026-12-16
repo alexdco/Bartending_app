@@ -1651,12 +1651,16 @@
     "tool": {
       "shaker": "Coqueteleira",
       "mixing_glass": "Copo misturador",
-      "blender": "Liquidificador"
+      "blender": "Liquidificador",
+      "strainer": "Coador",
+      "muddler": "Socador"
     },
     "needs": {
       "shaker": "Precisa de coqueteleira",
       "mixing_glass": "Precisa de copo misturador",
-      "blender": "Precisa de liquidificador"
+      "blender": "Precisa de liquidificador",
+      "strainer": "Precisa de coador",
+      "muddler": "Precisa de socador"
     },
     "saveFailed": "Não foi possível salvar seu equipamento. Verifique sua conexão e tente novamente.",
     "onlyMyGear": "Só drinks que consigo fazer com meu equipamento",
@@ -1666,6 +1670,7 @@
     "glassware": "Copos",
     "noneOfThese": "Não tenho nenhum destes",
     "unsetHint": "Não definido: supomos que você tem tudo.",
+    "strainerHint": "Marque se a sua coqueteleira tem coador embutido",
     "family": {
       "stemmed": "Com haste",
       "tall": "Alto",

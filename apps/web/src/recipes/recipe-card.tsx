@@ -77,12 +77,20 @@ export function RecipeCard({ recipe, missingIngredientNames, onOpen }: RecipeCar
         </Link>
       </Text>
       <Chip>{tStatus(alcoholicStatusKey(recipe.alcoholicStatus))}</Chip>
-      {recipe.missingTool && (
-        // Spec 0075 AC-6: a static text chip (not a toggle), so it reads as
-        // a label and is never only color.
-        <span className="inline-flex w-fit items-center rounded-full border border-border bg-surface px-three py-one text-label text-text">
-          {tGear(`needs.${recipe.missingTool}`)}
-        </span>
+      {recipe.missingTools && (
+        // Spec 0075 AC-6, spec 0094 AC-7: one static text chip (not a
+        // toggle) per missing tool, in the function's order, so each reads
+        // as a label and is never only color.
+        <div className="flex flex-wrap gap-one">
+          {recipe.missingTools.map((tool) => (
+            <span
+              key={tool}
+              className="inline-flex w-fit items-center rounded-full border border-border bg-surface px-three py-one text-label text-text"
+            >
+              {tGear(`needs.${tool}`)}
+            </span>
+          ))}
+        </div>
       )}
       {recipe.missingGlassFamily && (
         // Spec 0075 AC-6: the quieter glass note; glass never hides a drink.

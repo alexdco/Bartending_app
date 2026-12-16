@@ -725,12 +725,16 @@
     "tool": {
       "shaker": "Shaker",
       "mixing_glass": "Verre à mélange",
-      "blender": "Blender"
+      "blender": "Blender",
+      "strainer": "Passoire",
+      "muddler": "Pilon"
     },
     "needs": {
       "shaker": "Nécessite un shaker",
       "mixing_glass": "Nécessite un verre à mélange",
-      "blender": "Nécessite un blender"
+      "blender": "Nécessite un blender",
+      "strainer": "Nécessite une passoire",
+      "muddler": "Nécessite un pilon"
     },
     "saveFailed": "Impossible d'enregistrer votre matériel. Vérifiez votre connexion et réessayez.",
     "onlyMyGear": "Seulement les boissons faisables avec mon matériel",
@@ -740,6 +744,7 @@
     "glassware": "Verrerie",
     "noneOfThese": "Je n'en ai aucun",
     "unsetHint": "Non défini : nous supposons que vous avez tout.",
+    "strainerHint": "Cochez si votre shaker a une passoire intégrée",
     "family": {
       "stemmed": "À pied",
       "tall": "Haut",

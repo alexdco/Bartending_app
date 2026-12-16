@@ -215,7 +215,7 @@ export default function DrinkIdeasScreen() {
                         baseName: match.baseName,
                         imageUrl: match.imageUrl,
                         alcoholicStatus: match.alcoholicStatus,
-                        missingTool: match.missingTool,
+                        missingTools: match.missingTools,
                         missingGlassFamily: match.missingGlassFamily,
                       }}
                     />
@@ -238,7 +238,7 @@ export default function DrinkIdeasScreen() {
                         baseName: match.baseName,
                         imageUrl: match.imageUrl,
                         alcoholicStatus: match.alcoholicStatus,
-                        missingTool: match.missingTool,
+                        missingTools: match.missingTools,
                         missingGlassFamily: match.missingGlassFamily,
                       }}
                       missingIngredientNames={match.missingIngredients.map(

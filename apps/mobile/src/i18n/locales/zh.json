@@ -700,12 +700,16 @@
     "tool": {
       "shaker": "摇酒壶",
       "mixing_glass": "调酒杯",
-      "blender": "搅拌机"
+      "blender": "搅拌机",
+      "strainer": "滤冰器",
+      "muddler": "捣棒"
     },
     "needs": {
       "shaker": "需要摇酒壶",
       "mixing_glass": "需要调酒杯",
-      "blender": "需要搅拌机"
+      "blender": "需要搅拌机",
+      "strainer": "需要滤冰器",
+      "muddler": "需要捣棒"
     },
     "saveFailed": "无法保存你的器具。请检查网络连接后重试。",
     "onlyMyGear": "只看我的器具能做的饮品",
@@ -715,6 +719,7 @@
     "glassware": "杯具",
     "noneOfThese": "这些我都没有",
     "unsetHint": "未设置：我们默认你都有。",
+    "strainerHint": "如果你的摇酒壶自带滤冰器，请勾选",
     "family": {
       "stemmed": "高脚杯",
       "tall": "高杯",

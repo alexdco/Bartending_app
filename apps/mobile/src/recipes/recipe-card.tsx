@@ -57,16 +57,22 @@ export function RecipeCard({ recipe, missingIngredientNames, onOpen }: RecipeCar
             {recipe.name}
           </Text>
           <Chip>{alcoholicStatusLabel(recipe.alcoholicStatus)}</Chip>
-          {recipe.missingTool && (
-            // Spec 0075 AC-6: a static text label (not a toggle), so it reads
-            // as a label and is never only color.
-            <View
-              style={[
-                styles.gearChip,
-                { borderColor: theme.border, backgroundColor: theme.surface },
-              ]}
-            >
-              <Text variant="label">{t(`gear.needs.${recipe.missingTool}`)}</Text>
+          {recipe.missingTools && (
+            // Spec 0075 AC-6, spec 0094 AC-7: one static text label (not a
+            // toggle) per missing tool, in the function's order, so each
+            // reads as a label and is never only color.
+            <View style={styles.gearChips}>
+              {recipe.missingTools.map((tool) => (
+                <View
+                  key={tool}
+                  style={[
+                    styles.gearChip,
+                    { borderColor: theme.border, backgroundColor: theme.surface },
+                  ]}
+                >
+                  <Text variant="label">{t(`gear.needs.${tool}`)}</Text>
+                </View>
+              ))}
             </View>
           )}
           {recipe.missingGlassFamily && (
@@ -100,6 +106,11 @@ const styles = StyleSheet.create({
   },
   card: {
     gap: Spacing.two,
+  },
+  gearChips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.one,
   },
   gearChip: {
     alignSelf: "flex-start",

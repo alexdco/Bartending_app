@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
-import type { GearTool, GlassFamily } from "./gear";
+import { missingToolsFromRow, type GearTool, type GlassFamily } from "./gear";
 import { DEFAULT_LOCALE, type Locale } from "./locale";
 
 export interface MissingIngredient {
@@ -17,8 +17,8 @@ export interface DrinkIdeaMatch {
   alcoholicStatus: string;
   missingRatio: number;
   missingIngredients: MissingIngredient[];
-  /** Spec 0075 AC-6: the tool the user lacks; null without gear. */
-  missingTool: GearTool | null;
+  /** Spec 0094 AC-7: the tools the user lacks, in order; null without gear or when none. */
+  missingTools: readonly GearTool[] | null;
   /** Spec 0075 AC-6: the glass family the user lacks; null without gear. */
   missingGlassFamily: GlassFamily | null;
   /** Spec 0075 AC-11: rows the gear filter removed, before paging. */
@@ -73,7 +73,7 @@ export async function fetchDrinkIdeaMatches(
     baseName: row.base_name,
     missingRatio: row.missing_ratio,
     missingIngredients: (row.missing_ingredients as MissingIngredient[] | null) ?? [],
-    missingTool: (row.missing_tool as GearTool | null) ?? null,
+    missingTools: missingToolsFromRow(row),
     missingGlassFamily: (row.missing_glass_family as GlassFamily | null) ?? null,
     hiddenByGear: row.hidden_by_gear ?? 0,
   }));

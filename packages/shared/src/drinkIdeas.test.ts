@@ -41,7 +41,7 @@ describe("fetchDrinkIdeaMatches gear (spec 0075)", () => {
       expect.objectContaining({ use_gear: true, mocktails_only: true }),
     );
     expect(match).toMatchObject({
-      missingTool: "blender",
+      missingTools: ["blender"],
       missingGlassFamily: "tall",
       hiddenByGear: 3,
     });

@@ -16,7 +16,7 @@ import {
   type RecipeBasedOn,
   type RecipeCredit,
 } from "./submissions/credit";
-import type { GearTool, GlassFamily } from "./gear";
+import { missingToolsFromRow, type GearTool, type GlassFamily } from "./gear";
 
 export type AlcoholicStatusFilter = "alcoholic" | "non_alcoholic" | "optional";
 
@@ -45,8 +45,11 @@ export interface RecipeSearchResult {
 
 /** Spec 0075: what a list function says about the caller's gear for one row. */
 export interface RecipeGearLabels {
-  /** The tool the recipe needs and the user lacks (AC-6), else null. */
-  readonly missingTool: GearTool | null;
+  /**
+   * The tools the recipe needs and the user lacks, in order: method tool,
+   * strainer, muddler (spec 0094 AC-6, AC-7); null when none is missing.
+   */
+  readonly missingTools: readonly GearTool[] | null;
   /** The recipe's glass family when the user lacks it (AC-6), else null. */
   readonly missingGlassFamily: GlassFamily | null;
   /** Rows the gear filter removed from the whole result (AC-11); 0 when off. */
@@ -125,7 +128,7 @@ export async function searchRecipes(
     imageUrl: row.image_url,
     alcoholicStatus: row.alcoholic_status,
     baseName: row.base_name,
-    missingTool: (row.missing_tool as GearTool | null) ?? null,
+    missingTools: missingToolsFromRow(row),
     missingGlassFamily: (row.missing_glass_family as GlassFamily | null) ?? null,
     hiddenByGear: row.hidden_by_gear ?? 0,
   }));

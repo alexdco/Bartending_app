@@ -725,12 +725,16 @@
     "tool": {
       "shaker": "Shaker",
       "mixing_glass": "Mixing glass",
-      "blender": "Blender"
+      "blender": "Blender",
+      "strainer": "Strainer",
+      "muddler": "Muddler"
     },
     "needs": {
       "shaker": "Needs a shaker",
       "mixing_glass": "Needs a mixing glass",
-      "blender": "Needs a blender"
+      "blender": "Needs a blender",
+      "strainer": "Needs a strainer",
+      "muddler": "Needs a muddler"
     },
     "saveFailed": "Couldn't save your gear. Check your connection and try again.",
     "onlyMyGear": "Only drinks I can make with my gear",
@@ -740,6 +744,7 @@
     "glassware": "Glassware",
     "noneOfThese": "I have none of these",
     "unsetHint": "Not set: we assume you have everything.",
+    "strainerHint": "Tick this if your shaker has a built in strainer",
     "family": {
       "stemmed": "Stemmed",
       "tall": "Tall",

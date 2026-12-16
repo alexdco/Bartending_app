@@ -128,11 +128,25 @@ export function MyGearSection() {
         group={tools}
         disabled={loading}
         lockedLabel={offline.label}
-        renderLabel={(tool) => (
-          <Text variant="body" as="span">
-            {t(`tool.${tool}`)}
-          </Text>
-        )}
+        renderLabel={(tool) =>
+          // Spec 0094 AC-5: a cobbler shaker's built in strainer counts, so
+          // the strainer says so; the hint is inside the label, so it is read
+          // with the checkbox.
+          tool === "strainer" ? (
+            <span className="flex flex-col">
+              <Text variant="body" as="span">
+                {t(`tool.${tool}`)}
+              </Text>
+              <Text variant="bodySmall" as="span" muted>
+                {t("strainerHint")}
+              </Text>
+            </span>
+          ) : (
+            <Text variant="body" as="span">
+              {t(`tool.${tool}`)}
+            </Text>
+          )
+        }
         onChange={(next) => update({ tools: next })}
       />
 

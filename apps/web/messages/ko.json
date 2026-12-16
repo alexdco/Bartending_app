@@ -1651,12 +1651,16 @@
     "tool": {
       "shaker": "셰이커",
       "mixing_glass": "믹싱 글라스",
-      "blender": "블렌더"
+      "blender": "블렌더",
+      "strainer": "스트레이너",
+      "muddler": "머들러"
     },
     "needs": {
       "shaker": "셰이커 필요",
       "mixing_glass": "믹싱 글라스 필요",
-      "blender": "블렌더 필요"
+      "blender": "블렌더 필요",
+      "strainer": "스트레이너 필요",
+      "muddler": "머들러 필요"
     },
     "saveFailed": "도구를 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
     "onlyMyGear": "내 도구로 만들 수 있는 음료만",
@@ -1666,6 +1670,7 @@
     "glassware": "글라스",
     "noneOfThese": "이 중에 없어요",
     "unsetHint": "설정 안 됨: 모두 있다고 가정해요.",
+    "strainerHint": "셰이커에 스트레이너가 내장되어 있으면 체크하세요",
     "family": {
       "stemmed": "스템",
       "tall": "톨",

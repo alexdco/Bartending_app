@@ -1651,12 +1651,16 @@
     "tool": {
       "shaker": "Coctelera",
       "mixing_glass": "Vaso mezclador",
-      "blender": "Licuadora"
+      "blender": "Licuadora",
+      "strainer": "Colador",
+      "muddler": "Mortero"
     },
     "needs": {
       "shaker": "Necesita coctelera",
       "mixing_glass": "Necesita vaso mezclador",
-      "blender": "Necesita licuadora"
+      "blender": "Necesita licuadora",
+      "strainer": "Necesita colador",
+      "muddler": "Necesita mortero"
     },
     "saveFailed": "No pudimos guardar tu equipo. Revisa tu conexión e inténtalo de nuevo.",
     "onlyMyGear": "Solo bebidas que puedo hacer con mi equipo",
@@ -1666,6 +1670,7 @@
     "glassware": "Cristalería",
     "noneOfThese": "No tengo ninguno de estos",
     "unsetHint": "Sin configurar: suponemos que tienes de todo.",
+    "strainerHint": "Márcalo si tu coctelera tiene colador incorporado",
     "family": {
       "stemmed": "Con tallo",
       "tall": "Alto",

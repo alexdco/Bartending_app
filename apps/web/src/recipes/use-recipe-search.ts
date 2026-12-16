@@ -52,7 +52,7 @@ export function recipeSearchQueryKey(
 
 /** A server rendered row carries no gear labels (spec 0075 AC-12). */
 function withoutGear(recipe: RecipeSearchResult): GearLabelledSearchResult {
-  return { ...recipe, missingTool: null, missingGlassFamily: null, hiddenByGear: 0 };
+  return { ...recipe, missingTools: null, missingGlassFamily: null, hiddenByGear: 0 };
 }
 
 export function useRecipeSearch({

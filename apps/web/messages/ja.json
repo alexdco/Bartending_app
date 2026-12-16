@@ -1651,12 +1651,16 @@
     "tool": {
       "shaker": "シェイカー",
       "mixing_glass": "ミキシンググラス",
-      "blender": "ブレンダー"
+      "blender": "ブレンダー",
+      "strainer": "ストレーナー",
+      "muddler": "ペストル"
     },
     "needs": {
       "shaker": "シェイカーが必要",
       "mixing_glass": "ミキシンググラスが必要",
-      "blender": "ブレンダーが必要"
+      "blender": "ブレンダーが必要",
+      "strainer": "ストレーナーが必要",
+      "muddler": "ペストルが必要"
     },
     "saveFailed": "道具を保存できませんでした。接続を確認して、もう一度お試しください。",
     "onlyMyGear": "手持ちの道具で作れるドリンクだけ",
@@ -1666,6 +1670,7 @@
     "glassware": "グラス",
     "noneOfThese": "どれも持っていない",
     "unsetHint": "未設定：すべて持っているものとして扱います。",
+    "strainerHint": "シェイカーにストレーナーが付いている場合はチェックしてください",
     "family": {
       "stemmed": "脚付き",
       "tall": "トール",
