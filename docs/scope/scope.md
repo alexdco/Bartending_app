@@ -1827,6 +1827,14 @@ Trigram (fuzzy) and accent insensitive matching on translated recipe names, so a
 **Done when:** a misspelled or unaccented translated recipe name in any locale finds the drink, with ranking reviewed and an index on translated names.
 - [ ] Design it (spec): `/architect fuzzy search on translated names`
 
+**Recipes (144)**
+
+### 144. Mobile ingredient list strings to i18next
+The mobile recipe ingredient list still has hardcoded English: the "Add to pantry", "In pantry", "Add to list", and "On list" button labels and the two add failed error lines. Web already reads these from next-intl (`recipe.addToPantry`, `inPantry`, `addToShoppingList`, `onList`, `addPantryFailed`, `addShoppingListFailed`), so the reviewed wording can be reused (found 2026-12-15 while fixing the narrow screen button wrap).
+**Done when:** every user facing string in the mobile ingredient list comes from i18next, with keys in all nine locales and the key coverage test passing.
+- [ ] Build it: `/develop mobile ingredient list strings to i18next`
+- code in `apps/mobile/src/recipes/ingredient-list.tsx` and `apps/mobile/src/i18n/locales/`
+
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
 - **Translate swap notes on save**: an admin only Edge Function that calls Haiku when an admin edits a swap note, if waiting for `translate-catalog` gets painful (feature 119) · from spec 0087

@@ -168,7 +168,7 @@ export function IngredientList({
                       })
                     }
                   >
-                    {onShoppingList ? "On list" : "Add to shopping list"}
+                    {onShoppingList ? "On list" : "Add to list"}
                   </Button>
                 )}
               </View>
@@ -199,8 +199,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: Spacing.one,
   },
+  // On a narrow screen the buttons wrap under the name, left aligned, instead
+  // of squeezing their labels into broken words.
   row: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: Spacing.two,
@@ -211,6 +214,7 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: Spacing.one,
   },

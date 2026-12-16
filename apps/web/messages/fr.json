@@ -212,7 +212,7 @@
     "inPantry": "Dans le garde-manger",
     "addToPantry": "Ajouter au garde-manger",
     "onList": "Sur la liste",
-    "addToShoppingList": "Ajouter à la liste de courses",
+    "addToShoppingList": "Ajouter à la liste",
     "addPantryFailed": "Impossible d’ajouter cet ingrédient. Vérifiez votre connexion et réessayez.",
     "addShoppingListFailed": "Impossible d’ajouter cet ingrédient à votre liste de courses. Vérifiez votre connexion et réessayez.",
     "drinkStyle": "Style de cocktail",

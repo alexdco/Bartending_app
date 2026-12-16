@@ -111,13 +111,14 @@ export function IngredientList({
           return (
             // `wrap-break-word` keeps each flex child at least one word wide, so a
             // Korean name never splits mid word at 360 px (spec 0051, AC-11).
-            // Chinese wraps the buttons under the name when both do not fit,
-            // with the labels kept whole by globals.css (spec 0052, AC-11).
+            // On a narrow screen the buttons wrap under the name, left aligned,
+            // instead of squeezing their labels into broken words; Chinese labels
+            // are also kept whole by globals.css (spec 0052, AC-11).
             // Keyed by line, never by ingredient: two lines can swap to the
             // same ingredient (spec 0076 AC-9).
             <li
               key={mocktailLineKey(ingredient)}
-              className="flex items-center justify-between gap-two wrap-break-word [:root:lang(zh-Hans)_&]:flex-wrap"
+              className="flex flex-wrap items-center justify-between gap-two wrap-break-word"
             >
               <div className="flex min-w-0 flex-col gap-half">
                 {swapped?.original ? (
@@ -154,7 +155,7 @@ export function IngredientList({
               </div>
               {/* A staple (Ice, Water) is always on hand: no pantry or shopping list actions (spec 0036, AC-10). */}
               {!ingredient.isStaple && !isVersion && (
-                <div className="flex items-center gap-two print:hidden [:root:lang(zh-Hans)_&]:ml-auto">
+                <div className="flex flex-wrap items-center gap-two whitespace-nowrap print:hidden">
                   <Button
                     variant={inPantry ? "secondary" : "primary"}
                     disabled={inPantry || offline.locked}
