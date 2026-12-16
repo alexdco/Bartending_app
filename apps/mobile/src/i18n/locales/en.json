@@ -241,7 +241,9 @@
       "partSize": "Assumes 1 part = {{ml}} ml",
       "noAbvTopUp": "The ABV is left out because a mixer is poured to taste.",
       "noAbvBlend": "The ABV is left out because blending with ice adds an unpredictable amount of water.",
-      "insufficientInfo": "The estimate shows only when every alcoholic ingredient has a measured amount and a reviewed strength."
+      "insufficientInfo": "The estimate shows only when every alcoholic ingredient has a measured amount and a reviewed strength.",
+      "noEstimate": "No strength estimate: an ingredient has no fixed amount",
+      "noEstimateInfo": "At least one alcoholic ingredient has no fixed amount, so there is nothing to estimate from."
     }
   },
   "batch": {

@@ -34,6 +34,7 @@ function ingredient(spec: IngredientSpec): RecipeIngredientDetail {
     naSwaps: [],
     abv: null,
     volumeRole: null,
+    noMeasureReviewed: false,
     ...spec,
   };
 }

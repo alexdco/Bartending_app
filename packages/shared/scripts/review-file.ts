@@ -14,6 +14,14 @@ export function reviewFilePath(fileName: string): string {
   return new URL(`./tagging/${fileName}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 }
 
+/**
+ * Windows safe absolute path for a file beside the scripts, outside the
+ * ignored tagging/ folder: for review files committed as a record (spec 0096).
+ */
+export function committedReviewFilePath(fileName: string): string {
+  return new URL(`./${fileName}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+}
+
 /** Stops the run when the file exists and --force was not passed (AC-7, AC-9). */
 export function refuseToOverwrite(path: string, force: boolean): void {
   if (existsSync(path) && !force) {

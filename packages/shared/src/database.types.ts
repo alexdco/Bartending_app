@@ -1703,6 +1703,7 @@ export type Database = {
           amount_value: number | null;
           ingredient_id: string;
           measure: string | null;
+          no_measure_reviewed_at: string | null;
           recipe_id: string;
           sort_order: number;
         };
@@ -1713,6 +1714,7 @@ export type Database = {
           amount_value?: number | null;
           ingredient_id: string;
           measure?: string | null;
+          no_measure_reviewed_at?: string | null;
           recipe_id: string;
           sort_order: number;
         };
@@ -1722,6 +1724,7 @@ export type Database = {
           amount_value?: number | null;
           ingredient_id?: string;
           measure?: string | null;
+          no_measure_reviewed_at?: string | null;
           recipe_id?: string;
           sort_order?: number;
         };
@@ -3337,6 +3340,7 @@ export type Database = {
         Args: { proposals: Json };
         Returns: undefined;
       };
+      apply_measure_review: { Args: { fixes: Json }; Returns: Json };
       apply_recipe_notes: { Args: { p_proposals: Json }; Returns: Json };
       apply_recipe_pairings: { Args: { proposals: Json }; Returns: undefined };
       apply_recipe_translation_notes: {

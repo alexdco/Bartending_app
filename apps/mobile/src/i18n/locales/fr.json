@@ -241,7 +241,9 @@
       "partSize": "Suppose 1 part = {{ml}} ml",
       "noAbvTopUp": "La teneur en alcool n’est pas indiquée, car un ingrédient est versé à volonté.",
       "noAbvBlend": "La teneur en alcool n’est pas indiquée, car mixer avec de la glace ajoute une quantité d’eau imprévisible.",
-      "insufficientInfo": "L’estimation s’affiche seulement quand chaque ingrédient alcoolisé a une quantité mesurée et une teneur vérifiée."
+      "insufficientInfo": "L’estimation s’affiche seulement quand chaque ingrédient alcoolisé a une quantité mesurée et une teneur vérifiée.",
+      "noEstimate": "Pas d’estimation de la teneur en alcool : un ingrédient n’a pas de quantité fixe",
+      "noEstimateInfo": "Au moins un ingrédient alcoolisé n’a pas de quantité fixe, il n’y a donc rien sur quoi baser l’estimation."
     }
   },
   "batch": {

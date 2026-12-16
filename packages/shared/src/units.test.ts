@@ -404,3 +404,43 @@ describe("validateBarAmount (spec 0055 AC-6, AC-8)", () => {
     expect(validateBarAmount(raw)).toEqual({ ok: false });
   });
 });
+
+describe("parseMeasure bracket rule (spec 0096 AC-2 rule 4)", () => {
+  it("takes the trailing bracket's volume when the main parse is null", () => {
+    expect(parseMeasure("1 bottle (330 ml)")).toEqual({ value: 330, maxValue: null, unit: "ml" });
+    expect(parseMeasure("1/3 (15 ml)")).toEqual({ value: 15, maxValue: null, unit: "ml" });
+    expect(parseMeasure("Top up (90 to 120 ml)")).toEqual({ value: 90, maxValue: 120, unit: "ml" });
+    expect(parseMeasure("1 bottle (12 fl oz)  ")).toEqual({
+      value: 12,
+      maxValue: null,
+      unit: "oz",
+    });
+  });
+
+  it("reads the bracket as the whole line's volume, not a per unit size", () => {
+    expect(parseMeasure("2 bottles (1500 ml)")).toEqual({
+      value: 1500,
+      maxValue: null,
+      unit: "ml",
+    });
+  });
+
+  it("never overrides a non null main parse", () => {
+    expect(parseMeasure("1 oz (to taste)")).toEqual({ value: 1, maxValue: null, unit: "oz" });
+    expect(parseMeasure("1 slice (5 ml)")).toEqual({ value: 1, maxValue: null, unit: "slice" });
+  });
+
+  it("gives null for text after the bracket, trailing words inside, or two brackets", () => {
+    expect(parseMeasure("2 (1.5 oz) jiggers")).toBeNull();
+    expect(parseMeasure("1 large lemon (2 oz juice)")).toBeNull();
+    expect(parseMeasure("1 (330 ml) (12 oz)")).toBeNull();
+  });
+
+  it("gives null when the bracket holds no volume unit", () => {
+    expect(parseMeasure("1 (optional)")).toBeNull();
+    expect(parseMeasure("Top up (2 parts)")).toBeNull();
+    expect(parseMeasure("1 bottle (2 dashes)")).toBeNull();
+    expect(parseMeasure("1 bottle (2)")).toBeNull();
+    expect(parseMeasure("(Claret)")).toBeNull();
+  });
+});

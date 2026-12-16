@@ -579,7 +579,7 @@ export function mocktailAlternativePickedEventFor({
 }
 
 // Spec 0078 AC-12: the strength info panel opened. A recipe id, the state, and the platform.
-export type StrengthInfoState = "full" | "drinks_only" | "insufficient";
+export type StrengthInfoState = "full" | "drinks_only" | "insufficient" | "no_estimate";
 
 export interface StrengthInfoOpenedProperties {
   recipe_id: string;
@@ -591,6 +591,7 @@ const STRENGTH_INFO_STATES: Readonly<Record<Exclude<StrengthState, "none">, Stre
   full: "full",
   drinksOnly: "drinks_only",
   insufficient: "insufficient",
+  noEstimate: "no_estimate",
 };
 
 /**

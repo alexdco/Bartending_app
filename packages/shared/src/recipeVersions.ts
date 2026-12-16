@@ -570,6 +570,8 @@ export function versionLineToDetail(line: RecipeVersionLine): RecipeIngredientDe
     naSwaps: [],
     abv: line.abv,
     volumeRole: line.volumeRole,
+    // Spec 0096 AC-4: the mark is a reviewed fact about a catalog line, never a version line.
+    noMeasureReviewed: false,
   };
 }
 

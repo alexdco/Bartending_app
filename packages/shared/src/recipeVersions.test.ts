@@ -45,6 +45,7 @@ const original = (
   naSwaps: [],
   abv: null,
   volumeRole: null,
+  noMeasureReviewed: false,
 });
 
 const line = (

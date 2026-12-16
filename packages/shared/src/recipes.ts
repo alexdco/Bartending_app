@@ -239,6 +239,11 @@ export interface RecipeIngredientDetail {
   abv: number | null;
   /** Liquid or garnish; null = not reviewed. Read only on non alcoholic lines (spec 0078 AC-9). */
   volumeRole: VolumeRole | null;
+  /**
+   * A person reviewed this line and it truly has no fixed amount (spec 0096
+   * AC-4). Read only on alcoholic lines with no usable volume.
+   */
+  noMeasureReviewed: boolean;
 }
 
 /** One non alcoholic swap for an alcoholic recipe line (spec 0076 AC-14). */
@@ -361,6 +366,7 @@ interface RecipeDetailIngredientRow {
   na_swaps?: unknown;
   abv?: unknown;
   volume_role?: unknown;
+  no_measure_reviewed?: unknown;
 }
 
 export async function fetchRecipeDetail(
@@ -397,6 +403,8 @@ export async function fetchRecipeDetail(
       naSwaps: toNaSwaps(ri.na_swaps),
       abv: toAbv(ri.abv),
       volumeRole: toVolumeRole(ri.volume_role),
+      // Spec 0096 AC-4: a missing field reads as unmarked.
+      noMeasureReviewed: ri.no_measure_reviewed === true,
     }))
     .sort((a, b) => a.sortOrder - b.sortOrder);
 

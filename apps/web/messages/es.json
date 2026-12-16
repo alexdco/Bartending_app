@@ -275,7 +275,9 @@
       "partSize": "Supone 1 parte = {ml} ml",
       "noAbvTopUp": "La graduación no se muestra porque un ingrediente se añade al gusto.",
       "noAbvBlend": "La graduación no se muestra porque licuar con hielo añade una cantidad de agua imprevisible.",
-      "insufficientInfo": "La estimación solo aparece cuando cada ingrediente con alcohol tiene una cantidad medida y una graduación revisada."
+      "insufficientInfo": "La estimación solo aparece cuando cada ingrediente con alcohol tiene una cantidad medida y una graduación revisada.",
+      "noEstimate": "Sin estimación de graduación: un ingrediente no tiene una cantidad fija",
+      "noEstimateInfo": "Al menos un ingrediente con alcohol no tiene una cantidad fija, así que no hay nada de lo que partir para estimar."
     }
   },
   "search": {

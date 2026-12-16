@@ -1,0 +1,23 @@
+[
+  {
+    "recipeId": "c15ceb5c-b091-4823-a4bc-ecc7cf6744ba",
+    "recipeName": "Buccaneer",
+    "ingredientId": "d0c9ed36-b611-4ed1-8901-9221db3259ff",
+    "ingredientName": "Corona",
+    "category": "wine_beer",
+    "expectedMeasure": "1",
+    "action": "measure",
+    "newMeasure": "1 bottle (355 ml)",
+    "reason": "One Corona Extra bottle, 355 ml (12 fl oz) as printed on the US bottle."
+  },
+  {
+    "recipeId": "108817aa-dec4-419e-ae45-7f27594fd416",
+    "recipeName": "Picasso Martini",
+    "ingredientId": "8256a9cf-123c-47c4-86ac-31e15c1e223b",
+    "ingredientName": "Ice Cube Made With Noilly Prat Vermouth",
+    "category": "liqueur",
+    "expectedMeasure": "1",
+    "action": "noMeasure",
+    "reason": "A frozen vermouth cube melts into the drink over time, so there is no fixed pour."
+  }
+]

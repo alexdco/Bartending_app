@@ -352,6 +352,12 @@ function range(low: number, high: number, unit: RecognizedUnit): ParsedMeasure |
  * times), and the unitless "2-3", "2 to 3", "2 or 3" as "each". It parses
  * only when the high end is above the low end.
  *
+ * Bracket rule (spec 0096 AC-2 rule 4): when the above gives null and the
+ * measure ends with exactly one parenthesized group whose whole content is a
+ * volume ("1 bottle (330 ml)", "Top up (90 to 120 ml)", "1/3 (15 ml)"), the
+ * line takes that volume: the whole line's volume, not a per unit size. It
+ * never overrides a non null parse ("1 oz (to taste)" stays 1 oz).
+ *
  * Returns null for anything else: no number, a number followed by any other
  * character or word ("2.", "1 (optional)", "1 lime", "1 Large Sprig",
  * "1 wedge, to garnish"), a range out of order or in two units ("3-2 oz",
@@ -361,25 +367,39 @@ export function parseMeasure(measure: string | null | undefined): ParsedMeasure 
   if (!measure) {
     return null;
   }
+  return parseMain(measure)?.parsed ?? parseBracketVolume(measure);
+}
 
+/** A parse plus whatever text follows the amount (ignored by parseMeasure). */
+interface MainParse {
+  readonly parsed: ParsedMeasure;
+  readonly after: string;
+}
+
+function withAfter(parsed: ParsedMeasure | null, after: string): MainParse | null {
+  return parsed ? { parsed, after: after.trim() } : null;
+}
+
+/** parseMeasure without the bracket rule, keeping the trailing text. */
+function parseMain(measure: string): MainParse | null {
   const leading = parseLeadingNumber(measure);
   if (!leading) {
     return null;
   }
 
   if (leading.rest.length === 0) {
-    return single(leading.value, "each");
+    return withAfter(single(leading.value, "each"), "");
   }
 
   // "A-B unit", "A to B unit", "A or B unit", or the unitless "A-B".
   const high = readRangeHigh(leading.rest);
   if (high) {
     if (high.rest.length === 0) {
-      return range(leading.value, high.value, "each");
+      return withAfter(range(leading.value, high.value, "each"), "");
     }
     const read = readUnit(high.rest);
     return read && !SECOND_AMOUNT_AFTER_UNIT.test(read.after)
-      ? range(leading.value, high.value, read.unit)
+      ? withAfter(range(leading.value, high.value, read.unit), read.after)
       : null;
   }
   if (/^[-–]/.test(leading.rest)) {
@@ -396,11 +416,30 @@ export function parseMeasure(measure: string | null | undefined): ParsedMeasure 
   if (highAfterUnit) {
     const second = readUnit(highAfterUnit.rest);
     return second && second.unit === read.unit && !SECOND_AMOUNT_AFTER_UNIT.test(second.after)
-      ? range(leading.value, highAfterUnit.value, read.unit)
+      ? withAfter(range(leading.value, highAfterUnit.value, read.unit), second.after)
       : null;
   }
 
-  return SECOND_AMOUNT_AFTER_UNIT.test(read.after) ? null : single(leading.value, read.unit);
+  return SECOND_AMOUNT_AFTER_UNIT.test(read.after)
+    ? null
+    : withAfter(single(leading.value, read.unit), read.after);
+}
+
+// The measure's only parenthesized group, at its very end: no other "(" or
+// ")" anywhere, and nothing but spaces after the ")".
+const TRAILING_BRACKET = /^[^()]*\(([^()]*)\)\s*$/;
+
+/**
+ * The bracket rule (spec 0096 AC-2 rule 4): the trailing group's content must
+ * parse whole, with no trailing words, to a volume unit, single or range.
+ */
+function parseBracketVolume(measure: string): ParsedMeasure | null {
+  const match = TRAILING_BRACKET.exec(measure.trim());
+  if (!match) {
+    return null;
+  }
+  const inner = parseMain(match[1]);
+  return inner && inner.after === "" && isVolumeUnit(inner.parsed.unit) ? inner.parsed : null;
 }
 
 // Counted or non volume words that still belong to the measure when a line

@@ -41,6 +41,7 @@ function line(
     naSwaps: [],
     abv: null,
     volumeRole: null,
+    noMeasureReviewed: false,
     ...extra,
   };
 }

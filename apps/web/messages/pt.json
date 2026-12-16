@@ -275,7 +275,9 @@
       "partSize": "Considera 1 parte = {ml} ml",
       "noAbvTopUp": "O teor alcoólico fica de fora porque um ingrediente é servido a gosto.",
       "noAbvBlend": "O teor alcoólico fica de fora porque bater com gelo adiciona uma quantidade imprevisível de água.",
-      "insufficientInfo": "A estimativa só aparece quando todo ingrediente alcoólico tem uma quantidade medida e um teor revisado."
+      "insufficientInfo": "A estimativa só aparece quando todo ingrediente alcoólico tem uma quantidade medida e um teor revisado.",
+      "noEstimate": "Sem estimativa de teor alcoólico: um ingrediente não tem quantidade fixa",
+      "noEstimateInfo": "Pelo menos um ingrediente alcoólico não tem quantidade fixa, então não há base para estimar."
     }
   },
   "search": {

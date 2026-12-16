@@ -35,7 +35,11 @@ export const STANDARD_DRINK_GRAMS: Readonly<Record<Locale, number>> = {
   zh: 10,
 };
 
-export type StrengthState = "none" | "insufficient" | "drinksOnly" | "full";
+/**
+ * `noEstimate` (spec 0096 AC-5): an alcoholic line has no usable volume and
+ * a person reviewed it as truly having no fixed amount.
+ */
+export type StrengthState = "none" | "insufficient" | "noEstimate" | "drinksOnly" | "full";
 
 /** Unrounded; low equals high for a single value. */
 export interface StrengthRange {
@@ -63,7 +67,10 @@ export interface StrengthEstimate {
 export type StrengthLine = Pick<
   RecipeIngredientDetail,
   "amountValue" | "amountMaxValue" | "amountUnit" | "category" | "abv" | "volumeRole"
->;
+> & {
+  /** Spec 0096 AC-4: absent means false, so older fixtures and callers keep working. */
+  readonly noMeasureReviewed?: boolean;
+};
 
 /** ml for one unit of the line's unit, or null when it has no volume. */
 function mlPerUnit(unit: StrengthLine["amountUnit"]): number | null {
@@ -111,7 +118,7 @@ interface MeasuredLine {
 const sum = (values: readonly number[]): number => values.reduce((a, b) => a + b, 0);
 
 function emptyEstimate(
-  state: "none" | "insufficient",
+  state: "none" | "insufficient" | "noEstimate",
   base: Omit<StrengthEstimate, "state" | "abv" | "drinks" | "grams">,
 ): StrengthEstimate {
   return { ...base, state, abv: null, drinks: null, grams: null };
@@ -145,13 +152,25 @@ export function estimateStrength(
   if (measured.every((m) => m.line.category !== null && !m.alcoholic)) {
     return emptyEstimate("none", base);
   }
-  // 2. insufficient: an unknown category, an unreviewed ABV, or an unmeasured alcoholic line.
+  // 2. insufficient: an unknown category, an unreviewed ABV, or an unmeasured
+  // alcoholic line nobody has reviewed (spec 0096 AC-5).
+  const unmeasuredAlcoholic = (m: MeasuredLine): boolean => m.alcoholic && m.ml === null;
+  const marked = (m: MeasuredLine): boolean => m.line.noMeasureReviewed === true;
   if (
     measured.some(
-      (m) => m.line.category === null || (m.alcoholic && (m.line.abv === null || m.ml === null)),
+      (m) =>
+        m.line.category === null ||
+        (m.alcoholic && m.line.abv === null) ||
+        (unmeasuredAlcoholic(m) && !marked(m)),
     )
   ) {
     return emptyEstimate("insufficient", base);
+  }
+  // 3. noEstimate: every unmeasured alcoholic line is reviewed as having no
+  // fixed amount. The mark is read nowhere else: a marked line with a volume
+  // counts as measured.
+  if (measured.some(unmeasuredAlcoholic)) {
+    return emptyEstimate("noEstimate", base);
   }
 
   const alcoholic = measured.filter((m) => m.alcoholic);
@@ -168,12 +187,12 @@ export function estimateStrength(
   const grams = { low: alcohol.low * ETHANOL_G_PER_ML, high: alcohol.high * ETHANOL_G_PER_ML };
   const drinks = { low: grams.low / gramsPerDrink, high: grams.high / gramsPerDrink };
 
-  // 3. drinksOnly: an unmeasured liquid (a top up), or a blended drink.
+  // 4. drinksOnly: an unmeasured liquid (a top up), or a blended drink.
   if (method === "blend" || others.some((m) => m.ml === null)) {
     return { ...base, state: "drinksOnly", abv: null, drinks, grams };
   }
 
-  // 4. full. ABV is not monotone: more mixer lowers it (AC-5).
+  // 5. full. ABV is not monotone: more mixer lowers it (AC-5).
   const alcoholicLiquid = (end: "low" | "high"): number =>
     sum(alcoholic.map((m) => (m.ml as StrengthRange)[end]));
   const otherLiquid = (end: "low" | "high"): number =>
@@ -282,7 +301,8 @@ export function strengthInfo(
     estimate.dilutionPercent === 0 ? "none" : method === "shake" ? "shake" : "stir";
   return {
     dilution,
-    showPartSize: estimate.state !== "insufficient" && estimate.hasPartLine,
+    showPartSize:
+      estimate.state !== "insufficient" && estimate.state !== "noEstimate" && estimate.hasPartLine,
     noAbvReason: estimate.state === "drinksOnly" ? (estimate.isBlend ? "blend" : "topUp") : null,
   };
 }
