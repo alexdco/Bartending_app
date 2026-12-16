@@ -43,6 +43,7 @@ export const ANALYTICS_EVENT_NAMES = {
   starterKitViewed: "starter_kit_viewed",
   starterKitSizeChanged: "starter_kit_size_changed",
   starterKitAddedToList: "starter_kit_added_to_list",
+  starterBottlesCtaClicked: "starter_bottles_cta_clicked",
   strengthInfoOpened: "strength_info_opened",
   recipeNoteSaved: "recipe_note_saved",
   drinkLogged: "drink_logged",
@@ -688,6 +689,23 @@ export function buildStarterKitAddedToListEvent({
       mode,
       platform,
     },
+  };
+}
+
+// Spec 0095 AC-6: a "Build yours from your bar" link on the public
+// /best-starter-bottles page. Where on the page, and the platform; nothing else.
+export interface StarterBottlesCtaClickedProperties {
+  position: "top" | "bottom";
+  platform: StarterKitPlatform;
+}
+
+export function buildStarterBottlesCtaClickedEvent({
+  position,
+  platform,
+}: StarterBottlesCtaClickedProperties): AnalyticsEvent<StarterBottlesCtaClickedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.starterBottlesCtaClicked,
+    properties: { position, platform },
   };
 }
 

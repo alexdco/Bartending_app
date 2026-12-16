@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildQuizSourceLinkClickedEvent,
+  buildStarterBottlesCtaClickedEvent,
   buildGlossaryReadMoreClickedEvent,
   buildGlossaryTermOpenedEvent,
   ANALYTICS_EVENT_NAMES,
@@ -323,6 +324,20 @@ describe("starter kit events (spec 0077 AC-14)", () => {
       count: 5,
     });
   });
+});
+
+describe("starter bottles CTA event (spec 0095 AC-6)", () => {
+  it.each(["top", "bottom"] as const)(
+    "builds starter_bottles_cta_clicked with only position and platform (%s)",
+    (position) => {
+      const wider = { position, platform: "web" as const, extra: "drop me" };
+      const event = buildStarterBottlesCtaClickedEvent(wider);
+      expect(event).toEqual({
+        name: "starter_bottles_cta_clicked",
+        properties: { position, platform: "web" },
+      });
+    },
+  );
 });
 
 describe("homemade syrup events (spec 0082 AC-16)", () => {
