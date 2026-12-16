@@ -248,3 +248,11 @@ html:not([data-age="mocktails"]) [data-mocktails="notice"],
 html[data-drinks="mocktails"] [data-drink-list="full"] {
   display: none !important;
 }
+
+/* Spec 0095 AC-10: the best starter bottles notice shows under either
+   mocktails switch (age gate mode or the adult toggle) and is hidden
+   otherwise. The shared data-mocktails="notice" rule reacts only to the age
+   gate, so this page carries its own rule. */
+html:not([data-age="mocktails"]):not([data-drinks="mocktails"]) [data-starter-bottles-notice] {
+  display: none !important;
+}

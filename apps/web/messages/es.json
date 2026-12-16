@@ -155,6 +155,7 @@
   },
   "footer": {
     "privacyPolicy": "Política de privacidad",
+    "bestStarterBottles": "Mejores botellas para empezar",
     "responsibleDrinking": "Bebe con responsabilidad."
   },
   "home": {
@@ -535,6 +536,7 @@
     "title": "Aprender",
     "intro": "Artículos breves sobre herramientas de bar, destilados, vino y cerveza.",
     "takeAQuiz": "Haz un cuestionario",
+    "bestBottlesLink": "Las mejores botellas para empezar un bar en casa",
     "categories": {
       "tools": "Herramientas",
       "spirits": "Destilados",
@@ -1692,6 +1694,20 @@
       "beer": "Mejor en vaso de cerveza"
     }
   },
+  "starterBottles": {
+    "metaTitle": "Las mejores botellas para empezar tu bar en casa",
+    "metaDescription": "Las 12 botellas que desbloquean más cócteles si empiezas con el bar vacío, en orden de compra, con las bebidas que añade cada una.",
+    "title": "Las mejores botellas para empezar tu bar en casa",
+    "intro": "¿Empiezas con el bar vacío? Estas son las botellas que conviene comprar primero, en orden. Cada una desbloquea el mayor número de bebidas nuevas en su paso.",
+    "cta": "Arma el tuyo a partir de tu bar",
+    "moreDrinks": "{count, plural, one {y # bebida más} other {y # más}}",
+    "methodNote": "Cómo elegimos: en cada paso gana la botella que completa más bebidas nuevas y, en caso de empate, la de las bebidas más famosas. Damos por hecho que tienes jugos, jarabes y otros mezcladores, y no contamos básicos de despensa como el azúcar o el agua.",
+    "emptyTitle": "Todavía no hay botellas que recomendar",
+    "emptyDescription": "No encontramos bebidas con las que armar la lista. Vuelve a consultar pronto.",
+    "noticeTitle": "No disponible en el modo solo mocktails",
+    "noticeText": "Esta lista es solo de licores, así que está oculta. Tu kit de inicio puede planear en su lugar los ingredientes de mocktails que conviene conseguir.",
+    "noticeLink": "Arma un kit de mocktails"
+  },
   "starterKit": {
     "title": "Kit de inicio",
     "mocktailTitle": "Kit de inicio de mocktails",
@@ -1700,6 +1716,7 @@
     "intro": "Las botellas que desbloquean más bebidas, en orden de compra, a partir de lo que ya tienes. Damos por hecho que tienes jugos, jarabes y otros mezcladores.",
     "mocktailIntro": "Los ingredientes que desbloquean más mocktails, en orden de compra, a partir de lo que ya tienes.",
     "pantryLink": "Actualiza tu despensa",
+    "seeBestBottles": "Ver las mejores botellas desde cero",
     "loading": "Preparando tu kit",
     "loadError": "No pudimos preparar tu kit. Revisa tu conexión e inténtalo de nuevo.",
     "sizeLabel": "Botellas en tu kit",

@@ -155,6 +155,7 @@
   },
   "footer": {
     "privacyPolicy": "隐私政策",
+    "bestStarterBottles": "入门必买的酒",
     "responsibleDrinking": "请理性饮酒。"
   },
   "home": {
@@ -535,6 +536,7 @@
     "title": "学习",
     "intro": "关于调酒工具、烈酒、葡萄酒和啤酒的短文。",
     "takeAQuiz": "做个测验",
+    "bestBottlesLink": "家庭酒吧入门必买的酒",
     "categories": {
       "tools": "工具",
       "spirits": "烈酒",
@@ -1692,6 +1694,20 @@
       "beer": "最适合用啤酒杯"
     }
   },
+  "starterBottles": {
+    "metaTitle": "家庭酒吧入门必买的酒",
+    "metaDescription": "从空酒柜开始时，能解锁最多鸡尾酒的 12 瓶酒，按购买顺序排列，并列出每瓶新增的饮品。",
+    "title": "家庭酒吧入门必买的酒",
+    "intro": "酒柜还是空的？按这个顺序先买这些酒。每一步选的都是能新增最多饮品的那一瓶。",
+    "cta": "根据你的酒柜定制入门套装",
+    "moreDrinks": "{count, plural, other {另有 # 款}}",
+    "methodNote": "挑选方法：每一步选出能新完成最多饮品的酒，数量相同时优先选更知名饮品用到的酒。果汁、糖浆等调配料默认你已备好，糖和水等基础原料不计入。",
+    "emptyTitle": "暂时没有可推荐的酒",
+    "emptyDescription": "没有找到可以用来生成列表的饮品，请稍后再来看看。",
+    "noticeTitle": "仅限无酒精饮品模式下不可用",
+    "noticeText": "这份清单只关于酒，所以已隐藏。你可以改用入门套装来规划要买的无酒精饮品原料。",
+    "noticeLink": "定制无酒精饮品套装"
+  },
   "starterKit": {
     "title": "入门套装",
     "mocktailTitle": "无酒精饮品入门套装",
@@ -1700,6 +1716,7 @@
     "intro": "从你已有的原料出发，按购买顺序列出能解锁最多饮品的酒。果汁、糖浆等调配料默认你已备好。",
     "mocktailIntro": "从你已有的原料出发，按购买顺序列出能解锁最多无酒精饮品的原料。",
     "pantryLink": "更新原料柜",
+    "seeBestBottles": "查看从零开始的必买酒",
     "loading": "正在生成套装",
     "loadError": "无法生成套装。请检查网络连接后重试。",
     "sizeLabel": "套装瓶数",

@@ -155,6 +155,7 @@
   },
   "footer": {
     "privacyPolicy": "Privacy Policy",
+    "bestStarterBottles": "Best starter bottles",
     "responsibleDrinking": "Please drink responsibly."
   },
   "home": {
@@ -535,6 +536,7 @@
     "title": "Learn",
     "intro": "Short articles about bar tools, spirits, wine, and beer.",
     "takeAQuiz": "Take a quiz",
+    "bestBottlesLink": "The best bottles to start a home bar",
     "categories": {
       "tools": "Tools",
       "spirits": "Spirits",
@@ -1692,6 +1694,20 @@
       "beer": "Best in a beer glass"
     }
   },
+  "starterBottles": {
+    "metaTitle": "Best starter bottles for a home bar",
+    "metaDescription": "The 12 bottles that unlock the most cocktails when you start from an empty bar, in buying order, with the drinks each one adds.",
+    "title": "Best starter bottles for a home bar",
+    "intro": "Starting from an empty bar? These are the bottles to buy first, in order. Each one unlocks the most new drinks at its step.",
+    "cta": "Build yours from your bar",
+    "moreDrinks": "{count, plural, one {and # more drink} other {and # more}}",
+    "methodNote": "How we pick: at each step, the bottle that completes the most new drinks wins, and ties go to the more famous drinks. Mixers, juices, and syrups are assumed on hand, and pantry staples like sugar and water are ignored.",
+    "emptyTitle": "No bottles to recommend yet",
+    "emptyDescription": "We couldn't find any drinks to plan from. Check back soon.",
+    "noticeTitle": "Not available in mocktails only mode",
+    "noticeText": "This list is all about liquor, so it's hidden. Your starter kit can plan the mocktail ingredients to get instead.",
+    "noticeLink": "Build a mocktail kit"
+  },
   "starterKit": {
     "title": "Starter kit",
     "mocktailTitle": "Mocktail starter kit",
@@ -1700,6 +1716,7 @@
     "intro": "The bottles that unlock the most drinks, in buying order, starting from what you already own. Juices, syrups, and other mixers are assumed on hand.",
     "mocktailIntro": "The items that unlock the most mocktails, in buying order, starting from what you already have.",
     "pantryLink": "Update your pantry",
+    "seeBestBottles": "See the best bottles from scratch",
     "loading": "Building your kit",
     "loadError": "We couldn't build your kit. Check your connection and try again.",
     "sizeLabel": "Bottles in your kit",

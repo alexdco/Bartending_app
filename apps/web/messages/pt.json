@@ -155,6 +155,7 @@
   },
   "footer": {
     "privacyPolicy": "Política de Privacidade",
+    "bestStarterBottles": "Melhores garrafas para começar",
     "responsibleDrinking": "Beba com moderação."
   },
   "home": {
@@ -535,6 +536,7 @@
     "title": "Aprender",
     "intro": "Artigos curtos sobre utensílios de bar, destilados, vinho e cerveja.",
     "takeAQuiz": "Fazer um quiz",
+    "bestBottlesLink": "As melhores garrafas para começar um bar em casa",
     "categories": {
       "tools": "Utensílios",
       "spirits": "Destilados",
@@ -1692,6 +1694,20 @@
       "beer": "Melhor em copo de cerveja"
     }
   },
+  "starterBottles": {
+    "metaTitle": "As melhores garrafas para começar um bar em casa",
+    "metaDescription": "As 12 garrafas que liberam mais coquetéis quando você começa com o bar vazio, na ordem de compra, com os drinks que cada uma acrescenta.",
+    "title": "As melhores garrafas para começar um bar em casa",
+    "intro": "Começando com o bar vazio? Estas são as garrafas para comprar primeiro, em ordem. Cada uma libera o maior número de drinks novos na sua etapa.",
+    "cta": "Monte o seu a partir do seu bar",
+    "moreDrinks": "{count, plural, one {e mais # drink} other {e mais #}}",
+    "methodNote": "Como escolhemos: a cada etapa, vence a garrafa que completa mais drinks novos e, em caso de empate, a dos drinks mais famosos. Consideramos que você já tem sucos, xaropes e outros complementos, e ignoramos itens básicos da despensa, como açúcar e água.",
+    "emptyTitle": "Ainda não há garrafas para recomendar",
+    "emptyDescription": "Não encontramos drinks para montar a lista. Volte em breve.",
+    "noticeTitle": "Indisponível no modo só mocktails",
+    "noticeText": "Esta lista é só de bebidas alcoólicas, então ela fica oculta. Seu kit inicial pode planejar os ingredientes de mocktails para comprar.",
+    "noticeLink": "Monte um kit de mocktails"
+  },
   "starterKit": {
     "title": "Kit inicial",
     "mocktailTitle": "Kit inicial de mocktails",
@@ -1700,6 +1716,7 @@
     "intro": "As garrafas que liberam mais drinks, na ordem de compra, a partir do que você já tem. Consideramos que você já tem sucos, xaropes e outros complementos.",
     "mocktailIntro": "Os itens que liberam mais mocktails, na ordem de compra, a partir do que você já tem.",
     "pantryLink": "Atualize sua despensa",
+    "seeBestBottles": "Ver as melhores garrafas do zero",
     "loading": "Montando seu kit",
     "loadError": "Não conseguimos montar seu kit. Verifique sua conexão e tente de novo.",
     "sizeLabel": "Garrafas no seu kit",

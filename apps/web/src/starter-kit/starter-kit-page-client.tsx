@@ -158,6 +158,16 @@ export function StarterKitPageClient() {
         <Link href="/pantry" className="self-start text-body-small text-accent underline">
           {t("pantryLink")}
         </Link>
+        {/* Spec 0095 AC-11: bar kit only, and hidden before paint in mocktails mode. */}
+        {mode === "bar" && (
+          <Link
+            href="/best-starter-bottles"
+            data-mocktails="hide"
+            className="self-start text-body-small text-accent underline"
+          >
+            {t("seeBestBottles")}
+          </Link>
+        )}
       </div>
       {body}
     </div>

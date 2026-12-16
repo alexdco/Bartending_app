@@ -155,6 +155,7 @@
   },
   "footer": {
     "privacyPolicy": "Politique de confidentialité",
+    "bestStarterBottles": "Meilleures bouteilles pour débuter",
     "responsibleDrinking": "L’abus d’alcool est dangereux pour la santé, à consommer avec modération."
   },
   "home": {
@@ -535,6 +536,7 @@
     "title": "Apprendre",
     "intro": "De courts articles sur les outils de bar, les spiritueux, le vin et la bière.",
     "takeAQuiz": "Faire un quiz",
+    "bestBottlesLink": "Les meilleures bouteilles pour démarrer un bar maison",
     "categories": {
       "tools": "Outils",
       "spirits": "Spiritueux",
@@ -1692,6 +1694,20 @@
       "beer": "Idéal dans un verre à bière"
     }
   },
+  "starterBottles": {
+    "metaTitle": "Les meilleures bouteilles pour démarrer un bar maison",
+    "metaDescription": "Les 12 bouteilles qui débloquent le plus de cocktails quand on part d'un bar vide, dans l'ordre d'achat, avec les boissons que chacune ajoute.",
+    "title": "Les meilleures bouteilles pour démarrer un bar maison",
+    "intro": "Si votre bar est vide, voici les bouteilles à acheter en premier, dans l'ordre. Chacune débloque le plus de nouvelles boissons à son étape.",
+    "cta": "Composez le vôtre à partir de votre bar",
+    "moreDrinks": "{count, plural, one {et # boisson de plus} other {et # de plus}}",
+    "methodNote": "Notre méthode : à chaque étape, on retient la bouteille qui complète le plus de nouvelles boissons et, en cas d'égalité, celle des boissons les plus connues. Jus, sirops et autres diluants sont supposés disponibles, et les produits de base comme le sucre ou l'eau ne comptent pas.",
+    "emptyTitle": "Aucune bouteille à recommander pour l'instant",
+    "emptyDescription": "Nous n'avons trouvé aucune boisson pour établir la liste. Revenez bientôt.",
+    "noticeTitle": "Indisponible en mode mocktails uniquement",
+    "noticeText": "Cette liste ne parle que d'alcool, elle est donc masquée. Votre kit de départ peut plutôt prévoir les ingrédients de mocktails à acheter.",
+    "noticeLink": "Composer un kit mocktails"
+  },
   "starterKit": {
     "title": "Kit de départ",
     "mocktailTitle": "Kit de départ mocktails",
@@ -1700,6 +1716,7 @@
     "intro": "Les bouteilles qui débloquent le plus de boissons, dans l'ordre d'achat, à partir de ce que vous avez déjà. Jus, sirops et autres diluants sont supposés disponibles.",
     "mocktailIntro": "Les ingrédients qui débloquent le plus de mocktails, dans l'ordre d'achat, à partir de ce que vous avez déjà.",
     "pantryLink": "Mettre à jour votre garde-manger",
+    "seeBestBottles": "Voir les meilleures bouteilles en partant de zéro",
     "loading": "Préparation de votre kit",
     "loadError": "Impossible de préparer votre kit. Vérifiez votre connexion et réessayez.",
     "sizeLabel": "Bouteilles dans votre kit",
