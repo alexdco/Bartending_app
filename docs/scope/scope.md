@@ -1686,11 +1686,11 @@ Spec [0095](../specs/0095-public-starter-kit-page/index.md) · code in `supabase
 Clear `strength_reviewed_at` when an ingredient is reclassified across the alcoholic line, and run a measure review pass for the 60 recipes with an unmeasured alcoholic line (moved from Deferred, from spec 0078, feature 97).
 **Done when:** reclassifying an ingredient clears its review stamp automatically, and each of the 60 recipes has measured alcoholic lines or a reviewed "no estimate" mark.
 - [x] Design it (spec): [0096](../specs/0096-strength-data-upkeep/index.md)
-- [ ] Build it: `/develop strength data upkeep`
+- [x] Build it: `/develop strength data upkeep`
   - [x] Thread: one migration (reclassification trigger with backfill, `no_measure_reviewed_at`, `apply_measure_review`, `fetch_recipe_detail` with the mark), the bracket parser rule, the `noEstimate` state, the review file scripts, and a two row apply shown on the web header, satisfies AC-1, AC-4 to AC-7, AC-11
   - [x] Parser general rules (`⅙`, bare dash, dual volume) and the reviewed reparse rerun, satisfies AC-2, AC-3
   - [x] Mobile, analytics, and strings in all nine locales on both apps, satisfies AC-11, AC-12
-  - [ ] The review pass: fill and apply the file, hand fix broken imports, retranslate, coverage check at 0, satisfies AC-8 to AC-10, AC-13
+  - [x] The review pass: fill and apply the file, hand fix broken imports, retranslate, coverage check at 0, satisfies AC-8 to AC-10, AC-13
 - [ ] Verify it: `/check verify strength data upkeep`
 - [ ] Test it: `/test strength data upkeep`
 Spec [0096](../specs/0096-strength-data-upkeep/index.md) · code in `supabase/migrations`, `packages/shared/src/units.ts`, `packages/shared/src/strength.ts`, `packages/shared/src/measureReview.ts`, `packages/shared/scripts`, `apps/web/src/recipes`, `apps/mobile/src/recipes`
