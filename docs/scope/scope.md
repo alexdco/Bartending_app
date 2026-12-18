@@ -136,7 +136,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 123 | Strength data upkeep | Slice 42 | in-progress |
 | 124 | Glossary admin tab | Slice 42 | in-progress |
 | 125 | More syrup kinds and Learn coverage | Slice 42 | planned |
-| 126 | Mocktail version beyond the recipe page | Slice 42 | planned |
+| 126 | Mocktail version beyond the recipe page | Slice 42 | in-progress |
 | 127 | Party plan sharing with a co-host | Slice 42 | in-progress |
 | 128 | Open shared links in the app | Slice 42 | planned |
 | 129 | Mobile accessibility lint | Slice 42 | planned |
@@ -1715,10 +1715,18 @@ Rich honey syrup, shrubs, and cordials once there is a sourced window, plus the 
 
 **Party and mocktails (126 to 127)**
 
-### 126. Mocktail version beyond the recipe page · needs a decision
+### 126. Mocktail version beyond the recipe page · in-progress
 A search chip for recipes with a mocktail version, drink ideas that count a non alcoholic swap you own as covering a spirit line, and a mocktail option in the party planner (moved from Deferred, from spec 0076, feature 98).
 **Done when:** search can filter to drinks with a mocktail version, drink ideas count an owned non alcoholic swap, and the party planner can plan mocktail servings.
-- [ ] Design it (spec): `/architect mocktail version beyond the recipe page`
+- [x] Design it (spec): [0097](../specs/0097-mocktail-version-beyond-recipe-page/index.md)
+- [ ] Build it: `/develop mocktail version beyond the recipe page`
+  - [x] Thread: restore the 1 byte strainer and muddler migration from live, one migration (view, `mocktail_version_available`, `search_recipes` and `match_recipes_to_pantry` rebuilt, `as_mocktail`, shared plan field) with rollback and checks, shared helpers and party maths, web search chip end to end, satisfies AC-1 to AC-8, AC-11, AC-13, AC-14
+  - [ ] Web drink ideas badge, owned swap default picks, party card switch, lost state, shared page, add to party outcomes, satisfies AC-9, AC-10, AC-12 to AC-16
+  - [ ] Mobile parity across search, drink ideas, recipe screen, and party, satisfies AC-3 to AC-6, AC-9, AC-10, AC-12 to AC-14, AC-16
+  - [ ] Analytics, strings in all 9 locales, accessibility, mocktails only mode pass, live SQL checks, satisfies AC-2, AC-17, AC-18
+- [ ] Verify it: `/check verify mocktail version beyond the recipe page`
+- [ ] Test it: `/test mocktail version beyond the recipe page`
+Spec [0097](../specs/0097-mocktail-version-beyond-recipe-page/index.md) · code in `supabase/migrations`, `packages/shared/src/mocktailVersion.ts`, `packages/shared/src/partyPlan.ts`, `packages/shared/src/partyPlans.ts`, `packages/shared/src/drinkIdeas.ts`, `packages/shared/src/recipes.ts`, `apps/web/src/recipes`, `apps/web/src/drink-ideas`, `apps/web/src/party`, `apps/mobile/src/recipes`, `apps/mobile/src/app`, `apps/mobile/src/party`
 
 ### 127. Party plan sharing with a co-host · in-progress
 A read only link to a party plan, reusing the sharing pattern named collections settled (moved from Deferred, from spec 0072, features 95 and 96).
@@ -1862,6 +1870,8 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Korean, Hindi, and Russian store listings**: they see the English listing until those markets show installs (feature 60) · from spec 0057
 - **Store preview video**: an App Store preview and a Play promo video, likely reusing the screenshot Maestro flows with `record_screen`, once launch data shows it is worth it (feature 82) · from spec 0060
 - **Screen shared collection names**: run shared names through the spec 0068 Haiku pipeline if abusive shared names get reported (feature 96) · from spec 0073
+- **Owned swaps in other matching lists**: count owned non alcoholic swaps in "One more ingredient" (spec 0070) and taste recommendations, so they agree with drink ideas (feature 126) · from spec 0097
+- **Richer mocktail party planning**: a mocktail chip in the in plan search, split regular and mocktail servings of one drink, and stored host picks for party swaps, if hosts ask (feature 126) · from spec 0097
 - **Co-host copy or send**: let a co-host save their own copy of a shared party plan, or send its totals to their own shopping list, if co-hosts ask for more than a read only view (feature 127) · from spec 0089
 - **Keep bottle and top up wording**: a stored `amount_from_note` flag so bracketed measures show their text instead of a converted amount, if losing "bottle" and "top up" on recipe pages matters (feature 123) · from spec 0096
 - **Admin saves keep the no estimate mark**: carry `no_measure_reviewed_at` through the admin recipe editor's save, so edits stop dropping marks (feature 123) · from spec 0096
