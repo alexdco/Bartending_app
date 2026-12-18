@@ -390,6 +390,44 @@ export interface AddPartyPlanDrinkOptions {
 }
 
 /**
+ * Spec 0097 AC-16: what "Add to party" did, for its message.
+ * - `added`: added as asked (today's message).
+ * - `added_original`: the mocktail switch was on, but the drink has no full
+ *   mocktail version, so the original went in.
+ * - `already_in_plan`: a mocktail add found the drink already there; nothing
+ *   changed (its as_mocktail stays).
+ */
+export type AddToPartyOutcome = "added" | "added_original" | "already_in_plan";
+
+/** How the recipe page asks to add a drink: the mocktail switch and the full version rule. */
+export interface AddToPartyRequest {
+  readonly mocktailOn: boolean;
+  readonly fullVersion: boolean;
+}
+
+/** The `asMocktail` to send: only with the switch on and a full mocktail version (AC-16). */
+export function addToPartyAsMocktail(request: AddToPartyRequest): boolean {
+  return request.mocktailOn && request.fullVersion;
+}
+
+/**
+ * AC-16: the outcome from the request and `addPartyPlanDrink`'s result. With
+ * the switch off, the outcome is always `added`, exactly as before.
+ */
+export function addToPartyOutcome(
+  request: AddToPartyRequest,
+  inserted: boolean,
+): AddToPartyOutcome {
+  if (!request.mocktailOn) {
+    return "added";
+  }
+  if (!inserted) {
+    return "already_in_plan";
+  }
+  return request.fullVersion ? "added" : "added_original";
+}
+
+/**
  * Adds a drink; adding one already in the plan is a no op and returns false
  * (AC-3). An existing row is never changed, so its as_mocktail stays.
  */

@@ -7,6 +7,7 @@ import {
   PARTY_PLAN_LIMITS,
   buildRecipeSlugPath,
   formatNumber,
+  hasFullMocktailVersion,
   parsePlanInteger,
   validateCustomDilutionPercent,
   type DilutionLevel,
@@ -21,6 +22,7 @@ import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { Link } from "@/i18n/navigation";
 import { BatchResultLines } from "@/recipes/batch-result-lines";
+import { MocktailSwitch } from "@/recipes/mocktail-controls";
 import { useDilutionLabel } from "./dilution-label";
 import { useAutosaveField } from "./use-autosave-field";
 import { useRemovePartyPlanDrink, useUpdatePartyPlanDrink } from "./use-party-plans";
@@ -28,6 +30,9 @@ import { useRemovePartyPlanDrink, useUpdatePartyPlanDrink } from "./use-party-pl
 // One drink in a plan (spec 0072 AC-5 to AC-7, AC-12, AC-13): its servings
 // (an even share unless overridden), its saved dilution, and its batch from
 // computeBatch. Drinks that do not count show why instead of a batch.
+// Spec 0097 AC-12 to AC-15: a drink can be served as its mocktail version
+// (the batch then uses its rank 1 swaps, computed in planDrinkBatches); one
+// that lost its full mocktail version says so and takes no share.
 
 export function partyDrinkElementId(recipeId: string) {
   return `party-drink-${recipeId}`;
@@ -38,6 +43,8 @@ type ServingsValue = number | "even";
 interface EditableDrinkCardProps {
   planId: string;
   drink: PlannedDrink;
+  /** Spec 0097 AC-2: in mocktails only mode (or the adult filter) there is no mocktail switch. */
+  mocktailsOnly: boolean;
 }
 
 /**
@@ -54,17 +61,40 @@ export function PartyDrinkCard(props: PartyDrinkCardProps) {
       readOnly
       removeButton={null}
       removeError={null}
+      serveOriginal={null}
+      mocktailError={null}
       settings={<ReadOnlySettings drink={props.drink} />}
     />
   ) : (
-    <EditableDrinkCard planId={props.planId} drink={props.drink} />
+    <EditableDrinkCard
+      planId={props.planId}
+      drink={props.drink}
+      mocktailsOnly={props.mocktailsOnly}
+    />
   );
 }
 
-function EditableDrinkCard({ planId, drink }: EditableDrinkCardProps) {
+function EditableDrinkCard({ planId, drink, mocktailsOnly }: EditableDrinkCardProps) {
   const t = useTranslations("party");
   const tCommon = useTranslations("common");
   const removeDrink = useRemovePartyPlanDrink(planId);
+  // AC-12, AC-14: the switch and "Serve the original" save through the
+  // existing update path; a failed save reverts and shows the plan error.
+  const mocktailUpdate = useUpdatePartyPlanDrink(planId);
+  const setAsMocktail = (asMocktail: boolean) =>
+    mocktailUpdate.mutate({ recipeId: drink.recipeId, patch: { asMocktail } });
+  const mocktailError = mocktailUpdate.isError ? (
+    <Text variant="bodySmall" className="text-danger" role="alert">
+      {t("saveFailed")}
+    </Text>
+  ) : null;
+  // AC-12: shown once the detail loaded, when the drink has a full mocktail
+  // version or is already on (so it can always be turned off), never under AC-2.
+  const showMocktailSwitch =
+    !mocktailsOnly &&
+    drink.detail !== null &&
+    drink.state !== "mocktail_lost" &&
+    (drink.asMocktail || hasFullMocktailVersion(drink.detail));
 
   const removeButton = (
     <Button
@@ -88,10 +118,32 @@ function EditableDrinkCard({ planId, drink }: EditableDrinkCardProps) {
       readOnly={false}
       removeButton={removeButton}
       removeError={removeError}
+      serveOriginal={
+        <Button
+          variant="secondary"
+          className="w-fit print:hidden"
+          disabled={mocktailUpdate.isPending}
+          onClick={() => setAsMocktail(false)}
+        >
+          {t("serveOriginal")}
+        </Button>
+      }
+      mocktailError={mocktailError}
       settings={
         <>
-          <ServingsField planId={planId} drink={drink} />
-          <DilutionField planId={planId} drink={drink} />
+          {showMocktailSwitch && (
+            <div className="flex flex-col gap-one print:hidden">
+              <MocktailSwitch
+                enabled={drink.asMocktail}
+                onChange={setAsMocktail}
+                label={t("serveAsMocktail")}
+                disabled={mocktailUpdate.isPending}
+              />
+              {mocktailError}
+            </div>
+          )}
+          <ServingsField planId={planId} drink={drink} mocktailsOnly={mocktailsOnly} />
+          <DilutionField planId={planId} drink={drink} mocktailsOnly={mocktailsOnly} />
         </>
       }
     />
@@ -114,16 +166,22 @@ function DrinkCardView({
   readOnly,
   removeButton,
   removeError,
+  serveOriginal,
+  mocktailError,
   settings,
 }: {
   drink: PlannedDrink;
   readOnly: boolean;
   removeButton: ReactNode;
   removeError: ReactNode;
+  /** Spec 0097 AC-14: the owner action on a lost mocktail; null on the shared page (AC-15). */
+  serveOriginal: ReactNode;
+  mocktailError: ReactNode;
   settings: ReactNode;
 }) {
   const t = useTranslations("party");
   const tMocktails = useTranslations("mocktails");
+  const tMocktail = useTranslations("mocktail");
 
   const id = partyDrinkElementId(drink.recipeId);
 
@@ -152,19 +210,46 @@ function DrinkCardView({
   }
 
   const detail = drink.detail;
+  const recipeLink = (
+    <Link
+      href={`/recipes/${buildRecipeSlugPath(detail.id, detail.name, detail.baseName)}${drink.asMocktail ? "?mocktail=1" : ""}`}
+      className="hover:underline"
+    >
+      <Text variant="heading" as="h3">
+        {detail.name}
+      </Text>
+    </Link>
+  );
+
+  // Spec 0097 AC-14, AC-15: never served silently as the alcoholic version.
+  if (drink.state === "mocktail_lost") {
+    return (
+      <Card id={id} tabIndex={-1} className="flex flex-col gap-two break-inside-avoid">
+        <div className="flex items-start justify-between gap-two">
+          {recipeLink}
+          {removeButton}
+        </div>
+        <Text variant="body" role="status">
+          {t("mocktailLost")}
+        </Text>
+        {serveOriginal}
+        {mocktailError}
+        {removeError}
+      </Card>
+    );
+  }
 
   return (
     <Card id={id} tabIndex={-1} className="flex flex-col gap-three break-inside-avoid">
       <div className="flex items-start justify-between gap-two">
         <div className="flex flex-col">
-          <Link
-            href={`/recipes/${buildRecipeSlugPath(detail.id, detail.name, detail.baseName)}`}
-            className="hover:underline"
-          >
-            <Text variant="heading" as="h3">
-              {detail.name}
+          {recipeLink}
+          {/* Spec 0097 AC-13, AC-18: real text, the badge string reused. */}
+          {drink.asMocktail && (
+            <Text variant="bodySmall" className="text-accent">
+              {tMocktail("mocktailVersion")}
             </Text>
-          </Link>
+          )}
           {drink.servings !== null && (
             <Text variant="bodySmall" muted>
               {t("servingsCount", { count: drink.servings })}

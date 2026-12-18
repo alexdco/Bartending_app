@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { Database } from "./database.types";
 import {
   addPartyPlanDrink,
+  addToPartyAsMocktail,
+  addToPartyOutcome,
   fetchSharedPartyPlan,
   partyPlanErrorReason,
   partyPlanSharingError,
@@ -224,5 +226,32 @@ describe("party drink as_mocktail (spec 0097 AC-11, AC-16)", () => {
     const { client, update } = tableClient();
     await updatePartyPlanDrink(client, PLAN, R1, { asMocktail: false });
     expect(update).toHaveBeenCalledWith({ as_mocktail: false });
+  });
+});
+
+describe("add to party outcome (spec 0097 AC-16)", () => {
+  it("switch off: sends no mocktail and always reads as added, as before", () => {
+    const off = { mocktailOn: false, fullVersion: true };
+    expect(addToPartyAsMocktail(off)).toBe(false);
+    expect(addToPartyOutcome(off, true)).toBe("added");
+    expect(addToPartyOutcome(off, false)).toBe("added");
+  });
+
+  it("switch on with a full mocktail version: adds as mocktail", () => {
+    const full = { mocktailOn: true, fullVersion: true };
+    expect(addToPartyAsMocktail(full)).toBe(true);
+    expect(addToPartyOutcome(full, true)).toBe("added");
+  });
+
+  it("switch on, lower alcohol only: adds the original and says so", () => {
+    const lower = { mocktailOn: true, fullVersion: false };
+    expect(addToPartyAsMocktail(lower)).toBe(false);
+    expect(addToPartyOutcome(lower, true)).toBe("added_original");
+  });
+
+  it("switch on and already in the plan: nothing changed", () => {
+    expect(addToPartyOutcome({ mocktailOn: true, fullVersion: true }, false)).toBe(
+      "already_in_plan",
+    );
   });
 });

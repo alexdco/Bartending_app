@@ -244,7 +244,12 @@ function PlanSheetView({ plan, siteOrigin }: { plan: PartyPlan; siteOrigin: stri
         ) : (
           <div className="flex flex-col gap-three">
             {sheet.drinks.map((drink) => (
-              <PartyDrinkCard key={drink.recipeId} planId={plan.id} drink={drink} />
+              <PartyDrinkCard
+                key={drink.recipeId}
+                planId={plan.id}
+                drink={drink}
+                mocktailsOnly={mocktailsOnly}
+              />
             ))}
           </div>
         )}

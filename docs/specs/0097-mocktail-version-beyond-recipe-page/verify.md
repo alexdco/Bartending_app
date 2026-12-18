@@ -1,0 +1,62 @@
+# Verify: Mocktail version beyond the recipe page · spec 0097 · updated 2026-12-18
+_Steps derived from spec 0097 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
+
+Before you start: these need recipes in `mocktail_version_recipes` (47 live on 2026-12-18). Use the test account (an admin with a pantry), or a guest for the guest steps.
+
+## UI / manual (web)
+
+### Search (thread milestone)
+- [ ] Open `/search` as an adult with mocktails mode off → a "Mocktail versions" chip shows next to the status filter → AC-3, AC-5
+- [ ] Turn the chip on, type "negroni" → every result has a "Mocktail version" badge and links to `/recipes/{slug}?mocktail=1` → AC-3, AC-6
+- [ ] With the chip on, pick "Alcoholic" → the chip turns off; turn the chip back on → the status filter clears → AC-4
+- [ ] Turn on mocktails only mode (or the adult mocktails filter) → no chip, and no request carries `mocktail_version_only` → AC-2, AC-5
+
+### Drink ideas (web milestone)
+- [ ] Put Non alcoholic gin, Non alcoholic sweet vermouth, and Non alcoholic bitter aperitif in the pantry, no gin → `/drink-ideas` shows the Negroni with a "Mocktail version" badge, linking with `?mocktail=1`, and no missing alcoholic lines → AC-7, AC-9
+- [ ] Add gin, sweet vermouth, and Campari too → the Negroni card flips to the original (no badge, plain link) and appears once → AC-8
+- [ ] The homepage drink ideas carousel shows the same badge and link for a mocktail match → AC-9
+- [ ] Turn on mocktails only mode → drink ideas show no mocktail badges and match today's results → AC-2
+
+### Recipe page owned picks (web milestone)
+- [ ] Own the rank 2 swap for a line (not rank 1), open the recipe with `?mocktail=1` → that line selects the owned swap by default → AC-10
+- [ ] Pick the rank 1 swap yourself, then add or remove an unrelated pantry item → your pick stays → AC-10
+- [ ] As a guest with an empty pantry → defaults follow rank order → AC-10
+- [ ] With PostHog debug on, selecting the swap that is already the owned default sends no `mocktail_alternative_picked` → AC-10
+
+### Party planner (web milestone)
+- [ ] On your plan, a Negroni card shows a "Serve as mocktail" switch (`role="switch"`, `aria-checked`) → AC-12, AC-18
+- [ ] Flip it on → the switch is disabled while saving, the card shows "Mocktail version" under the name, the batch and merged list show the swap ingredients, and Send puts Non alcoholic gin on the shopping list → AC-12, AC-13
+- [ ] Go offline (DevTools), flip the switch → it reverts and shows the plan save error → AC-12
+- [ ] A drink with no full mocktail version and `as_mocktail` false shows no switch → AC-12
+- [ ] Make a drink lose its full version (admin swap editor: remove the gin swaps, or set `as_mocktail = true` on a lower alcohol only drink in the SQL editor) → the card says "This drink no longer has a full mocktail version", the other drinks' even shares grow, and it is gone from the merged list and send → AC-14
+- [ ] Click "Serve the original" → the drink counts again as the original → AC-14
+- [ ] Turn on mocktails only mode → no switch on any card; a non mocktail safe drink shows the hidden state whatever its `as_mocktail` → AC-2
+
+### Shared page (web milestone)
+- [ ] Share the plan, open `/p/{token}` in a private window → the mocktail drink shows "Mocktail version", and the merged list totals match the owner's in the same unit → AC-15
+- [ ] A lost drink shows the notice without "Serve the original", and there is no switch anywhere → AC-15
+
+### Add to party (web milestone)
+- [ ] On a full mocktail recipe with the switch on, Add to party → a plan → added with the usual message, and the plan card shows "Mocktail version" → AC-16
+- [ ] On a lower alcohol only recipe with the switch on, add it → "Added as the original. This drink has no full mocktail version." and the card is the original → AC-16
+- [ ] With the switch on, pick a plan that already has the drink (it stays selectable) → "Already in this plan. Switch it to mocktail on its card." and the drink is unchanged → AC-16
+- [ ] With the switch off → the chooser and message behave as before (an already added plan is disabled) → AC-16
+
+## Value sourcing checks
+- [ ] Full version: for one recipe in and one out of `mocktail_version_recipes`, the party switch shows only for the one in → view vs `hasFullMocktailVersion`
+- [ ] Mocktails mode: flip the mode and the adult filter in turn; each hides every new surface → `shouldFilterMocktails`
+- [ ] Owned swap: a drink idea counts a swap only when it is one of that line's top 3 by rank (move one to rank 4 in the admin swap editor and it stops counting) → `pantry_items` joined to `ingredient_substitutes`
+- [ ] Party lines: an owner who owns a rank 2 swap still sees the rank 1 swap in the plan list, owner and co-host alike → `buildMocktailVersion({ picks: {} })`
+- [ ] Add to party `asMocktail`: switch on and off, full and lower alcohol only, give the four outcomes above → switch state plus `hasFullMocktailVersion`
+
+## Commands
+- [ ] `pnpm --filter @bartendingapp/shared typecheck` and `pnpm --filter web typecheck` → clean
+- [ ] `pnpm vitest run packages/shared/src/partyPlans.test.ts packages/shared/src/partyPlan.test.ts packages/shared/src/mocktailVersion.test.ts` → pass → AC-1, AC-10, AC-13, AC-14, AC-16
+- [ ] Run `supabase/tests/mocktail_version_beyond_recipe_check.sql` in the SQL editor → every check returns no rows → AC-1, AC-7, AC-8
+
+## Still to build (later milestones, steps not listed yet)
+- Mobile parity: AC-3 to AC-6, AC-9, AC-10, AC-12 to AC-14, AC-16
+- Analytics events, accessibility pass, mocktails only pass on mobile: AC-2, AC-17, AC-18
+
+## Acceptance-criteria coverage
+- AC-1: Commands (SQL check), Value sourcing · AC-2: Search, Drink ideas, Party · AC-3 to AC-6: Search · AC-7 to AC-9: Drink ideas · AC-10: Recipe page · AC-11 to AC-14: Party · AC-15: Shared page · AC-16: Add to party · AC-17: later milestone · AC-18: party switch role only, rest later

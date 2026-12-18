@@ -231,6 +231,7 @@ export function DrinkIdeasPageClient() {
                       missingTools: match.missingTools,
                       missingGlassFamily: match.missingGlassFamily,
                     }}
+                    mocktailVersion={match.version === "mocktail"}
                   />
                 ))}
               </div>
@@ -255,6 +256,7 @@ export function DrinkIdeasPageClient() {
                       missingTools: match.missingTools,
                       missingGlassFamily: match.missingGlassFamily,
                     }}
+                    mocktailVersion={match.version === "mocktail"}
                     missingIngredientNames={match.missingIngredients.map(
                       (ingredient) => ingredient.name,
                     )}
