@@ -225,3 +225,40 @@ export function mocktailCounts(version: MocktailVersion): MocktailCounts {
     noSwapCount: version.remainingAlcoholic.length,
   };
 }
+
+/**
+ * Spec 0097 AC-1: the recipe has a full mocktail version (every alcoholic
+ * line swapped). The client twin of the `mocktail_version_recipes` view; a
+ * SQL check keeps the two in step.
+ */
+export function hasFullMocktailVersion(
+  recipe: Pick<RecipeDetail, "mocktailSafe" | "ingredients">,
+): boolean {
+  return (
+    isMocktailEligible(recipe) &&
+    buildMocktailVersion({ ingredients: recipe.ingredients, picks: {} }).fullyAlcoholFree
+  );
+}
+
+/**
+ * Spec 0097 AC-10: the default pick per swapped line is the first usable
+ * swap, in rank order, that you own. Lines with none owned are left out, so
+ * `buildMocktailVersion` falls back to the first swap. Spread explicit picks
+ * over this so a pick you make always wins.
+ */
+export function defaultMocktailPicks(
+  ingredients: readonly RecipeIngredientDetail[],
+  ownedIngredientIds: ReadonlySet<string>,
+): MocktailPicks {
+  return Object.fromEntries(
+    ingredients.flatMap((line) => {
+      if (!isAlcoholicLine(line)) {
+        return [];
+      }
+      const owned = usableSwaps(line).find((swap) =>
+        ownedIngredientIds.has(swap.substituteIngredientId),
+      );
+      return owned ? [[mocktailLineKey(line), owned.substituteIngredientId] as const] : [];
+    }),
+  );
+}

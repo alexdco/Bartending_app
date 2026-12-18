@@ -302,7 +302,8 @@
     "loadingMore": "正在加载更多配方",
     "emptyTitle": "没有找到配方",
     "emptyDescription": "试试其他关键词或筛选条件。",
-    "mocktailsEmpty": "没有符合搜索的无酒精饮品。"
+    "mocktailsEmpty": "没有符合搜索的无酒精饮品。",
+    "mocktailVersionsChip": "无酒精版"
   },
   "batch": {
     "title": "批量调制",

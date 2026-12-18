@@ -1197,6 +1197,7 @@ export type Database = {
       };
       party_plan_drinks: {
         Row: {
+          as_mocktail: boolean;
           created_at: string;
           custom_dilution_percent: number | null;
           dilution_level: string | null;
@@ -1206,6 +1207,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          as_mocktail?: boolean;
           created_at?: string;
           custom_dilution_percent?: number | null;
           dilution_level?: string | null;
@@ -1214,6 +1216,7 @@ export type Database = {
           servings_override?: number | null;
         };
         Update: {
+          as_mocktail?: boolean;
           created_at?: string;
           custom_dilution_percent?: number | null;
           dilution_level?: string | null;
@@ -2884,6 +2887,13 @@ export type Database = {
         };
         Relationships: [];
       };
+      mocktail_version_recipes: {
+        Row: {
+          id: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
       mocktail_visible_ingredients: {
         Row: {
           id: string | null;
@@ -3883,8 +3893,10 @@ export type Database = {
           missing_ratio: number;
           missing_tool: string;
           name: string;
+          version: string;
         }[];
       };
+      mocktail_version_available: { Args: Record<PropertyKey, never>; Returns: boolean };
       merge_alias_names: {
         Args: { p_locale: string };
         Returns: {
@@ -4139,6 +4151,7 @@ export type Database = {
           query?: string;
           sort_order?: string;
           status_filter?: string;
+          mocktail_version_only?: boolean;
           use_gear?: boolean;
         };
         Returns: {

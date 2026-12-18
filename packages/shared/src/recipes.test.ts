@@ -116,3 +116,37 @@ describe("searchHiddenByGear (spec 0075 AC-11)", () => {
     await expect(searchHiddenByGear(client, { query: "xyznope" })).resolves.toBe(false);
   });
 });
+
+describe("searchRecipes mocktail version chip (spec 0097 AC-3, AC-5)", () => {
+  function client() {
+    const rpc = vi.fn(() => Promise.resolve({ data: [], error: null }));
+    return { rpc, client: { rpc } as unknown as SupabaseClient<Database> };
+  }
+
+  it("never sends mocktail_version_only when the chip is off", async () => {
+    const { rpc, client: c } = client();
+    await searchRecipes(c, { query: "gin" });
+    expect(rpc).toHaveBeenCalledWith(
+      "search_recipes",
+      expect.not.objectContaining({ mocktail_version_only: expect.anything() }),
+    );
+  });
+
+  it("sends mocktail_version_only when the chip is on", async () => {
+    const { rpc, client: c } = client();
+    await searchRecipes(c, { query: "gin", mocktailVersionOnly: true });
+    expect(rpc).toHaveBeenCalledWith(
+      "search_recipes",
+      expect.objectContaining({ mocktail_version_only: true }),
+    );
+  });
+
+  it("keeps the chip on the gear probe", async () => {
+    const { rpc, client: c } = client();
+    await searchHiddenByGear(c, { query: "gin", mocktailVersionOnly: true });
+    expect(rpc).toHaveBeenCalledWith(
+      "search_recipes",
+      expect.objectContaining({ mocktail_version_only: true, page_limit: 1 }),
+    );
+  });
+});

@@ -23,6 +23,20 @@ export interface DrinkIdeaMatch {
   missingGlassFamily: GlassFamily | null;
   /** Spec 0075 AC-11: rows the gear filter removed, before paging. */
   hiddenByGear: number;
+  /**
+   * Spec 0097 AC-8: which version matched. `mocktail` links to the mocktail
+   * version and its missing list names only non alcoholic lines (AC-9).
+   */
+  version: DrinkIdeaVersion;
+}
+
+export type DrinkIdeaVersion = "original" | "mocktail";
+
+/** Spec 0097: a missing or unknown value reads as `original`, so an older database still works. */
+export function drinkIdeaVersionFromRow(row: {
+  readonly version?: string | null;
+}): DrinkIdeaVersion {
+  return row.version === "mocktail" ? "mocktail" : "original";
 }
 
 export interface DrinkIdeaMatchParams {
@@ -76,6 +90,7 @@ export async function fetchDrinkIdeaMatches(
     missingTools: missingToolsFromRow(row),
     missingGlassFamily: (row.missing_glass_family as GlassFamily | null) ?? null,
     hiddenByGear: row.hidden_by_gear ?? 0,
+    version: drinkIdeaVersionFromRow(row),
   }));
 }
 

@@ -234,6 +234,7 @@ export function useAddPartyPlanDrink(source: PartyPlanDrinkAddedSource, scopePla
                   servingsOverride: null,
                   dilutionLevel: null,
                   customDilutionPercent: null,
+                  asMocktail: false,
                 },
               ],
             },

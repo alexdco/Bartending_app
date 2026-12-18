@@ -2,10 +2,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import type { Database } from "./database.types";
 import {
+  addPartyPlanDrink,
   fetchSharedPartyPlan,
   partyPlanErrorReason,
   partyPlanSharingError,
   setPartyPlanSharing,
+  updatePartyPlanDrink,
 } from "./partyPlans";
 
 const TOKEN = "abcdefghijklmnopqrstuv";
@@ -113,6 +115,7 @@ describe("fetchSharedPartyPlan", () => {
               servings_override: 12,
               dilution_level: "custom",
               custom_dilution_percent: 18.5,
+              as_mocktail: true,
             },
             {
               recipe_id: R2,
@@ -144,6 +147,7 @@ describe("fetchSharedPartyPlan", () => {
           servingsOverride: 12,
           dilutionLevel: "custom",
           customDilutionPercent: 18.5,
+          asMocktail: true,
         },
         {
           recipeId: R2,
@@ -151,6 +155,8 @@ describe("fetchSharedPartyPlan", () => {
           servingsOverride: null,
           dilutionLevel: null,
           customDilutionPercent: null,
+          // Spec 0097: a drink without the field reads as false.
+          asMocktail: false,
         },
       ],
     });
@@ -182,5 +188,41 @@ describe("fetchSharedPartyPlan", () => {
       ownerDisplayName: "Sam",
       ownedPlanId: PLAN,
     });
+  });
+});
+
+function tableClient(selectData: unknown[] = [{ recipe_id: R1 }]) {
+  const select = vi.fn().mockResolvedValue({ data: selectData, error: null });
+  const upsert = vi.fn(() => ({ select }));
+  const eqRecipe = vi.fn().mockResolvedValue({ error: null });
+  const eqPlan = vi.fn(() => ({ eq: eqRecipe }));
+  const update = vi.fn(() => ({ eq: eqPlan }));
+  const from = vi.fn(() => ({ upsert, update }));
+  return { client: { from } as unknown as SupabaseClient<Database>, upsert, update };
+}
+
+describe("party drink as_mocktail (spec 0097 AC-11, AC-16)", () => {
+  it("adds without as_mocktail by default, so a plain add is unchanged", async () => {
+    const { client, upsert } = tableClient();
+    await expect(addPartyPlanDrink(client, PLAN, R1)).resolves.toBe(true);
+    expect(upsert).toHaveBeenCalledWith(
+      { plan_id: PLAN, recipe_id: R1 },
+      { onConflict: "plan_id,recipe_id", ignoreDuplicates: true },
+    );
+  });
+
+  it("adds as a mocktail when asked, and reports an existing drink as not inserted", async () => {
+    const { client, upsert } = tableClient([]);
+    await expect(addPartyPlanDrink(client, PLAN, R1, { asMocktail: true })).resolves.toBe(false);
+    expect(upsert).toHaveBeenCalledWith(
+      { plan_id: PLAN, recipe_id: R1, as_mocktail: true },
+      { onConflict: "plan_id,recipe_id", ignoreDuplicates: true },
+    );
+  });
+
+  it("updates only as_mocktail when that is the patch", async () => {
+    const { client, update } = tableClient();
+    await updatePartyPlanDrink(client, PLAN, R1, { asMocktail: false });
+    expect(update).toHaveBeenCalledWith({ as_mocktail: false });
   });
 });

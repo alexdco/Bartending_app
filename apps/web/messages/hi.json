@@ -302,7 +302,8 @@
     "loadingMore": "और रेसिपी लोड हो रही हैं",
     "emptyTitle": "कोई रेसिपी नहीं मिली",
     "emptyDescription": "कोई दूसरी खोज या फ़िल्टर आज़माएँ।",
-    "mocktailsEmpty": "आपकी खोज से कोई मॉकटेल मेल नहीं खाता।"
+    "mocktailsEmpty": "आपकी खोज से कोई मॉकटेल मेल नहीं खाता।",
+    "mocktailVersionsChip": "मॉकटेल वर्शन"
   },
   "batch": {
     "title": "इस रेसिपी का बैच बनाएँ",

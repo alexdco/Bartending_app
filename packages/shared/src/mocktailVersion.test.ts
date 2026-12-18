@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   buildMocktailVersion,
+  defaultMocktailPicks,
+  hasFullMocktailVersion,
   isMocktailEligible,
   mocktailCounts,
   mocktailLineKey,
@@ -384,5 +386,69 @@ describe("substituteRatioPhrase", () => {
     expect(substituteRatioPhrase(2)).toEqual({ key: "double", approximate: false });
     expect(substituteRatioPhrase(0.335)).toEqual({ key: "third", approximate: false });
     expect(substituteRatioPhrase(1.4)).toEqual({ key: "oneAndHalf", approximate: true });
+  });
+});
+
+describe("hasFullMocktailVersion (spec 0097 AC-1)", () => {
+  it("is true when every alcoholic line has a swap", () => {
+    expect(hasFullMocktailVersion({ mocktailSafe: false, ingredients: [...negroni] })).toBe(true);
+  });
+
+  it("is false when one alcoholic line has no swap (a Manhattan with bitters)", () => {
+    const manhattan = [
+      line("rye", 0, { naSwaps: [swap("na-whiskey")] }),
+      line("bitters", 1, { category: null }),
+    ];
+    expect(hasFullMocktailVersion({ mocktailSafe: false, ingredients: manhattan })).toBe(false);
+  });
+
+  it("is false for a mocktail safe recipe and for one with no alcoholic line", () => {
+    expect(hasFullMocktailVersion({ mocktailSafe: true, ingredients: [...negroni] })).toBe(false);
+    const lemonade = [line("lemon", 0, { category: "citrus" })];
+    expect(hasFullMocktailVersion({ mocktailSafe: false, ingredients: lemonade })).toBe(false);
+  });
+
+  it("ignores an alcoholic swap the RPC should never send", () => {
+    const odd = [line("gin", 0, { naSwaps: [swap("vodka", { category: "spirit" })] })];
+    expect(hasFullMocktailVersion({ mocktailSafe: false, ingredients: odd })).toBe(false);
+  });
+
+  it("counts an alcoholic staple line, so it needs a swap too", () => {
+    const withStaple = [...negroni, line("angostura", 3, { isStaple: true, category: "liqueur" })];
+    expect(hasFullMocktailVersion({ mocktailSafe: false, ingredients: withStaple })).toBe(false);
+  });
+});
+
+describe("defaultMocktailPicks (spec 0097 AC-10)", () => {
+  const ranked = [
+    line("gin", 0, { naSwaps: [swap("na-gin-a"), swap("na-gin-b"), swap("na-gin-c")] }),
+    line("campari", 1, { category: "liqueur", naSwaps: [swap("na-bitter")] }),
+    line("lime", 2, { category: "citrus" }),
+  ];
+
+  it("picks the first owned swap in rank order", () => {
+    const picks = defaultMocktailPicks(ranked, new Set(["na-gin-c", "na-gin-b"]));
+    expect(picks).toEqual({ "0": "na-gin-b" });
+    expect(
+      byKey(buildMocktailVersion({ ingredients: ranked, picks }).lines, "0").ingredientId,
+    ).toBe("na-gin-b");
+  });
+
+  it("leaves out lines with no owned swap, so the first swap is used", () => {
+    expect(defaultMocktailPicks(ranked, new Set(["lime", "gin"]))).toEqual({});
+  });
+
+  it("lets an explicit pick win over the owned default", () => {
+    const picks = { ...defaultMocktailPicks(ranked, new Set(["na-gin-b"])), "0": "na-gin-a" };
+    expect(
+      byKey(buildMocktailVersion({ ingredients: ranked, picks }).lines, "0").ingredientId,
+    ).toBe("na-gin-a");
+  });
+
+  it("never picks an alcoholic swap even when owned", () => {
+    const odd = [
+      line("gin", 0, { naSwaps: [swap("vodka", { category: "spirit" }), swap("na-gin")] }),
+    ];
+    expect(defaultMocktailPicks(odd, new Set(["vodka"]))).toEqual({});
   });
 });

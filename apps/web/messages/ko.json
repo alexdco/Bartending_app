@@ -302,7 +302,8 @@
     "loadingMore": "레시피 더 불러오는 중",
     "emptyTitle": "레시피를 찾지 못했어요",
     "emptyDescription": "다른 검색어나 필터로 시도해 보세요.",
-    "mocktailsEmpty": "검색과 일치하는 목테일이 없습니다."
+    "mocktailsEmpty": "검색과 일치하는 목테일이 없습니다.",
+    "mocktailVersionsChip": "목테일 버전"
   },
   "batch": {
     "title": "배치로 만들기",

@@ -302,7 +302,8 @@
     "loadingMore": "Carregando mais receitas",
     "emptyTitle": "Nenhuma receita encontrada",
     "emptyDescription": "Tente outra busca ou outro filtro.",
-    "mocktailsEmpty": "Nenhum mocktail corresponde à sua pesquisa."
+    "mocktailsEmpty": "Nenhum mocktail corresponde à sua pesquisa.",
+    "mocktailVersionsChip": "Versões mocktail"
   },
   "batch": {
     "title": "Fazer esta receita em quantidade",

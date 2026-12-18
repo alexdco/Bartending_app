@@ -73,6 +73,7 @@ export * from "./quickBuildInstructions";
 export * from "./substitutes";
 export * from "./substitutePlacement";
 export * from "./mocktailVersion";
+export * from "./mocktailVersionSearch";
 export * from "./learnArticles";
 export * from "./adminGlossary";
 export * from "./adminLearnArticles";

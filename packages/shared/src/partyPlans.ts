@@ -29,6 +29,11 @@ export interface PartyPlanDrinkRow {
   servingsOverride: number | null;
   dilutionLevel: DilutionLevel | null;
   customDilutionPercent: number | null;
+  /**
+   * Spec 0097 AC-11: serve as the mocktail version. A row from an older
+   * database or offline cache without the field reads as false.
+   */
+  asMocktail: boolean;
 }
 
 export interface PartyPlan {
@@ -60,6 +65,8 @@ export interface PartyPlanDrinkPatch {
   servingsOverride?: number | null;
   dilutionLevel?: DilutionLevel | null;
   customDilutionPercent?: number | null;
+  /** Spec 0097 AC-12: the card switch and "Serve the original". */
+  asMocktail?: boolean;
 }
 
 /**
@@ -175,7 +182,7 @@ export async function fetchPartyPlan(
   const { data, error } = await client
     .from("party_plans")
     .select(
-      "id, name, party_date, guest_count, drinks_per_guest, unit, updated_at, share_token, party_plan_drinks(recipe_id, created_at, servings_override, dilution_level, custom_dilution_percent)",
+      "id, name, party_date, guest_count, drinks_per_guest, unit, updated_at, share_token, party_plan_drinks(recipe_id, created_at, servings_override, dilution_level, custom_dilution_percent, as_mocktail)",
     )
     .eq("id", id)
     .order("created_at", { referencedTable: "party_plan_drinks", ascending: true })
@@ -208,6 +215,7 @@ interface DrinkRowFields {
   servings_override: number | null;
   dilution_level: string | null;
   custom_dilution_percent: number | string | null;
+  as_mocktail?: boolean | null;
 }
 
 function toDrinkRow(drink: DrinkRowFields): PartyPlanDrinkRow {
@@ -218,6 +226,7 @@ function toDrinkRow(drink: DrinkRowFields): PartyPlanDrinkRow {
     dilutionLevel: toDilutionLevel(drink.dilution_level),
     customDilutionPercent:
       drink.custom_dilution_percent === null ? null : Number(drink.custom_dilution_percent),
+    asMocktail: drink.as_mocktail === true,
   };
 }
 
@@ -246,6 +255,7 @@ function toSharedDrinkRow(value: unknown): PartyPlanDrinkRow | null {
     dilution_level: typeof value.dilution_level === "string" ? value.dilution_level : null,
     custom_dilution_percent:
       typeof custom === "number" || typeof custom === "string" ? custom : null,
+    as_mocktail: value.as_mocktail === true,
   });
 }
 
@@ -374,16 +384,30 @@ export async function deletePartyPlan(client: SupabaseClient<Database>, id: stri
   }
 }
 
-/** Adds a drink; adding one already in the plan is a no op and returns false (AC-3). */
+export interface AddPartyPlanDrinkOptions {
+  /** Spec 0097 AC-16: add as the mocktail version. */
+  readonly asMocktail?: boolean;
+}
+
+/**
+ * Adds a drink; adding one already in the plan is a no op and returns false
+ * (AC-3). An existing row is never changed, so its as_mocktail stays.
+ */
 export async function addPartyPlanDrink(
   client: SupabaseClient<Database>,
   planId: string,
   recipeId: string,
+  options: AddPartyPlanDrinkOptions = {},
 ): Promise<boolean> {
   const { data, error } = await client
     .from("party_plan_drinks")
     .upsert(
-      { plan_id: planId, recipe_id: recipeId },
+      {
+        plan_id: planId,
+        recipe_id: recipeId,
+        // Sent only when true, so a plain add stays exactly as before.
+        ...(options.asMocktail === true ? { as_mocktail: true } : {}),
+      },
       { onConflict: "plan_id,recipe_id", ignoreDuplicates: true },
     )
     .select("recipe_id");
@@ -411,6 +435,7 @@ export async function updatePartyPlanDrink(
       ...(patch.customDilutionPercent !== undefined
         ? { custom_dilution_percent: patch.customDilutionPercent }
         : {}),
+      ...(patch.asMocktail !== undefined ? { as_mocktail: patch.asMocktail } : {}),
     })
     .eq("plan_id", planId)
     .eq("recipe_id", recipeId);

@@ -302,7 +302,8 @@
     "loadingMore": "Loading more recipes",
     "emptyTitle": "No recipes found",
     "emptyDescription": "Try a different search or filter.",
-    "mocktailsEmpty": "No mocktails match your search."
+    "mocktailsEmpty": "No mocktails match your search.",
+    "mocktailVersionsChip": "Mocktail versions"
   },
   "batch": {
     "title": "Batch this recipe",

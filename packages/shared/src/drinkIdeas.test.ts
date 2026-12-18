@@ -68,3 +68,20 @@ describe("drinkIdeasHiddenByGear (spec 0075 AC-11)", () => {
     await expect(drinkIdeasHiddenByGear(client, {})).resolves.toBe(false);
   });
 });
+
+describe("fetchDrinkIdeaMatches version (spec 0097 AC-8)", () => {
+  it("maps a mocktail row", async () => {
+    const { client } = fakeClient([{ ...row, version: "mocktail" }]);
+    const [match] = await fetchDrinkIdeaMatches(client);
+    expect(match?.version).toBe("mocktail");
+  });
+
+  it.each([[undefined], [null], ["original"], ["something-else"]])(
+    "reads %j as original",
+    async (version) => {
+      const { client } = fakeClient([{ ...row, version }]);
+      const [match] = await fetchDrinkIdeaMatches(client);
+      expect(match?.version).toBe("original");
+    },
+  );
+});

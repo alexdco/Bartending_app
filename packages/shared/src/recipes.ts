@@ -87,6 +87,8 @@ export interface RecipeSearchParams {
   mocktailsOnly?: boolean;
   /** Spec 0075: label and filter by the caller's gear (read in SQL). */
   useGear?: boolean;
+  /** Spec 0097 AC-3: only recipes with a full mocktail version, filtered in SQL. */
+  mocktailVersionOnly?: boolean;
 }
 
 export const RECIPE_SEARCH_PAGE_SIZE = 20;
@@ -102,6 +104,7 @@ export async function searchRecipes(
     sort = DEFAULT_SEARCH_SORT,
     mocktailsOnly = false,
     useGear = false,
+    mocktailVersionOnly = false,
   }: RecipeSearchParams = {},
 ): Promise<GearLabelledSearchResult[]> {
   const { data, error } = await client.rpc("search_recipes", {
@@ -116,6 +119,9 @@ export async function searchRecipes(
     ...(mocktailsOnly ? { mocktails_only: true } : {}),
     // Spec 0075: omitted when false, so default calls are unchanged (AC-5).
     ...(useGear ? { use_gear: true } : {}),
+    // Spec 0097 AC-5: sent only when true, so no request carries it while the
+    // chip is unavailable.
+    ...(mocktailVersionOnly ? { mocktail_version_only: true } : {}),
   });
 
   if (error) {
