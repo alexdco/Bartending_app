@@ -1,3 +1,4 @@
+import { buildAccountLinkedEvent, buildSignedInEvent } from "./analytics";
 import { describe, expect, it } from "vitest";
 import {
   buildQuizSourceLinkClickedEvent,
@@ -319,6 +320,19 @@ describe("homemade syrup events (spec 0082 AC-16)", () => {
     ).toEqual({
       name: "syrup_window_warning_shown",
       properties: { past_count: 2, soon_count: 1, platform: "web" },
+    });
+  });
+});
+
+describe("auth events (spec 0044 AC-12)", () => {
+  it("carries only the method", () => {
+    expect(buildAccountLinkedEvent({ method: "google" })).toEqual({
+      name: "account_linked",
+      properties: { method: "google" },
+    });
+    expect(buildSignedInEvent({ method: "email" })).toEqual({
+      name: "signed_in",
+      properties: { method: "email" },
     });
   });
 });

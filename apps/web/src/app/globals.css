@@ -41,6 +41,74 @@
   }
 }
 
+/* Spec 0044 AC-5: Google and Apple sign in buttons follow each provider's own
+   branding, not our tokens (Google: white or #131314 with its outline; Apple:
+   black in light theme, white in dark). Same selectors as theme.generated.css:
+   dark by default, light by system preference or an explicit light choice. */
+:root {
+  --provider-google-bg: #131314;
+  --provider-google-border: #8e918f;
+  --provider-google-text: #e3e3e3;
+  --provider-apple-bg: #ffffff;
+  --provider-apple-text: #000000;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --provider-google-bg: #ffffff;
+    --provider-google-border: #747775;
+    --provider-google-text: #1f1f1f;
+    --provider-apple-bg: #000000;
+    --provider-apple-text: #ffffff;
+  }
+}
+
+:root[data-theme="light"] {
+  --provider-google-bg: #ffffff;
+  --provider-google-border: #747775;
+  --provider-google-text: #1f1f1f;
+  --provider-apple-bg: #000000;
+  --provider-apple-text: #ffffff;
+}
+
+@layer components {
+  .provider-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-medium);
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+    transition: opacity 120ms ease;
+  }
+
+  .provider-button:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  .provider-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .provider-button-google {
+    background: var(--provider-google-bg);
+    border-color: var(--provider-google-border);
+    color: var(--provider-google-text);
+  }
+
+  .provider-button-apple {
+    background: var(--provider-apple-bg);
+    border-color: var(--provider-apple-bg);
+    color: var(--provider-apple-text);
+  }
+}
+
 @layer utilities {
   .no-scrollbar {
     scrollbar-width: none;

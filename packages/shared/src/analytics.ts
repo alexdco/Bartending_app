@@ -51,6 +51,8 @@ export const ANALYTICS_EVENT_NAMES = {
   recipeVersionSaved: "recipe_version_saved",
   recipeVersionDeleted: "recipe_version_deleted",
   recipeVersionSubmitOpened: "recipe_version_submit_opened",
+  accountLinked: "account_linked",
+  signedIn: "signed_in",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -820,4 +822,25 @@ export function buildRecipeVersionSubmitOpenedEvent({
     name: ANALYTICS_EVENT_NAMES.recipeVersionSubmitOpened,
     properties: { recipe_id, resubmit },
   };
+}
+
+/** Spec 0044 AC-12: how the user authenticated. No email, name, or token. */
+export type AuthMethod = "email" | "google" | "apple";
+
+export interface AuthMethodProperties {
+  method: AuthMethod;
+}
+
+/** A guest became a real account (same user id). */
+export function buildAccountLinkedEvent({
+  method,
+}: AuthMethodProperties): AnalyticsEvent<AuthMethodProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.accountLinked, properties: { method } };
+}
+
+/** An existing account signed in on this device. */
+export function buildSignedInEvent({
+  method,
+}: AuthMethodProperties): AnalyticsEvent<AuthMethodProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.signedIn, properties: { method } };
 }

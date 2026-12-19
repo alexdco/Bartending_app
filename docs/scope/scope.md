@@ -677,7 +677,7 @@ Spec [0043](../specs/0043-recipe-style-tips-allergens/index.md) · code in `supa
   - [ ] Apple revoke at delete on iOS, privacy page copy, regression pass, satisfies AC-10, AC-11, AC-14, AC-15
 - [ ] Verify it: `/check verify google and apple sign in`
 - [ ] Test it: `/test google and apple sign in`
-Spec [0044](../specs/0044-google-apple-sign-in/index.md)
+Spec [0044](../specs/0044-google-apple-sign-in/index.md) · code in `packages/shared/src/auth.ts`, `apps/web/src/auth/`
 
 ## Slice 31: Brazilian Portuguese and language agnostic locales
 

@@ -1,7 +1,7 @@
 # 0044. Google and Apple sign in
 
 **Date**: 2026-10-31
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -180,10 +180,10 @@ Tracer Bullet: slice 1 proves the whole pipe (provider, Supabase link, the fallb
 
 **Slice 1: web Google, end to end**
 2a. [ ] Blocking spike first: against the real project, trigger each conflict (Google identity already on another user, Google email matching an email account) and record the exact `error_code` values and where they arrive (redirect query or hash, or the `linkIdentity` call itself). Lock the Conflict codes table to what you see before writing the map. Satisfies **AC-2**, **AC-3**.
-2. [ ] `packages/shared/src/auth.ts`: new reasons, the error code map, `startOAuthLink`, `startOAuthSignIn`, `guestHasData`, `prefillDisplayName`, `hasEmailIdentity`, `providerDisplayName`, with unit tests beside them. Satisfies **AC-1**, **AC-2**, **AC-6**, **AC-7**, **AC-8**, **AC-9**.
-3. [ ] `packages/shared/src/analytics.ts`: typed `account_linked` and `signed_in` events with `method`. Fire them from both apps' existing email hooks too. Satisfies **AC-12**.
-4. [ ] Web account page: provider button component (Google branding), "or" divider, flag gating, and the hidden password and email actions for accounts without an email identity. Satisfies **AC-5**, **AC-7**, **AC-14**.
-5. [ ] Web `auth-callback-client.tsx`: the callback state machine above (`provider`, `intent`, `error_code`, strict mode guard, the warning dialog on the callback page, Cancel back to `/account`), with email confirmation and recovery unchanged when there is no `provider`. On success, prefill the name, apply the locale rule when `intent=signin`, fire analytics once, clear the query cache. Satisfies **AC-1**, **AC-2**, **AC-6**, **AC-12**, **AC-13**, **AC-14**.
+2. [x] `packages/shared/src/auth.ts`: new reasons, the error code map, `startOAuthLink`, `startOAuthSignIn`, `guestHasData`, `prefillDisplayName`, `hasEmailIdentity`, `providerDisplayName`, with unit tests beside them. Satisfies **AC-1**, **AC-2**, **AC-6**, **AC-7**, **AC-8**, **AC-9**.
+3. [x] `packages/shared/src/analytics.ts`: typed `account_linked` and `signed_in` events with `method`. Fire them from both apps' existing email hooks too. Satisfies **AC-12**.
+4. [x] Web account page: provider button component (Google branding), "or" divider, flag gating, and the hidden password and email actions for accounts without an email identity. Satisfies **AC-5**, **AC-7**, **AC-14**.
+5. [x] Web `auth-callback-client.tsx`: the callback state machine above (`provider`, `intent`, `error_code`, strict mode guard, the warning dialog on the callback page, Cancel back to `/account`), with email confirmation and recovery unchanged when there is no `provider`. On success, prefill the name, apply the locale rule when `intent=signin`, fire analytics once, clear the query cache. Satisfies **AC-1**, **AC-2**, **AC-6**, **AC-12**, **AC-13**, **AC-14**.
 6. [ ] en and es strings for buttons, divider, warning, and errors. `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED` in `.env.local.example` and Vercel. Satisfies **AC-5**, **AC-9**.
 
 **Slice 2: web Apple**
