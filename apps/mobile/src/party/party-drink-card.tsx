@@ -6,6 +6,7 @@ import {
   DILUTION_LEVELS,
   PARTY_PLAN_LIMITS,
   formatNumber,
+  buildPartyDrinkMocktailToggledEvent,
   hasFullMocktailVersion,
   parsePlanInteger,
   validateCustomDilutionPercent,
@@ -24,6 +25,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
 import { BatchResultLines } from "@/recipes/batch-result-lines";
 import { MocktailSwitch } from "@/recipes/mocktail-controls";
+import { track } from "@/analytics/posthog-client";
 import { useAutosaveField } from "./use-autosave-field";
 import { useRemovePartyPlanDrink, useUpdatePartyPlanDrink } from "./use-party-plans";
 
@@ -61,8 +63,23 @@ export function PartyDrinkCard({ planId, drink, mocktailsOnly, onLayout }: Party
   // existing update path; a failed save reverts (the optimistic snapshot) and
   // shows the plan error.
   const mocktailUpdate = useUpdatePartyPlanDrink(planId);
+  // AC-17: the switch and "Serve the original" both report `card`, once the
+  // change is saved.
   const setAsMocktail = (asMocktail: boolean) =>
-    mocktailUpdate.mutate({ recipeId: drink.recipeId, patch: { asMocktail } });
+    mocktailUpdate.mutate(
+      { recipeId: drink.recipeId, patch: { asMocktail } },
+      {
+        onSuccess: () => {
+          const event = buildPartyDrinkMocktailToggledEvent({
+            recipeId: drink.recipeId,
+            enabled: asMocktail,
+            source: "card",
+            platform: "mobile",
+          });
+          track(event.name, event.properties);
+        },
+      },
+    );
   const mocktailError = mocktailUpdate.isError ? (
     <Text variant="bodySmall" style={{ color: theme.danger }} accessibilityRole="alert">
       {t("party.saveFailed")}

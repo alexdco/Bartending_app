@@ -6,6 +6,7 @@ import { mocktailCounts, type MocktailVersion } from "./mocktailVersion";
 import type { StrengthState } from "./strength";
 import type { RecipeVersionOrigin, SaveRecipeVersionInput } from "./recipeVersions";
 import type { Locale } from "./locale";
+import type { DrinkIdeaVersion } from "./drinkIdeas";
 
 export const ANALYTICS_EVENT_NAMES = {
   searchPerformed: "search_performed",
@@ -40,6 +41,9 @@ export const ANALYTICS_EVENT_NAMES = {
   onlyMyGearToggled: "only_my_gear_toggled",
   mocktailToggled: "mocktail_toggled",
   mocktailAlternativePicked: "mocktail_alternative_picked",
+  mocktailVersionFilterToggled: "mocktail_version_filter_toggled",
+  partyDrinkMocktailToggled: "party_drink_mocktail_toggled",
+  drinkIdeaOpened: "drink_idea_opened",
   starterKitViewed: "starter_kit_viewed",
   starterKitSizeChanged: "starter_kit_size_changed",
   starterKitAddedToList: "starter_kit_added_to_list",
@@ -575,6 +579,79 @@ export function mocktailAlternativePickedEventFor({
       substitute_ingredient_id: substituteIngredientId,
       platform,
     },
+  };
+}
+
+// Spec 0097 AC-17: the mocktail version events. Catalog ids, flags, and the
+// app only, nothing about the user.
+
+export interface MocktailVersionFilterToggledProperties {
+  enabled: boolean;
+  platform: MocktailPlatform;
+}
+
+/** `mocktail_version_filter_toggled` when the search chip is flipped. */
+export function buildMocktailVersionFilterToggledEvent({
+  enabled,
+  platform,
+}: MocktailVersionFilterToggledProperties): AnalyticsEvent<MocktailVersionFilterToggledProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.mocktailVersionFilterToggled,
+    properties: { enabled, platform },
+  };
+}
+
+/** Which control changed a party drink's `as_mocktail`. */
+export type PartyDrinkMocktailSource = "card" | "add_to_party";
+
+export interface PartyDrinkMocktailToggledProperties {
+  recipe_id: string;
+  enabled: boolean;
+  source: PartyDrinkMocktailSource;
+  platform: MocktailPlatform;
+}
+
+/**
+ * `party_drink_mocktail_toggled` when `as_mocktail` changes: the card switch
+ * and "Serve the original" (`card`), or an add to party that inserted the
+ * mocktail version (`add_to_party`).
+ */
+export function buildPartyDrinkMocktailToggledEvent({
+  recipeId,
+  enabled,
+  source,
+  platform,
+}: {
+  readonly recipeId: string;
+  readonly enabled: boolean;
+  readonly source: PartyDrinkMocktailSource;
+  readonly platform: MocktailPlatform;
+}): AnalyticsEvent<PartyDrinkMocktailToggledProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.partyDrinkMocktailToggled,
+    properties: { recipe_id: recipeId, enabled, source, platform },
+  };
+}
+
+export interface DrinkIdeaOpenedProperties {
+  recipe_id: string;
+  version: DrinkIdeaVersion;
+  platform: MocktailPlatform;
+}
+
+/** `drink_idea_opened` when a matched drink idea card is opened. */
+export function buildDrinkIdeaOpenedEvent({
+  recipeId,
+  version,
+  platform,
+}: {
+  readonly recipeId: string;
+  readonly version: DrinkIdeaVersion;
+  readonly platform: MocktailPlatform;
+}): AnalyticsEvent<DrinkIdeaOpenedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.drinkIdeaOpened,
+    properties: { recipe_id: recipeId, version, platform },
   };
 }
 

@@ -14,6 +14,7 @@ import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import {
+  buildMocktailVersionFilterToggledEvent,
   buildSearchPerformedEvent,
   buildSearchSortChangedEvent,
   type AlcoholicStatusFilter,
@@ -71,6 +72,9 @@ export default function SearchScreen() {
   const mocktailVersionOnly = showMocktailVersionChip && chosenMocktailVersion;
   // AC-4: the chip and a status filter are never on together.
   const handleMocktailVersionChange = (selected: boolean) => {
+    // AC-17: a flip of the chip itself; a status pick turning it off is not one.
+    const event = buildMocktailVersionFilterToggledEvent({ enabled: selected, platform: "mobile" });
+    track(event.name, event.properties);
     setChosenMocktailVersion(selected);
     if (selected) {
       setStatusFilter(null);

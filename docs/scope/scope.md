@@ -1719,11 +1719,11 @@ Rich honey syrup, shrubs, and cordials once there is a sourced window, plus the 
 A search chip for recipes with a mocktail version, drink ideas that count a non alcoholic swap you own as covering a spirit line, and a mocktail option in the party planner (moved from Deferred, from spec 0076, feature 98).
 **Done when:** search can filter to drinks with a mocktail version, drink ideas count an owned non alcoholic swap, and the party planner can plan mocktail servings.
 - [x] Design it (spec): [0097](../specs/0097-mocktail-version-beyond-recipe-page/index.md)
-- [ ] Build it: `/develop mocktail version beyond the recipe page`
+- [x] Build it: `/develop mocktail version beyond the recipe page`
   - [x] Thread: restore the 1 byte strainer and muddler migration from live, one migration (view, `mocktail_version_available`, `search_recipes` and `match_recipes_to_pantry` rebuilt, `as_mocktail`, shared plan field) with rollback and checks, shared helpers and party maths, web search chip end to end, satisfies AC-1 to AC-8, AC-11, AC-13, AC-14
   - [x] Web drink ideas badge, owned swap default picks, party card switch, lost state, shared page, add to party outcomes, satisfies AC-9, AC-10, AC-12 to AC-16
   - [x] Mobile parity across search, drink ideas, recipe screen, and party, satisfies AC-3 to AC-6, AC-9, AC-10, AC-12 to AC-14, AC-16. Strings for these in all 9 mobile locales landed too; analytics and the accessibility pass remain for the finish milestone
-  - [ ] Analytics, strings in all 9 locales, accessibility, mocktails only mode pass, live SQL checks, satisfies AC-2, AC-17, AC-18
+  - [x] Analytics, strings in all 9 locales, accessibility, mocktails only mode pass, live SQL checks, satisfies AC-2, AC-17, AC-18. Read only SQL checks 1 to 5, 11, 12 passed live; the matcher checks 6 to 10 need a session and still owe a run in the SQL editor
 - [ ] Verify it: `/check verify mocktail version beyond the recipe page`
 - [ ] Test it: `/test mocktail version beyond the recipe page`
 Spec [0097](../specs/0097-mocktail-version-beyond-recipe-page/index.md) · code in `supabase/migrations`, `packages/shared/src/mocktailVersion.ts`, `packages/shared/src/partyPlan.ts`, `packages/shared/src/partyPlans.ts`, `packages/shared/src/drinkIdeas.ts`, `packages/shared/src/recipes.ts`, `apps/web/src/recipes`, `apps/web/src/drink-ideas`, `apps/web/src/party`, `apps/mobile/src/recipes`, `apps/mobile/src/app`, `apps/mobile/src/party`

@@ -6,6 +6,7 @@ import {
   PARTY_PLAN_LIMITS,
   addToPartyAsMocktail,
   addToPartyOutcome,
+  buildPartyDrinkMocktailToggledEvent,
   formatNumber,
   partyPlanErrorReason,
   type AddToPartyOutcome,
@@ -18,6 +19,7 @@ import { Text } from "@/components/text";
 import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
+import { track } from "@/analytics/posthog-client";
 import { useMocktail } from "@/recipes/mocktail-context";
 import { useAddPartyPlanDrink, useCreatePartyPlan, usePartyPlans } from "./use-party-plans";
 
@@ -65,8 +67,19 @@ export function AddToParty({ recipeId }: { recipeId: string }) {
     addDrink.mutate(
       { planId, recipeId, asMocktail },
       {
-        onSuccess: (inserted) =>
-          setOutcome({ kind: "added", planId, result: addToPartyOutcome(request, inserted) }),
+        onSuccess: (inserted) => {
+          // AC-17: only an insert of the mocktail version sets `as_mocktail`.
+          if (inserted && asMocktail) {
+            const event = buildPartyDrinkMocktailToggledEvent({
+              recipeId,
+              enabled: true,
+              source: "add_to_party",
+              platform: "mobile",
+            });
+            track(event.name, event.properties);
+          }
+          setOutcome({ kind: "added", planId, result: addToPartyOutcome(request, inserted) });
+        },
         onError: (error) => setOutcome({ kind: "error", reason: partyPlanErrorReason(error) }),
       },
     );

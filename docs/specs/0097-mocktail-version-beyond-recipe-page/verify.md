@@ -66,11 +66,18 @@ Before you start: these need recipes in `mocktail_version_recipes` (47 live on 2
 ## Commands
 - [ ] `pnpm --filter @bartendingapp/shared typecheck`, `pnpm --filter web typecheck`, and `pnpm --filter mobile typecheck` → clean
 - [ ] `pnpm vitest run packages/shared/src/partyPlans.test.ts packages/shared/src/partyPlan.test.ts packages/shared/src/mocktailVersion.test.ts` → pass → AC-1, AC-10, AC-13, AC-14, AC-16
-- [ ] Run `supabase/tests/mocktail_version_beyond_recipe_check.sql` in the SQL editor → every check returns no rows → AC-1, AC-7, AC-8
+- [ ] Run `supabase/tests/mocktail_version_beyond_recipe_check.sql` in the SQL editor → the raised report shows PASS on all 12 lines (or SKIP on 6 to 8 with no Negroni in the view) → AC-1, AC-2, AC-3, AC-5, AC-7, AC-8, AC-11. On 2026-12-18 the read only checks 1 to 5, 11, 12 passed live; 6 to 10 (the matcher) still owe this run
+- [ ] `pnpm vitest run packages/shared/src/mocktailVersionAnalytics.test.ts` → pass → AC-17
 
-## Still to build (later milestones, steps not listed yet)
-- Mobile parity: built, steps listed above under Mobile
-- Analytics events, accessibility pass, mocktails only pass on mobile: AC-2, AC-17, AC-18
+## Analytics and accessibility (finish milestone)
+- [ ] Web, PostHog debug on (analytics consent given): flip the search chip on and off → one `mocktail_version_filter_toggled` each, with only `enabled` and `platform: "web"`; picking a status that turns the chip off sends none → AC-17
+- [ ] Open a drink ideas card (page and homepage carousel), once for an original and once for a mocktail match → `drink_idea_opened` with `recipe_id`, `version` (`original` or `mocktail`), `platform` → AC-17
+- [ ] Flip a party card's "Serve as mocktail" switch, then use "Serve the original" on a lost drink → one `party_drink_mocktail_toggled` per saved change with `source: "card"`; a failed (offline) save sends none → AC-17
+- [ ] Add to party with the recipe switch on for a full mocktail recipe → `party_drink_mocktail_toggled` with `enabled: true`, `source: "add_to_party"`; the original, lower alcohol only, or already in plan outcomes send none → AC-17
+- [ ] Repeat one of each on mobile → the same events with `platform: "mobile"` → AC-17
+- [ ] Decline analytics consent (web) or turn analytics off (mobile) → none of the three events fire → AC-17
+- [ ] Inspect the search chip → `aria-pressed` flips (web); VoiceOver or TalkBack reads it as a selected toggle (mobile) → AC-18
+- [ ] Switch the app language through all 9 locales → the chip, badge, switch label, lost notice, "Serve the original", and both add to party messages are translated, never a raw key → AC-18
 
 ## Acceptance-criteria coverage
-- AC-1: Commands (SQL check), Value sourcing · AC-2: Search, Drink ideas, Party · AC-3 to AC-6: Search · AC-7 to AC-9: Drink ideas · AC-10: Recipe page · AC-11 to AC-14: Party · AC-15: Shared page · AC-16: Add to party · AC-17: later milestone · AC-18: party switch role only, rest later
+- AC-1: Commands (SQL check), Value sourcing · AC-2: Search, Drink ideas, Party · AC-3 to AC-6: Search · AC-7 to AC-9: Drink ideas · AC-10: Recipe page · AC-11 to AC-14: Party · AC-15: Shared page · AC-16: Add to party · AC-17: Analytics and accessibility, Commands · AC-18: Analytics and accessibility, Party, Mobile

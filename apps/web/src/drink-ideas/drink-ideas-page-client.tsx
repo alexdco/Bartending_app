@@ -24,6 +24,7 @@ import { GearFilterChip } from "@/pantry/gear-filter-chip";
 import { useGenerateDrinkIdea } from "./use-generate-drink-idea";
 import { useMocktailsOnly } from "@/age-gate/age-gate-store";
 import { GeneratedRecipeCard } from "./generated-recipe-card";
+import { openDrinkIdea } from "@/drink-ideas/drink-idea-opened";
 
 const MIN_PANTRY_INGREDIENTS_FOR_GENERATION = 2;
 
@@ -232,6 +233,7 @@ export function DrinkIdeasPageClient() {
                       missingGlassFamily: match.missingGlassFamily,
                     }}
                     mocktailVersion={match.version === "mocktail"}
+                    onOpen={() => openDrinkIdea(match.id, match.version)}
                   />
                 ))}
               </div>
@@ -257,6 +259,7 @@ export function DrinkIdeasPageClient() {
                       missingGlassFamily: match.missingGlassFamily,
                     }}
                     mocktailVersion={match.version === "mocktail"}
+                    onOpen={() => openDrinkIdea(match.id, match.version)}
                     missingIngredientNames={match.missingIngredients.map(
                       (ingredient) => ingredient.name,
                     )}
