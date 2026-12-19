@@ -434,6 +434,11 @@ function parseLocale(value: unknown): Locale {
     : DEFAULT_LOCALE;
 }
 
+const STEPS_DESCRIPTION =
+  "Preparation steps only, ending once the drink is in the glass. Never a garnish step, in any language: " +
+  "never garnish, decorate, top, or finish the drink with anything, and never express, twist, or place " +
+  "anything on or in the finished drink, since the garnish is shown separately.";
+
 // Field order is deliberate: structured output is written in schema order, so
 // the model picks the ingredients, declares what the name will mention, and
 // only then writes the name (spec 0059). The method comes right before the
@@ -447,7 +452,11 @@ const DrinkIdeaSchema = z.object({
   name: z.string().max(60),
   garnish: z.object({ name: z.string(), source_name: z.string() }).nullable(),
   method: z.enum(IDEA_METHODS),
-  steps: z.array(z.string()).min(1).max(10),
+  // The prompt line alone left a garnish step in most ideas (16 of 20 live); the
+  // schema description travels with the field and holds it (spec 0059 AC-5).
+  // "In any language" and "decorate" came from the AC-9 rerun, where pt and ja
+  // still finished with a translated garnish verb (2 of 27).
+  steps: z.array(z.string()).min(1).max(10).describe(STEPS_DESCRIPTION),
 });
 
 /** Why one attempt produced no idea (spec 0059 AC-7). */
