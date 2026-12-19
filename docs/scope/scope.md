@@ -143,7 +143,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 130 | Mobile offline parity | Slice 42 | planned |
 | 131 | Manual order in a collection | Slice 42 | planned |
 | 132 | Suspend posting for repeat offenders | Slice 42 | planned |
-| 133 | AI drink idea name variety | Slice 42 | planned |
+| 133 | AI drink idea name variety | Slice 42 | in-progress |
 | 134 | Haiku 5.5 for drink ideas | Slice 42 | planned |
 | 135 | Connected accounts section | Slice 42 | planned |
 | 136 | Apple revoke on web and Android deletes | Slice 42 | planned |
@@ -1780,10 +1780,17 @@ An admin switch that stops an account from commenting, using report history (mov
 
 **AI (133 to 134)**
 
-### 133. AI drink idea name variety · needs a decision
+### 133. AI drink idea name variety · in-progress
 The same pantry gives the same name on every request; a temperature or per request style hint would change every idea (moved from Deferred, from spec 0059, feature 81).
 **Done when:** repeat requests with the same pantry usually give different names, with no drop in idea quality and no change to quota or cost limits.
-- [ ] Design it (spec): `/architect ai drink idea name variety`
+- [x] Design it (spec): `/architect ai drink idea name variety`
+- [ ] Build it: `/develop ai drink idea name variety`
+  - [x] `name-style.ts` with the 24 styles, the picker, and the prompt line, plus its tests, satisfies AC-1, AC-2, AC-3, AC-7
+  - [x] Wire it into `generate-drink-idea` (one style per request, the log line, the failure context), deploy, and prove one idea end to end, satisfies AC-4, AC-5, AC-6
+  - [ ] Locale read of all 24 phrases, then the 25 idea live proof with your two quota resets, satisfies AC-8, AC-9
+- [ ] Verify it: `/check verify ai drink idea name variety`
+- [ ] Test it: `/test ai drink idea name variety`
+Spec [0099](../specs/0099-ai-drink-idea-name-variety/index.md) · code in `supabase/functions/generate-drink-idea/`
 
 ### 134. Haiku 5.5 for drink ideas
 Move `generate-drink-idea` off Haiku 4.5 so both AI functions share a model (moved from Deferred, from spec 0074, features 54 and 100).
@@ -1869,6 +1876,7 @@ The mobile recipe ingredient list still has hardcoded English: the "Add to pantr
 
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
+- **Flavor direction per AI idea**: a per request flavor hint (brighter, richer, longer) so the same pantry gives a different drink, not just a different name (feature 133) · from spec 0099
 - **Translate swap notes on save**: an admin only Edge Function that calls Haiku when an admin edits a swap note, if waiting for `translate-catalog` gets painful (feature 119) · from spec 0087
 - **Where is this used as a swap**: a reverse view of which ingredients list an ingredient as a substitute, for renames and merges (feature 119) · from spec 0087
 - **Stale save check for swaps**: reject a swap save when someone else saved since you loaded it, once there are more admins (feature 119) · from spec 0087
