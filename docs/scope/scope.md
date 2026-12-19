@@ -135,7 +135,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 122 | Public starter kit page | Slice 42 | in-progress |
 | 123 | Strength data upkeep | Slice 42 | in-progress |
 | 124 | Glossary admin tab | Slice 42 | in-progress |
-| 125 | More syrup kinds and Learn coverage | Slice 42 | planned |
+| 125 | More syrup kinds and Learn coverage | Slice 42 | in-progress |
 | 126 | Mocktail version beyond the recipe page | Slice 42 | in-progress |
 | 127 | Party plan sharing with a co-host | Slice 42 | in-progress |
 | 128 | Open shared links in the app | Slice 42 | planned |
@@ -1708,10 +1708,18 @@ Edit glossary terms, definitions, and forms in the web admin (like the Articles 
 - [ ] Test it: `/test glossary admin tab`
 Spec [0088](../specs/0088-glossary-admin-tab/index.md) · code in `supabase/migrations`, `supabase/functions/draft-glossary-translations`, `packages/shared/src/adminGlossary.ts`, `packages/shared/src/glossaryChecks.ts`, `packages/shared/scripts`, `apps/web/src/admin`, `apps/web/src/app/[locale]/admin/glossary`
 
-### 125. More syrup kinds and Learn coverage · needs a decision
+### 125. More syrup kinds and Learn coverage · in-progress
 Rich honey syrup, shrubs, and cordials once there is a sourced window, plus the honey, orgeat, and flavored syrup guidance in the Learn article (moved from Deferred, from spec 0082, feature 105).
 **Done when:** each new kind has a sourced shelf life window the tracker uses, and the Learn article covers every tracked kind.
-- [ ] Design it (spec): `/architect more syrup kinds and learn coverage`
+- [x] Design it (spec): [0098](../specs/0098-more-syrup-kinds-learn-coverage/index.md)
+- [ ] Build it: `/develop more syrup kinds and learn coverage`
+  - [x] Kinds thread: `more_syrup_kinds` migration (shrub, rich on honey), `SYRUP_KINDS` 28 day windows, data driven Type picker on web and mobile, twin tests, satisfies AC-1 to AC-4, AC-9, AC-10. Code, tests, and strings in all 9 locales written 2026-12-19; `20261219120000_more_syrup_kinds` applied live and confirmed 2026-12-19
+  - [x] Reviewed seed: proposals JSON (stops for your review), then the seed and its down file, satisfies AC-5. Five proposals approved 2026-12-19 (both "your call" rows left untagged); `20261219130000_more_syrup_kinds_seed` and its down file written, applied live and confirmed (all five rows tagged) 2026-12-19
+  - [x] Article: draft body and change log (stops for your review), then the md5 guarded migration and the article twin test, satisfies AC-6, AC-7. Draft approved as written 2026-12-19; `20261219140000_learn_syrup_storage`, its down file, and `homemadeSyrupArticle.test.ts` written, applied live and confirmed (md5 258b6de1) 2026-12-19
+  - [ ] Editor link and finish: "How long syrups keep" link, `syrup_storage_link_opened`, strings in all nine locales, accessibility and matching checks, satisfies AC-8, AC-11 to AC-13. Link on web and mobile, the event and its test, and all strings written 2026-12-19; accessibility and matching checks still to run
+- [ ] Verify it: `/check verify more syrup kinds and learn coverage`
+- [ ] Test it: `/test more syrup kinds and learn coverage`
+Spec [0098](../specs/0098-more-syrup-kinds-learn-coverage/index.md) · code in `supabase/migrations`, `supabase/tests`, `packages/shared/src/homemadeSyrup.ts`, `packages/shared/src/analytics.ts`, `apps/web/src/pantry`, `apps/mobile/src/pantry`, both apps' locale files. Best built after `/check verify homemade syrup tracker` (feature 105)
 
 **Party and mocktails (126 to 127)**
 
@@ -1882,7 +1890,10 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Plural measure text in saved versions**: write `2 wedges` and `2 dashes` localized instead of `2 wedge`, if users notice (feature 142) · from spec 0092
 - **Shared matching CTE**: one SQL helper for the "missing ingredients per recipe" logic used by drink ideas and the unlock ranking, so they cannot drift (feature 93) · from spec 0070. Spec 0093 adds `unlock_recipe_pairs` as a start and leaves the ranking holding a second copy of the rules: fold `rank_unlock_ingredients` onto it here, before feature 116 changes the rules · from spec 0093
 - **Syrup reminders beyond the pantry**: a home page nudge, then mobile push, if `syrup_window_warning_shown` shows warnings going unseen (feature 105) · needs a decision · from spec 0082
-- **Tag new syrup rows on import**: tag `syrup_kind` during the catalog import, or add a "syrup kind not reviewed" admin filter, so new syrups aren't missed (feature 105) · from spec 0082
+- **Tag new syrup rows on import**: tag `syrup_kind` during the catalog import, or add a "syrup kind not reviewed" admin filter, so new syrups aren't missed (feature 105) · from spec 0082. Spec 0098's seed found three more missed rows · from spec 0098
+- **Cordials in the syrup tracker**: a sourced window and a call on homemade versus bought, if users ask (feature 125) · needs a decision · from spec 0098
+- **Oleo saccharum and falernum**: tag them `flavored` in a later reviewed seed (feature 125) · from spec 0098
+- **Translate the syrup storage article**: when the Learn section gets translations, so every locale reads the same storage times (feature 125) · from spec 0098
 - **Ads or subscription monetization**: no monetization in this build pass; revisit once there is usage · needs a decision
 - **ML/collaborative recommendations**: usage based recommendation model once there is a real user base · needs a decision
 - **Google One Tap on web**: GSI script, nonce, cookie consent review (features 13, 53) · needs a decision · from spec 0044
