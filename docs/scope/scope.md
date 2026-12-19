@@ -1712,11 +1712,11 @@ Spec [0088](../specs/0088-glossary-admin-tab/index.md) · code in `supabase/migr
 Rich honey syrup, shrubs, and cordials once there is a sourced window, plus the honey, orgeat, and flavored syrup guidance in the Learn article (moved from Deferred, from spec 0082, feature 105).
 **Done when:** each new kind has a sourced shelf life window the tracker uses, and the Learn article covers every tracked kind.
 - [x] Design it (spec): [0098](../specs/0098-more-syrup-kinds-learn-coverage/index.md)
-- [ ] Build it: `/develop more syrup kinds and learn coverage`
+- [x] Build it: `/develop more syrup kinds and learn coverage`
   - [x] Kinds thread: `more_syrup_kinds` migration (shrub, rich on honey), `SYRUP_KINDS` 28 day windows, data driven Type picker on web and mobile, twin tests, satisfies AC-1 to AC-4, AC-9, AC-10. Code, tests, and strings in all 9 locales written 2026-12-19; `20261219120000_more_syrup_kinds` applied live and confirmed 2026-12-19
   - [x] Reviewed seed: proposals JSON (stops for your review), then the seed and its down file, satisfies AC-5. Five proposals approved 2026-12-19 (both "your call" rows left untagged); `20261219130000_more_syrup_kinds_seed` and its down file written, applied live and confirmed (all five rows tagged) 2026-12-19
   - [x] Article: draft body and change log (stops for your review), then the md5 guarded migration and the article twin test, satisfies AC-6, AC-7. Draft approved as written 2026-12-19; `20261219140000_learn_syrup_storage`, its down file, and `homemadeSyrupArticle.test.ts` written, applied live and confirmed (md5 258b6de1) 2026-12-19
-  - [ ] Editor link and finish: "How long syrups keep" link, `syrup_storage_link_opened`, strings in all nine locales, accessibility and matching checks, satisfies AC-8, AC-11 to AC-13. Link on web and mobile, the event and its test, and all strings written 2026-12-19; accessibility and matching checks still to run
+  - [x] Editor link and finish: "How long syrups keep" link, `syrup_storage_link_opened`, strings in all nine locales, accessibility and matching checks, satisfies AC-8, AC-11 to AC-13. Link on web and mobile, the event and its test, and all strings written 2026-12-19; accessibility pass and AC-13 matching check done 2026-12-19
 - [ ] Verify it: `/check verify more syrup kinds and learn coverage`
 - [ ] Test it: `/test more syrup kinds and learn coverage`
 Spec [0098](../specs/0098-more-syrup-kinds-learn-coverage/index.md) · code in `supabase/migrations`, `supabase/tests`, `packages/shared/src/homemadeSyrup.ts`, `packages/shared/src/analytics.ts`, `apps/web/src/pantry`, `apps/mobile/src/pantry`, both apps' locale files. Best built after `/check verify homemade syrup tracker` (feature 105)
