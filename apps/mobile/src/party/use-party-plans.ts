@@ -199,6 +199,8 @@ export function useDeletePartyPlan() {
 export interface AddDrinkVariables {
   planId: string;
   recipeId: string;
+  /** Spec 0097 AC-16: add as the mocktail version (recipe screen with the switch on). */
+  asMocktail?: boolean;
 }
 
 /**
@@ -210,9 +212,9 @@ export function useAddPartyPlanDrink(source: PartyPlanDrinkAddedSource, scopePla
   const queryClient = useQueryClient();
   return useMutation({
     ...(scopePlanId !== undefined ? { scope: { id: scopePlanId } } : {}),
-    mutationFn: ({ planId, recipeId }: AddDrinkVariables) =>
-      addPartyPlanDrink(supabase, planId, recipeId),
-    onMutate: async ({ planId, recipeId }) => {
+    mutationFn: ({ planId, recipeId, asMocktail }: AddDrinkVariables) =>
+      addPartyPlanDrink(supabase, planId, recipeId, { asMocktail }),
+    onMutate: async ({ planId, recipeId, asMocktail }) => {
       const planKey = partyPlanQueryKey(planId);
       await queryClient.cancelQueries({ queryKey: planKey });
       await queryClient.cancelQueries({ queryKey: partyPlansQueryKey });
@@ -231,7 +233,7 @@ export function useAddPartyPlanDrink(source: PartyPlanDrinkAddedSource, scopePla
                   servingsOverride: null,
                   dilutionLevel: null,
                   customDilutionPercent: null,
-                  asMocktail: false,
+                  asMocktail: asMocktail === true,
                 },
               ],
             },

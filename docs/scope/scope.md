@@ -1722,7 +1722,7 @@ A search chip for recipes with a mocktail version, drink ideas that count a non 
 - [ ] Build it: `/develop mocktail version beyond the recipe page`
   - [x] Thread: restore the 1 byte strainer and muddler migration from live, one migration (view, `mocktail_version_available`, `search_recipes` and `match_recipes_to_pantry` rebuilt, `as_mocktail`, shared plan field) with rollback and checks, shared helpers and party maths, web search chip end to end, satisfies AC-1 to AC-8, AC-11, AC-13, AC-14
   - [x] Web drink ideas badge, owned swap default picks, party card switch, lost state, shared page, add to party outcomes, satisfies AC-9, AC-10, AC-12 to AC-16
-  - [ ] Mobile parity across search, drink ideas, recipe screen, and party, satisfies AC-3 to AC-6, AC-9, AC-10, AC-12 to AC-14, AC-16
+  - [x] Mobile parity across search, drink ideas, recipe screen, and party, satisfies AC-3 to AC-6, AC-9, AC-10, AC-12 to AC-14, AC-16. Strings for these in all 9 mobile locales landed too; analytics and the accessibility pass remain for the finish milestone
   - [ ] Analytics, strings in all 9 locales, accessibility, mocktails only mode pass, live SQL checks, satisfies AC-2, AC-17, AC-18
 - [ ] Verify it: `/check verify mocktail version beyond the recipe page`
 - [ ] Test it: `/test mocktail version beyond the recipe page`

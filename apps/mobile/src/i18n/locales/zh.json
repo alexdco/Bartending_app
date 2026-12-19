@@ -183,7 +183,9 @@
     "drinkStyle": "酒款风格",
     "bartenderTip": "调酒技巧",
     "presentationTip": "摆盘技巧",
-    "foodPairings": { "heading": "推荐搭配" },
+    "foodPairings": {
+      "heading": "推荐搭配"
+    },
     "allergens": "过敏原信息",
     "allergensNone": "所列原料不含常见过敏原。",
     "allergensIncomplete": "过敏原信息不完整，部分原料尚未审核。",
@@ -274,7 +276,8 @@
     "mocktailsEmpty": "没有符合搜索的无酒精饮品。",
     "sortForYou": "为你推荐",
     "forYouNote": "按你的口味偏好排序 ·",
-    "forYouNoteEdit": "编辑"
+    "forYouNoteEdit": "编辑",
+    "mocktailVersionsChip": "无酒精版"
   },
   "mocktails": {
     "badge": "仅限无酒精饮品",
@@ -645,7 +648,12 @@
     "confirmReset": "重置链接？旧链接将失效。",
     "turnOff": "关闭",
     "sharingFailed": "无法更新分享设置，请重试",
-    "signInToShare": "登录后即可分享此派对计划"
+    "signInToShare": "登录后即可分享此派对计划",
+    "serveAsMocktail": "按无酒精版供应",
+    "mocktailLost": "这款饮品已不再有完整的无酒精版",
+    "serveOriginal": "供应原版",
+    "addedAsOriginal": "已按原版添加。这款饮品没有完整的无酒精版。",
+    "alreadyInPlanMocktail": "已在此计划中。请在其卡片上切换为无酒精版。"
   },
   "saved": {
     "title": "已保存",

@@ -183,7 +183,9 @@
     "drinkStyle": "드링크 스타일",
     "bartenderTip": "바텐더 팁",
     "presentationTip": "서빙 팁",
-    "foodPairings": { "heading": "잘 어울리는 음식" },
+    "foodPairings": {
+      "heading": "잘 어울리는 음식"
+    },
     "allergens": "알레르기 정보",
     "allergensNone": "표시된 재료에는 주요 알레르기 유발 성분이 없어요.",
     "allergensIncomplete": "알레르기 정보가 완전하지 않아요. 아직 확인하지 않은 재료가 있어요.",
@@ -274,7 +276,8 @@
     "mocktailsEmpty": "검색과 일치하는 목테일이 없습니다.",
     "sortForYou": "추천",
     "forYouNote": "내 취향 프로필 순으로 정렬 ·",
-    "forYouNoteEdit": "수정"
+    "forYouNoteEdit": "수정",
+    "mocktailVersionsChip": "목테일 버전"
   },
   "mocktails": {
     "badge": "목테일 전용",
@@ -645,7 +648,12 @@
     "confirmReset": "링크를 재설정할까요? 이전 링크는 더 이상 작동하지 않아요.",
     "turnOff": "끄기",
     "sharingFailed": "공유 설정을 바꾸지 못했어요. 다시 시도해 주세요",
-    "signInToShare": "이 플랜을 공유하려면 로그인하세요"
+    "signInToShare": "이 플랜을 공유하려면 로그인하세요",
+    "serveAsMocktail": "목테일로 제공",
+    "mocktailLost": "이 음료에는 더 이상 완전한 목테일 버전이 없습니다",
+    "serveOriginal": "원래 음료로 제공",
+    "addedAsOriginal": "원래 음료로 추가했습니다. 이 음료에는 완전한 목테일 버전이 없습니다.",
+    "alreadyInPlanMocktail": "이미 이 플랜에 있습니다. 카드에서 목테일로 바꾸세요."
   },
   "saved": {
     "title": "저장됨",

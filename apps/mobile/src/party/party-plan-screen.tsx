@@ -220,6 +220,7 @@ function PlanSheetView({ plan }: { plan: PartyPlan }) {
                   key={drink.recipeId}
                   planId={plan.id}
                   drink={drink}
+                  mocktailsOnly={mocktailsOnly}
                   onLayout={(event) => {
                     cardTops.current.set(drink.recipeId, event.nativeEvent.layout.y);
                   }}

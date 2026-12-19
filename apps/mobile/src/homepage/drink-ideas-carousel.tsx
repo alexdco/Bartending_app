@@ -56,6 +56,8 @@ export function DrinkIdeasCarousel({ onSessionError }: { onSessionError: () => v
             alcoholicStatus: match.alcoholicStatus,
           }}
           missingIngredientNames={match.missingIngredients.map((ingredient) => ingredient.name)}
+          // Spec 0097 AC-9: a mocktail match opens the mocktail version.
+          mocktailVersion={match.version === "mocktail"}
         />
       )}
     />

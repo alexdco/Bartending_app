@@ -24,6 +24,7 @@ import { track } from "@/analytics/posthog-client";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { useSearchSort, useSearchSortDefaults } from "@/recipes/search-sort-context";
 import { useGearHiddenProbe, useRecipeSearch } from "@/recipes/use-recipe-search";
+import { useMocktailVersionAvailable } from "@/recipes/use-mocktail-version-available";
 import { useGearListState } from "@/pantry/use-gear";
 import { GearEmptyState } from "@/pantry/gear-empty-state";
 import { GearFilterChip } from "@/pantry/gear-filter-chip";
@@ -56,8 +57,31 @@ export default function SearchScreen() {
   // Spec 0063 AC-5: no status chips in mocktails only mode or with the adult
   // "Mocktails only" toggle on; useRecipeSearch
   // also ignores any status left in state.
-  const { mocktailsOnly } = useMocktailsQuery();
+  const { mocktailsOnly, ready: mocktailsReady } = useMocktailsQuery();
   const mocktailsMode = useMocktailsOnly();
+  // Spec 0097 AC-3 to AC-5: the "Mocktail versions" chip. Local state only,
+  // so it resets when you leave search. It renders, and its parameter is
+  // sent, only when the availability call returned true, and never in
+  // mocktails only mode or under the adult mocktails filter (AC-2).
+  const [chosenMocktailVersion, setChosenMocktailVersion] = useState(false);
+  const mocktailVersionAvailable = useMocktailVersionAvailable({
+    enabled: mocktailsReady && !mocktailsOnly,
+  });
+  const showMocktailVersionChip = mocktailsReady && !mocktailsOnly && mocktailVersionAvailable;
+  const mocktailVersionOnly = showMocktailVersionChip && chosenMocktailVersion;
+  // AC-4: the chip and a status filter are never on together.
+  const handleMocktailVersionChange = (selected: boolean) => {
+    setChosenMocktailVersion(selected);
+    if (selected) {
+      setStatusFilter(null);
+    }
+  };
+  const handleStatusChange = (filter: AlcoholicStatusFilter, selected: boolean) => {
+    setStatusFilter(selected ? filter : null);
+    if (selected) {
+      setChosenMocktailVersion(false);
+    }
+  };
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedQuery(inputValue.trim()), DEBOUNCE_MS);
@@ -99,6 +123,7 @@ export default function SearchScreen() {
       query: debouncedQuery,
       statusFilter,
       sort: effectiveSort,
+      mocktailVersionOnly,
       useGear: gear.useGear,
       gearKey: gear.gearKey,
       // Spec 0081 AC-21: only For you reads the profile.
@@ -128,6 +153,7 @@ export default function SearchScreen() {
     query: debouncedQuery,
     statusFilter,
     sort: effectiveSort,
+    mocktailVersionOnly,
     gearKey: gear.gearKey,
     enabled: firstPageEmpty && gear.useGear && gear.filterOn,
   });
@@ -177,11 +203,17 @@ export default function SearchScreen() {
               <Chip
                 key={filter.value}
                 selected={statusFilter === filter.value}
-                onSelectedChange={(selected) => setStatusFilter(selected ? filter.value : null)}
+                onSelectedChange={(selected) => handleStatusChange(filter.value, selected)}
               >
                 {filter.label}
               </Chip>
             ))}
+            {/* Spec 0097 AC-3: next to the status filter and "Only my gear". */}
+            {showMocktailVersionChip && (
+              <Chip selected={mocktailVersionOnly} onSelectedChange={handleMocktailVersionChange}>
+                {t("search.mocktailVersionsChip")}
+              </Chip>
+            )}
           </View>
         )}
         <SegmentedControl
@@ -237,7 +269,9 @@ export default function SearchScreen() {
           numColumns={2}
           columnWrapperStyle={styles.row}
           contentContainerStyle={styles.list}
-          renderItem={({ item }) => <RecipeCard recipe={item} />}
+          renderItem={({ item }) => (
+            <RecipeCard recipe={item} mocktailVersion={mocktailVersionOnly} />
+          )}
           onEndReachedThreshold={0.5}
           onEndReached={() => {
             if (hasNextPage && !isFetchingNextPage) {

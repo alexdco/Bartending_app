@@ -4,8 +4,11 @@ import { useRouter } from "expo-router";
 import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import {
   PARTY_PLAN_LIMITS,
+  addToPartyAsMocktail,
+  addToPartyOutcome,
   formatNumber,
   partyPlanErrorReason,
+  type AddToPartyOutcome,
   type PartyPlanErrorReason,
 } from "@bartendingapp/shared";
 
@@ -15,6 +18,7 @@ import { Text } from "@/components/text";
 import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
+import { useMocktail } from "@/recipes/mocktail-context";
 import { useAddPartyPlanDrink, useCreatePartyPlan, usePartyPlans } from "./use-party-plans";
 
 // The recipe screen's "Add to party" chooser (spec 0072 AC-4): the user's
@@ -23,10 +27,17 @@ import { useAddPartyPlanDrink, useCreatePartyPlan, usePartyPlans } from "./use-p
 // screen itself is hidden in mocktails only mode when the recipe is not
 // mocktail safe (spec 0063), so the chooser only offers what the mode allows
 // (AC-12).
+//
+// Spec 0097 AC-16: with the recipe screen mocktail switch on, it adds the
+// mocktail version when the drink has a full one, else the original, and
+// says which. It reads both from MocktailProvider, so it renders inside it;
+// outside one (no switch) it behaves exactly as before.
 
 const L = PARTY_PLAN_LIMITS;
 
-type Outcome = { kind: "added"; planId: string } | { kind: "error"; reason: PartyPlanErrorReason };
+type Outcome =
+  | { kind: "added"; planId: string; result: AddToPartyOutcome }
+  | { kind: "error"; reason: PartyPlanErrorReason };
 
 export function AddToParty({ recipeId }: { recipeId: string }) {
   const { t } = useTranslation();
@@ -41,14 +52,21 @@ export function AddToParty({ recipeId }: { recipeId: string }) {
   const createPlan = useCreatePartyPlan();
   const addDrink = useAddPartyPlanDrink("recipe_page");
   const busy = createPlan.isPending || addDrink.isPending;
+  const mocktail = useMocktail();
+  const request = {
+    mocktailOn: mocktail?.enabled ?? false,
+    fullVersion: mocktail?.fullVersion ?? false,
+  };
+  const asMocktail = addToPartyAsMocktail(request);
 
   const addTo = (planId: string) => {
     setOpen(false);
     setOutcome(null);
     addDrink.mutate(
-      { planId, recipeId },
+      { planId, recipeId, asMocktail },
       {
-        onSuccess: () => setOutcome({ kind: "added", planId }),
+        onSuccess: (inserted) =>
+          setOutcome({ kind: "added", planId, result: addToPartyOutcome(request, inserted) }),
         onError: (error) => setOutcome({ kind: "error", reason: partyPlanErrorReason(error) }),
       },
     );
@@ -102,7 +120,11 @@ export function AddToParty({ recipeId }: { recipeId: string }) {
       {outcome?.kind === "added" && (
         <View style={styles.outcome}>
           <Text variant="bodySmall" accessibilityLiveRegion="polite">
-            {t("party.addedToPlan")}
+            {outcome.result === "already_in_plan"
+              ? t("party.alreadyInPlanMocktail")
+              : outcome.result === "added_original"
+                ? t("party.addedAsOriginal")
+                : t("party.addedToPlan")}
           </Text>
           <Button
             variant="secondary"
@@ -140,7 +162,9 @@ export function AddToParty({ recipeId }: { recipeId: string }) {
                 plans.data.map((plan) => {
                   const added = plan.recipeIds.includes(recipeId);
                   const full = !added && plan.recipeIds.length >= L.maxDrinks;
-                  const disabled = added || full;
+                  // AC-16: a mocktail add may pick a plan that already has
+                  // the drink; nothing changes and the message says so.
+                  const disabled = (added && !asMocktail) || full;
                   return (
                     <Pressable
                       key={plan.id}
@@ -153,7 +177,7 @@ export function AddToParty({ recipeId }: { recipeId: string }) {
                       <Text variant="label" numberOfLines={1} style={styles.optionName}>
                         {plan.name}
                       </Text>
-                      {disabled && (
+                      {(added || full) && (
                         <Text variant="bodySmall" muted>
                           {added ? t("party.chooserAdded") : t("party.chooserFull")}
                         </Text>

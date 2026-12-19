@@ -218,6 +218,7 @@ export default function DrinkIdeasScreen() {
                         missingTools: match.missingTools,
                         missingGlassFamily: match.missingGlassFamily,
                       }}
+                      mocktailVersion={match.version === "mocktail"}
                     />
                   </View>
                 ))}
@@ -241,6 +242,7 @@ export default function DrinkIdeasScreen() {
                         missingTools: match.missingTools,
                         missingGlassFamily: match.missingGlassFamily,
                       }}
+                      mocktailVersion={match.version === "mocktail"}
                       missingIngredientNames={match.missingIngredients.map(
                         (ingredient) => ingredient.name,
                       )}

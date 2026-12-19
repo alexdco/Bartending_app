@@ -183,7 +183,9 @@
     "drinkStyle": "ドリンクのスタイル",
     "bartenderTip": "バーテンダーのコツ",
     "presentationTip": "盛り付けのコツ",
-    "foodPairings": { "heading": "相性の良い料理" },
+    "foodPairings": {
+      "heading": "相性の良い料理"
+    },
     "allergens": "アレルゲン情報",
     "allergensNone": "記載の材料に、主なアレルゲンは含まれていません。",
     "allergensIncomplete": "このアレルゲン情報は不完全です。まだ確認していない材料があります。",
@@ -274,7 +276,8 @@
     "mocktailsEmpty": "検索に一致するモクテルはありません。",
     "sortForYou": "あなた向け",
     "forYouNote": "あなたの味の好み順 ·",
-    "forYouNoteEdit": "編集"
+    "forYouNoteEdit": "編集",
+    "mocktailVersionsChip": "モクテル版"
   },
   "mocktails": {
     "badge": "モクテルのみ",
@@ -645,7 +648,12 @@
     "confirmReset": "リンクをリセットしますか？古いリンクは使えなくなります。",
     "turnOff": "オフにする",
     "sharingFailed": "共有設定を更新できませんでした。もう一度お試しください",
-    "signInToShare": "このプランを共有するにはサインインしてください"
+    "signInToShare": "このプランを共有するにはサインインしてください",
+    "serveAsMocktail": "モクテルとして出す",
+    "mocktailLost": "このドリンクには完全なモクテル版がなくなりました",
+    "serveOriginal": "オリジナルを出す",
+    "addedAsOriginal": "オリジナルとして追加しました。このドリンクには完全なモクテル版がありません。",
+    "alreadyInPlanMocktail": "すでにこのプランにあります。カードでモクテルに切り替えてください。"
   },
   "saved": {
     "title": "保存済み",

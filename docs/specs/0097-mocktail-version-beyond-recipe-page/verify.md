@@ -42,6 +42,20 @@ Before you start: these need recipes in `mocktail_version_recipes` (47 live on 2
 - [ ] With the switch on, pick a plan that already has the drink (it stays selectable) → "Already in this plan. Switch it to mocktail on its card." and the drink is unchanged → AC-16
 - [ ] With the switch off → the chooser and message behave as before (an already added plan is disabled) → AC-16
 
+### Mobile (mobile parity milestone)
+- [ ] Search screen, with `mocktail_version_available()` true: a "Mocktail versions" chip sits in the status chip row; turn it on → only view recipes, each card shows a "Mocktail version" badge, and VoiceOver or TalkBack reads the drink name followed by "Mocktail version" → AC-3, AC-6, AC-18
+- [ ] With the chip on, tap "Alcoholic" → the chip turns off; turn the chip on again → the status chip clears → AC-4
+- [ ] Leave search and come back → the chip is off again → AC-3
+- [ ] With the view empty (or the RPC failing) → no chip, and no request carries `mocktail_version_only` → AC-5
+- [ ] Tap a badged search card → the recipe screen opens with the mocktail switch on (`mocktail=1`) → AC-6
+- [ ] Drink ideas screen and the homepage carousel, with a pantry of the Negroni's non alcoholic swaps → the Negroni card shows the badge and opens the mocktail version; its missing list names only non alcoholic lines → AC-9
+- [ ] Recipe screen with Non alcoholic gin owned and ranked second → the switch on selects it by default; pick the rank 1 swap → it sticks after the pantry refetches → AC-10
+- [ ] Party plan screen: a Negroni card shows "Serve as mocktail"; turn it on → "Mocktail version" under the name, the batch and merged list switch to the swap ingredients, and sending adds Non alcoholic gin to the shopping list → AC-12, AC-13
+- [ ] In airplane mode, flip the party switch → it reverts and shows the save error → AC-12
+- [ ] A drink saved as mocktail whose version is no longer full → "This drink no longer has a full mocktail version" and "Serve the original"; it takes no share and stays out of the list; tapping the action restores it → AC-14
+- [ ] Recipe screen Add to party, switch on: full recipe adds as mocktail; lower alcohol only adds the original with its message; an already added plan stays tappable (still tagged "Added") and says "Already in this plan…"; switch off → as before → AC-16
+- [ ] Mocktails only mode (and the adult filter) on mobile → no chip, drink ideas unchanged, no party switch → AC-2
+
 ## Value sourcing checks
 - [ ] Full version: for one recipe in and one out of `mocktail_version_recipes`, the party switch shows only for the one in → view vs `hasFullMocktailVersion`
 - [ ] Mocktails mode: flip the mode and the adult filter in turn; each hides every new surface → `shouldFilterMocktails`
@@ -50,12 +64,12 @@ Before you start: these need recipes in `mocktail_version_recipes` (47 live on 2
 - [ ] Add to party `asMocktail`: switch on and off, full and lower alcohol only, give the four outcomes above → switch state plus `hasFullMocktailVersion`
 
 ## Commands
-- [ ] `pnpm --filter @bartendingapp/shared typecheck` and `pnpm --filter web typecheck` → clean
+- [ ] `pnpm --filter @bartendingapp/shared typecheck`, `pnpm --filter web typecheck`, and `pnpm --filter mobile typecheck` → clean
 - [ ] `pnpm vitest run packages/shared/src/partyPlans.test.ts packages/shared/src/partyPlan.test.ts packages/shared/src/mocktailVersion.test.ts` → pass → AC-1, AC-10, AC-13, AC-14, AC-16
 - [ ] Run `supabase/tests/mocktail_version_beyond_recipe_check.sql` in the SQL editor → every check returns no rows → AC-1, AC-7, AC-8
 
 ## Still to build (later milestones, steps not listed yet)
-- Mobile parity: AC-3 to AC-6, AC-9, AC-10, AC-12 to AC-14, AC-16
+- Mobile parity: built, steps listed above under Mobile
 - Analytics events, accessibility pass, mocktails only pass on mobile: AC-2, AC-17, AC-18
 
 ## Acceptance-criteria coverage

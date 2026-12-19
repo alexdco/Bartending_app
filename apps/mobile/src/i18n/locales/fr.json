@@ -185,7 +185,9 @@
     "drinkStyle": "Style de cocktail",
     "bartenderTip": "Conseil du barman",
     "presentationTip": "Conseil de présentation",
-    "foodPairings": { "heading": "Se marie bien avec" },
+    "foodPairings": {
+      "heading": "Se marie bien avec"
+    },
     "allergens": "Informations sur les allergènes",
     "allergensNone": "Aucun des allergènes courants ne figure dans les ingrédients indiqués.",
     "allergensIncomplete": "Ces informations sur les allergènes sont incomplètes : certains ingrédients n’ont pas encore été vérifiés.",
@@ -286,7 +288,8 @@
     "mocktailsEmpty": "Aucun mocktail ne correspond à votre recherche.",
     "sortForYou": "Pour vous",
     "forYouNote": "Trié selon votre profil de goûts ·",
-    "forYouNoteEdit": "Modifier"
+    "forYouNoteEdit": "Modifier",
+    "mocktailVersionsChip": "Versions mocktail"
   },
   "mocktails": {
     "badge": "Mocktails uniquement",
@@ -668,7 +671,12 @@
     "confirmReset": "Réinitialiser le lien ? L'ancien lien ne fonctionnera plus.",
     "turnOff": "Désactiver",
     "sharingFailed": "Impossible de modifier le partage, réessayez",
-    "signInToShare": "Connectez-vous pour partager ce plan"
+    "signInToShare": "Connectez-vous pour partager ce plan",
+    "serveAsMocktail": "Servir en mocktail",
+    "mocktailLost": "Cette boisson n’a plus de version mocktail complète",
+    "serveOriginal": "Servir l’original",
+    "addedAsOriginal": "Ajouté en version originale. Cette boisson n’a pas de version mocktail complète.",
+    "alreadyInPlanMocktail": "Déjà dans ce plan. Passez-la en mocktail sur sa carte."
   },
   "saved": {
     "title": "Enregistrés",
