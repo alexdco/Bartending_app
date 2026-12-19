@@ -1885,7 +1885,8 @@
       "grenadine": "红石榴糖浆",
       "honey": "蜂蜜糖浆",
       "orgeat": "杏仁糖浆",
-      "flavored": "风味糖浆"
+      "flavored": "风味糖浆",
+      "shrub": "果醋糖浆"
     },
     "addDate": "自制的？添加日期",
     "addDateLabel": "添加{name}的制作日期",
@@ -1893,9 +1894,11 @@
     "editorTitle": "什么时候做的？",
     "madeOn": "制作日期",
     "type": "类型",
+    "storageLink": "糖浆能保存多久",
     "variant": {
       "standard": "1:1",
-      "rich": "浓缩 2:1"
+      "rich": "浓缩 2:1",
+      "richHoney": "浓缩 2:1 或 3:1"
     },
     "notHomemade": "不是自制的",
     "dateError": {

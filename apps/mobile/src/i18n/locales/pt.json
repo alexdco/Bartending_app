@@ -964,7 +964,8 @@
       "grenadine": "Grenadine",
       "honey": "Xarope de mel",
       "orgeat": "Orgeat",
-      "flavored": "Xarope aromatizado"
+      "flavored": "Xarope aromatizado",
+      "shrub": "Shrub"
     },
     "addDate": "Feito em casa? Adicione a data",
     "addDateLabel": "Adicionar a data em que você fez: {{name}}",
@@ -972,9 +973,11 @@
     "editorTitle": "Quando você fez?",
     "madeOn": "Data de preparo",
     "type": "Tipo",
+    "storageLink": "Quanto tempo duram os xaropes",
     "variant": {
       "standard": "1:1",
-      "rich": "Concentrado 2:1"
+      "rich": "Concentrado 2:1",
+      "richHoney": "Concentrado 2:1 ou 3:1"
     },
     "notHomemade": "Não é caseiro",
     "save": "Salvar",

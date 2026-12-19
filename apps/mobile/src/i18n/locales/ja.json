@@ -926,7 +926,8 @@
       "grenadine": "グレナデン",
       "honey": "ハニーシロップ",
       "orgeat": "オルジェー",
-      "flavored": "フレーバーシロップ"
+      "flavored": "フレーバーシロップ",
+      "shrub": "シュラブ"
     },
     "addDate": "手作り？日付を追加",
     "addDateLabel": "{{name}}を作った日を追加",
@@ -934,9 +935,11 @@
     "editorTitle": "いつ作りましたか？",
     "madeOn": "作った日",
     "type": "種類",
+    "storageLink": "シロップの保存期間",
     "variant": {
       "standard": "1:1",
-      "rich": "リッチ 2:1"
+      "rich": "リッチ 2:1",
+      "richHoney": "リッチ 2:1 または 3:1"
     },
     "notHomemade": "手作りではない",
     "save": "保存",

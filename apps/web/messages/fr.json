@@ -1885,7 +1885,8 @@
       "grenadine": "Grenadine",
       "honey": "Sirop de miel",
       "orgeat": "Orgeat",
-      "flavored": "Sirop aromatisé"
+      "flavored": "Sirop aromatisé",
+      "shrub": "Shrub"
     },
     "addDate": "Fait maison ? Ajouter la date",
     "addDateLabel": "Ajouter la date de préparation : {name}",
@@ -1893,9 +1894,11 @@
     "editorTitle": "Quand l’avez-vous préparé ?",
     "madeOn": "Date de préparation",
     "type": "Type",
+    "storageLink": "Combien de temps se gardent les sirops",
     "variant": {
       "standard": "1:1",
-      "rich": "Riche 2:1"
+      "rich": "Riche 2:1",
+      "richHoney": "Riche 2:1 ou 3:1"
     },
     "notHomemade": "Pas fait maison",
     "dateError": {

@@ -57,6 +57,7 @@ export const ANALYTICS_EVENT_NAMES = {
   homemadeBatchUntracked: "homemade_batch_untracked",
   syrupWindowWarningShown: "syrup_window_warning_shown",
   syrupRemovedFromWarning: "syrup_removed_from_warning",
+  syrupStorageLinkOpened: "syrup_storage_link_opened",
   recipeVersionSaved: "recipe_version_saved",
   recipeVersionDeleted: "recipe_version_deleted",
   recipeVersionSubmitOpened: "recipe_version_submit_opened",
@@ -889,6 +890,14 @@ export function buildSyrupRemovedFromWarningEvent({
   platform,
 }: SyrupKindEventProperties): AnalyticsEvent<SyrupKindEventProperties> {
   return { name: ANALYTICS_EVENT_NAMES.syrupRemovedFromWarning, properties: { kind, platform } };
+}
+
+/** Spec 0098 AC-11: the date editor's "How long syrups keep" link was tapped. */
+export function buildSyrupStorageLinkOpenedEvent({
+  kind,
+  platform,
+}: SyrupKindEventProperties): AnalyticsEvent<SyrupKindEventProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.syrupStorageLinkOpened, properties: { kind, platform } };
 }
 
 export interface SyrupWindowWarningShownProperties {

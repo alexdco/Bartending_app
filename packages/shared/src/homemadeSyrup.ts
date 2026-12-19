@@ -6,28 +6,38 @@ import { localDateString, parseMadeOn } from "./recipeJournal";
 // writes at the bottom, which take the client as their first argument.
 
 /**
- * Safe windows in days, by kind and variant (spec 0082 AC-4). The keys are the
- * twin of the `ingredients.syrup_kind` check list in
- * supabase/migrations/20261204170000_homemade_syrup_tracker.sql, pinned by
- * supabase/tests/homemade_syrup_check.sql and homemadeSyrup.test.ts.
+ * Safe windows in days, by kind and variant (spec 0082 AC-4, spec 0098 AC-2).
+ * The keys are the twin of the `ingredients.syrup_kind` check list in
+ * supabase/migrations/20261219120000_more_syrup_kinds.sql, and the kinds with
+ * a `rich` key are the twin of that migration's trigger rule, both pinned by
+ * supabase/tests/homemade_syrup_check.sql and homemadeSyrup.test.ts. The key
+ * order is the admin select's order.
  *
  * Sources:
  * - simple 30 (1:1) and 180 (rich 2:1), grenadine 7: the fact checked Learn
  *   article (spec 0033).
  * - honey 14: shortened from a proposed 30. Difford's Guide advises mixing
- *   only a few days' worth; no reputable source backs a month.
+ *   only a few days' worth; no reputable source backs a month. Amoretti
+ *   ("How to Store Flavored Syrups") also gives 1:1 "2 weeks".
+ * - honey rich 28 (2:1 or 3:1): Amoretti, rich 2:1 "4 weeks". The six month
+ *   rich figures are about cane sugar, not honey.
  * - orgeat 14: PUNCH "Orgeat" recipe, "up to 2 weeks" refrigerated.
  * - flavored 7: Ask Extension (refrigeration only, no figure) and Tasting
  *   Table (freshest the first week); the short end for fruit and herbs.
- * Full citations: docs/specs/0082-homemade-syrup-tracker/rationale.md,
- * "Window sources". A longer window needs the engineer's sign off (AC-14).
+ * - shrub 28: Ask Extension FAQ 924636, quoting the North Central Region Food
+ *   Safety Extension Network (2025), "used within 4-6 weeks"; the low end.
+ * Full citations: docs/specs/0082-homemade-syrup-tracker/rationale.md and
+ * docs/specs/0098-more-syrup-kinds-learn-coverage/rationale.md, "Window
+ * sources". A source may shorten a window; a longer one needs the engineer's
+ * sign off (spec 0082 AC-14, spec 0098 AC-9).
  */
 export const SYRUP_KINDS = {
   simple: { standard: 30, rich: 180 },
   grenadine: { standard: 7 },
-  honey: { standard: 14 },
+  honey: { standard: 14, rich: 28 },
   orgeat: { standard: 14 },
   flavored: { standard: 7 },
+  shrub: { standard: 28 },
 } as const satisfies Readonly<Record<string, Readonly<Partial<Record<SyrupVariant, number>>>>>;
 
 export type SyrupKind = keyof typeof SYRUP_KINDS;
@@ -42,13 +52,26 @@ const hasOwn = (object: object, key: string): boolean =>
 export const isSyrupKind = (value: unknown): value is SyrupKind =>
   typeof value === "string" && hasOwn(SYRUP_KINDS, value);
 
-/** Whether a kind offers a variant (only simple has rich). */
+/** Whether a kind offers a variant (rich is on simple and honey). */
 export const isVariantFor = (kind: SyrupKind, variant: unknown): variant is SyrupVariant =>
   typeof variant === "string" && hasOwn(SYRUP_KINDS[kind], variant);
 
 /** The variants a kind offers, in display order. */
 export const syrupVariantsFor = (kind: SyrupKind): readonly SyrupVariant[] =>
   SYRUP_VARIANTS.filter((variant) => isVariantFor(kind, variant));
+
+/** Whether the date editor shows the Type choice for a kind (spec 0098 AC-3). */
+export const syrupHasTypeChoice = (kind: SyrupKind): boolean => syrupVariantsFor(kind).length > 1;
+
+/**
+ * The Learn article the date editor links to (spec 0098 AC-8). The route
+ * resolves by the id, so a later title change still opens the right page.
+ */
+export const SYRUP_STORAGE_ARTICLE = {
+  id: "73be1b10-c078-414f-a12f-1c18da1e8346",
+  title: "Simple Syrup and Other Bar Syrups, Explained",
+  category: "other",
+} as const;
 
 /** The window in days; a variant the kind lacks reads as standard. */
 export function syrupWindowDays(kind: SyrupKind, variant: SyrupVariant): number {

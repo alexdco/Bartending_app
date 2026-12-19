@@ -926,7 +926,8 @@
       "grenadine": "그레나딘",
       "honey": "허니 시럽",
       "orgeat": "오르자",
-      "flavored": "향 시럽"
+      "flavored": "향 시럽",
+      "shrub": "슈럽"
     },
     "addDate": "직접 만드셨나요? 날짜 추가",
     "addDateLabel": "{{name}} 만든 날짜 추가",
@@ -934,9 +935,11 @@
     "editorTitle": "언제 만드셨나요?",
     "madeOn": "만든 날짜",
     "type": "종류",
+    "storageLink": "시럽 보관 기간",
     "variant": {
       "standard": "1:1",
-      "rich": "진한 2:1"
+      "rich": "진한 2:1",
+      "richHoney": "진한 2:1 또는 3:1"
     },
     "notHomemade": "직접 만든 것 아님",
     "save": "저장",

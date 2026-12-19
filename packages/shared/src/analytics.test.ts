@@ -8,6 +8,7 @@ import {
   buildHomemadeBatchSavedEvent,
   buildHomemadeBatchUntrackedEvent,
   buildSyrupRemovedFromWarningEvent,
+  buildSyrupStorageLinkOpenedEvent,
   buildSyrupWindowWarningShownEvent,
   buildDrinkIdeaGeneratedEvent,
   buildPantryItemAddedEvent,
@@ -380,6 +381,17 @@ describe("homemade syrup events (spec 0082 AC-16)", () => {
     ).toEqual({
       name: "syrup_window_warning_shown",
       properties: { past_count: 2, soon_count: 1, platform: "web" },
+    });
+  });
+});
+
+describe("syrup storage link event (spec 0098 AC-11)", () => {
+  it("builds syrup_storage_link_opened with only the kind and platform", () => {
+    expect(
+      buildSyrupStorageLinkOpenedEvent({ kind: "shrub", platform: "mobile", ...{ name: "x" } }),
+    ).toEqual({
+      name: "syrup_storage_link_opened",
+      properties: { kind: "shrub", platform: "mobile" },
     });
   });
 });

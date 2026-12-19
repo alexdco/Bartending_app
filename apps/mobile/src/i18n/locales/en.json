@@ -964,7 +964,8 @@
       "grenadine": "Grenadine",
       "honey": "Honey syrup",
       "orgeat": "Orgeat",
-      "flavored": "Flavored syrup"
+      "flavored": "Flavored syrup",
+      "shrub": "Shrub"
     },
     "addDate": "Made it? Add date",
     "addDateLabel": "Add the date you made {{name}}",
@@ -972,9 +973,11 @@
     "editorTitle": "When did you make it?",
     "madeOn": "Date made",
     "type": "Type",
+    "storageLink": "How long syrups keep",
     "variant": {
       "standard": "1:1",
-      "rich": "Rich 2:1"
+      "rich": "Rich 2:1",
+      "richHoney": "Rich 2:1 or 3:1"
     },
     "notHomemade": "Not homemade",
     "save": "Save",

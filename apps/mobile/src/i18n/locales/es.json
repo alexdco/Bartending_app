@@ -964,7 +964,8 @@
       "grenadine": "Granadina",
       "honey": "Jarabe de miel",
       "orgeat": "Orgeat",
-      "flavored": "Jarabe saborizado"
+      "flavored": "Jarabe saborizado",
+      "shrub": "Shrub"
     },
     "addDate": "¿Lo hiciste tú? Agrega la fecha",
     "addDateLabel": "Agregar la fecha en que preparaste {{name}}",
@@ -972,9 +973,11 @@
     "editorTitle": "¿Cuándo lo preparaste?",
     "madeOn": "Fecha de preparación",
     "type": "Tipo",
+    "storageLink": "Cuánto duran los jarabes",
     "variant": {
       "standard": "1:1",
-      "rich": "Concentrado 2:1"
+      "rich": "Concentrado 2:1",
+      "richHoney": "Concentrado 2:1 o 3:1"
     },
     "notHomemade": "No es casero",
     "save": "Guardar",
