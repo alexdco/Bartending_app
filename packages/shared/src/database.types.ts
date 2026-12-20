@@ -1605,17 +1605,20 @@ export type Database = {
         Row: {
           count: number;
           day: string;
+          edit_count: number;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           count: number;
           day: string;
+          edit_count?: number;
           user_id: string;
         };
         Update: {
           count?: number;
           day?: string;
+          edit_count?: number;
           user_id?: string;
         };
         Relationships: [];
@@ -1627,6 +1630,8 @@ export type Database = {
           author_id: string;
           based_on_recipe_id: string | null;
           created_at: string;
+          edit_count: number;
+          edit_day: string | null;
           glass: string | null;
           id: string;
           ingredients: NonNullable<Json>;
@@ -1654,6 +1659,8 @@ export type Database = {
           author_id: string;
           based_on_recipe_id?: string | null;
           created_at?: string;
+          edit_count?: number;
+          edit_day?: string | null;
           glass?: string | null;
           id?: string;
           ingredients: NonNullable<Json>;
@@ -1680,6 +1687,8 @@ export type Database = {
           author_id?: string;
           based_on_recipe_id?: string | null;
           created_at?: string;
+          edit_count?: number;
+          edit_day?: string | null;
           glass?: string | null;
           id?: string;
           ingredients?: NonNullable<Json>;
