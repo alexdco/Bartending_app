@@ -100,7 +100,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 87 | Web security headers | Hardening | in-progress |
 | 88 | Submission edits and the daily cap | Hardening | planned |
 | 89 | Mobile tab icons and glass placeholder | Hardening | planned |
-| 90 | One shared Claude model constant | Hardening | in-progress |
+| 90 | One shared Claude model constant | Hardening | done |
 | 91 | End to end smoke tests | Hardening | planned |
 | 92 | Launch verify backlog | Hardening | planned |
 | 93 | Buy one bottle, unlock more drinks | Slice 40 | in-progress |
@@ -1056,7 +1056,7 @@ Search, pantry, shopping list, drink ideas, popular, learn, and service tabs reu
 **Done when:** every tab has a distinct icon, ideally from the web nav's icon set, a real glass placeholder ships, and no `missing asset` TODOs remain.
 - [ ] Design it (spec): `/architect mobile tab icons` (skippable if you already know the icon set: `/develop` directly)
 
-### 90. One shared Claude model constant · in-progress
+### 90. One shared Claude model constant · done
 `packages/shared/src/ingredientClassification.ts` pins `claude-haiku-4-5-20251001` while the Edge Functions use `claude-haiku-5-5`, so classification behaves differently from the rest of the pipeline (F-10). Move the model ID into one shared constant used by every script and function, then rerun classification for the rows feature 84 changes.
 **Done when:** `grep -rn "claude-haiku"` shows a single source of truth.
 - [x] Build it: `/develop shared claude model constant`
