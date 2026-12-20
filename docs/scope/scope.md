@@ -98,7 +98,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 85 | Private comment photo storage | Hardening | in-progress |
 | 86 | Display name screening | Hardening | in-progress |
 | 87 | Web security headers | Hardening | in-progress |
-| 88 | Submission edits and the daily cap | Hardening | in-progress |
+| 88 | Submission edits and the daily cap | Hardening | done |
 | 89 | Mobile tab icons and glass placeholder | Hardening | planned |
 | 90 | One shared Claude model constant | Hardening | done |
 | 91 | End to end smoke tests | Hardening | planned |
@@ -1046,14 +1046,14 @@ Spec [0068](../specs/0068-display-name-screening/index.md) · code in `supabase/
 - [ ] Test it: `/test web security headers`
 Spec [0085](../specs/0085-web-security-headers/index.md) · code in `apps/web/next.config.ts`, `apps/web/src/security`, `apps/web/src/app/api/csp-report`
 
-### 88. Submission edits and the daily cap · in-progress
+### 88. Submission edits and the daily cap · done
 Every save in `save_recipe_submission`, including a typo fix on a pending submission, counts toward `recipe_submission_usage`, so ten edits in a day block new submissions (F-08, feature 68). Decide whether that is intended, since each edit triggers a new screening call; if not, count only new submissions and add a separate per submission edit limit.
 **Done when:** a test in the submissions checks shows an edit no longer blocks a new submission under the cap (or the spec records why it should).
 - [x] Design it (spec): `/architect submission edits and daily cap`
 - [x] Build it: `/develop submission edits and daily cap`
   - [x] Rule and checks: the edit cap migration (row `edit_day`/`edit_count`, usage `edit_count`, `save_recipe_submission` split, no op saves) with its rollback, then the updated submissions checks run live, satisfies AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-9
   - [x] Copy: `edit_cap` and `edit_daily_cap` in the shared error mapping, plus the new and reworded strings in all 9 web and 9 mobile locales, satisfies AC-8
-- [ ] Verify it: `/check verify submission edits and daily cap`
+- [x] Verify it: `/check verify submission edits and daily cap`
 - [ ] Test it: `/test submission edits and daily cap`
 Spec [0086](../specs/0086-submission-edits-daily-cap/index.md) · code in `supabase/migrations`, `supabase/tests`, `packages/shared/src/submissions`, `apps/web/messages`, `apps/mobile/src/i18n/locales`
 

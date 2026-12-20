@@ -1,7 +1,7 @@
 # 0086. Separate submission edits from the daily new recipe cap
 
 **Date**: 2026-12-20
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
