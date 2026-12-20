@@ -179,7 +179,7 @@ Tracer Bullet: slice 1 proves the whole pipe (provider, Supabase link, the fallb
 1. [ ] Google Cloud consent screen plus Web client. Supabase: Google provider on, Manual linking on, web callback URL allowed. Satisfies **AC-1**, **AC-4**.
 
 **Slice 1: web Google, end to end**
-2a. [ ] Blocking spike first: against the real project, trigger each conflict (Google identity already on another user, Google email matching an email account) and record the exact `error_code` values and where they arrive (redirect query or hash, or the `linkIdentity` call itself). Lock the Conflict codes table to what you see before writing the map. Satisfies **AC-2**, **AC-3**.
+2a. [x] Blocking spike first: against the real project, trigger each conflict (Google identity already on another user, Google email matching an email account) and record the exact `error_code` values and where they arrive (redirect query or hash, or the `linkIdentity` call itself). Lock the Conflict codes table to what you see before writing the map. Satisfies **AC-2**, **AC-3**.
 2. [x] `packages/shared/src/auth.ts`: new reasons, the error code map, `startOAuthLink`, `startOAuthSignIn`, `guestHasData`, `prefillDisplayName`, `hasEmailIdentity`, `providerDisplayName`, with unit tests beside them. Satisfies **AC-1**, **AC-2**, **AC-6**, **AC-7**, **AC-8**, **AC-9**.
 3. [x] `packages/shared/src/analytics.ts`: typed `account_linked` and `signed_in` events with `method`. Fire them from both apps' existing email hooks too. Satisfies **AC-12**.
 4. [x] Web account page: provider button component (Google branding), "or" divider, flag gating, and the hidden password and email actions for accounts without an email identity. Satisfies **AC-5**, **AC-7**, **AC-14**.

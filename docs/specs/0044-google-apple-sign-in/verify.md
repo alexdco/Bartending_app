@@ -4,8 +4,10 @@ _Steps derived from spec 0044 acceptance criteria. `/check verify` runs these; `
 **Covers so far:** web Google (build plan steps 2 to 5). Needs Slice 0 first (Google Cloud web client, Supabase Google provider and Manual linking on, `<site>/auth/callback**` in the redirect allow list) and `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED=true` in `apps/web/.env.local`. Run the conflict code spike (step 2a) before these, and fix the Conflict codes map in `packages/shared/src/auth.ts` if the real codes differ.
 
 ## Spike (build plan 2a, do first)
-- [ ] As a fresh guest, link a Google account already linked to another user → note the `error_code` and whether it arrives in the query or the hash of `/auth/callback` → AC-2
-- [ ] As a fresh guest, link a Google account whose email matches an existing email and password user → note the `error_code` (or whether the link simply succeeds) → AC-3
+- [x] As a fresh guest, link a Google account already linked to another user → note the `error_code` and whether it arrives in the query or the hash of `/auth/callback` → AC-2
+  Result (2026-12-19): `error=server_error&error_code=identity_already_exists` in the query string.
+- [x] As a fresh guest, link a Google account whose email matches an existing email and password user → note the `error_code` (or whether the link simply succeeds) → AC-3
+  Result (2026-12-20): `error=invalid_request&error_code=email_exists` in the query string; the fallback sign in then joined Google onto the email user (same `user_id`). Both codes are already in the Conflict codes map.
 
 ## UI / manual (web)
 - [ ] Flag unset → `/account` as a guest shows no Google button and no "or" divider; the email form looks exactly as before → AC-5, AC-14
