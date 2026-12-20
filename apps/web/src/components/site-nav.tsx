@@ -144,11 +144,97 @@ const submissionLinks = [
   { href: "/my-recipes", key: "myRecipes" },
 ] as const;
 
+// Theme lives in localStorage, so guests and signed in users share it.
+function ThemeSubmenu() {
+  const { preference, setTheme } = useTheme();
+  const t = useTranslations("nav");
+
+  return (
+    <DropdownMenu.Sub>
+      <DropdownMenu.SubTrigger className="flex cursor-pointer items-center justify-between px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected data-[state=open]:bg-surface-selected">
+        <Text variant="label" as="span">
+          {t("theme")}
+        </Text>
+        <Text variant="label" as="span" className="text-text-muted">
+          {t(themeLabelKey(preference))}
+        </Text>
+      </DropdownMenu.SubTrigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.SubContent
+          sideOffset={4}
+          alignOffset={-4}
+          className="min-w-32 rounded-medium border border-border-subtle bg-surface-elevated py-two shadow-lg"
+        >
+          <DropdownMenu.RadioGroup
+            value={preference}
+            onValueChange={(value) => setTheme(value as ThemePreference)}
+          >
+            {themeOptions.map((option) => (
+              <DropdownMenu.RadioItem
+                key={option.value}
+                value={option.value}
+                className="block cursor-pointer px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected data-[state=checked]:bg-surface-selected"
+              >
+                <Text variant="label" as="span">
+                  {t(option.key)}
+                </Text>
+              </DropdownMenu.RadioItem>
+            ))}
+          </DropdownMenu.RadioGroup>
+        </DropdownMenu.SubContent>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Sub>
+  );
+}
+
+function DrawerThemeSection() {
+  const { preference, setTheme } = useTheme();
+  const [expanded, setExpanded] = useState(false);
+  const t = useTranslations("nav");
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setExpanded((current) => !current)}
+        aria-expanded={expanded}
+        className="flex w-full items-center justify-between rounded-medium px-three py-two hover:bg-surface-selected"
+      >
+        <Text variant="label" as="span">
+          {t("theme")}
+        </Text>
+        <Text variant="label" as="span" className="text-text-muted">
+          {t(themeLabelKey(preference))}
+        </Text>
+      </button>
+      {expanded ? (
+        <div className="flex flex-col gap-one pl-three">
+          {themeOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setTheme(option.value)}
+              className={
+                option.value === preference
+                  ? "block rounded-medium bg-surface-selected px-three py-two text-left"
+                  : "block rounded-medium px-three py-two text-left hover:bg-surface-selected"
+              }
+            >
+              <Text variant="label" as="span">
+                {t(option.key)}
+              </Text>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function NavBadge() {
   const { session, isLinked, isLoading } = useSession();
   const { data: profile } = useProfile();
   const signOut = useSignOut();
-  const { preference, setTheme } = useTheme();
   const updateBartenderModeEnabled = useUpdateBartenderModeEnabled();
   const t = useTranslations("nav");
   // Spec 0063 AC-11, AC-12: no sign in, account, or Bartender Mode entry in
@@ -215,6 +301,8 @@ function NavBadge() {
                 </Text>
               </Link>
             </DropdownMenu.Item>
+            <DropdownMenu.Separator className="my-two h-px bg-border" />
+            <ThemeSubmenu />
             <LanguageSubmenu />
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
@@ -292,40 +380,7 @@ function NavBadge() {
               </DropdownMenu.Item>
             ))}
           <DropdownMenu.Separator className="my-two h-px bg-border" />
-          <DropdownMenu.Sub>
-            <DropdownMenu.SubTrigger className="flex cursor-pointer items-center justify-between px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected data-[state=open]:bg-surface-selected">
-              <Text variant="label" as="span">
-                {t("theme")}
-              </Text>
-              <Text variant="label" as="span" className="text-text-muted">
-                {t(themeLabelKey(preference))}
-              </Text>
-            </DropdownMenu.SubTrigger>
-            <DropdownMenu.Portal>
-              <DropdownMenu.SubContent
-                sideOffset={4}
-                alignOffset={-4}
-                className="min-w-32 rounded-medium border border-border-subtle bg-surface-elevated py-two shadow-lg"
-              >
-                <DropdownMenu.RadioGroup
-                  value={preference}
-                  onValueChange={(value) => setTheme(value as ThemePreference)}
-                >
-                  {themeOptions.map((option) => (
-                    <DropdownMenu.RadioItem
-                      key={option.value}
-                      value={option.value}
-                      className="block cursor-pointer px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected data-[state=checked]:bg-surface-selected"
-                    >
-                      <Text variant="label" as="span">
-                        {t(option.key)}
-                      </Text>
-                    </DropdownMenu.RadioItem>
-                  ))}
-                </DropdownMenu.RadioGroup>
-              </DropdownMenu.SubContent>
-            </DropdownMenu.Portal>
-          </DropdownMenu.Sub>
+          <ThemeSubmenu />
           <LanguageSubmenu />
           {!mocktailsOnly && (
             <DropdownMenu.Item
@@ -706,9 +761,7 @@ function DrawerAccountSection({ onNavigate }: { onNavigate: () => void }) {
   const { session, isLinked, isLoading } = useSession();
   const { data: profile } = useProfile();
   const signOut = useSignOut();
-  const { preference, setTheme } = useTheme();
   const updateBartenderModeEnabled = useUpdateBartenderModeEnabled();
-  const [themeExpanded, setThemeExpanded] = useState(false);
   const t = useTranslations("nav");
   // Spec 0063 AC-11, AC-12: the drawer opens only after hydration.
   const mocktailsOnly = useMocktailsOnly();
@@ -750,6 +803,7 @@ function DrawerAccountSection({ onNavigate }: { onNavigate: () => void }) {
             {t("tasteProfile")}
           </Text>
         </Link>
+        <DrawerThemeSection />
       </div>
     );
   }
@@ -811,41 +865,7 @@ function DrawerAccountSection({ onNavigate }: { onNavigate: () => void }) {
             </Text>
           </Link>
         ))}
-      <div>
-        <button
-          type="button"
-          onClick={() => setThemeExpanded((expanded) => !expanded)}
-          aria-expanded={themeExpanded}
-          className="flex w-full items-center justify-between rounded-medium px-three py-two hover:bg-surface-selected"
-        >
-          <Text variant="label" as="span">
-            {t("theme")}
-          </Text>
-          <Text variant="label" as="span" className="text-text-muted">
-            {t(themeLabelKey(preference))}
-          </Text>
-        </button>
-        {themeExpanded ? (
-          <div className="flex flex-col gap-one pl-three">
-            {themeOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setTheme(option.value)}
-                className={
-                  option.value === preference
-                    ? "block rounded-medium bg-surface-selected px-three py-two text-left"
-                    : "block rounded-medium px-three py-two text-left hover:bg-surface-selected"
-                }
-              >
-                <Text variant="label" as="span">
-                  {t(option.key)}
-                </Text>
-              </button>
-            ))}
-          </div>
-        ) : null}
-      </div>
+      <DrawerThemeSection />
       {!mocktailsOnly && (
         <button
           type="button"
