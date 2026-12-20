@@ -1552,6 +1552,16 @@
     "emptyDescription": "이 컬렉션에는 아직 목테일이 없어요. 다른 시즌 컬렉션을 둘러보세요.",
     "browseAll": "모든 시즌 음료"
   },
+  "forYouLocked": {
+    "metaTitle": "추천",
+    "title": "추천 정렬 사용하기",
+    "guestBody": "추천 정렬은 취향 프로필에 따라 레시피를 정렬해요. 취향 프로필을 작성하고 나에게 맞는 레시피를 보려면 계정을 만드세요.",
+    "guestAction": "계정 만들기",
+    "memberBody": "추천 정렬은 취향 프로필에 따라 레시피를 정렬해요. 취향 프로필을 작성하면 나에게 맞는 레시피를 볼 수 있어요.",
+    "memberAction": "취향 프로필 작성하기",
+    "readyBody": "취향 프로필이 설정되어 있어 추천 정렬을 바로 사용할 수 있어요.",
+    "readyAction": "맞춤 레시피 보기"
+  },
   "tasteProfile": {
     "metaTitle": "취향 프로필",
     "title": "내 취향 프로필",

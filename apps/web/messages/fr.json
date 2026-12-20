@@ -1552,6 +1552,16 @@
     "emptyDescription": "Cette collection n'a pas encore de mocktails. Essayez une autre collection de saison.",
     "browseAll": "Toutes les boissons de saison"
   },
+  "forYouLocked": {
+    "metaTitle": "Pour vous",
+    "title": "Débloquez Pour vous",
+    "guestBody": "Pour vous trie les recettes selon votre profil de goûts. Créez un compte pour remplir le profil de goûts et voir des recettes choisies pour vous.",
+    "guestAction": "Créer un compte",
+    "memberBody": "Pour vous trie les recettes selon votre profil de goûts. Remplissez le profil de goûts pour voir des recettes choisies pour vous.",
+    "memberAction": "Remplir le profil de goûts",
+    "readyBody": "Votre profil de goûts est prêt, Pour vous est donc disponible.",
+    "readyAction": "Voir les recettes pour vous"
+  },
   "tasteProfile": {
     "metaTitle": "Profil de goûts",
     "title": "Votre profil de goûts",

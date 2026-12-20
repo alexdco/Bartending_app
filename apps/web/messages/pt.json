@@ -1552,6 +1552,16 @@
     "emptyDescription": "Esta coleção ainda não tem mocktails. Experimente outra coleção da estação.",
     "browseAll": "Todas as bebidas da estação"
   },
+  "forYouLocked": {
+    "metaTitle": "Para você",
+    "title": "Desbloqueie Para você",
+    "guestBody": "Para você ordena as receitas pelo seu perfil de gosto. Crie uma conta para fazer o perfil de gosto e ver receitas escolhidas para você.",
+    "guestAction": "Criar uma conta",
+    "memberBody": "Para você ordena as receitas pelo seu perfil de gosto. Faça o perfil de gosto para ver receitas escolhidas para você.",
+    "memberAction": "Fazer o perfil de gosto",
+    "readyBody": "Seu perfil de gosto está pronto, então Para você já está disponível.",
+    "readyAction": "Ver receitas para você"
+  },
   "tasteProfile": {
     "metaTitle": "Perfil de gosto",
     "title": "Seu perfil de gosto",

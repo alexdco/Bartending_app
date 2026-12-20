@@ -28,6 +28,8 @@ const ROUTES: Record<string, RouteMeta> = {
     title: ["search", "metaTitle"],
     description: ["search", "metaDescription"],
   },
+  // Where the For you sort links without a taste profile; never indexed.
+  "search/for-you/page.tsx": { title: ["forYouLocked", "metaTitle"], description: null },
   "recipes/[slug]/page.tsx": { title: "data", description: ["recipe", "metaDescription"] },
   // Spec 0083 AC-1: the private version editor, never indexed.
   "recipes/[slug]/my-version/page.tsx": {

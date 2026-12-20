@@ -22,7 +22,7 @@ The public facing recipe browsing and search site, built with Next.js App Router
 | `src/app/[locale]/page.tsx` | Home page (every route lives under `src/app/[locale]/`) |
 | `src/app/[locale]/providers.tsx` | App wide providers (e.g. TanStack Query) |
 | `src/i18n/` | next-intl routing, request config, and locale aware navigation helpers |
-| `messages/en.json`, `messages/es.json` | UI strings per locale |
+| `messages/*.json` (en, es, pt, fr, ru, hi, ja, ko, zh) | UI strings per locale |
 | `src/app/theme.generated.css` | Generated from `packages/shared/src/tokens.ts`; never edit by hand |
 | `src/lib/supabase.ts` | Supabase client for web |
 
@@ -48,7 +48,7 @@ pnpm --filter web run generate-theme
 ## Conventions
 
 - Folder by feature under `src/<feature>/` (e.g. `src/recipes/`, `src/pantry/`, `src/shopping-list/`); route files in `src/app/[locale]/` stay thin and render the feature's page client. Shared UI primitives live in `src/components/`. Not by technical layer.
-- Every user facing string goes through next-intl, with the key added to both `messages/en.json` and `messages/es.json`; links use the helpers in `src/i18n/navigation.ts` so the locale is kept.
+- Every user facing string goes through next-intl, with the key added to every file in `messages/` (`messages.test.ts` fails when one is missing); links use the helpers in `src/i18n/navigation.ts` so the locale is kept.
 - Non UI logic (types, Supabase client, pantry matching) comes from `@bartendingapp/shared`, never duplicated here.
 - Queries for owner scoped rows (pantry, shopping list) pass `enabled: session !== null` from `useSession()`, so the first visit waits for the guest session bootstrap instead of failing and retrying.
 - Every remote image host shown through `next/image` needs an entry in `next.config.ts` `images.remotePatterns` (today TheCocktailDB and the Supabase `comment-photos` and `recipe-images` buckets). Recipe cards show `recipeImageUrl(url, "card")`, unoptimized when it is in our bucket; the detail hero, JSON-LD, and Open Graph use the hero URL.

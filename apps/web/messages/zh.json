@@ -1552,6 +1552,16 @@
     "emptyDescription": "这个合集还没有无酒精鸡尾酒。试试其他应季合集吧。",
     "browseAll": "全部应季饮品"
   },
+  "forYouLocked": {
+    "metaTitle": "为你推荐",
+    "title": "解锁为你推荐",
+    "guestBody": "为你推荐会按照你的口味偏好排列配方。创建账户即可填写口味偏好，查看为你挑选的配方。",
+    "guestAction": "创建账户",
+    "memberBody": "为你推荐会按照你的口味偏好排列配方。填写口味偏好，即可查看为你挑选的配方。",
+    "memberAction": "填写口味偏好",
+    "readyBody": "你的口味偏好已设置好，可以使用为你推荐了。",
+    "readyAction": "查看为你推荐的配方"
+  },
   "tasteProfile": {
     "metaTitle": "口味偏好",
     "title": "你的口味偏好",
