@@ -12,6 +12,7 @@ The backend: Postgres schema, row level security, Postgres functions, scheduled 
 | `functions/generate-drink-idea/` | Quota checked Claude Haiku call for AI drink ideas (spec 0007) |
 | `functions/scan-shelf/` | Snap your bottles: reads a shelf photo with Claude Haiku and returns catalog matches; signed in only, one shared AI quota slot per scan, photo never stored or logged (spec 0074) |
 | `functions/_shared/ai-quota.ts` | AI quota constants and `startOfNextUtcDay()` shared by `generate-drink-idea` and `scan-shelf` so the daily budget can't drift (spec 0074) |
+| `functions/_shared/claude-model.ts` | `CLAUDE_HAIKU_MODEL`, the default model for every Claude calling function; a hand copy of `packages/shared/src/claudeModel.ts`, kept equal by `claude-model.test.ts` |
 | `functions/delete-account/` | Server side account deletion with the service role key (spec 0008) |
 | `functions/cleanup-anonymous-accounts/` | Weekly idle anonymous account sweep, triggered by pg_cron (spec 0017) |
 | `functions/cleanup-orphan-comment-photos/` | Daily sweep of `comment-photos` storage files no comment points to, triggered by pg_cron (spec 0032) |
