@@ -493,6 +493,8 @@
     "corona": "wine_beer",
     "cider": "wine_beer",
     "apple cider, warmed": "wine_beer",
+    "apple cider": "other",
+    "hard lemonade": "wine_beer",
     "zima": "wine_beer"
   }
 }

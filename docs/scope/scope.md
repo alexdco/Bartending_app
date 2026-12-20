@@ -1061,7 +1061,7 @@ Search, pantry, shopping list, drink ideas, popular, learn, and service tabs reu
 **Done when:** `grep -rn "claude-haiku"` shows a single source of truth.
 - [x] Build it: `/develop shared claude model constant`
   - [x] One constant: `CLAUDE_HAIKU_MODEL` in `packages/shared/src/claudeModel.ts`, a Deno hand copy in `supabase/functions/_shared/claude-model.ts` locked by `claude-model.test.ts`; every 4.5 caller moved to 5.5 with thinking off (the engineer's call, keeps 4.5 token use and latency)
-  - [x] Ship and rerun: `generate-drink-idea` v32 deployed on 5.5 (built from the live syrup branch code plus the swap; live guest proof 2026-12-20 returned an idea first try); the other functions only swapped a literal for the same value, no deploy needed. `classify-ingredients` rerun 2026-12-20: 292 rows classified on 5.5, 0 skipped, 0 still null. Open follow up: `Hard Lemonade` landed in `other` (should be `wine_beer`), `Apple Cider` in `wine_beer` (usually alcohol free); both need a reviewed `ingredientCategories` override
+  - [x] Ship and rerun: `generate-drink-idea` v32 deployed on 5.5 (built from the live syrup branch code plus the swap; live guest proof 2026-12-20 returned an idea first try); the other functions only swapped a literal for the same value, no deploy needed. `classify-ingredients` rerun 2026-12-20: 292 rows classified on 5.5, 0 skipped, 0 still null. Two misses fixed with `ingredientCategories` overrides and a rerun: `hard lemonade` → `wine_beer`, `apple cider` → `other` (both its recipes list it beside whiskey or sparkling cider, so it reads as the juice)
 Code in `packages/shared/src/claudeModel.ts`, `supabase/functions/_shared/claude-model.ts`
 
 ### 91. End to end smoke tests · needs a decision
