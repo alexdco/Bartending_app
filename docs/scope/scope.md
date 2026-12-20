@@ -1059,9 +1059,9 @@ Search, pantry, shopping list, drink ideas, popular, learn, and service tabs reu
 ### 90. One shared Claude model constant · in-progress
 `packages/shared/src/ingredientClassification.ts` pins `claude-haiku-4-5-20251001` while the Edge Functions use `claude-haiku-5-5`, so classification behaves differently from the rest of the pipeline (F-10). Move the model ID into one shared constant used by every script and function, then rerun classification for the rows feature 84 changes.
 **Done when:** `grep -rn "claude-haiku"` shows a single source of truth.
-- [ ] Build it: `/develop shared claude model constant`
+- [x] Build it: `/develop shared claude model constant`
   - [x] One constant: `CLAUDE_HAIKU_MODEL` in `packages/shared/src/claudeModel.ts`, a Deno hand copy in `supabase/functions/_shared/claude-model.ts` locked by `claude-model.test.ts`; every 4.5 caller moved to 5.5 with thinking off (the engineer's call, keeps 4.5 token use and latency)
-  - [ ] Ship and rerun: deploy the changed Edge Functions (`generate-drink-idea` now runs on 5.5), then rerun `pnpm classify-ingredients` on the feature 84 rows (live write, the engineer runs it)
+  - [x] Ship and rerun: `generate-drink-idea` v32 deployed on 5.5 (built from the live syrup branch code plus the swap; live guest proof 2026-12-20 returned an idea first try); the other functions only swapped a literal for the same value, no deploy needed. `classify-ingredients` rerun 2026-12-20: 292 rows classified on 5.5, 0 skipped, 0 still null. Open follow up: `Hard Lemonade` landed in `other` (should be `wine_beer`), `Apple Cider` in `wine_beer` (usually alcohol free); both need a reviewed `ingredientCategories` override
 Code in `packages/shared/src/claudeModel.ts`, `supabase/functions/_shared/claude-model.ts`
 
 ### 91. End to end smoke tests · needs a decision
