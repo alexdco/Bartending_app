@@ -97,7 +97,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 84 | Wine, beer, and sake ingredient category | Hardening | in-progress |
 | 85 | Private comment photo storage | Hardening | in-progress |
 | 86 | Display name screening | Hardening | in-progress |
-| 87 | Web security headers | Hardening | planned |
+| 87 | Web security headers | Hardening | in-progress |
 | 88 | Submission edits and the daily cap | Hardening | planned |
 | 89 | Mobile tab icons and glass placeholder | Hardening | planned |
 | 90 | One shared Claude model constant | Hardening | planned |
@@ -1033,10 +1033,18 @@ Display names show publicly on comments and as the "submitted by" credit on appr
 - [ ] Test it: `/test display name screening`
 Spec [0068](../specs/0068-display-name-screening/index.md) · code in `supabase/migrations`, `supabase/functions/screen-display-name`, `supabase/tests`, `packages/shared/src`, `apps/web/src/auth`, `apps/web/src/admin`, `apps/web/messages`
 
-### 87. Web security headers · needs a decision
+### 87. Web security headers · in-progress
 `apps/web/next.config.ts` only sets font caching headers. There is no clickjacking protection, HSTS, referrer policy, `nosniff`, permissions policy, or Content Security Policy, on a site with sign in and account deletion (F-06). Start the CSP in report only mode, allowing Supabase, PostHog, Vercel, and the inline age gate and theme scripts by hash or nonce; enforce it once reports are clean.
-**Done when:** `curl -I` of any page shows the headers, and the site still works with the CSP in report only mode.
-- [ ] Design it (spec): `/architect web security headers`
+**Done when:** `curl -I` of any page shows the headers, and the site still works with the CSP in report only mode, then enforced after 7 clean days.
+- [x] Design it (spec): `/architect web security headers`
+- [ ] Build it: `/develop web security headers`
+  - [ ] Thread: confirm which responses get `next.config.ts` headers, then the header builder (six fixed headers plus the production report only CSP), its `next.config.ts` wiring, and the guarded `/api/csp-report` route, satisfies AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-11
+  - [x] Environments: PostHog origin derivation, the preview Vercel Toolbar set, and the dev extras, satisfies AC-8, AC-9, AC-10
+  - [ ] Prove report only is clean: walk the key flows on a preview and on production, fix own page violations, start the 7 day window, satisfies AC-12
+  - [ ] Enforce: after 7 clean days, the one line `CSP_MODE` PR and a walk of the flows again, satisfies AC-13
+- [ ] Verify it: `/check verify web security headers`
+- [ ] Test it: `/test web security headers`
+Spec [0085](../specs/0085-web-security-headers/index.md) · code in `apps/web/next.config.ts`, `apps/web/src/security`, `apps/web/src/app/api/csp-report`
 
 ### 88. Submission edits and the daily cap · needs a decision
 Every save in `save_recipe_submission`, including a typo fix on a pending submission, counts toward `recipe_submission_usage`, so ten edits in a day block new submissions (F-08, feature 68). Decide whether that is intended, since each edit triggers a new screening call; if not, count only new submissions and add a separate per submission edit limit.
