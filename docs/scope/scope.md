@@ -670,7 +670,7 @@ Spec [0043](../specs/0043-recipe-style-tips-allergens/index.md) · code in `supa
 **Done when:** a guest with pantry data taps Google or Apple on any platform and keeps the same account and data, an existing provider account signs in (with the warning when guest data would be replaced), provider only accounts hide password and email actions, and deleting an Apple account on iOS revokes the Apple token.
 - [x] Design it (spec): `/architect google and apple sign in`
 - [ ] Build it: `/develop google and apple sign in`
-  - [ ] Web Google end to end: conflict code spike, shared link and sign in helpers, analytics events, account page buttons with flags, callback state machine with the guest data warning, satisfies AC-1 to AC-3, AC-5 to AC-9, AC-12 to AC-14
+  - [x] Web Google end to end: conflict code spike, shared link and sign in helpers, analytics events, account page buttons with flags, callback state machine with the guest data warning, satisfies AC-1 to AC-3, AC-5 to AC-9, AC-12 to AC-14
   - [ ] Web Apple: Services ID, key, Supabase Apple provider, Apple button, satisfies AC-4, AC-5
   - [ ] Mobile native: Google sign in on iOS and Android, Apple on iOS with the nonce flow, dev client rebuild, satisfies AC-1, AC-2, AC-4 to AC-9, AC-12, AC-13
   - [ ] Android Apple through the browser flow, satisfies AC-2, AC-4, AC-8
