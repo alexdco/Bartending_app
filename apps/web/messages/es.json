@@ -1552,6 +1552,16 @@
     "emptyDescription": "Esta colección todavía no tiene mocktails. Prueba otra colección de temporada.",
     "browseAll": "Todas las bebidas de temporada"
   },
+  "forYouLocked": {
+    "metaTitle": "Para ti",
+    "title": "Desbloquea Para ti",
+    "guestBody": "Para ti ordena las recetas según tu perfil de gustos. Crea una cuenta para completar el perfil de gustos y ver recetas elegidas para ti.",
+    "guestAction": "Crear una cuenta",
+    "memberBody": "Para ti ordena las recetas según tu perfil de gustos. Completa el perfil de gustos para ver recetas elegidas para ti.",
+    "memberAction": "Completar el perfil de gustos",
+    "readyBody": "Tu perfil de gustos está listo, así que Para ti ya está disponible.",
+    "readyAction": "Ver recetas para ti"
+  },
   "tasteProfile": {
     "metaTitle": "Perfil de gustos",
     "title": "Tu perfil de gustos",

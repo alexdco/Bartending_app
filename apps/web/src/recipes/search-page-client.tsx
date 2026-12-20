@@ -262,8 +262,13 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
         options={[
           { value: "popular", label: t("sortPopular") },
           { value: "az", label: t("sortAz") },
-          // Spec 0081 AC-10: only with a profile; its width is always reserved.
-          { value: "for_you", label: t("sortForYou"), hidden: !hasProfile },
+          // Spec 0081 AC-10: selectable only with a profile; otherwise a link
+          // to the page explaining how to unlock it.
+          {
+            value: "for_you",
+            label: t("sortForYou"),
+            href: hasProfile ? undefined : "/search/for-you",
+          },
         ]}
         value={sort}
         onValueChange={handleSortChange}

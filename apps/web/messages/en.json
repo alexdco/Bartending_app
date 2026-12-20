@@ -1552,6 +1552,16 @@
     "emptyDescription": "This collection has no mocktails yet. Try another seasonal collection.",
     "browseAll": "All seasonal drinks"
   },
+  "forYouLocked": {
+    "metaTitle": "For you",
+    "title": "Unlock For you",
+    "guestBody": "For you sorts recipes by your taste profile. Create an account to take the taste profile and get recipes picked for you.",
+    "guestAction": "Create an account",
+    "memberBody": "For you sorts recipes by your taste profile. Take the taste profile to get recipes picked for you.",
+    "memberAction": "Take the taste profile",
+    "readyBody": "Your taste profile is set, so For you is ready.",
+    "readyAction": "See recipes for you"
+  },
   "tasteProfile": {
     "metaTitle": "Taste profile",
     "title": "Your taste profile",
