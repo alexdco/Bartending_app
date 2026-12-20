@@ -9,6 +9,8 @@ The backend: Postgres schema, row level security, Postgres functions, scheduled 
 | File | Owns |
 |---|---|
 | `migrations/` | Every schema change, named `<YYYYMMDDHHMMSS>_<snake_case_name>.sql` |
+| `rollbacks/` | A hand applied undo per migration, `<same timestamp>_<name>_down.sql` |
+| `tests/` | Hand run `*_check.sql` scripts pasted into the dashboard SQL editor: `begin`, a DO block that raises its PASS/FAIL report as an exception, `rollback`, so nothing they seed persists |
 | `functions/generate-drink-idea/` | Quota checked Claude Haiku call for AI drink ideas (spec 0007) |
 | `functions/scan-shelf/` | Snap your bottles: reads a shelf photo with Claude Haiku and returns catalog matches; signed in only, one shared AI quota slot per scan, photo never stored or logged (spec 0074) |
 | `functions/_shared/ai-quota.ts` | AI quota constants and `startOfNextUtcDay()` shared by `generate-drink-idea` and `scan-shelf` so the daily budget can't drift (spec 0074) |
