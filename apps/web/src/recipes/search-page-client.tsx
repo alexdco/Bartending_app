@@ -277,7 +277,7 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
       {sort === "for_you" && (
         <Text variant="bodySmall" muted>
           {t("forYouNote")}{" "}
-          <Link href="/taste-profile" className="text-accent underline">
+          <Link href="/taste-profile" className="text-accent-soft underline">
             {t("forYouNoteEdit")}
           </Link>
         </Text>

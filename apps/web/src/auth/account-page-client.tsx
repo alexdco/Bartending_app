@@ -133,7 +133,7 @@ function GuestAuthForm({
         </Button>
         <button
           type="button"
-          className="text-body-small text-text-muted underline"
+          className="text-body-small text-accent-soft underline"
           onClick={() => setMode(mode === "sign-in" ? "sign-up" : "sign-in")}
         >
           {mode === "sign-in" ? t("needAccountSignUp") : t("alreadyHaveAccountSignIn")}

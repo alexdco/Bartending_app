@@ -6,7 +6,7 @@ import { Link } from "@/i18n/navigation";
 export function LinkButton({ className = "", ...rest }: ComponentProps<typeof Link>) {
   return (
     <Link
-      className={`inline-flex items-center justify-center gap-two rounded-medium bg-accent px-four py-two text-label font-medium text-accent-text transition-colors hover:opacity-90 ${className}`}
+      className={`inline-flex items-center justify-center gap-two rounded-medium bg-accent px-four py-two text-label font-medium text-accent-text transition-colors hover:bg-accent-hover ${className}`}
       {...rest}
     />
   );

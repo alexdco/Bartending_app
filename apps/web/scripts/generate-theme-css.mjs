@@ -31,6 +31,12 @@ function kebab(name) {
   return name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 }
 
+// Every color token becomes a Tailwind color utility (bg-surface-elevated, ...).
+const colorThemeVars = Object.keys(colors.dark)
+  .map(kebab)
+  .map((name) => `  --color-${name}: var(--color-${name});`)
+  .join("\n");
+
 const spacingVars = Object.entries(spacing)
   .map(([name, value]) => `  --spacing-${kebab(name)}: ${value}px;`)
   .join("\n");
@@ -103,17 +109,7 @@ ${colorVars({ ...colors.light, bg: "#ffffff", surface: "#ffffff" }, "    ")}
 }
 
 @theme inline {
-  --color-bg: var(--color-bg);
-  --color-surface: var(--color-surface);
-  --color-surface-selected: var(--color-surface-selected);
-  --color-border: var(--color-border);
-  --color-text: var(--color-text);
-  --color-text-muted: var(--color-text-muted);
-  --color-accent: var(--color-accent);
-  --color-accent-text: var(--color-accent-text);
-  --color-focus: var(--color-focus);
-  --color-danger: var(--color-danger);
-  --color-danger-text: var(--color-danger-text);
+${colorThemeVars}
 
   --spacing-half: var(--spacing-half);
   --spacing-one: var(--spacing-one);

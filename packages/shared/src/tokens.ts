@@ -5,40 +5,62 @@
 export interface ColorTokens {
   bg: string;
   surface: string;
+  /** A raised panel on top of the page: featured cards, menus, dialogs. */
+  surfaceElevated: string;
   surfaceSelected: string;
+  /** Interactive boundaries (inputs, chips, secondary buttons); meets 3:1. */
   border: string;
+  /** Quiet decorative boundaries (cards, dividers, nav and footer rules). */
+  borderSubtle: string;
+  /** A card or control boundary under the pointer. */
+  borderHover: string;
   text: string;
   textMuted: string;
   accent: string;
+  /** The accent fill under the pointer; keeps accentText at 4.5:1. */
+  accentHover: string;
   accentText: string;
+  /** Light accent for links, small labels and supporting icons on bg or surface. */
+  accentSoft: string;
   focus: string;
   danger: string;
   dangerText: string;
 }
 
 export const colors: { dark: ColorTokens; light: ColorTokens } = {
+  // Emerald Speakeasy: near black evergreen surfaces, ivory text, sage accents.
   dark: {
-    bg: "#121212",
-    surface: "#1C1C1C",
-    surfaceSelected: "#262626",
-    border: "#6E6E6E",
-    text: "#F2F2F2",
-    textMuted: "#A3A3A3",
-    accent: "#1E763B",
+    bg: "#101612",
+    surface: "#18231C",
+    surfaceElevated: "#1E3025",
+    surfaceSelected: "#263B2D",
+    border: "#647D6B",
+    borderSubtle: "#34483A",
+    borderHover: "#78B990",
+    text: "#F4F1E9",
+    textMuted: "#A9B7AD",
+    accent: "#237B48",
+    accentHover: "#1B663B",
     accentText: "#FFFFFF",
-    focus: "#45D67A",
+    accentSoft: "#94B3A0",
+    focus: "#78B990",
     danger: "#F5716F",
     dangerText: "#2B0605",
   },
   light: {
     bg: "#F7F7F5",
     surface: "#FFFFFF",
+    surfaceElevated: "#FFFFFF",
     surfaceSelected: "#E4F5E9",
     border: "#8A8A85",
+    borderSubtle: "#8A8A85",
+    borderHover: "#1C7A43",
     text: "#181818",
     textMuted: "#5C5C57",
     accent: "#1C7A43",
+    accentHover: "#176638",
     accentText: "#FFFFFF",
+    accentSoft: "#1C7A43",
     focus: "#1C7A43",
     danger: "#C4362B",
     dangerText: "#FFFFFF",
@@ -206,4 +228,118 @@ export const verifiedContrastPairs: ReadonlyArray<{
     background: "surface",
     minRatio: 3,
   },
+  {
+    name: "accentText on accentHover",
+    theme: "dark",
+    foreground: "accentText",
+    background: "accentHover",
+    minRatio: 4.5,
+  },
+  {
+    name: "accentText on accentHover",
+    theme: "light",
+    foreground: "accentText",
+    background: "accentHover",
+    minRatio: 4.5,
+  },
+  {
+    name: "accentSoft on bg",
+    theme: "dark",
+    foreground: "accentSoft",
+    background: "bg",
+    minRatio: 4.5,
+  },
+  {
+    name: "accentSoft on bg",
+    theme: "light",
+    foreground: "accentSoft",
+    background: "bg",
+    minRatio: 4.5,
+  },
+  {
+    name: "accentSoft on surface",
+    theme: "dark",
+    foreground: "accentSoft",
+    background: "surface",
+    minRatio: 4.5,
+  },
+  {
+    name: "accentSoft on surface",
+    theme: "light",
+    foreground: "accentSoft",
+    background: "surface",
+    minRatio: 4.5,
+  },
+  {
+    name: "accentSoft on surfaceElevated",
+    theme: "dark",
+    foreground: "accentSoft",
+    background: "surfaceElevated",
+    minRatio: 4.5,
+  },
+  {
+    name: "accentSoft on surfaceElevated",
+    theme: "light",
+    foreground: "accentSoft",
+    background: "surfaceElevated",
+    minRatio: 4.5,
+  },
+  {
+    name: "text on surfaceElevated",
+    theme: "dark",
+    foreground: "text",
+    background: "surfaceElevated",
+    minRatio: 4.5,
+  },
+  {
+    name: "text on surfaceElevated",
+    theme: "light",
+    foreground: "text",
+    background: "surfaceElevated",
+    minRatio: 4.5,
+  },
+  {
+    name: "textMuted on surfaceElevated",
+    theme: "dark",
+    foreground: "textMuted",
+    background: "surfaceElevated",
+    minRatio: 4.5,
+  },
+  {
+    name: "textMuted on surfaceElevated",
+    theme: "light",
+    foreground: "textMuted",
+    background: "surfaceElevated",
+    minRatio: 4.5,
+  },
+  {
+    name: "text on surfaceSelected",
+    theme: "dark",
+    foreground: "text",
+    background: "surfaceSelected",
+    minRatio: 4.5,
+  },
+  {
+    name: "text on surfaceSelected",
+    theme: "light",
+    foreground: "text",
+    background: "surfaceSelected",
+    minRatio: 4.5,
+  },
+  {
+    name: "borderHover on surface",
+    theme: "dark",
+    foreground: "borderHover",
+    background: "surface",
+    minRatio: 3,
+  },
+  {
+    name: "borderHover on surface",
+    theme: "light",
+    foreground: "borderHover",
+    background: "surface",
+    minRatio: 3,
+  },
+  { name: "focus on bg", theme: "dark", foreground: "focus", background: "bg", minRatio: 3 },
+  { name: "focus on bg", theme: "light", foreground: "focus", background: "bg", minRatio: 3 },
 ];

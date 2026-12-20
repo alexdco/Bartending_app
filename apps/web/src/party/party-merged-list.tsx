@@ -57,7 +57,7 @@ export function PartyMergedList({ lines, unit, ticks, pantryIds, onToggle }: Par
                 {line.drinkNames.join(", ")}
               </Text>
               {pantryIds.has(line.ingredientId) && (
-                <Text variant="bodySmall" as="span" className="text-accent">
+                <Text variant="bodySmall" as="span" className="text-accent-soft">
                   {t("inPantry")}
                 </Text>
               )}

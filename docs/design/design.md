@@ -1,11 +1,11 @@
 # Design system: Bartending App
 
 **Spec**: [0003](../specs/0003-design-system-ui-foundation/index.md), rebranded by [0014](../specs/0014-green-charcoal-rebrand/index.md)
-**Source**: proposed direction (dark, moody cocktail bar), confirmed by the engineer at spec time; palette replaced by a dark charcoal and green direction matching an engineer supplied reference (spec 0014)
+**Source**: proposed direction (dark, moody cocktail bar), confirmed by the engineer at spec time; palette replaced by a dark charcoal and green direction matching an engineer supplied reference (spec 0014); dark palette refreshed to "Emerald Speakeasy" from an engineer supplied brief and mockup (December 2026)
 
 ## Character
 
-A dark, modern charcoal backdrop with a deep green accent carrying all emphasis, evoking a clean, confident app rather than the earlier amber lit bar look. The accent always carries a white label (`color.accentText`), so every primary button and selected chip reads as solid green with white text. Dark is the default and the primary experience; light is a complete, considered second theme, not an afterthought.
+Emerald Speakeasy: a premium cocktail lounge with near black evergreen surfaces, restrained emerald controls, readable sage accents, and ivory type, so the warm cocktail photography stays the focal point. Avoid neon greens, heavy glows, and green body copy. The accent always carries a white label (`color.accentText`), so every primary button and selected chip reads as solid green with white text. Dark is the default and the primary experience; light is a complete, considered second theme, not an afterthought.
 
 ## Build mandate
 
@@ -28,15 +28,20 @@ Semantic name, then its dark and light hex value. Every text/background pair lis
 
 | Semantic token | Dark | Light | Role |
 |---|---|---|---|
-| `color.bg` | `#121212` | `#F7F7F5` | Page background |
-| `color.surface` | `#1C1C1C` | `#FFFFFF` | Card, input, and raised surface background |
-| `color.surfaceSelected` | `#262626` | `#E4F5E9` | A selected or pressed surface (e.g. an active chip, before the solid accent fill state) |
-| `color.border` | `#6E6E6E` | `#8A8A85` | Default border, divider, input outline |
-| `color.text` | `#F2F2F2` | `#181818` | Primary text |
-| `color.textMuted` | `#A3A3A3` | `#5C5C57` | Secondary text, captions, placeholders |
-| `color.accent` | `#1E763B` | `#1C7A43` | Primary action background, active/selected accents |
+| `color.bg` | `#101612` | `#F7F7F5` | Page background |
+| `color.surface` | `#18231C` | `#FFFFFF` | Card, input, nav, and footer background |
+| `color.surfaceElevated` | `#1E3025` | `#FFFFFF` | Featured cards (Drink of the day), menus, popovers, the mobile nav drawer |
+| `color.surfaceSelected` | `#263B2D` | `#E4F5E9` | A selected or pressed surface (e.g. an active chip, before the solid accent fill state) |
+| `color.border` | `#647D6B` | `#8A8A85` | Interactive boundaries: inputs, chips, checkboxes, secondary buttons (meets 3:1) |
+| `color.borderSubtle` | `#34483A` | `#8A8A85` | Quiet decorative boundaries: cards, dividers, nav and footer rules |
+| `color.borderHover` | `#78B990` | `#1C7A43` | A card or checkbox boundary under the pointer |
+| `color.text` | `#F4F1E9` | `#181818` | Primary text |
+| `color.textMuted` | `#A9B7AD` | `#5C5C57` | Secondary text, captions, placeholders |
+| `color.accent` | `#237B48` | `#1C7A43` | Primary action background, active/selected accents |
+| `color.accentHover` | `#1B663B` | `#176638` | Primary action under the pointer; darker, not lighter, so white text keeps 4.5:1 |
 | `color.accentText` | `#FFFFFF` | `#FFFFFF` | Text/icon rendered on top of `color.accent` |
-| `color.focus` | `#45D67A` | `#1C7A43` | Focus ring color (always the brighter, more visible accent step) |
+| `color.accentSoft` | `#94B3A0` | `#1C7A43` | Sage: links, small accent labels, the logo mark, star ratings |
+| `color.focus` | `#78B990` | `#1C7A43` | Focus ring color (always the brighter, more visible accent step) |
 | `color.danger` | `#F5716F` | `#C4362B` | Error text and error state borders |
 | `color.dangerText` | `#2B0605` | `#FFFFFF` | Text/icon rendered on top of a danger colored surface |
 
@@ -49,6 +54,9 @@ Semantic name, then its dark and light hex value. Every text/background pair lis
 - `color.dangerText` on `color.danger` — both themes ≥ 4.5:1 (normal text)
 - `color.border` against `color.surface` — both themes ≥ 3:1 (UI boundary)
 - `color.focus` against `color.surface` — both themes ≥ 3:1 (UI boundary)
+- `color.accentText` on `color.accentHover`; `color.accentSoft`, `color.text`, and `color.textMuted` on the surfaces they sit on; `color.borderHover` and `color.focus` boundaries — see `verifiedContrastPairs` in `tokens.ts` for the full list
+
+**Backdrops** (`globals.css`, built from the tokens above so the light theme stays neutral): `bg-hero-gradient` on the home welcome region (surfaceElevated → surface → bg, fading into the page) and `bg-auth-gradient` behind the account page (a radial surfaceElevated glow).
 
 ### Typography
 

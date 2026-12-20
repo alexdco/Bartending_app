@@ -136,7 +136,7 @@ function NoteSection({ recipeId, noteBody }: NoteSectionProps) {
           <button
             type="button"
             onClick={open}
-            className="rounded-small text-label font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="rounded-small text-label font-medium text-accent-soft underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {t("editNote")}
           </button>
@@ -275,7 +275,7 @@ function MadeItSection({ recipeId, drinkName, makeCount, lastMadeOn, latest }: M
         <div>
           <Link
             href="/saved/made-it"
-            className="rounded-small text-label font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="rounded-small text-label font-medium text-accent-soft underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {t("seeAll")}
           </Link>

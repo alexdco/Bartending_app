@@ -3,15 +3,20 @@
    Regenerate: pnpm --filter web run generate-theme (runs automatically before dev/build) */
 
 :root {
-  --color-bg: #121212;
-  --color-surface: #1c1c1c;
-  --color-surface-selected: #262626;
-  --color-border: #6e6e6e;
-  --color-text: #f2f2f2;
-  --color-text-muted: #a3a3a3;
-  --color-accent: #1e763b;
+  --color-bg: #101612;
+  --color-surface: #18231c;
+  --color-surface-elevated: #1e3025;
+  --color-surface-selected: #263b2d;
+  --color-border: #647d6b;
+  --color-border-subtle: #34483a;
+  --color-border-hover: #78b990;
+  --color-text: #f4f1e9;
+  --color-text-muted: #a9b7ad;
+  --color-accent: #237b48;
+  --color-accent-hover: #1b663b;
   --color-accent-text: #ffffff;
-  --color-focus: #45d67a;
+  --color-accent-soft: #94b3a0;
+  --color-focus: #78b990;
   --color-danger: #f5716f;
   --color-danger-text: #2b0605;
   --spacing-half: 2px;
@@ -47,12 +52,17 @@
   :root:not([data-theme="dark"]) {
     --color-bg: #f7f7f5;
     --color-surface: #ffffff;
+    --color-surface-elevated: #ffffff;
     --color-surface-selected: #e4f5e9;
     --color-border: #8a8a85;
+    --color-border-subtle: #8a8a85;
+    --color-border-hover: #1c7a43;
     --color-text: #181818;
     --color-text-muted: #5c5c57;
     --color-accent: #1c7a43;
+    --color-accent-hover: #176638;
     --color-accent-text: #ffffff;
+    --color-accent-soft: #1c7a43;
     --color-focus: #1c7a43;
     --color-danger: #c4362b;
     --color-danger-text: #ffffff;
@@ -62,27 +72,37 @@
 :root[data-theme="light"] {
   --color-bg: #f7f7f5;
   --color-surface: #ffffff;
+  --color-surface-elevated: #ffffff;
   --color-surface-selected: #e4f5e9;
   --color-border: #8a8a85;
+  --color-border-subtle: #8a8a85;
+  --color-border-hover: #1c7a43;
   --color-text: #181818;
   --color-text-muted: #5c5c57;
   --color-accent: #1c7a43;
+  --color-accent-hover: #176638;
   --color-accent-text: #ffffff;
+  --color-accent-soft: #1c7a43;
   --color-focus: #1c7a43;
   --color-danger: #c4362b;
   --color-danger-text: #ffffff;
 }
 
 :root[data-theme="dark"] {
-  --color-bg: #121212;
-  --color-surface: #1c1c1c;
-  --color-surface-selected: #262626;
-  --color-border: #6e6e6e;
-  --color-text: #f2f2f2;
-  --color-text-muted: #a3a3a3;
-  --color-accent: #1e763b;
+  --color-bg: #101612;
+  --color-surface: #18231c;
+  --color-surface-elevated: #1e3025;
+  --color-surface-selected: #263b2d;
+  --color-border: #647d6b;
+  --color-border-subtle: #34483a;
+  --color-border-hover: #78b990;
+  --color-text: #f4f1e9;
+  --color-text-muted: #a9b7ad;
+  --color-accent: #237b48;
+  --color-accent-hover: #1b663b;
   --color-accent-text: #ffffff;
-  --color-focus: #45d67a;
+  --color-accent-soft: #94b3a0;
+  --color-focus: #78b990;
   --color-danger: #f5716f;
   --color-danger-text: #2b0605;
 }
@@ -94,12 +114,17 @@
   :root[data-theme] {
     --color-bg: #ffffff;
     --color-surface: #ffffff;
+    --color-surface-elevated: #ffffff;
     --color-surface-selected: #e4f5e9;
     --color-border: #8a8a85;
+    --color-border-subtle: #8a8a85;
+    --color-border-hover: #1c7a43;
     --color-text: #181818;
     --color-text-muted: #5c5c57;
     --color-accent: #1c7a43;
+    --color-accent-hover: #176638;
     --color-accent-text: #ffffff;
+    --color-accent-soft: #1c7a43;
     --color-focus: #1c7a43;
     --color-danger: #c4362b;
     --color-danger-text: #ffffff;
@@ -110,12 +135,17 @@
 @theme inline {
   --color-bg: var(--color-bg);
   --color-surface: var(--color-surface);
+  --color-surface-elevated: var(--color-surface-elevated);
   --color-surface-selected: var(--color-surface-selected);
   --color-border: var(--color-border);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-hover: var(--color-border-hover);
   --color-text: var(--color-text);
   --color-text-muted: var(--color-text-muted);
   --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
   --color-accent-text: var(--color-accent-text);
+  --color-accent-soft: var(--color-accent-soft);
   --color-focus: var(--color-focus);
   --color-danger: var(--color-danger);
   --color-danger-text: var(--color-danger-text);

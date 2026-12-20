@@ -18,6 +18,10 @@ import {
 const ROOT = join(__dirname, "..");
 const read = (path: string) => readFileSync(join(ROOT, path));
 
+function rgb(hex: string): number[] {
+  return [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+}
+
 async function cornerAlpha(path: string): Promise<number> {
   const { data } = await sharp(read(path))
     .ensureAlpha()
@@ -39,10 +43,10 @@ describe("generated icons", () => {
     expect(await cornerAlpha(path)).toBe(opaque ? 255 : 0);
   });
 
-  it("writes a solid charcoal Android background", async () => {
+  it("writes a solid dark token Android background", async () => {
     const stats = await sharp(read(BACKGROUND_OUTPUT.path)).stats();
     expect(stats.isOpaque).toBe(true);
-    expect(stats.channels.slice(0, 3).map((channel) => channel.max)).toEqual([0x12, 0x12, 0x12]);
+    expect(stats.channels.slice(0, 3).map((channel) => channel.max)).toEqual(rgb(colors.dark.bg));
     const meta = await sharp(read(BACKGROUND_OUTPUT.path)).metadata();
     expect([meta.width, meta.height]).toEqual([BACKGROUND_OUTPUT.size, BACKGROUND_OUTPUT.size]);
   });
