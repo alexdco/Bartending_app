@@ -37,6 +37,27 @@ const colorThemeVars = Object.keys(colors.dark)
   .map((name) => `  --color-${name}: var(--color-${name});`)
   .join("\n");
 
+// Print is light on white, so the dark panels (nav, footer, featured cards,
+// empty state) print as white with the page's own text and boundaries.
+const printColors = {
+  ...colors.light,
+  bg: "#ffffff",
+  surface: "#ffffff",
+  surfaceNav: "#ffffff",
+  surfaceFeature: "#ffffff",
+  surfaceEmpty: "#ffffff",
+  inverseText: colors.light.text,
+  inverseTextMuted: colors.light.textMuted,
+  inverseAccent: colors.light.accentSoft,
+  inverseControl: colors.light.surfaceControl,
+  inverseSelected: colors.light.surfaceSelected,
+  inverseBorder: colors.light.border,
+  inverseBorderSubtle: colors.light.borderSubtle,
+  inverseFocus: colors.light.focus,
+  inverseFill: colors.light.accent,
+  inverseFillHover: colors.light.accentHover,
+};
+
 const spacingVars = Object.entries(spacing)
   .map(([name, value]) => `  --spacing-${kebab(name)}: ${value}px;`)
   .join("\n");
@@ -103,7 +124,7 @@ ${colorVars(colors.dark)}
 @media print {
   :root,
   :root[data-theme] {
-${colorVars({ ...colors.light, bg: "#ffffff", surface: "#ffffff" }, "    ")}
+${colorVars(printColors, "    ")}
     color-scheme: light;
   }
 }

@@ -1008,7 +1008,7 @@ export function SiteNav() {
   const links = visibleNavLinks(profile?.bartenderModeEnabled ?? true, useMocktailsOnly());
 
   return (
-    <nav className="flex items-center justify-between border-b border-border-subtle bg-surface-control px-six py-three">
+    <nav className="flex items-center justify-between surface-inverse border-b border-border-subtle bg-surface-nav px-six py-three">
       <div className="flex items-center gap-five">
         <SiteLogo />
         <MocktailsBadge />

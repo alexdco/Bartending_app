@@ -3,7 +3,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
   selected?: boolean;
-  /** A featured card raised above the page (Drink of the day). */
+  /** A featured card on a dark panel in both themes (Drink of the day). */
   elevated?: boolean;
 }
 
@@ -17,7 +17,7 @@ export function Card({
   const background = selected
     ? "bg-surface-selected"
     : elevated
-      ? "bg-surface-elevated"
+      ? "surface-inverse bg-surface-feature"
       : "bg-surface";
   return (
     <div

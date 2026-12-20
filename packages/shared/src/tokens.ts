@@ -28,6 +28,40 @@ export interface ColorTokens {
   focus: string;
   danger: string;
   dangerText: string;
+  /** Navigation bar and footer: a dark panel in both themes. */
+  surfaceNav: string;
+  /** Featured cards (Drink of the day): a dark panel in both themes. */
+  surfaceFeature: string;
+  /** The pantry empty state panel: a dark panel in both themes. */
+  surfaceEmpty: string;
+  /**
+   * The inverse set: what text, controls and boundaries use on the dark
+   * panels above (surfaceNav, surfaceFeature, surfaceEmpty). In dark they
+   * equal the page tokens, so the dark theme is unchanged.
+   */
+  inverseText: string;
+  /** Supporting text on a dark panel. */
+  inverseTextMuted: string;
+  /** Links, small labels and icons on a dark panel. */
+  inverseAccent: string;
+  /** Chips and secondary controls on a dark panel. */
+  inverseControl: string;
+  /** Selected and hover fills on a dark panel. */
+  inverseSelected: string;
+  /** Interactive boundaries on a dark panel; meets 3:1. */
+  inverseBorder: string;
+  /** Quiet decorative boundaries on a dark panel. */
+  inverseBorderSubtle: string;
+  /** The focus ring on a dark panel; meets 3:1. */
+  inverseFocus: string;
+  /** The selected fill on a dark panel (the active nav link). */
+  inverseFill: string;
+  /** inverseFill under the pointer; keeps accentText at 4.5:1. */
+  inverseFillHover: string;
+  /** Hero and sign in backdrops: the tinted start of the gradient. */
+  backdropGlow: string;
+  /** Hero backdrop: the middle stop between backdropGlow and bg. */
+  backdropMid: string;
 }
 
 export const colors: { dark: ColorTokens; light: ColorTokens } = {
@@ -50,27 +84,58 @@ export const colors: { dark: ColorTokens; light: ColorTokens } = {
     focus: "#78B990",
     danger: "#F5716F",
     dangerText: "#2B0605",
+    surfaceNav: "#18231C",
+    surfaceFeature: "#1E3025",
+    surfaceEmpty: "#18231C",
+    inverseText: "#F4F1E9",
+    inverseTextMuted: "#A9B7AD",
+    inverseAccent: "#94B3A0",
+    inverseControl: "#18231C",
+    inverseSelected: "#263B2D",
+    inverseBorder: "#647D6B",
+    inverseBorderSubtle: "#34483A",
+    inverseFocus: "#78B990",
+    inverseFill: "#237B48",
+    inverseFillHover: "#1B663B",
+    backdropGlow: "#1E3025",
+    backdropMid: "#18231C",
   },
   // Emerald Speakeasy light: warm ivory page, porcelain cards, pale sage
-  // controls, evergreen text and the same emerald fills as dark.
+  // controls and menus, evergreen text and bottle green fills, with a deep
+  // forest nav and footer, forest featured cards and a moss empty state.
   light: {
-    bg: "#F7F7F0",
-    surface: "#FCFCF8",
+    bg: "#F7F6EF",
+    surface: "#FCFBF6",
     surfaceElevated: "#E8F0E6",
     surfaceControl: "#E6EEE5",
-    surfaceSelected: "#DDE9DE",
-    border: "#718678",
-    borderSubtle: "#C5D4C7",
-    borderHover: "#286342",
-    text: "#192E24",
-    textMuted: "#53665B",
-    accent: "#237B48",
-    accentHover: "#1C643B",
+    surfaceSelected: "#D9E6D7",
+    border: "#64816C",
+    borderSubtle: "#B9CDBB",
+    borderHover: "#175A36",
+    text: "#173C29",
+    textMuted: "#425A4B",
+    accent: "#175A36",
+    accentHover: "#12472A",
     accentText: "#FFFFFF",
-    accentSoft: "#286342",
-    focus: "#286342",
+    accentSoft: "#175A36",
+    focus: "#175A36",
     danger: "#C4362B",
     dangerText: "#FFFFFF",
+    surfaceNav: "#143D2A",
+    surfaceFeature: "#244B35",
+    surfaceEmpty: "#315A40",
+    inverseText: "#F4F1E9",
+    inverseTextMuted: "#C5DAC8",
+    inverseAccent: "#B9D1BE",
+    inverseControl: "#244B35",
+    inverseSelected: "#2B5A40",
+    inverseBorder: "#8FB09A",
+    inverseBorderSubtle: "#2E5A41",
+    inverseFocus: "#B9D1BE",
+    inverseFill: "#237B48",
+    inverseFillHover: "#1B663B",
+    backdropGlow: "#D9E6D7",
+    backdropMid: "#F0F2E8",
   },
 };
 
@@ -127,14 +192,65 @@ export const fonts = {
   bodyFallback: ["ui-sans-serif", "system-ui", "-apple-system", "sans-serif"].join(", "),
 } as const;
 
-/** Every text/background pair the design system verifies for WCAG AA contrast. Checked by tokens.test.ts. */
-export const verifiedContrastPairs: ReadonlyArray<{
+export interface ContrastPair {
   name: string;
   theme: ThemeName;
   foreground: keyof ColorTokens;
   background: keyof ColorTokens;
   minRatio: number;
-}> = [
+}
+
+/** What sits on the dark panels, each checked on every panel and its fills. */
+const inversePanels = [
+  "surfaceNav",
+  "surfaceFeature",
+  "surfaceEmpty",
+  "inverseControl",
+  "inverseSelected",
+] as const satisfies ReadonlyArray<keyof ColorTokens>;
+
+const inverseForegrounds = [
+  { foreground: "inverseText", minRatio: 4.5 },
+  { foreground: "inverseTextMuted", minRatio: 4.5 },
+  { foreground: "inverseAccent", minRatio: 4.5 },
+  { foreground: "inverseBorder", minRatio: 3 },
+  { foreground: "inverseFocus", minRatio: 3 },
+] as const satisfies ReadonlyArray<{ foreground: keyof ColorTokens; minRatio: number }>;
+
+const inversePairs: ReadonlyArray<ContrastPair> = (["dark", "light"] as const).flatMap((theme) => [
+  ...inversePanels.flatMap((background) =>
+    inverseForegrounds
+      // A selected fill is its own boundary, as on the page (no border on
+      // surfaceSelected pair), so its border is not held to 3:1.
+      .filter(
+        ({ foreground }) => !(foreground === "inverseBorder" && background === "inverseSelected"),
+      )
+      .map(({ foreground, minRatio }) => ({
+        name: `${foreground} on ${background}`,
+        theme,
+        foreground,
+        background,
+        minRatio,
+      })),
+  ),
+  {
+    name: "accentText on inverseFill",
+    theme,
+    foreground: "accentText",
+    background: "inverseFill",
+    minRatio: 4.5,
+  },
+  {
+    name: "accentText on inverseFillHover",
+    theme,
+    foreground: "accentText",
+    background: "inverseFillHover",
+    minRatio: 4.5,
+  },
+]);
+
+/** Every text/background pair the design system verifies for WCAG AA contrast. Checked by tokens.test.ts. */
+export const verifiedContrastPairs: ReadonlyArray<ContrastPair> = [
   { name: "text on bg", theme: "dark", foreground: "text", background: "bg", minRatio: 4.5 },
   { name: "text on bg", theme: "light", foreground: "text", background: "bg", minRatio: 4.5 },
   {
@@ -447,4 +563,31 @@ export const verifiedContrastPairs: ReadonlyArray<{
     background: "bg",
     minRatio: 3,
   },
+  ...inversePairs,
 ];
+
+/**
+ * The page tokens as they read on a dark panel (nav, footer, featured card,
+ * empty state): each one points at its inverse partner. Mobile uses this for
+ * whatever sits inside a panel; web does the same mapping in CSS with the
+ * surface-inverse utility (apps/web/src/app/globals.css), so the two lists
+ * must stay in step. In dark the inverse tokens equal the page ones, so the
+ * result equals the input.
+ */
+export function inverseColorTokens(theme: ColorTokens): ColorTokens {
+  return {
+    ...theme,
+    text: theme.inverseText,
+    textMuted: theme.inverseTextMuted,
+    accentSoft: theme.inverseAccent,
+    surface: theme.inverseControl,
+    surfaceControl: theme.inverseControl,
+    surfaceSelected: theme.inverseSelected,
+    border: theme.inverseBorder,
+    borderSubtle: theme.inverseBorderSubtle,
+    borderHover: theme.inverseFocus,
+    focus: theme.inverseFocus,
+    accent: theme.inverseFill,
+    accentHover: theme.inverseFillHover,
+  };
+}

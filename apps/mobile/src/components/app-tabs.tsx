@@ -5,8 +5,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Pressable, StyleSheet, Switch, useColorScheme, View } from "react-native";
 
-import { Colors, LegacyColors, Radii, Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
+import { Colors, LegacyColors, Radii, Spacing, panelBackground } from "@/constants/theme";
+import { InverseSurface, useTheme, useThemeName } from "@/hooks/use-theme";
 import { useSession } from "@/auth/use-session";
 import { useProfile, useUpdateBartenderModeEnabled } from "@/auth/use-preferences";
 import { useSignOut } from "@/auth/use-auth-mutations";
@@ -102,8 +102,52 @@ function AccountMenu({
   );
 }
 
-function HeaderBadge() {
+/** The account avatar, drawn with the top bar's tokens. */
+function AccountBadgeIcon({ isLinked, initials }: { isLinked: boolean; initials: string }) {
   const theme = useTheme();
+  return isLinked ? (
+    <View
+      style={[
+        styles.badge,
+        {
+          width: avatarSize.mobile,
+          height: avatarSize.mobile,
+          backgroundColor: theme.accent,
+        },
+      ]}
+    >
+      <Text variant="label" style={{ color: theme.accentText }}>
+        {initials}
+      </Text>
+    </View>
+  ) : (
+    <View
+      style={[
+        styles.badge,
+        {
+          width: avatarSize.mobile,
+          height: avatarSize.mobile,
+          backgroundColor: theme.surfaceSelected,
+        },
+      ]}
+    >
+      <SymbolView
+        name={{ ios: "person.fill", android: "person", web: "person" }}
+        size={16}
+        tintColor={theme.textMuted}
+      />
+    </View>
+  );
+}
+
+function HeaderBadge() {
+  // The top bar is a dark panel in light (the forest nav); in dark it stays on
+  // the page. The account menu opens in a modal, off the panel, so only the
+  // avatar reads the inverse tokens.
+  const headerStyle = [
+    styles.header,
+    { backgroundColor: panelBackground(useThemeName(), "nav") ?? undefined },
+  ];
   const router = useRouter();
   const { session, isLinked, isLoading } = useSession();
   const { data: profile } = useProfile();
@@ -115,13 +159,13 @@ function HeaderBadge() {
   // Mocktails only mode keeps the visitor a guest: no sign in, account menu,
   // or Bartender Mode toggle (spec 0063 AC-11, AC-12).
   if (isLoading || mocktailsOnly) {
-    return <View style={styles.header} />;
+    return <View style={headerStyle} />;
   }
 
   const initials = getInitials(profile?.displayName ?? null, session?.user.email ?? null);
 
   return (
-    <View style={styles.header}>
+    <View style={headerStyle}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={isLinked ? "Account menu" : "Sign in"}
@@ -129,39 +173,9 @@ function HeaderBadge() {
         style={styles.badgeTouchTarget}
         onPress={() => (isLinked ? setMenuVisible(true) : router.push("/account"))}
       >
-        {isLinked ? (
-          <View
-            style={[
-              styles.badge,
-              {
-                width: avatarSize.mobile,
-                height: avatarSize.mobile,
-                backgroundColor: theme.accent,
-              },
-            ]}
-          >
-            <Text variant="label" style={{ color: theme.accentText }}>
-              {initials}
-            </Text>
-          </View>
-        ) : (
-          <View
-            style={[
-              styles.badge,
-              {
-                width: avatarSize.mobile,
-                height: avatarSize.mobile,
-                backgroundColor: theme.surfaceSelected,
-              },
-            ]}
-          >
-            <SymbolView
-              name={{ ios: "person.fill", android: "person", web: "person" }}
-              size={16}
-              tintColor={theme.textMuted}
-            />
-          </View>
-        )}
+        <InverseSurface>
+          <AccountBadgeIcon isLinked={isLinked} initials={initials} />
+        </InverseSurface>
       </Pressable>
       {isLinked ? (
         <AccountMenu
@@ -180,6 +194,25 @@ export default function AppTabs() {
   const scheme = useColorScheme();
   const colors = LegacyColors[scheme === "light" ? "light" : "dark"];
   const accent = Colors[scheme === "light" ? "light" : "dark"].accent;
+  // Light: a forest tab bar with ivory labels and pale sage icons, the
+  // selected tab on the emerald nav fill. Dark keeps the system tab bar on bg.
+  const light = Colors.light;
+  const tabBar =
+    scheme === "light"
+      ? {
+          backgroundColor: light.surfaceNav,
+          indicatorColor: light.inverseFill,
+          labelStyle: {
+            default: { color: light.inverseTextMuted },
+            selected: { color: light.inverseText },
+          },
+          iconColor: { default: light.inverseAccent, selected: light.inverseText },
+        }
+      : {
+          backgroundColor: colors.background,
+          indicatorColor: accent,
+          labelStyle: { selected: { color: accent } },
+        };
   const { t } = useTranslation();
   const { data: profile } = useProfile();
   const mocktailsOnly = useMocktailsOnly();
@@ -189,11 +222,7 @@ export default function AppTabs() {
   return (
     <View style={styles.container}>
       <HeaderBadge />
-      <NativeTabs
-        backgroundColor={colors.background}
-        indicatorColor={accent}
-        labelStyle={{ selected: { color: accent } }}
-      >
+      <NativeTabs {...tabBar}>
         <NativeTabs.Trigger name="index">
           <NativeTabs.Trigger.Label>{t("nav.home")}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon
