@@ -184,7 +184,7 @@ Tracer Bullet: slice 1 proves the whole pipe (provider, Supabase link, the fallb
 3. [x] `packages/shared/src/analytics.ts`: typed `account_linked` and `signed_in` events with `method`. Fire them from both apps' existing email hooks too. Satisfies **AC-12**.
 4. [x] Web account page: provider button component (Google branding), "or" divider, flag gating, and the hidden password and email actions for accounts without an email identity. Satisfies **AC-5**, **AC-7**, **AC-14**.
 5. [x] Web `auth-callback-client.tsx`: the callback state machine above (`provider`, `intent`, `error_code`, strict mode guard, the warning dialog on the callback page, Cancel back to `/account`), with email confirmation and recovery unchanged when there is no `provider`. On success, prefill the name, apply the locale rule when `intent=signin`, fire analytics once, clear the query cache. Satisfies **AC-1**, **AC-2**, **AC-6**, **AC-12**, **AC-13**, **AC-14**.
-6. [ ] en and es strings for buttons, divider, warning, and errors. `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED` in `.env.local.example` and Vercel. Satisfies **AC-5**, **AC-9**.
+6. [x] en and es strings for buttons, divider, warning, and errors. `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED` in `.env.local.example` and Vercel. Satisfies **AC-5**, **AC-9**.
 
 **Slice 2: web Apple**
 8. [ ] Apple Services ID and key, Supabase Apple provider (Services ID plus generated secret), Apple button styling on web, `NEXT_PUBLIC_AUTH_APPLE_ENABLED`. Satisfies **AC-4**, **AC-5**.
