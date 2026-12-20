@@ -1055,7 +1055,7 @@ Every save in `save_recipe_submission`, including a typo fix on a pending submis
   - [x] Copy: `edit_cap` and `edit_daily_cap` in the shared error mapping, plus the new and reworded strings in all 9 web and 9 mobile locales, satisfies AC-8
 - [ ] Verify it: `/check verify submission edits and daily cap`
 - [ ] Test it: `/test submission edits and daily cap`
-Spec [0086](../specs/0086-submission-edits-daily-cap.md) · code in `supabase/migrations`, `supabase/tests`, `packages/shared/src/submissions`, `apps/web/messages`, `apps/mobile/src/i18n/locales`
+Spec [0086](../specs/0086-submission-edits-daily-cap/index.md) · code in `supabase/migrations`, `supabase/tests`, `packages/shared/src/submissions`, `apps/web/messages`, `apps/mobile/src/i18n/locales`
 
 ### 89. Mobile tab icons and glass placeholder
 Search, pantry, shopping list, drink ideas, popular, learn, and service tabs reuse `home.png` or `explore.png` (7 TODOs in `apps/mobile/src/components/app-tabs.tsx`), and `recipe-image.tsx` has no real glass placeholder. Store screenshots (feature 82) would show this (F-09).
