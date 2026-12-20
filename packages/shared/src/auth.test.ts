@@ -218,7 +218,7 @@ describe("prefillDisplayName (AC-6)", () => {
 });
 
 describe("startOAuthLink / startOAuthSignIn", () => {
-  it("links with the redirect and returns the provider URL", async () => {
+  it("links with the redirect and Google's account picker, and returns the provider URL", async () => {
     const linkIdentity = vi.fn(() =>
       Promise.resolve({ data: { provider: "google", url: "https://accounts" }, error: null }),
     );
@@ -229,7 +229,28 @@ describe("startOAuthLink / startOAuthSignIn", () => {
     });
     expect(linkIdentity).toHaveBeenCalledWith({
       provider: "google",
-      options: { redirectTo: "https://site/cb", skipBrowserRedirect: undefined },
+      options: {
+        redirectTo: "https://site/cb",
+        skipBrowserRedirect: undefined,
+        queryParams: { prompt: "select_account" },
+      },
+    });
+  });
+
+  it("asks Apple for nothing extra on the link", async () => {
+    const linkIdentity = vi.fn(() =>
+      Promise.resolve({ data: { provider: "apple", url: "https://appleid" }, error: null }),
+    );
+    const client = asClient({ auth: { linkIdentity } });
+
+    await startOAuthLink(client, "apple", "https://site/cb");
+    expect(linkIdentity).toHaveBeenCalledWith({
+      provider: "apple",
+      options: {
+        redirectTo: "https://site/cb",
+        skipBrowserRedirect: undefined,
+        queryParams: undefined,
+      },
     });
   });
 

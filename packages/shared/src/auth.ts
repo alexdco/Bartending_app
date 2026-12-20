@@ -252,7 +252,10 @@ export function readOAuthRedirect(url: string): OAuthRedirectResult {
   return code ? { kind: "code", code } : { kind: "none" };
 }
 
-/** Google shows its account picker on the fallback, so the user can choose honestly. */
+/**
+ * Google shows its account picker on both the link and the fallback, so a
+ * browser already signed into Google never links or signs in silently.
+ */
 function providerQueryParams(provider: OAuthProvider): Record<string, string> | undefined {
   return provider === "google" ? { prompt: "select_account" } : undefined;
 }
@@ -274,7 +277,11 @@ export async function startOAuthLink(
 ): Promise<{ url: string }> {
   const { data, error } = await client.auth.linkIdentity({
     provider,
-    options: { redirectTo, skipBrowserRedirect: options.skipBrowserRedirect },
+    options: {
+      redirectTo,
+      skipBrowserRedirect: options.skipBrowserRedirect,
+      queryParams: providerQueryParams(provider),
+    },
   });
 
   if (error) {
