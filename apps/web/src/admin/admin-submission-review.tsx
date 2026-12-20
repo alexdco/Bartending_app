@@ -434,7 +434,7 @@ function RejectPanel({
               error ? "reject-reason-hint reject-reason-error" : "reject-reason-hint"
             }
             aria-invalid={error ? true : undefined}
-            className={`rounded-small border bg-surface px-three py-two text-body text-text ${
+            className={`rounded-small border bg-surface-control px-three py-two text-body text-text ${
               error ? "border-danger" : "border-border"
             }`}
           />

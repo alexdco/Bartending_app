@@ -22,7 +22,7 @@ export function Input({ label, error, trailing, id, className = "", ...rest }: I
           id={inputId}
           aria-invalid={error ? true : undefined}
           aria-describedby={errorId}
-          className={`w-full rounded-small border bg-surface py-two text-body text-text placeholder:text-text-muted ${
+          className={`w-full rounded-small border bg-surface-control py-two text-body text-text placeholder:text-text-muted ${
             error ? "border-danger" : "border-border"
           } ${trailing ? "pl-three pr-five" : "px-three"} ${className}`}
           {...rest}

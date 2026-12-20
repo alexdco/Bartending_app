@@ -160,7 +160,7 @@ function NoteSection({ recipeId, noteBody }: NoteSectionProps) {
         maxLength={NOTE_BODY_MAX}
         aria-describedby="recipe-note-counter"
         onChange={(event) => setDraft(clampToLength(event.target.value, NOTE_BODY_MAX))}
-        className="w-full rounded-small border border-border bg-surface px-three py-two text-body text-text placeholder:text-text-muted"
+        className="w-full rounded-small border border-border bg-surface-control px-three py-two text-body text-text placeholder:text-text-muted"
       />
       <Text variant="bodySmall" as="span" muted id="recipe-note-counter" aria-hidden="true">
         {t("counter", { remaining })}

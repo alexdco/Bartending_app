@@ -35,7 +35,7 @@ export function SegmentedControl<Value extends string>({
   onValueChange,
 }: SegmentedControlProps<Value>) {
   return (
-    <div className="inline-flex w-fit items-center rounded-full border border-border bg-surface p-half">
+    <div className="inline-flex w-fit items-center rounded-full border border-border bg-surface-control p-half">
       <ToggleGroup.Root
         type="single"
         aria-label={label}

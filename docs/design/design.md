@@ -28,20 +28,21 @@ Semantic name, then its dark and light hex value. Every text/background pair lis
 
 | Semantic token | Dark | Light | Role |
 |---|---|---|---|
-| `color.bg` | `#101612` | `#F7F7F5` | Page background |
-| `color.surface` | `#18231C` | `#FFFFFF` | Card, input, nav, and footer background |
-| `color.surfaceElevated` | `#1E3025` | `#FFFFFF` | Featured cards (Drink of the day), menus, popovers, the mobile nav drawer |
-| `color.surfaceSelected` | `#263B2D` | `#E4F5E9` | A selected or pressed surface (e.g. an active chip, before the solid accent fill state) |
-| `color.border` | `#647D6B` | `#8A8A85` | Interactive boundaries: inputs, chips, checkboxes, secondary buttons (meets 3:1) |
-| `color.borderSubtle` | `#34483A` | `#8A8A85` | Quiet decorative boundaries: cards, dividers, nav and footer rules |
-| `color.borderHover` | `#78B990` | `#1C7A43` | A card or checkbox boundary under the pointer |
-| `color.text` | `#F4F1E9` | `#181818` | Primary text |
-| `color.textMuted` | `#A9B7AD` | `#5C5C57` | Secondary text, captions, placeholders |
-| `color.accent` | `#237B48` | `#1C7A43` | Primary action background, active/selected accents |
-| `color.accentHover` | `#1B663B` | `#176638` | Primary action under the pointer; darker, not lighter, so white text keeps 4.5:1 |
+| `color.bg` | `#101612` | `#F7F7F0` | Page background (warm ivory in light) |
+| `color.surface` | `#18231C` | `#FCFCF8` | Ordinary cards, dialogs, footer (porcelain in light) |
+| `color.surfaceElevated` | `#1E3025` | `#E8F0E6` | Featured cards (Drink of the day), menus, popovers, the mobile nav drawer |
+| `color.surfaceControl` | `#18231C` | `#E6EEE5` | Pale sage in light: the nav bar, inputs, chips, segmented controls, secondary buttons |
+| `color.surfaceSelected` | `#263B2D` | `#DDE9DE` | A selected, pressed, or hovered surface (e.g. an active chip, before the solid accent fill state) |
+| `color.border` | `#647D6B` | `#718678` | Interactive boundaries: inputs, chips, checkboxes, secondary buttons (meets 3:1) |
+| `color.borderSubtle` | `#34483A` | `#C5D4C7` | Quiet decorative boundaries: cards, dividers, nav and footer rules |
+| `color.borderHover` | `#78B990` | `#286342` | A card or checkbox boundary under the pointer |
+| `color.text` | `#F4F1E9` | `#192E24` | Primary text |
+| `color.textMuted` | `#A9B7AD` | `#53665B` | Secondary text, captions, placeholders |
+| `color.accent` | `#237B48` | `#237B48` | Primary action background, active/selected accents |
+| `color.accentHover` | `#1B663B` | `#1C643B` | Primary action under the pointer; darker, not lighter, so white text keeps 4.5:1 |
 | `color.accentText` | `#FFFFFF` | `#FFFFFF` | Text/icon rendered on top of `color.accent` |
-| `color.accentSoft` | `#94B3A0` | `#1C7A43` | Sage: links, small accent labels, the logo mark, star ratings |
-| `color.focus` | `#78B990` | `#1C7A43` | Focus ring color (always the brighter, more visible accent step) |
+| `color.accentSoft` | `#94B3A0` | `#286342` | Sage: links, small accent labels, the logo mark, star ratings |
+| `color.focus` | `#78B990` | `#286342` | Focus ring color (always the brighter, more visible accent step) |
 | `color.danger` | `#F5716F` | `#C4362B` | Error text and error state borders |
 | `color.dangerText` | `#2B0605` | `#FFFFFF` | Text/icon rendered on top of a danger colored surface |
 

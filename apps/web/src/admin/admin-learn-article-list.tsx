@@ -41,7 +41,7 @@ const badgeClass = {
 } as const;
 
 const selectClass =
-  "rounded-small border border-border bg-surface px-three py-two text-body text-text";
+  "rounded-small border border-border bg-surface-control px-three py-two text-body text-text";
 
 function readFilters(params: URLSearchParams): AdminLearnArticleFilters {
   const status = params.get("status");

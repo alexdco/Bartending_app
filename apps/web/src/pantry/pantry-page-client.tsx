@@ -168,7 +168,7 @@ export function PantryPageClient() {
             <Spinner label={t("loading")} />
           </div>
         ) : (pantry.data ?? []).length === 0 ? (
-          <div className="rounded-large border border-border-subtle bg-surface px-four">
+          <div className="rounded-large border border-border-subtle bg-surface-control px-four">
             <EmptyState
               title={t("emptyTitle")}
               description={t("emptyDescription")}

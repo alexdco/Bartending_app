@@ -50,7 +50,7 @@ export function AdminRecipeList() {
               id="recipeStatus"
               value={status}
               onChange={(event) => setStatus(event.target.value as AdminRecipeStatus)}
-              className="rounded-small border border-border bg-surface px-three py-two text-body text-text"
+              className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text"
             >
               <option value="live">{t("recipeStatusLive")}</option>
               <option value="deleted">{t("recipeStatusDeleted")}</option>
@@ -67,7 +67,7 @@ export function AdminRecipeList() {
                 const next = event.target.value;
                 if (isAdminRecipeSort(next)) setSort(next);
               }}
-              className="rounded-small border border-border bg-surface px-three py-two text-body text-text"
+              className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text"
             >
               <option value="newest">{t("recipeSortNewest")}</option>
               <option value="oldest">{t("recipeSortOldest")}</option>

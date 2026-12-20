@@ -476,7 +476,7 @@ function SubmissionForm({
           id="submission-alcoholic-status"
           value={alcoholicStatus}
           onChange={(event) => setAlcoholicStatus(event.target.value)}
-          className="rounded-small border border-border bg-surface px-three py-two text-body text-text"
+          className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text"
         >
           {SUBMISSION_ALCOHOLIC_STATUSES.map((status) => (
             <option key={status} value={status}>
@@ -574,7 +574,7 @@ function TextArea({
         rows={rows}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
-        className={`rounded-small border bg-surface px-three py-two text-body text-text ${
+        className={`rounded-small border bg-surface-control px-three py-two text-body text-text ${
           error ? "border-danger" : "border-border"
         }`}
       />

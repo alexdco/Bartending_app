@@ -7,6 +7,9 @@ export interface ColorTokens {
   surface: string;
   /** A raised panel on top of the page: featured cards, menus, dialogs. */
   surfaceElevated: string;
+  /** Navigation bar, inputs, chips and secondary controls. */
+  surfaceControl: string;
+  /** Selected and hover fills. */
   surfaceSelected: string;
   /** Interactive boundaries (inputs, chips, secondary buttons); meets 3:1. */
   border: string;
@@ -33,6 +36,7 @@ export const colors: { dark: ColorTokens; light: ColorTokens } = {
     bg: "#101612",
     surface: "#18231C",
     surfaceElevated: "#1E3025",
+    surfaceControl: "#18231C",
     surfaceSelected: "#263B2D",
     border: "#647D6B",
     borderSubtle: "#34483A",
@@ -47,21 +51,24 @@ export const colors: { dark: ColorTokens; light: ColorTokens } = {
     danger: "#F5716F",
     dangerText: "#2B0605",
   },
+  // Emerald Speakeasy light: warm ivory page, porcelain cards, pale sage
+  // controls, evergreen text and the same emerald fills as dark.
   light: {
-    bg: "#F7F7F5",
-    surface: "#FFFFFF",
-    surfaceElevated: "#FFFFFF",
-    surfaceSelected: "#E4F5E9",
-    border: "#8A8A85",
-    borderSubtle: "#8A8A85",
-    borderHover: "#1C7A43",
-    text: "#181818",
-    textMuted: "#5C5C57",
-    accent: "#1C7A43",
-    accentHover: "#176638",
+    bg: "#F7F7F0",
+    surface: "#FCFCF8",
+    surfaceElevated: "#E8F0E6",
+    surfaceControl: "#E6EEE5",
+    surfaceSelected: "#DDE9DE",
+    border: "#718678",
+    borderSubtle: "#C5D4C7",
+    borderHover: "#286342",
+    text: "#192E24",
+    textMuted: "#53665B",
+    accent: "#237B48",
+    accentHover: "#1C643B",
     accentText: "#FFFFFF",
-    accentSoft: "#1C7A43",
-    focus: "#1C7A43",
+    accentSoft: "#286342",
+    focus: "#286342",
     danger: "#C4362B",
     dangerText: "#FFFFFF",
   },
@@ -342,4 +349,102 @@ export const verifiedContrastPairs: ReadonlyArray<{
   },
   { name: "focus on bg", theme: "dark", foreground: "focus", background: "bg", minRatio: 3 },
   { name: "focus on bg", theme: "light", foreground: "focus", background: "bg", minRatio: 3 },
+  {
+    name: "text on surfaceControl",
+    theme: "dark",
+    foreground: "text",
+    background: "surfaceControl",
+    minRatio: 4.5,
+  },
+  {
+    name: "textMuted on surfaceControl",
+    theme: "dark",
+    foreground: "textMuted",
+    background: "surfaceControl",
+    minRatio: 4.5,
+  },
+  {
+    name: "accentSoft on surfaceControl",
+    theme: "dark",
+    foreground: "accentSoft",
+    background: "surfaceControl",
+    minRatio: 4.5,
+  },
+  {
+    name: "border on surfaceControl",
+    theme: "dark",
+    foreground: "border",
+    background: "surfaceControl",
+    minRatio: 3,
+  },
+  {
+    name: "focus on surfaceControl",
+    theme: "dark",
+    foreground: "focus",
+    background: "surfaceControl",
+    minRatio: 3,
+  },
+  {
+    name: "text on surfaceControl",
+    theme: "light",
+    foreground: "text",
+    background: "surfaceControl",
+    minRatio: 4.5,
+  },
+  {
+    name: "textMuted on surfaceControl",
+    theme: "light",
+    foreground: "textMuted",
+    background: "surfaceControl",
+    minRatio: 4.5,
+  },
+  {
+    name: "accentSoft on surfaceControl",
+    theme: "light",
+    foreground: "accentSoft",
+    background: "surfaceControl",
+    minRatio: 4.5,
+  },
+  {
+    name: "border on surfaceControl",
+    theme: "light",
+    foreground: "border",
+    background: "surfaceControl",
+    minRatio: 3,
+  },
+  {
+    name: "focus on surfaceControl",
+    theme: "light",
+    foreground: "focus",
+    background: "surfaceControl",
+    minRatio: 3,
+  },
+  {
+    name: "textMuted on surfaceSelected",
+    theme: "dark",
+    foreground: "textMuted",
+    background: "surfaceSelected",
+    minRatio: 4.5,
+  },
+  {
+    name: "textMuted on surfaceSelected",
+    theme: "light",
+    foreground: "textMuted",
+    background: "surfaceSelected",
+    minRatio: 4.5,
+  },
+  {
+    name: "border on bg",
+    theme: "dark",
+    foreground: "border",
+    background: "bg",
+    minRatio: 3,
+  },
+  {
+    name: "border on bg",
+    theme: "light",
+    foreground: "border",
+    background: "bg",
+    minRatio: 3,
+  },
 ];

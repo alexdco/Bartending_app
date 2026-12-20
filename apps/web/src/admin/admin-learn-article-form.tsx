@@ -72,7 +72,7 @@ const statusKey = {
 } as const;
 
 const fieldClass = (hasError: boolean) =>
-  `rounded-small border bg-surface px-three py-two text-body text-text placeholder:text-text-muted ${
+  `rounded-small border bg-surface-control px-three py-two text-body text-text placeholder:text-text-muted ${
     hasError ? "border-danger" : "border-border"
   }`;
 
