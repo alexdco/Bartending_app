@@ -12,6 +12,7 @@
 //   --all       every ingredient, not only the ones with no substitutes_reviewed_at
 //   --limit n   only the first n ingredients, for a thin test run
 //   --force     replace an existing review file
+import { CLAUDE_HAIKU_MODEL } from "../src/claudeModel";
 import { createClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -35,9 +36,6 @@ import {
   writeReviewFile,
 } from "./review-file";
 
-// Spec 0065 configuration: Haiku 5.5, as the spec 0062 screening function
-// uses; review-file.ts's HAIKU_MODEL stays on 4.5 for the older scripts.
-const MODEL = "claude-haiku-5-5";
 const REVIEW_FILE_PATH = reviewFilePath("ingredient-substitutes-proposals.json");
 const BATCH_SIZE = 20;
 
@@ -114,7 +112,7 @@ async function proposeBatch(
   const asked = batch.map(askedLine).join("\n");
 
   const message = await anthropic.messages.parse({
-    model: MODEL,
+    model: CLAUDE_HAIKU_MODEL,
     max_tokens: 8192,
     // The catalog is the same for every batch, so it is cached after the first call.
     system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],

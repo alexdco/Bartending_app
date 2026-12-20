@@ -100,7 +100,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 87 | Web security headers | Hardening | in-progress |
 | 88 | Submission edits and the daily cap | Hardening | planned |
 | 89 | Mobile tab icons and glass placeholder | Hardening | planned |
-| 90 | One shared Claude model constant | Hardening | planned |
+| 90 | One shared Claude model constant | Hardening | in-progress |
 | 91 | End to end smoke tests | Hardening | planned |
 | 92 | Launch verify backlog | Hardening | planned |
 | 93 | Buy one bottle, unlock more drinks | Slice 40 | in-progress |
@@ -1056,10 +1056,13 @@ Search, pantry, shopping list, drink ideas, popular, learn, and service tabs reu
 **Done when:** every tab has a distinct icon, ideally from the web nav's icon set, a real glass placeholder ships, and no `missing asset` TODOs remain.
 - [ ] Design it (spec): `/architect mobile tab icons` (skippable if you already know the icon set: `/develop` directly)
 
-### 90. One shared Claude model constant
+### 90. One shared Claude model constant · in-progress
 `packages/shared/src/ingredientClassification.ts` pins `claude-haiku-4-5-20251001` while the Edge Functions use `claude-haiku-5-5`, so classification behaves differently from the rest of the pipeline (F-10). Move the model ID into one shared constant used by every script and function, then rerun classification for the rows feature 84 changes.
 **Done when:** `grep -rn "claude-haiku"` shows a single source of truth.
 - [ ] Build it: `/develop shared claude model constant`
+  - [x] One constant: `CLAUDE_HAIKU_MODEL` in `packages/shared/src/claudeModel.ts`, a Deno hand copy in `supabase/functions/_shared/claude-model.ts` locked by `claude-model.test.ts`; every 4.5 caller moved to 5.5 with thinking off (the engineer's call, keeps 4.5 token use and latency)
+  - [ ] Ship and rerun: deploy the changed Edge Functions (`generate-drink-idea` now runs on 5.5), then rerun `pnpm classify-ingredients` on the feature 84 rows (live write, the engineer runs it)
+Code in `packages/shared/src/claudeModel.ts`, `supabase/functions/_shared/claude-model.ts`
 
 ### 91. End to end smoke tests · needs a decision
 No browser or component tests exist on `main` (no Playwright config, no `*.test.tsx`). Add Playwright tests for the core paths in `en` and one other locale: home loads, search finds "Negroni", the recipe page renders with the batch panel, pantry add and remove, shopping list add and buy, the privacy page, and the age gate, run in CI against `next build && next start` (I-01). Shares its Playwright setup with feature 61 and needs feature 48's CI first.
