@@ -55,3 +55,63 @@ _Milestone 1 (thread on web) only. Timer, keep awake, keys, resume, versions, mo
 - AC-13: finish, log, failure, and limit steps (version and submission rules come later)
 - AC-15: loading, not found, error, unavailable, and offline steps
 - AC-2, AC-7 to AC-12, AC-14, AC-16 to AC-18: later milestones
+
+---
+
+# Milestone 2 (web timer, keep awake, keys, resume, versions, mocktails) · added 2026-12-21
+_Recipes used: New York Sour (`374d5a6c-11e4-406b-9a4d-beea8e839655`, shake, "Shake vigorously for 10–15 seconds" on step 5, "cocktail shaker" on step 1) and Gimlet (`8aa3678a-720a-4873-a06b-d49d8db5c70e`, has mocktail swaps)._
+
+## UI / manual
+- [ ] New York Sour → Make it → walk the steps → step 1 ("Fill a cocktail shaker with ice") has no timer; step 5 shows "Start 15 s timer"; no other step has one → AC-8, AC-9
+- [ ] A catalog recipe with method null whose text says shake → no timer on any step → AC-8
+- [ ] A shake recipe whose text has fewer than 2 pieces (composed fallback) → the timer sits on the method step ("Shake"), 12 s → AC-8, AC-9
+- [ ] A shake recipe with no shake word but a "Strain" step → the timer sits on the step before it; with no strain or pour word either → on step `ceil(total / 2)` → AC-8
+- [ ] `/ja/` and `/zh/` New York Sour or any recipe whose text says `15～20秒` or `20 至 30 秒` → the timer reads 20 or 30 s; `/hi/` text with `20 से 30 सेकंड` → 30 s → AC-9
+- [ ] Tap Start → the button counts down; tap pauses ("paused"), tap again resumes; Reset returns to "Start 15 s timer"; a long press (about 0.6 s) also resets → AC-10
+- [ ] Start the timer, go to the next step → a "Timer n s" pill shows on every other step (the checklist too); tap it → back on the timer step → AC-10
+- [ ] Let it run out with the tab visible on Android Chrome → full green "Done" screen, a short vibration, and a screen reader hears "Timer done"; tap anywhere dismisses → AC-10
+- [ ] Start the timer, switch tabs for 20 s, come back → Done shows at once with no vibration → AC-10
+- [ ] Turn on reduced motion in the OS → the Done screen is a still color change, no pulse → AC-10
+- [ ] On iOS Safari → Done shows and is announced, no vibration, no error → AC-10
+- [ ] Open guided mode on Chrome (Android or desktop) and leave it 2 minutes → the screen stays on; close it → the screen dims on its normal schedule again → AC-11
+- [ ] In a browser without the Screen Wake Lock API (or with it refused) → the header shows "Your screen may turn off on its own" → AC-11
+- [ ] Quick Build: the keep awake toggle still turns on, off, and is disabled with its note where unsupported → AC-11 (shared hook)
+- [ ] Keys: Right arrow or N goes next, Left arrow or P goes back, T starts and pauses the timer on its step (nothing on other steps), Escape closes; with Ctrl or Cmd held nothing happens; Space and Enter still press the focused button → AC-7
+- [ ] Escape while the recipe is still loading, or on the error state → closes → AC-7
+- [ ] Check 2 rows, go to step 5, Close → the recipe page button reads "Continue making (step 5)" → tap it → lands on step 5; go back to the checklist → the same 2 rows are checked → AC-1, AC-12
+- [ ] On the checklist, switch oz to ml → place and checks kept; reopen → still resumes → AC-12
+- [ ] Reach Finish → the recipe page button reads "Make it step by step" again (entry deleted) → AC-12
+- [ ] Type 4 in Servings, or turn the mocktail switch on → the button says "Make it step by step" (a separate key); each keeps its own place → AC-12
+- [ ] In devtools, set a saved entry's `savedAt` to 3 hours ago, reload → no "Continue making", and the key is gone from `sessionStorage` → AC-12
+- [ ] Open the same guided URL in a second tab → it starts fresh (per tab) → AC-12
+- [ ] Save a version of New York Sour that edits its instructions, start guided mode on it, leave at step 3, edit the version's instructions again, reopen → starts at the checklist with "This recipe changed, so we started over" → AC-12
+- [ ] Select a saved version on the recipe page → the button's URL carries `version=<id>`; guided mode shows the version's lines and instructions, the original's Glass row, and the timer from the original's method → AC-1, AC-14
+- [ ] `…/make?version=<another user's id or a made up id>` → the original recipe shows → AC-14
+- [ ] Log it on a version → the made it entry is on the original recipe; a version whose original is gone shows no Log it → AC-13, AC-14
+- [ ] Gimlet with "Make it a mocktail" on → the URL has `mocktail=1` (and `picks=` when you chose another swap); the checklist reads "Mocktail version" and lists "Non alcoholic gin"; each step shows "Ingredients and amounts follow your checklist" → AC-1, AC-6, AC-14
+- [ ] A recipe whose mocktail still has alcohol → "Lower alcohol version" with "Still contains …", and the unswapped line says "No good swap" or "Not checked yet" → AC-14
+- [ ] Choose a different swap under "Other options", then open guided mode → that swap is listed; `picks=garbage:xyz` in the URL → the default swap, no error → AC-14
+- [ ] `…/make?mocktail=1` on a recipe with no swaps (New York Sour) → original lines, no label → AC-14
+- [ ] Log it with the mocktail on → the entry is on the original recipe → AC-14
+
+## Value sourcing
+- [ ] Timer method: same instructions, catalog method shake vs stir vs null → shake list, stir list, no timer → Value sourcing "Timer · method"
+- [ ] Timer seconds: text "10–15 seconds" → 15; text with no seconds → 12 (shake) or 30 (stir); "1 minute" → the default → Value sourcing "Timer · seconds"
+- [ ] Timer end time: start a 30 s stir timer, lock the phone 20 s, unlock → about 10 s left, not 30 → Value sourcing "Timer · end time"
+- [ ] Resume saved state: the `guided:v1:recipe:{id}:{version or none}:{0 or 1}:{servings}` key in `sessionStorage` holds `stepIndex`, `checked`, `fingerprint`, `savedAt` and nothing else → Value sourcing "Resume · saved state"
+- [ ] "Continue making (step n)": n equals the step you left on, for the same version, mocktail, and servings; changing any one of them changes the label → Value sourcing "Continue making · n"
+- [ ] Log it recipeId on a version: the entry lands on `RecipeVersionDetail.recipeId`, hidden when the original is not visible → Value sourcing "Log it · recipeId"
+
+## Commands
+- [ ] `npx vitest run packages/shared/src/guidedTimerResume.test.ts packages/shared/src/guidedMode.test.ts` → all pass (keyword tables in 9 locales, timer placement and length, timer state, fingerprint, resume) → AC-8, AC-9, AC-10, AC-12, AC-14
+- [ ] `pnpm --filter web typecheck` and `pnpm --filter web lint` → clean
+
+## Acceptance-criteria coverage (milestone 2)
+- AC-1 (version, mocktail, picks, "Continue making"): recipe page button steps
+- AC-7: key steps
+- AC-8, AC-9: timer placement and length steps, keyword table tests
+- AC-10: timer behavior, pill, done, hidden tab, reduced motion steps
+- AC-11: keep awake and unsupported note steps
+- AC-12: resume, unit, finish, separate keys, expiry, per tab, changed note steps
+- AC-14: version and mocktail steps
+- Still later: AC-2, AC-1 to AC-15 on mobile, AC-16 to AC-18

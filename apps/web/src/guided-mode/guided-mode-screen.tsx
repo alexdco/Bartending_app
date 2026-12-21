@@ -4,25 +4,34 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "rea
 import { useLocale, useTranslations } from "next-intl";
 import {
   buildGuidedChecklist,
-  buildGuidedSteps,
   buildRecipeSlugPath,
   guidedHasUnitToggle,
   guidedShowsChecklistHint,
+  guidedTimerStep,
+  resolveGuidedResume,
   type ConvertibleUnit,
   type GuidedParams,
+  type GuidedResumeOutcome,
   type Locale,
 } from "@bartendingapp/shared";
 import { Button } from "@/components/button";
 import { chooseBack } from "@/components/navigation-history";
 import { useNavigationDepth } from "@/components/navigation-history-provider";
 import { Text } from "@/components/text";
+import { useScreenWakeLock } from "@/components/use-screen-wake-lock";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useSession } from "@/auth/use-session";
 import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
 import { newEntryForToday, useLogMake } from "@/recipe-journal/use-recipe-journal";
+import { MocktailHeader } from "@/recipes/mocktail-controls";
+import { clearGuidedResume, loadGuidedResume, saveGuidedResume } from "./guided-resume-storage";
+import { GuidedTimerControl, GuidedTimerPill } from "./guided-timer";
 import { GuidedChecklist, GuidedFinish, GuidedStepView, type GuidedLogState } from "./guided-views";
-import { useGuidedRecipe } from "./use-guided-recipe";
+import { useGuidedKeys } from "./use-guided-keys";
+import { useGuidedPlan } from "./use-guided-plan";
+import { useGuidedRecipe, type GuidedReady } from "./use-guided-recipe";
 import { useGuidedText } from "./use-guided-text";
+import { useGuidedTimer } from "./use-guided-timer";
 
 export interface GuidedModeScreenProps {
   /** The catalog recipe id from the slug; null when the slug holds none. */
@@ -54,16 +63,18 @@ function CloseIcon() {
  * viewport, above the site header, inside the normal `[locale]` layout
  * (AC-3). Screen 0 is the checklist, then one step per screen, then the
  * finish screen; all of it works offline once loaded except Log it (AC-15).
+ * The screen is kept awake the whole time it is open (AC-11).
  */
 export function GuidedModeScreen({ recipeId, slug, params }: GuidedModeScreenProps) {
   const t = useTranslations("guidedMode");
-  const load = useGuidedRecipe(recipeId);
+  const load = useGuidedRecipe(recipeId, params);
   const router = useRouter();
   const getDepth = useNavigationDepth();
   const titleId = useId();
+  const wakeLock = useScreenWakeLock(true);
 
   const slugPath =
-    load.status === "ready"
+    load.status === "ready" && load.recipe
       ? buildRecipeSlugPath(load.recipe.id, load.recipe.name, load.recipe.baseName)
       : slug;
 
@@ -74,6 +85,14 @@ export function GuidedModeScreen({ recipeId, slug, params }: GuidedModeScreenPro
     else router.replace(action.href);
   };
 
+  // Escape while loading or on an error; a ready session handles its own keys.
+  useGuidedKeys({
+    onNext: null,
+    onBack: null,
+    onToggleTimer: null,
+    onClose: load.status === "ready" ? null : close,
+  });
+
   return (
     <div
       role="dialog"
@@ -81,22 +100,29 @@ export function GuidedModeScreen({ recipeId, slug, params }: GuidedModeScreenPro
       aria-labelledby={titleId}
       className="fixed inset-0 z-[60] flex flex-col bg-bg text-text"
     >
-      <header className="flex items-center justify-between gap-two border-b border-border-subtle px-four py-two">
-        <Text variant="label" muted id={titleId} className="truncate">
-          {load.status === "ready" ? load.recipe.name : t("pageTitle")}
-        </Text>
-        <button
-          type="button"
-          onClick={close}
-          aria-label={t("close")}
-          className="flex size-12 shrink-0 items-center justify-center rounded-medium text-text hover:bg-surface-selected"
-        >
-          <CloseIcon />
-        </button>
+      <header className="border-b border-border-subtle px-four py-two">
+        <div className="flex items-center justify-between gap-two">
+          <Text variant="label" muted id={titleId} className="truncate">
+            {load.status === "ready" ? load.name : t("pageTitle")}
+          </Text>
+          <button
+            type="button"
+            onClick={close}
+            aria-label={t("close")}
+            className="flex size-12 shrink-0 items-center justify-center rounded-medium text-text hover:bg-surface-selected"
+          >
+            <CloseIcon />
+          </button>
+        </div>
+        {(!wakeLock.isSupported || wakeLock.refused) && (
+          <Text variant="bodySmall" muted>
+            {t("keepAwakeUnavailable")}
+          </Text>
+        )}
       </header>
 
-      {load.status === "ready" ? (
-        <GuidedSession load={load} params={params} onClose={close} />
+      {load.status === "ready" && recipeId !== null ? (
+        <GuidedSession load={load} resumeId={recipeId} params={params} onClose={close} />
       ) : (
         <GuidedBody>
           {load.status === "loading" && <ChecklistSkeleton />}
@@ -157,27 +183,47 @@ function ChecklistSkeleton() {
 }
 
 interface GuidedSessionProps {
-  readonly load: Extract<ReturnType<typeof useGuidedRecipe>, { status: "ready" }>;
+  readonly load: GuidedReady;
+  /** The catalog recipe id from the slug: the resume key's id (AC-12). */
+  readonly resumeId: string;
   readonly params: GuidedParams;
   readonly onClose: () => void;
 }
 
+/** The place to start from: the saved one when it still matches (AC-12). */
+function initialPlace(outcome: GuidedResumeOutcome) {
+  return outcome.kind === "resume"
+    ? { screen: outcome.stepIndex, checked: new Set(outcome.checked) }
+    : { screen: 0, checked: new Set<string>() };
+}
+
 /** One guided session over a loaded recipe: checklist → steps → finish. */
-function GuidedSession({ load, params, onClose }: GuidedSessionProps) {
+function GuidedSession({ load, resumeId, params, onClose }: GuidedSessionProps) {
   const t = useTranslations("guidedMode");
   const tJournal = useTranslations("recipeJournal");
   const locale = useLocale() as Locale;
-  const { recipe, source } = load;
+  const { source, name, mocktail, picks, logRecipeId } = load;
   const text = useGuidedText();
   const { session } = useSession();
-  const logMake = useLogMake(recipe.id, "guided_mode");
+  const logMake = useLogMake(logRecipeId ?? "", "guided_mode");
 
-  const [screen, setScreen] = useState(0);
-  const [checked, setChecked] = useState<ReadonlySet<string>>(() => new Set());
+  const { steps, resumeKey, fingerprint } = useGuidedPlan(source, {
+    resumeId,
+    mocktail: mocktail !== null,
+    servings: params.servings,
+    picks,
+  });
+
+  // Read once, on open: a matching entry returns to its step and checks (AC-12).
+  const [outcome] = useState(() =>
+    resolveGuidedResume(loadGuidedResume(resumeKey), fingerprint, steps.length),
+  );
+  const [screen, setScreen] = useState(() => initialPlace(outcome).screen);
+  const [checked, setChecked] = useState<ReadonlySet<string>>(() => initialPlace(outcome).checked);
+  const [changedNote, setChangedNote] = useState(outcome.kind === "changed");
   const [unit, setUnit] = useState<ConvertibleUnit>(params.unit);
   const [logState, setLogState] = useState<GuidedLogState>({ kind: "idle" });
 
-  const steps = useMemo(() => buildGuidedSteps(source, text.composed), [source, text.composed]);
   const rows = useMemo(
     () =>
       buildGuidedChecklist(source.lines, source.glass, {
@@ -191,12 +237,35 @@ function GuidedSession({ load, params, onClose }: GuidedSessionProps) {
 
   const finished = screen > steps.length;
   const step = screen >= 1 && !finished ? steps[screen - 1] : undefined;
+  const timerStep = guidedTimerStep(steps);
+  const timer = useGuidedTimer(timerStep?.timer ?? null);
+
+  // AC-12: saved on every step change and check; Finish deletes it. The
+  // first run is the open itself, which saves nothing.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!opened.current) {
+      opened.current = true;
+      return;
+    }
+    if (screen > steps.length) {
+      clearGuidedResume(resumeKey);
+    } else {
+      saveGuidedResume({ key: resumeKey, fingerprint, stepIndex: screen, checked: [...checked] });
+    }
+  }, [screen, checked, steps.length, resumeKey, fingerprint]);
 
   // AC-18: moving to a screen moves focus to its heading.
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     headingRef.current?.focus();
   }, [screen]);
+
+  const goTo = (next: number) => {
+    timer.dismissDoneAlert();
+    setChangedNote(false);
+    setScreen(Math.max(0, Math.min(next, steps.length + 1)));
+  };
 
   const toggle = (key: string) =>
     setChecked((current) => {
@@ -207,9 +276,10 @@ function GuidedSession({ load, params, onClose }: GuidedSessionProps) {
     });
 
   const startOver = () => {
-    setScreen(0);
+    goTo(0);
     setChecked(new Set());
     setLogState({ kind: "idle" });
+    timer.reset();
   };
 
   const log = () => {
@@ -218,8 +288,8 @@ function GuidedSession({ load, params, onClose }: GuidedSessionProps) {
       setLogState({
         kind: "failed",
         message: limit
-          ? tJournal("logLimit", { drink: recipe.name })
-          : tJournal("logFailed", { drink: recipe.name }),
+          ? tJournal("logLimit", { drink: name })
+          : tJournal("logFailed", { drink: name }),
       });
     logMake.mutate(newEntryForToday(), {
       onSuccess: (result) => {
@@ -230,14 +300,23 @@ function GuidedSession({ load, params, onClose }: GuidedSessionProps) {
     });
   };
 
+  useGuidedKeys({
+    onNext: finished ? null : () => goTo(screen + 1),
+    onBack: finished || screen === 0 ? null : () => goTo(screen - 1),
+    onToggleTimer: step?.timer ? timer.toggle : null,
+    onClose,
+  });
+
   const showHint = guidedShowsChecklistHint({
     unit,
     servings: params.servings,
-    mocktail: false,
+    mocktail: mocktail !== null,
   });
+  const showPill =
+    timerStep !== null && !finished && screen !== timerStep.index && timer.state.status !== "idle";
 
   return (
-    <>
+    <div className="relative flex min-h-0 flex-1 flex-col">
       {screen >= 1 && !finished && (
         <div className="h-1 w-full bg-surface-control" aria-hidden="true">
           <div
@@ -248,6 +327,9 @@ function GuidedSession({ load, params, onClose }: GuidedSessionProps) {
       )}
 
       <GuidedBody>
+        {showPill && timerStep && (
+          <GuidedTimerPill controls={timer} onJump={() => goTo(timerStep.index)} />
+        )}
         {screen === 0 && (
           <GuidedChecklist
             ref={headingRef}
@@ -258,6 +340,8 @@ function GuidedSession({ load, params, onClose }: GuidedSessionProps) {
             unit={unit}
             onUnitChange={setUnit}
             showUnitToggle={guidedHasUnitToggle(source.lines)}
+            notice={changedNote ? t("recipeChanged") : null}
+            banner={mocktail ? <MocktailHeader version={mocktail} /> : null}
           />
         )}
         {step && (
@@ -266,13 +350,17 @@ function GuidedSession({ load, params, onClose }: GuidedSessionProps) {
             step={step}
             total={steps.length}
             showChecklistHint={showHint}
-          />
+          >
+            {step.timer && <GuidedTimerControl timer={step.timer} controls={timer} />}
+          </GuidedStepView>
         )}
         {finished && (
           <GuidedFinish
             ref={headingRef}
-            drinkName={recipe.name}
-            log={{ state: logState, ready: session !== null, onLog: log }}
+            drinkName={name}
+            log={
+              logRecipeId === null ? null : { state: logState, ready: session !== null, onLog: log }
+            }
             backLabel={t("backToRecipe")}
             onBack={onClose}
             onStartOver={startOver}
@@ -286,7 +374,7 @@ function GuidedSession({ load, params, onClose }: GuidedSessionProps) {
             {screen > 0 ? (
               <Button
                 variant="secondary"
-                onClick={() => setScreen((current) => current - 1)}
+                onClick={() => goTo(screen - 1)}
                 className="min-h-12 min-w-24 text-body"
               >
                 {t("back")}
@@ -294,15 +382,31 @@ function GuidedSession({ load, params, onClose }: GuidedSessionProps) {
             ) : (
               <span />
             )}
-            <Button
-              onClick={() => setScreen((current) => current + 1)}
-              className="min-h-12 min-w-32 text-body"
-            >
+            <Button onClick={() => goTo(screen + 1)} className="min-h-12 min-w-32 text-body">
               {screen === steps.length ? t("finish") : t("next")}
             </Button>
           </div>
         </nav>
       )}
-    </>
+
+      {/* AC-10: a polite announcement at zero, wherever you are. */}
+      <div aria-live="polite" className="sr-only">
+        {timer.state.status === "done" ? t("timerDoneAnnouncement") : ""}
+      </div>
+
+      {/* AC-10: the full color change at zero; still, with no pulse, under reduced motion. */}
+      {timer.doneAlert && (
+        <button
+          type="button"
+          onClick={timer.dismissDoneAlert}
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-three bg-accent px-four text-accent-text"
+        >
+          <span className="font-display text-display leading-display font-semibold motion-safe:animate-[pulse_0.8s_ease-in-out_3]">
+            {t("timerDone")}
+          </span>
+          <span className="text-body leading-body">{t("timerDoneDismiss")}</span>
+        </button>
+      )}
+    </div>
   );
 }

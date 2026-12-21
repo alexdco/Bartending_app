@@ -1767,6 +1767,21 @@
     "composedAddToMixingGlass": "将配料放入调酒杯",
     "composedAddToGlass": "将配料放入杯中",
     "composedCombine": "混合配料",
-    "composedServeIn": "用{glass}盛装"
+    "composedServeIn": "用{glass}盛装",
+    "continueMaking": "继续制作（第 {step} 步）",
+    "keepAwakeUnavailable": "你的屏幕可能会自动关闭",
+    "recipeChanged": "这个配方已更改，所以我们重新开始了",
+    "timerStart": "开始 {seconds} 秒计时",
+    "timerRunning": "{seconds} 秒 · 暂停",
+    "timerPaused": "{seconds} 秒 · 继续",
+    "timerStatusRunning": "剩余 {seconds} 秒，计时中",
+    "timerStatusPaused": "剩余 {seconds} 秒，已暂停",
+    "timerReset": "重置",
+    "timerDone": "完成",
+    "timerDoneAnnouncement": "计时结束",
+    "timerDoneDismiss": "轻点任意位置继续",
+    "timerPill": "计时 {seconds} 秒",
+    "timerPillPaused": "计时已暂停，{seconds} 秒",
+    "timerPillLabel": "{status}，前往计时步骤"
   }
 }

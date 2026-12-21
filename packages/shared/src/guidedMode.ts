@@ -12,13 +12,19 @@ import {
   type BatchCount,
   type BatchIngredientInput,
 } from "./batch";
+import {
+  GUIDED_RANGE_SYMBOLS,
+  keywordPattern,
+  keywordsWithEnglish,
+  textHasKeyword,
+} from "./guidedKeywords";
 import type { IngredientCategory } from "./ingredientCategory";
 import { lineAmountText, localizedMeasure } from "./lineAmount";
 import { DEFAULT_LOCALE, isSupportedLocale, type Locale } from "./locale";
-import type { MocktailPicks } from "./mocktailVersion";
+import type { MocktailPicks, MocktailVersion } from "./mocktailVersion";
 import { parseVersionQuery } from "./recipeVersionStart";
-import type { RecipeVersionDetail } from "./recipeVersions";
-import type { RecipeDetail, RecipeMethod } from "./recipes";
+import type { RecipeVersion } from "./recipeVersions";
+import type { RecipeDetail, RecipeIngredientDetail, RecipeMethod } from "./recipes";
 import type { MyRecipeSubmission } from "./submissions";
 import {
   CONVERTIBLE_UNITS,
@@ -45,7 +51,14 @@ export interface GuidedLine {
   readonly amountUnit: RecognizedUnit | null;
   /** Null for submission lines and for unclassified ingredients. */
   readonly category: IngredientCategory | null;
+  /**
+   * A mocktail line still holding alcohol (spec 0076): "No good swap" or
+   * "Not checked yet". Absent or null otherwise.
+   */
+  readonly mocktailNote?: GuidedMocktailNote | null;
 }
+
+export type GuidedMocktailNote = "no_swap" | "not_checked";
 
 export interface GuidedSource {
   readonly kind: GuidedKind;
@@ -71,10 +84,51 @@ export function guidedLineKey(sortOrder: number): string {
 export const GUIDED_GLASS_KEY = "glass";
 
 /**
- * A catalog recipe. Until spec 0084 adds `instructions_locale`, catalog text
- * is read as written in the UI locale (spec 0103 Value sourcing).
+ * What guided mode reads of a catalog recipe. The recipe page passes the
+ * same fields, so it builds the same steps and fingerprint for "Continue
+ * making" (AC-12).
  */
-export function guidedSourceFromRecipe(recipe: RecipeDetail, locale: Locale): GuidedSource {
+export type GuidedRecipeInput = Pick<
+  RecipeDetail,
+  "id" | "name" | "instructions" | "method" | "straining" | "glass" | "ingredients"
+>;
+
+/** What guided mode reads of a saved version: the switcher's list entry or the single read. */
+export type GuidedVersionInput = Pick<RecipeVersion, "id" | "name" | "instructions" | "lines"> & {
+  /** The original's id; the single read has it, the switcher's list does not. */
+  readonly recipeId?: string | null;
+};
+
+type LineInput = Pick<
+  RecipeIngredientDetail,
+  "sortOrder" | "name" | "measure" | "amountValue" | "amountMaxValue" | "amountUnit" | "category"
+>;
+
+function lineFrom(line: LineInput, mocktailNote: GuidedMocktailNote | null = null): GuidedLine {
+  return {
+    key: guidedLineKey(line.sortOrder),
+    name: line.name,
+    measure: line.measure,
+    amountValue: line.amountValue,
+    amountMaxValue: line.amountMaxValue,
+    amountUnit: line.amountUnit,
+    category: line.category,
+    mocktailNote,
+  };
+}
+
+/**
+ * A catalog recipe, or its mocktail version when one is given (AC-14): each
+ * swapped line is its swap at the adjusted amount, and a line with no swap
+ * keeps its name with the spec 0076 note. Until spec 0084 adds
+ * `instructions_locale`, catalog text is read as written in the UI locale
+ * (spec 0103 Value sourcing).
+ */
+export function guidedSourceFromRecipe(
+  recipe: GuidedRecipeInput,
+  locale: Locale,
+  mocktail: MocktailVersion | null = null,
+): GuidedSource {
   return {
     kind: "recipe",
     id: recipe.id,
@@ -85,15 +139,15 @@ export function guidedSourceFromRecipe(recipe: RecipeDetail, locale: Locale): Gu
     method: recipe.method,
     straining: recipe.straining,
     glass: recipe.glass,
-    lines: recipe.ingredients.map((line) => ({
-      key: guidedLineKey(line.sortOrder),
-      name: line.name,
-      measure: line.measure,
-      amountValue: line.amountValue,
-      amountMaxValue: line.amountMaxValue,
-      amountUnit: line.amountUnit,
-      category: line.category,
-    })),
+    lines:
+      mocktail === null
+        ? recipe.ingredients.map((line) => lineFrom(line))
+        : mocktail.lines.map((line) =>
+            lineFrom(
+              line,
+              line.kind === "no_swap" || line.kind === "not_checked" ? line.kind : null,
+            ),
+          ),
   };
 }
 
@@ -102,8 +156,8 @@ export function guidedSourceFromRecipe(recipe: RecipeDetail, locale: Locale): Gu
  * and straining from its original's detail, or none when that read failed.
  */
 export function guidedSourceFromVersion(
-  version: RecipeVersionDetail,
-  original: RecipeDetail | null,
+  version: GuidedVersionInput,
+  original: GuidedRecipeInput | null,
   locale: Locale,
 ): GuidedSource {
   return {
@@ -116,15 +170,7 @@ export function guidedSourceFromVersion(
     method: original?.method ?? null,
     straining: original?.straining ?? null,
     glass: original?.glass ?? null,
-    lines: version.lines.map((line) => ({
-      key: guidedLineKey(line.sortOrder),
-      name: line.name,
-      measure: line.measure,
-      amountValue: line.amountValue,
-      amountMaxValue: line.amountMaxValue,
-      amountUnit: line.amountUnit,
-      category: line.category,
-    })),
+    lines: version.lines.map((line) => lineFrom(line)),
   };
 }
 
@@ -323,22 +369,187 @@ export function buildGuidedSteps(
   text: GuidedComposedText,
 ): readonly GuidedStep[] {
   const pieces = splitInstructions(source.instructions);
-  if (pieces.length >= 2) {
-    return pieces.map((piece, index) => ({
-      index: index + 1,
-      text: piece,
-      composed: false,
-      composedRole: null,
-      timer: null,
-    }));
+  const steps: readonly GuidedStep[] =
+    pieces.length >= 2
+      ? pieces.map((piece, index) => ({
+          index: index + 1,
+          text: piece,
+          composed: false,
+          composedRole: null,
+          timer: null,
+        }))
+      : composedPieces(source, text).map((piece, index) => ({
+          index: index + 1,
+          text: piece.text,
+          composed: true,
+          composedRole: piece.role,
+          timer: null,
+        }));
+  return withGuidedTimer(steps, source.method, source.instructionsLanguage);
+}
+
+// ---------------------------------------------------------------------------
+// Timer placement and length (AC-8, AC-9)
+// ---------------------------------------------------------------------------
+
+/** The timer length when the text names none (AC-9). */
+export const GUIDED_DEFAULT_SECONDS: Readonly<Record<GuidedTimerMethod, number>> = {
+  shake: 12,
+  stir: 30,
+};
+export const GUIDED_MIN_SECONDS = 3;
+export const GUIDED_MAX_SECONDS = 120;
+
+function timerMethod(method: RecipeMethod | null): GuidedTimerMethod | null {
+  return method === "shake" || method === "stir" ? method : null;
+}
+
+/**
+ * The 1 based index of the step that gets the timer, or null (AC-8). Only
+ * for shake or stir: the composed method step; else the first step naming
+ * the method; else the step before the first strain or pour step (step 1
+ * when that is step 1); else step `ceil(total / 2)`. Never the checklist.
+ */
+export function findTimerStep(
+  steps: readonly GuidedStep[],
+  method: RecipeMethod | null,
+  language: Locale,
+): number | null {
+  const timed = timerMethod(method);
+  if (timed === null || steps.length === 0) return null;
+  if (steps.some((step) => step.composed)) {
+    return steps.find((step) => step.composedRole === "method")?.index ?? null;
   }
-  return composedPieces(source, text).map((piece, index) => ({
-    index: index + 1,
-    text: piece.text,
-    composed: true,
-    composedRole: piece.role,
-    timer: null,
-  }));
+  const methodWords = keywordsWithEnglish(language, (keywords) => keywords[timed]);
+  const named = steps.find((step) => textHasKeyword(step.text, methodWords));
+  if (named) return named.index;
+  const strainWords = keywordsWithEnglish(language, (keywords) => keywords.strainPour);
+  const strain = steps.find((step) => textHasKeyword(step.text, strainWords));
+  if (strain) return Math.max(1, strain.index - 1);
+  return Math.ceil(steps.length / 2);
+}
+
+const NUMBER = String.raw`\d+(?:[.,]\d+)?`;
+
+function secondsPattern(language: Locale): RegExp {
+  const seconds = keywordsWithEnglish(language, (keywords) => keywords.seconds)
+    // Longest first, so "seconds" wins over "s" and "秒钟" over "秒".
+    .slice()
+    .sort((a, b) => b.length - a.length);
+  // The dashes and tildes need no escaping outside a character class.
+  const separators = [
+    ...GUIDED_RANGE_SYMBOLS,
+    ...keywordsWithEnglish(language, (keywords) => keywords.rangeWords).map(keywordPattern),
+  ];
+  return new RegExp(
+    `(?<![\\d.,])(${NUMBER})(?:\\s*(?:${separators.join("|")})\\s*(${NUMBER}))?\\s*(?:${seconds.map(keywordPattern).join("|")})`,
+    "iu",
+  );
+}
+
+function toNumber(text: string): number {
+  return Number(text.replace(",", "."));
+}
+
+/**
+ * The seconds a step's text names ("shake for 10–15 seconds" → 15), the top
+ * of a range, clamped to 3 to 120; null when it names none (AC-9). Minutes
+ * are not read.
+ */
+export function parseStepSeconds(text: string, language: Locale): number | null {
+  const match = secondsPattern(language).exec(text.normalize("NFC"));
+  if (!match?.[1]) return null;
+  const top = Math.max(toNumber(match[1]), match[2] ? toNumber(match[2]) : 0);
+  if (!Number.isFinite(top) || top <= 0) return null;
+  return Math.min(GUIDED_MAX_SECONDS, Math.max(GUIDED_MIN_SECONDS, Math.round(top)));
+}
+
+/** The steps with the one timer put on its step (AC-8, AC-9). */
+export function withGuidedTimer(
+  steps: readonly GuidedStep[],
+  method: RecipeMethod | null,
+  language: Locale,
+): readonly GuidedStep[] {
+  const timed = timerMethod(method);
+  const at = findTimerStep(steps, method, language);
+  if (timed === null || at === null) return steps;
+  const own = steps[at - 1];
+  const after = steps[at];
+  const seconds =
+    (own ? parseStepSeconds(own.text, language) : null) ??
+    (after ? parseStepSeconds(after.text, language) : null) ??
+    GUIDED_DEFAULT_SECONDS[timed];
+  return steps.map((step) =>
+    step.index === at ? { ...step, timer: { method: timed, seconds } } : step,
+  );
+}
+
+/** The step holding the timer, if any. */
+export function guidedTimerStep(steps: readonly GuidedStep[]): GuidedStep | null {
+  return steps.find((step) => step.timer !== null) ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Timer state (AC-10): computed from a stored end time, so it stays right
+// when the screen locks or the app goes to the background.
+// ---------------------------------------------------------------------------
+
+export type GuidedTimerState =
+  | { readonly status: "idle" }
+  | { readonly status: "running"; readonly endsAt: number }
+  | { readonly status: "paused"; readonly remainingMs: number }
+  | { readonly status: "done" };
+
+export const GUIDED_TIMER_IDLE: GuidedTimerState = { status: "idle" };
+
+/** Milliseconds left at `now`, never below 0. */
+export function guidedTimerRemainingMs(
+  state: GuidedTimerState,
+  totalMs: number,
+  now: number,
+): number {
+  switch (state.status) {
+    case "idle":
+      return totalMs;
+    case "running":
+      return Math.max(0, state.endsAt - now);
+    case "paused":
+      return state.remainingMs;
+    case "done":
+      return 0;
+  }
+}
+
+/** Whole seconds left, rounded up, as the countdown shows them. */
+export function guidedTimerSecondsLeft(
+  state: GuidedTimerState,
+  totalMs: number,
+  now: number,
+): number {
+  return Math.ceil(guidedTimerRemainingMs(state, totalMs, now) / 1000);
+}
+
+/** One tap on the big button: start, pause, or resume. A done timer stays done. */
+export function guidedTimerToggle(
+  state: GuidedTimerState,
+  totalMs: number,
+  now: number,
+): GuidedTimerState {
+  switch (state.status) {
+    case "idle":
+      return { status: "running", endsAt: now + totalMs };
+    case "paused":
+      return { status: "running", endsAt: now + state.remainingMs };
+    case "running":
+      return { status: "paused", remainingMs: Math.max(0, state.endsAt - now) };
+    case "done":
+      return state;
+  }
+}
+
+/** A running timer whose end time has passed becomes done; anything else is unchanged. */
+export function guidedTimerTick(state: GuidedTimerState, now: number): GuidedTimerState {
+  return state.status === "running" && now >= state.endsAt ? { status: "done" } : state;
 }
 
 // ---------------------------------------------------------------------------
@@ -353,6 +564,8 @@ export interface GuidedChecklistRow {
   /** The ingredient name, or the glass name for the glass row. */
   readonly label: string;
   readonly displayAmount: string | null;
+  /** A mocktail line still holding alcohol (AC-14, spec 0076); null otherwise. */
+  readonly mocktailNote: GuidedMocktailNote | null;
 }
 
 /**
@@ -418,13 +631,20 @@ export function buildGuidedChecklist(
     kind: "ingredient",
     label: line.name,
     displayAmount: amounts[index] ?? null,
+    mocktailNote: line.mocktailNote ?? null,
   }));
   const glassName = glass?.trim() ?? "";
   return glassName === ""
     ? ingredientRows
     : [
         ...ingredientRows,
-        { key: GUIDED_GLASS_KEY, kind: "glass", label: glassName, displayAmount: null },
+        {
+          key: GUIDED_GLASS_KEY,
+          kind: "glass",
+          label: glassName,
+          displayAmount: null,
+          mocktailNote: null,
+        },
       ];
 }
 
@@ -537,5 +757,151 @@ export function guidedQuery(params: {
     ...(params.versionId ? { version: params.versionId } : {}),
     ...(params.mocktail && !params.versionId ? { mocktail: "1" } : {}),
     ...(picks !== "" && !params.versionId ? { picks } : {}),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Resume (AC-12): the device only state, never sent to the server
+// ---------------------------------------------------------------------------
+
+/** Entries older than this are dropped when read (AC-12). */
+export const GUIDED_RESUME_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+
+export const GUIDED_RESUME_KEY_PREFIX = "guided:v1:";
+
+export interface GuidedResumeKeyInput {
+  readonly kind: GuidedKind;
+  /** The catalog recipe id (also for a version), or the submission id. */
+  readonly id: string;
+  readonly versionId: string | null;
+  readonly mocktail: boolean;
+  readonly servings: number;
+}
+
+/** `guided:v1:{kind}:{id}:{versionId or none}:{mocktail ? 1 : 0}:{servings or 1}`. */
+export function guidedResumeKey({
+  kind,
+  id,
+  versionId,
+  mocktail,
+  servings,
+}: GuidedResumeKeyInput): string {
+  return `${GUIDED_RESUME_KEY_PREFIX}${kind}:${id}:${versionId ?? "none"}:${mocktail ? 1 : 0}:${
+    servings > 1 ? servings : 1
+  }`;
+}
+
+/** FNV 1a, 32 bit, as 8 hex digits. For change detection only, never security. */
+export function fnv1a(text: string): string {
+  const hash = [...new TextEncoder().encode(text)].reduce(
+    (acc, byte) => Math.imul(acc ^ byte, 0x01000193) >>> 0,
+    0x811c9dc5,
+  );
+  return hash.toString(16).padStart(8, "0");
+}
+
+/**
+ * A short stable hash of what a saved place depends on: the step texts, each
+ * checklist line's name and raw measure (before conversion, so the unit is
+ * left out), servings, and the mocktail picks (AC-12).
+ */
+export function guidedFingerprint(
+  steps: readonly Pick<GuidedStep, "text">[],
+  lines: readonly Pick<GuidedLine, "name" | "measure">[],
+  servings: number,
+  picks: MocktailPicks,
+): string {
+  const sortedPicks = Object.entries(picks)
+    .slice()
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([lineKey, substituteId]) => `${lineKey}=${substituteId}`);
+  // Unit separator and record separator keep "ab"+"c" apart from "a"+"bc".
+  const text = [
+    steps.map((step) => step.text).join("\u001f"),
+    lines.map((line) => `${line.name}\u001f${line.measure ?? ""}`).join("\u001e"),
+    String(servings > 1 ? servings : 1),
+    sortedPicks.join(","),
+  ].join("\u001d");
+  return fnv1a(text);
+}
+
+export interface GuidedResume {
+  readonly key: string;
+  readonly fingerprint: string;
+  /** 0 is the checklist; clamped to the step count when applied. */
+  readonly stepIndex: number;
+  /** Checklist row keys. */
+  readonly checked: readonly string[];
+  /** ISO timestamp. */
+  readonly savedAt: string;
+}
+
+export function guidedResumeEntry(input: Omit<GuidedResume, "savedAt">, now: Date): GuidedResume {
+  return { ...input, checked: [...input.checked], savedAt: now.toISOString() };
+}
+
+function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * A stored entry, or null when missing, corrupt, or older than 2 hours
+ * (the caller deletes a stored value that reads as null, AC-12).
+ */
+export function readGuidedResume(raw: string | null, now: Date): GuidedResume | null {
+  if (raw === null) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!isRecord(value)) return null;
+  const { key, fingerprint, stepIndex, checked, savedAt } = value;
+  if (
+    typeof key !== "string" ||
+    typeof fingerprint !== "string" ||
+    typeof stepIndex !== "number" ||
+    !Number.isInteger(stepIndex) ||
+    stepIndex < 0 ||
+    !Array.isArray(checked) ||
+    !checked.every((item) => typeof item === "string") ||
+    typeof savedAt !== "string"
+  ) {
+    return null;
+  }
+  const savedTime = Date.parse(savedAt);
+  if (!Number.isFinite(savedTime)) return null;
+  const age = now.getTime() - savedTime;
+  if (age < 0 || age >= GUIDED_RESUME_MAX_AGE_MS) return null;
+  return { key, fingerprint, stepIndex, checked: checked as readonly string[], savedAt };
+}
+
+export type GuidedResumeOutcome =
+  | { readonly kind: "fresh" }
+  | { readonly kind: "changed" }
+  | {
+      readonly kind: "resume";
+      readonly stepIndex: number;
+      readonly checked: readonly string[];
+    };
+
+/**
+ * What opening guided mode does with a stored entry (AC-12): no entry
+ * starts fresh; a matching fingerprint returns to the saved step (clamped to
+ * the step count) with the same rows checked; a different one starts at the
+ * checklist with "This recipe changed, so we started over".
+ */
+export function resolveGuidedResume(
+  entry: GuidedResume | null,
+  fingerprint: string,
+  stepCount: number,
+): GuidedResumeOutcome {
+  if (entry === null) return { kind: "fresh" };
+  if (entry.fingerprint !== fingerprint) return { kind: "changed" };
+  return {
+    kind: "resume",
+    stepIndex: Math.min(entry.stepIndex, Math.max(0, stepCount)),
+    checked: entry.checked,
   };
 }

@@ -1767,6 +1767,21 @@
     "composedAddToMixingGlass": "सामग्री मिक्सिंग ग्लास में डालें",
     "composedAddToGlass": "सामग्री ग्लास में डालें",
     "composedCombine": "सामग्री मिलाएं",
-    "composedServeIn": "इसमें परोसें: {glass}"
+    "composedServeIn": "इसमें परोसें: {glass}",
+    "continueMaking": "बनाना जारी रखें (चरण {step})",
+    "keepAwakeUnavailable": "आपकी स्क्रीन अपने आप बंद हो सकती है",
+    "recipeChanged": "यह रेसिपी बदल गई है, इसलिए हमने फिर से शुरू किया",
+    "timerStart": "{seconds} सेकंड का टाइमर शुरू करें",
+    "timerRunning": "{seconds} सेकंड · रोकें",
+    "timerPaused": "{seconds} सेकंड · फिर शुरू करें",
+    "timerStatusRunning": "{seconds} सेकंड बाकी, चल रहा है",
+    "timerStatusPaused": "{seconds} सेकंड बाकी, रुका हुआ",
+    "timerReset": "रीसेट करें",
+    "timerDone": "हो गया",
+    "timerDoneAnnouncement": "टाइमर पूरा हुआ",
+    "timerDoneDismiss": "जारी रखने के लिए कहीं भी टैप करें",
+    "timerPill": "टाइमर {seconds} सेकंड",
+    "timerPillPaused": "टाइमर रुका हुआ, {seconds} सेकंड",
+    "timerPillLabel": "{status}, टाइमर वाले चरण पर जाएं"
   }
 }

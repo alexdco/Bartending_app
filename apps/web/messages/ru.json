@@ -1767,6 +1767,21 @@
     "composedAddToMixingGlass": "Положите ингредиенты в смесительный стакан",
     "composedAddToGlass": "Положите ингредиенты в бокал",
     "composedCombine": "Смешайте ингредиенты",
-    "composedServeIn": "Подавайте в бокале: {glass}"
+    "composedServeIn": "Подавайте в бокале: {glass}",
+    "continueMaking": "Продолжить (шаг {step})",
+    "keepAwakeUnavailable": "Экран может погаснуть сам",
+    "recipeChanged": "Рецепт изменился, поэтому мы начали заново",
+    "timerStart": "Запустить таймер на {seconds} с",
+    "timerRunning": "{seconds} с · Пауза",
+    "timerPaused": "{seconds} с · Продолжить",
+    "timerStatusRunning": "Осталось {seconds} с, идёт",
+    "timerStatusPaused": "Осталось {seconds} с, на паузе",
+    "timerReset": "Сбросить",
+    "timerDone": "Готово",
+    "timerDoneAnnouncement": "Таймер завершён",
+    "timerDoneDismiss": "Нажмите в любом месте, чтобы продолжить",
+    "timerPill": "Таймер {seconds} с",
+    "timerPillPaused": "Таймер на паузе, {seconds} с",
+    "timerPillLabel": "{status}, перейти к шагу с таймером"
   }
 }

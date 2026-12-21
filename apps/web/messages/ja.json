@@ -1767,6 +1767,21 @@
     "composedAddToMixingGlass": "材料をミキシンググラスに入れる",
     "composedAddToGlass": "材料をグラスに入れる",
     "composedCombine": "材料を合わせる",
-    "composedServeIn": "{glass}で提供する"
+    "composedServeIn": "{glass}で提供する",
+    "continueMaking": "続きから作る（ステップ {step}）",
+    "keepAwakeUnavailable": "画面が自動的に消えることがあります",
+    "recipeChanged": "レシピが変更されたため、最初からやり直しました",
+    "timerStart": "{seconds}秒タイマーを開始",
+    "timerRunning": "{seconds}秒 · 一時停止",
+    "timerPaused": "{seconds}秒 · 再開",
+    "timerStatusRunning": "残り{seconds}秒、作動中",
+    "timerStatusPaused": "残り{seconds}秒、一時停止中",
+    "timerReset": "リセット",
+    "timerDone": "完了",
+    "timerDoneAnnouncement": "タイマーが終了しました",
+    "timerDoneDismiss": "どこかをタップして続ける",
+    "timerPill": "タイマー {seconds}秒",
+    "timerPillPaused": "タイマー一時停止中、{seconds}秒",
+    "timerPillLabel": "{status}、タイマーのステップへ移動"
   }
 }

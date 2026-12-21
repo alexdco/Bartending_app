@@ -18,6 +18,7 @@ import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Spinner } from "@/components/spinner";
+import { useScreenWakeLock } from "@/components/use-screen-wake-lock";
 import { Text } from "@/components/text";
 import { useQuickBuildRecipe, type QuickBuildKind } from "@/service/use-quick-build-recipe";
 import {
@@ -72,67 +73,16 @@ function usePinForRecipe(kind: QuickBuildKind, id: string) {
   };
 }
 
-// Web equivalent of expo-keep-awake using the browser Screen Wake Lock API,
-// per this spec's Cross child contract: requested on the same user gesture
-// that turns the toggle on, released on unmount/toggle-off/tab hidden, and
-// re-acquired on visibilitychange while still "on" (the API auto-releases
-// when the tab is hidden). Renders disabled with a note where unsupported.
+// Spec 0023 AC-3: keep awake is off each time this screen opens and only on
+// behind its toggle; the shared hook holds, retakes, and releases the lock.
 function useWakeLock() {
   const [isOn, setIsOn] = useState(false);
-  const sentinelRef = useRef<WakeLockSentinel | null>(null);
-  const isSupported = typeof navigator !== "undefined" && "wakeLock" in navigator;
-
-  const release = () => {
-    sentinelRef.current?.release().catch(() => {});
-    sentinelRef.current = null;
-  };
-
-  const acquire = async () => {
-    try {
-      sentinelRef.current = await navigator.wakeLock.request("screen");
-    } catch {
-      // Permission or transient failure; leave the toggle in its requested
-      // state, the visibilitychange re-acquire will try again later.
-    }
-  };
-
+  const { isSupported } = useScreenWakeLock(isOn);
   const toggle = () => {
-    if (!isSupported) {
-      return;
-    }
-    if (isOn) {
-      release();
-      setIsOn(false);
-    } else {
-      void acquire();
-      setIsOn(true);
+    if (isSupported) {
+      setIsOn((current) => !current);
     }
   };
-
-  useEffect(() => {
-    if (!isSupported) {
-      return;
-    }
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible" && isOn && !sentinelRef.current) {
-        void acquire();
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, [isOn, isSupported]);
-
-  // Deactivated unconditionally on unmount, including back navigation, so
-  // keep-awake never leaks to another screen (spec's key invariant). Resets
-  // to off each time this screen opens, per AC-3.
-  useEffect(() => {
-    return () => {
-      release();
-    };
-  }, []);
-
   return { isOn, isSupported, toggle };
 }
 

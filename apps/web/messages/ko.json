@@ -1767,6 +1767,21 @@
     "composedAddToMixingGlass": "재료를 믹싱 글라스에 넣으세요",
     "composedAddToGlass": "재료를 잔에 넣으세요",
     "composedCombine": "재료를 섞으세요",
-    "composedServeIn": "{glass}에 담아 내세요"
+    "composedServeIn": "{glass}에 담아 내세요",
+    "continueMaking": "이어서 만들기 ({step}단계)",
+    "keepAwakeUnavailable": "화면이 저절로 꺼질 수 있어요",
+    "recipeChanged": "레시피가 바뀌어서 처음부터 다시 시작했어요",
+    "timerStart": "{seconds}초 타이머 시작",
+    "timerRunning": "{seconds}초 · 일시정지",
+    "timerPaused": "{seconds}초 · 다시 시작",
+    "timerStatusRunning": "{seconds}초 남음, 작동 중",
+    "timerStatusPaused": "{seconds}초 남음, 일시정지됨",
+    "timerReset": "초기화",
+    "timerDone": "완료",
+    "timerDoneAnnouncement": "타이머가 끝났어요",
+    "timerDoneDismiss": "아무 곳이나 탭해서 계속하기",
+    "timerPill": "타이머 {seconds}초",
+    "timerPillPaused": "타이머 일시정지, {seconds}초",
+    "timerPillLabel": "{status}, 타이머 단계로 이동"
   }
 }

@@ -1767,6 +1767,21 @@
     "composedAddToMixingGlass": "Coloque os ingredientes no copo misturador",
     "composedAddToGlass": "Coloque os ingredientes no copo",
     "composedCombine": "Combine os ingredientes",
-    "composedServeIn": "Sirva em: {glass}"
+    "composedServeIn": "Sirva em: {glass}",
+    "continueMaking": "Continuar preparando (passo {step})",
+    "keepAwakeUnavailable": "Sua tela pode se desligar sozinha",
+    "recipeChanged": "Esta receita mudou, então começamos de novo",
+    "timerStart": "Iniciar timer de {seconds} s",
+    "timerRunning": "{seconds} s · Pausar",
+    "timerPaused": "{seconds} s · Retomar",
+    "timerStatusRunning": "Faltam {seconds} s, em andamento",
+    "timerStatusPaused": "Faltam {seconds} s, pausado",
+    "timerReset": "Reiniciar",
+    "timerDone": "Pronto",
+    "timerDoneAnnouncement": "Timer concluído",
+    "timerDoneDismiss": "Toque em qualquer lugar para continuar",
+    "timerPill": "Timer {seconds} s",
+    "timerPillPaused": "Timer pausado, {seconds} s",
+    "timerPillLabel": "{status}, ir para o passo do timer"
   }
 }

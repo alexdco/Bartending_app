@@ -7,6 +7,7 @@ import {
   validateServings,
   type BatchUnit,
   type ConvertibleUnit,
+  type GuidedRecipeInput,
   type RecipeIngredientDetail,
   type RecipeMethod,
 } from "@bartendingapp/shared";
@@ -35,9 +36,12 @@ export interface RecipeMeasuresProps {
   ingredientsHeading: string;
   /** Rendered between the ingredient list and the batch panel, as the page lays them out. */
   instructions: ReactNode;
+  /** What guided mode reads of the recipe, so its button can find a saved place (spec 0103 AC-12). */
+  guidedRecipe: GuidedRecipeInput;
 }
 
 const NO_PICK = () => undefined;
+const NO_PICKS = {};
 
 /**
  * Holds the recipe page's unit state (spec 0035 AC-6): the single serving
@@ -57,6 +61,7 @@ export function RecipeMeasures({
   ingredients,
   ingredientsHeading,
   instructions,
+  guidedRecipe,
 }: RecipeMeasuresProps) {
   const t = useTranslations("recipe");
   const [toggleUnit, setToggleUnit] = useState<ConvertibleUnit>("oz");
@@ -113,9 +118,13 @@ export function RecipeMeasures({
         )}
         {/* Spec 0103 AC-1: directly above the ingredient list. */}
         <MakeItButton
+          recipe={guidedRecipe}
           slugPath={slugPath}
           unit={toggleUnit}
           servings={servingsInput === "" ? null : validateServings(servingsInput)}
+          version={selectedVersion}
+          mocktail={mocktailVersion}
+          picks={mocktail?.picks ?? NO_PICKS}
         />
         <div className={selectedVersion ? "contents print:hidden" : "contents"}>
           <IngredientList

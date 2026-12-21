@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type Ref } from "react";
+import { useId, type ReactNode, type Ref } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   CONVERTIBLE_UNITS,
@@ -29,6 +29,10 @@ export interface GuidedChecklistProps {
   readonly unit: ConvertibleUnit;
   readonly onUnitChange: (unit: ConvertibleUnit) => void;
   readonly showUnitToggle: boolean;
+  /** "This recipe changed, so we started over" (AC-12), or null. */
+  readonly notice: string | null;
+  /** The mocktail label at the top (AC-14), or null. */
+  readonly banner: ReactNode;
   readonly ref?: Ref<HTMLHeadingElement>;
 }
 
@@ -41,9 +45,12 @@ export function GuidedChecklist({
   unit,
   onUnitChange,
   showUnitToggle,
+  notice,
+  banner,
   ref: headingRef,
 }: GuidedChecklistProps) {
   const t = useTranslations("guidedMode");
+  const tMocktail = useTranslations("mocktail");
   const locale = useLocale() as Locale;
   const idPrefix = useId();
   const checkedCount = rows.filter((row) => checked.has(row.key)).length;
@@ -58,6 +65,18 @@ export function GuidedChecklist({
           </span>
         )}
       </h1>
+
+      {notice && (
+        <Text
+          variant="body"
+          role="status"
+          className="rounded-medium bg-surface-selected px-three py-two text-text"
+        >
+          {notice}
+        </Text>
+      )}
+
+      {banner}
 
       {showUnitToggle && (
         <div className="flex gap-one" role="group" aria-label={t("unit")}>
@@ -95,8 +114,17 @@ export function GuidedChecklist({
                   onChange={() => onToggle(row.key)}
                   className="size-6 shrink-0 accent-(--color-accent)"
                 />
-                <span className="text-subheading leading-subheading text-text wrap-break-word">
-                  {label}
+                <span className="flex flex-col">
+                  <span className="text-subheading leading-subheading text-text wrap-break-word">
+                    {label}
+                  </span>
+                  {row.mocktailNote && (
+                    <span className="text-body leading-body text-text-muted">
+                      {row.mocktailNote === "no_swap"
+                        ? tMocktail("noGoodSwap")
+                        : tMocktail("notCheckedYet")}
+                    </span>
+                  )}
                 </span>
               </label>
             </li>
@@ -115,6 +143,8 @@ export interface GuidedStepViewProps {
   readonly step: GuidedStep;
   readonly total: number;
   readonly showChecklistHint: boolean;
+  /** The timer, on the step that has one (AC-10). */
+  readonly children?: ReactNode;
   readonly ref?: Ref<HTMLHeadingElement>;
 }
 
@@ -126,6 +156,7 @@ export function GuidedStepView({
   step,
   total,
   showChecklistHint,
+  children,
   ref: headingRef,
 }: GuidedStepViewProps) {
   const t = useTranslations("guidedMode");
@@ -142,6 +173,7 @@ export function GuidedStepView({
           {t("checklistHint")}
         </Text>
       )}
+      {children}
     </div>
   );
 }

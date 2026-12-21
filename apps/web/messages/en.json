@@ -1767,6 +1767,21 @@
     "composedAddToMixingGlass": "Add the ingredients to your mixing glass",
     "composedAddToGlass": "Add the ingredients to your glass",
     "composedCombine": "Combine the ingredients",
-    "composedServeIn": "Serve in a {glass}"
+    "composedServeIn": "Serve in a {glass}",
+    "continueMaking": "Continue making (step {step})",
+    "keepAwakeUnavailable": "Your screen may turn off on its own",
+    "recipeChanged": "This recipe changed, so we started over",
+    "timerStart": "Start {seconds} s timer",
+    "timerRunning": "{seconds} s · Pause",
+    "timerPaused": "{seconds} s · Resume",
+    "timerStatusRunning": "{seconds} s left, running",
+    "timerStatusPaused": "{seconds} s left, paused",
+    "timerReset": "Reset",
+    "timerDone": "Done",
+    "timerDoneAnnouncement": "Timer done",
+    "timerDoneDismiss": "Tap anywhere to continue",
+    "timerPill": "Timer {seconds} s",
+    "timerPillPaused": "Timer paused, {seconds} s",
+    "timerPillLabel": "{status}, go to the timer step"
   }
 }

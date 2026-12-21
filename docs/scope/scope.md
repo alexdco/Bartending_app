@@ -1491,13 +1491,13 @@ Step by step instructions in large type, ingredient checkboxes, a shake and stir
 - [x] Design it (spec): [0103](../specs/0103-guided-make-it-mode/index.md)
 - [ ] Build it: `/develop guided make it mode`
   - [x] Thread on web: `straining` mapped into `RecipeDetail`, shared `guidedMode.ts` (step split, composed fallback, checklist), the `/recipes/[slug]/make` route, the entry button, checklist, one step per screen, finish with Log it, every state, satisfies AC-1, AC-3 to AC-6, AC-13, AC-15
-  - [ ] Web timer, keep awake, keys, resume, versions, and mocktails: keyword tables for 9 locales, timer placement and length, Wake Lock, `sessionStorage` resume with fingerprint, "Continue making", `version` and `mocktail` with `picks`, satisfies AC-1, AC-7 to AC-12, AC-14
+  - [x] Web timer, keep awake, keys, resume, versions, and mocktails: keyword tables for 9 locales, timer placement and length, Wake Lock, `sessionStorage` resume with fingerprint, "Continue making", `version` and `mocktail` with `picks`, satisfies AC-1, AC-7 to AC-12, AC-14
   - [ ] Mobile parity and submissions: the `recipe/[id]/make` screen with swipe, `expo-keep-awake`, `Vibration`, `AsyncStorage` resume; "Make it" from My recipes on both apps, satisfies AC-1 to AC-15 on mobile, AC-2
   - [ ] Finish: analytics events and the `guided_mode` log source, strings in every locale, accessibility, access checks, satisfies AC-14, AC-15, AC-17, AC-18
   - [ ] Glossary terms in steps, waits on spec 0084 (feature 108); can stay open when the feature closes, satisfies AC-16
 - [ ] Verify it: `/check verify guided make it mode`
 - [ ] Test it: `/test guided make it mode`
-Spec [0103](../specs/0103-guided-make-it-mode/index.md) · code in `packages/shared/src/guidedMode.ts`, `apps/web/src/guided-mode/`, `apps/web/src/app/[locale]/recipes/[slug]/make/`
+Spec [0103](../specs/0103-guided-make-it-mode/index.md) · code in `packages/shared/src/guidedMode.ts`, `packages/shared/src/guidedKeywords.ts`, `apps/web/src/components/use-screen-wake-lock.ts`, `apps/web/src/guided-mode/`, `apps/web/src/app/[locale]/recipes/[slug]/make/`
 
 ### 104. Filter by glassware and tools · in-progress
 Users mark what they own (shaker, mixing glass, coupe, highball); search and drink ideas then hide drinks they can't make properly, or show "needs a shaker." Normalize the catalog's free text glass names first ("Highball glass" vs "Highball Glass") (N-12).
