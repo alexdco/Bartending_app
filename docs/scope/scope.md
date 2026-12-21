@@ -65,7 +65,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 52 | Recipe drink style, tips, and allergens | Slice 29 | in-progress |
 | 53 | Google and Apple sign in | Slice 30 | in-progress |
 | 54 | Brazilian Portuguese and language agnostic locales | Slice 31 | in-progress |
-| 55 | Staples in AI drink ideas | Hardening | in-progress |
+| 55 | Staples in AI drink ideas | Hardening | done |
 | 56 | Learn route caching | Hardening | in-progress |
 | 57 | Batch calculator v2 | Hardening | in-progress |
 | 58 | Locale aware number formatting | Hardening | in-progress |
@@ -101,7 +101,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 88 | Submission edits and the daily cap | Hardening | done |
 | 89 | Mobile tab icons and glass placeholder | Hardening | planned |
 | 90 | One shared Claude model constant | Hardening | done |
-| 91 | End to end smoke tests | Hardening | planned |
+| 91 | End to end smoke tests | Hardening | in-progress |
 | 92 | Launch verify backlog | Hardening | planned |
 | 93 | Buy one bottle, unlock more drinks | Slice 40 | in-progress |
 | 94 | Share and print a recipe | Slice 40 | in-progress |
@@ -126,6 +126,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 113 | Guest menu with QR code | Slice 40 | planned |
 | 114 | Community creator pages | Slice 40 | planned |
 | 115 | Admin Learn article management | Slice 41 | in-progress |
+| 116 | Emerald Speakeasy palette | Foundation | in-progress |
 
 ## Foundations
 
@@ -1070,10 +1071,18 @@ Search, pantry, shopping list, drink ideas, popular, learn, and service tabs reu
   - [x] Ship and rerun: `generate-drink-idea` v32 deployed on 5.5 (built from the live syrup branch code plus the swap; live guest proof 2026-12-20 returned an idea first try); the other functions only swapped a literal for the same value, no deploy needed. `classify-ingredients` rerun 2026-12-20: 292 rows classified on 5.5, 0 skipped, 0 still null. Two misses fixed with `ingredientCategories` overrides and a rerun: `hard lemonade` → `wine_beer`, `apple cider` → `other` (both its recipes list it beside whiskey or sparkling cider, so it reads as the juice)
 Code in `packages/shared/src/claudeModel.ts`, `supabase/functions/_shared/claude-model.ts`
 
-### 91. End to end smoke tests · needs a decision
-No browser or component tests exist on `main` (no Playwright config, no `*.test.tsx`). Add Playwright tests for the core paths in `en` and one other locale: home loads, search finds "Negroni", the recipe page renders with the batch panel, pantry add and remove, shopping list add and buy, the privacy page, and the age gate, run in CI against `next build && next start` (I-01). Shares its Playwright setup with feature 61 and needs feature 48's CI first.
+### 91. End to end smoke tests · in-progress
+No browser or component tests exist on `main` (no Playwright config, no `*.test.tsx`). Add Playwright tests for the core paths in `en` and one other locale: home loads, search finds "Negroni", the recipe page renders with the batch panel, pantry add and remove, shopping list add and buy, the privacy page, and the age gate, run in CI against `next build && next start` (I-01). Shares its Playwright setup with feature 61 and needs feature 48's CI first. Spec 0101 adds mobile: the same paths as Maestro flows on an Android `e2e` build in EAS Workflows (needs feature 49's Expo account steps).
 **Done when:** the suite runs in CI and fails if any core page throws.
-- [ ] Design it (spec): `/architect end to end smoke tests`
+- [x] Design it (spec): `/architect end to end smoke tests`
+- [ ] Build it: `/develop end to end smoke tests`
+  - [ ] Web thin thread: gate on feature 48's `ci.yml` (building 0058's shared Playwright base if it isn't there yet), the `smoke` project with the error, status, and path guard, overlay and message helpers, the en home test, then the parallel `e2e` CI job green and proven red, satisfies AC-1, AC-7, AC-9, AC-10, AC-11, AC-18 — local part built 2026-12-20 (shared Playwright base with `setup` and `smoke` projects, `auth.setup.ts`, `COOKIE_CONSENT_KEY` export, ignores, `test:e2e` scripts, `e2eTool: playwright`; guard proven red on a thrown error, a 404, and a redirect); the `e2e` CI job (AC-10, AC-11) still waits on feature 48's `ci.yml`, which does not exist yet; 0058's a11y projects and `test:a11y` are not built, so AC-1's split holds by `*.smoke.ts` only
+  - [x] Web paths: batch panel `aria-labelledby`, read paths in en and es, pantry and shopping list as fresh guests with reload checks, both age gate answers, satisfies AC-2, AC-3, AC-4, AC-5, AC-6, AC-8
+  - [ ] Mobile thin thread (after feature 49's Expo steps): `e2e` EAS profile, first testIDs, the age gate yes flow locally and in `e2e-smoke.yml` (fingerprint, repack or build, Maestro, artifact), proven red, satisfies AC-12, AC-14, AC-15, AC-16, AC-17
+  - [ ] Mobile paths and hand off: read paths in en and es, pantry and shopping list with cold restarts, age gate no, then `/sync`, satisfies AC-13, AC-14, AC-18
+- [ ] Verify it: `/check verify end to end smoke tests`
+- [ ] Test it: `/test end to end smoke tests`
+Spec [0101](../specs/0101-end-to-end-smoke-tests/index.md) · code in `apps/web/e2e`, `apps/web/playwright.config.ts`, `.github/workflows/ci.yml`, `apps/mobile/.maestro/smoke`, `apps/mobile/.eas/workflows`, `apps/mobile/eas.json`, `apps/mobile/src`
 
 ### 92. Launch verify backlog
 Only 7 features have a ticked `Verify it` box. Work through the GA and launch critical ones first (I-02), ticking each feature's own box with its run date.
@@ -1566,6 +1575,15 @@ An Articles tab in the web admin area to list every Learn article (any status), 
 - [ ] Test it: `/test admin learn article management`
 Spec [0069](../specs/0069-admin-learn-articles/index.md) · code in `supabase/migrations`, `supabase/functions/draft-learn-article`, `packages/shared`, `apps/web/src/admin`, `apps/web/src/app/[locale]/admin/articles`, `apps/web/src/app/[locale]/learn`
 
+### 116. Emerald Speakeasy palette · in-progress
+Replaces feature 18's charcoal and green palette with "Emerald Speakeasy": near black evergreen surfaces, restrained emerald controls, sage accents, and ivory type in dark, and a matching warm ivory and pale sage light theme. Adds the `surfaceControl` token for the nav bar, inputs, chips, segmented controls, and secondary buttons. Built before any spec, so the decision is still unrecorded and spec 0014 describes the old palette.
+**Done when:** both themes in `packages/shared/src/tokens.ts` use the Emerald Speakeasy values, the contrast tests pass in both themes, `docs/design/design.md` matches, and a spec records the palette and supersedes 0014.
+- [ ] Design it (spec): `/architect emerald speakeasy palette` (documents the already built palette and supersedes spec 0014)
+- [x] Build it: dark palette (75924a6), light palette with `surfaceControl` and new contrast checks (2f8bc09), theme picker shown to guests (bd6b280), deeper green light revision with dark panels (nav, footer, featured card, pantry empty state) on web and mobile (`feat/emerald-speakeasy-light`)
+- [ ] Verify it: `/check verify emerald speakeasy palette`
+- [ ] Test it: `/test emerald speakeasy palette`
+Spec [0100](../specs/0100-emerald-speakeasy-palette.md) (assumed decision, owes `/architect`) · code in `packages/shared/src/tokens.ts`, `apps/web/src/app/theme.generated.css`, `apps/web/src/app/globals.css`, `apps/web/src/components`, `apps/mobile/src/hooks/use-theme.ts`, `docs/design/design.md`
+
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
 - **Mocktail version beyond the recipe page**: a search chip for recipes with a mocktail version, drink ideas that count a non alcoholic swap you own as covering a spirit line, and a mocktail option in the party planner (feature 98) · needs a decision · from spec 0076
@@ -1617,7 +1635,6 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Swaps for home users**: show substitutes on recipe pages and in pantry drink ideas, reusing the swap table (feature 65) · needs a decision · from spec 0065
 - **Flag unreviewed new ingredients**: have the import job or freshness checks surface ingredients with no swap review (features 59, 65) · from spec 0065
 - **Shared photo shrink helpers**: move `process-photo.ts` out of `comments/` into a neutral `photos/` folder in each app once a third feature needs it (feature 100) · from spec 0074
-- **Haiku 5.5 for drink ideas**: move `generate-drink-idea` off Haiku 4.5 so both AI functions share a model (features 54, 100) · from spec 0074
 - **Strength data upkeep**: clear `strength_reviewed_at` when an ingredient is reclassified across the alcoholic line, and a measure review pass for the 60 recipes with an unmeasured alcoholic line (feature 97) · from spec 0078
 - **Strength beyond the recipe page**: ABV in the batch panel and party planner, a strength badge on cards, and community recipe pages (feature 97) · needs a decision · from spec 0078
 - **Shelf scan quality review**: a month after launch, check the unmatched share in `shelf_scan_completed`; a high share means missing catalog ingredients or prompt tuning (feature 100) · from spec 0074
@@ -1638,7 +1655,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 
 - **Next step** = the first unticked box (always a command or a tracked milestone).
 - **needs a decision** = run `/architect` first; otherwise straight to `/develop` (or `/audit` for standards & tooling). The tag drops once the spec is captured.
-- **Atomic build tasks live istahe spec's `## Build plan`, not here**: the scope carries only the milestone rollup.
+- **Atomic build tasks live in the spec's `## Build plan`, not here**: the scope carries only the milestone rollup.
 - **Status** `planned` → `in-progress` → `done`, plus `existing` (pre-workflow) and `dropped` (de-scoped, kept for history).
 - **Workflow** (header line) is the project default, what runs after `/develop`: **Beta** = `/check verify` then `/test`. A feature built on an unratified decision (an `Assumed` spec) stays flagged, but that never blocks `done`.
 - **Pointer line** (`spec <n> · code in <path>`): the spec link added by `/architect`, the code path by `/develop`.
