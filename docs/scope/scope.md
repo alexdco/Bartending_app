@@ -833,12 +833,12 @@ Debug captures are committed at the repo root (`.home.html`, `.search.html`, `.n
 Nov 28 review (F-02): all three gaps are still on `main` at `282c896`, and `feat/repo-hygiene` is now hundreds of commits behind. Recommended: don't merge that branch; redo the build on a fresh branch from `main`, with `ci.yml` running `pnpm install --frozen-lockfile`, `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, and `pnpm test` on every push and pull request, then update `AGENTS.md` (it still says CI is "not yet installed") and delete the stale branch.
 - [x] Design it (spec): `/architect repo hygiene`
 - [ ] Build it: `/develop repo hygiene`
-  - [ ] Base branch and CI: `main` created at `7200f44` and made the GitHub default (manual), clean checkout dry run, `.nvmrc` 24, and a green `ci.yml` that goes red on failure, satisfies AC-6, AC-7, AC-8, AC-9
-  - [ ] Captures removed and `.debug/` plus root dot html and xml ignored, satisfies AC-1, AC-2
-  - [ ] Skills consolidated in `.claude/skills/`, `.agents/` ignored, and the four `AGENTS.md` link sets repointed via `/sync`, satisfies AC-3, AC-4, AC-5
+  - [ ] Base branch and CI: `main` created at `7200f44` and made the GitHub default (manual), clean checkout dry run, `.nvmrc` 24, and a green `ci.yml` that goes red on failure, satisfies AC-6, AC-7, AC-8, AC-9 — rebuilt fresh from `main` (`382fd64`) on 2026-12-20: `main` exists and `master` is gone; clean checkout dry run green (lint, typecheck, 2466 tests) after two fixes (`next typegen` before `tsc`, the unreviewed `admin.recipeAddedOn` placeholder); `.nvmrc` 24, `engines >=22`, `ci.yml` committed. Still open: push and see the first run green and a throwaway branch go red (AC-7, AC-8), and confirm `main` is the GitHub default (AC-6, no `gh` here)
+  - [x] Captures removed and `.debug/` plus root dot html and xml ignored, satisfies AC-1, AC-2
+  - [x] Skills consolidated in `.claude/skills/`, `.agents/` ignored, and the four `AGENTS.md` link sets repointed via `/sync`, satisfies AC-3, AC-4, AC-5 — links repointed in the build (all resolve), plus the two locked but missing skills (`playwright-best-practices`, `eas-workflows`) installed; `/sync` still recommended for the rest of those files
 - [ ] Verify it: `/check verify repo hygiene`
 - [ ] Test it: `/test repo hygiene`
-Spec [0039](../specs/0039-repo-hygiene.md) · code in `.github/workflows/`, `.gitignore`, `.nvmrc`, `package.json`, `.claude/skills/`
+Spec [0039](../specs/0039-repo-hygiene/index.md) · code in `.github/workflows/`, `.gitignore`, `.nvmrc`, `package.json`, `.claude/skills/`
 
 ### 49. EAS build and submit setup · in-progress · from spec 0037
 The mobile app has no `eas.json`, so no store build can be made. Needs development, preview, and production profiles, version auto increment, and an EAS project linked to the `cocktailist` slug from feature 45.
