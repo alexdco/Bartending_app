@@ -36,6 +36,8 @@ const ROUTES: Record<string, RouteMeta> = {
     title: ["recipeVersion", "editorMetaTitle"],
     description: null,
   },
+  // Spec 0103 AC-3: guided make it mode, never indexed.
+  "recipes/[slug]/make/page.tsx": { title: ["guidedMode", "pageTitle"], description: null },
   "recipes/[slug]/more-like-this/page.tsx": {
     title: ["moreLikeThis", "metaTitle"],
     description: ["moreLikeThis", "metaDescription"],

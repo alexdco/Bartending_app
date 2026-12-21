@@ -3,12 +3,14 @@
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Text } from "@/components/text";
-import type {
-  BatchUnit,
-  ConvertibleUnit,
-  RecipeIngredientDetail,
-  RecipeMethod,
+import {
+  validateServings,
+  type BatchUnit,
+  type ConvertibleUnit,
+  type RecipeIngredientDetail,
+  type RecipeMethod,
 } from "@bartendingapp/shared";
+import { MakeItButton } from "@/guided-mode/make-it-button";
 import { BatchPanel } from "@/recipes/batch-panel";
 import { IngredientList } from "@/recipes/ingredient-list";
 import { useRecipeVersionSelection } from "@/recipe-versions/recipe-version-context";
@@ -59,6 +61,8 @@ export function RecipeMeasures({
   const t = useTranslations("recipe");
   const [toggleUnit, setToggleUnit] = useState<ConvertibleUnit>("oz");
   const [pickedBatchUnit, setPickedBatchUnit] = useState<BatchUnit | null>(null);
+  // Held here so guided mode can carry it (spec 0103 AC-1).
+  const [servingsInput, setServingsInput] = useState("");
   const mocktail = useMocktail();
   const versionState = useRecipeVersionSelection();
   const selectedVersion = versionState?.selected ?? null;
@@ -107,6 +111,12 @@ export function RecipeMeasures({
             />
           </div>
         )}
+        {/* Spec 0103 AC-1: directly above the ingredient list. */}
+        <MakeItButton
+          slugPath={slugPath}
+          unit={toggleUnit}
+          servings={servingsInput === "" ? null : validateServings(servingsInput)}
+        />
         <div className={selectedVersion ? "contents print:hidden" : "contents"}>
           <IngredientList
             ingredients={versionLines ?? ingredients}
@@ -144,6 +154,8 @@ export function RecipeMeasures({
           ingredients={versionLines ?? (mocktailVersion ? mocktailVersion.lines : ingredients)}
           unit={pickedBatchUnit ?? toggleUnit}
           onUnitChange={setPickedBatchUnit}
+          servingsInput={servingsInput}
+          onServingsInputChange={setServingsInput}
         />
       </div>
     </>

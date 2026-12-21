@@ -52,6 +52,7 @@ function recipe(
     alcoholicStatus: "Alcoholic",
     glass: null,
     method: null,
+    straining: null,
     ingredients,
     flavorProfile: [],
     isFavorited: false,

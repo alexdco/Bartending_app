@@ -76,6 +76,13 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "drinkIdeas.garnish": ["name"],
   "drinkIdeas.optionalGarnish": ["name"],
   "favorites.toggleLabel": ["name"],
+  // Guided make it mode (spec 0103).
+  "guidedMode.composedServeIn": ["glass"],
+  "guidedMode.glassRow": ["glass"],
+  "guidedMode.logged": ["drink"],
+  "guidedMode.readyCount": ["checked", "total"],
+  "guidedMode.scaledFor": ["count"],
+  "guidedMode.stepOf": ["step", "total"],
   "learn.takeTheQuiz": ["title"],
   "quizzes.best": ["score", "total"],
   "quizzes.score": ["score", "total"],

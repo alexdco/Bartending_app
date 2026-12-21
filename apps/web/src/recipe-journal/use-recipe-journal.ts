@@ -32,6 +32,7 @@ import {
   updateMadeItEntry,
   type EditEntryInput,
   type JournalEntry,
+  type DrinkLoggedSource,
   type Locale,
   type RecipeJournal,
   type RecipeJournalResult,
@@ -112,7 +113,7 @@ export function useSaveNote(recipeId: string) {
 }
 
 /** AC-3: one tap, optimistic; a failure takes the entry back out. */
-export function useLogMake(recipeId: string) {
+export function useLogMake(recipeId: string, source: DrinkLoggedSource = "recipe_page") {
   const queryClient = useQueryClient();
   const key = recipeJournalQueryKey(recipeId);
   const revert = (id: string) =>
@@ -133,7 +134,7 @@ export function useLogMake(recipeId: string) {
         revert(entry.id);
         return;
       }
-      const event = buildDrinkLoggedEvent({ recipe_id: recipeId, source: "recipe_page" });
+      const event = buildDrinkLoggedEvent({ recipe_id: recipeId, source });
       track(event.name, event.properties);
     },
     onError: (_error, entry) => revert(entry.id),

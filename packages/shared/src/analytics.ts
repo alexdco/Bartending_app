@@ -650,7 +650,8 @@ export function buildRecipeNoteSavedEvent({
 }
 
 /** Where a make was logged; guided make it mode (feature 103) may add one later. */
-export type DrinkLoggedSource = "recipe_page";
+/** Where a make was logged from; `guided_mode` is the guided finish screen (spec 0103 AC-17). */
+export type DrinkLoggedSource = "recipe_page" | "guided_mode";
 
 export interface DrinkLoggedProperties {
   recipe_id: string;

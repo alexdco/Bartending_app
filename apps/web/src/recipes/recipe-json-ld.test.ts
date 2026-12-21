@@ -15,6 +15,7 @@ const recipe: RecipeDetail = {
   alcoholicStatus: "alcoholic",
   glass: "Coupe",
   method: null,
+  straining: null,
   ingredients: [],
   flavorProfile: [],
   isFavorited: false,
