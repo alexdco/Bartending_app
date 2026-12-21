@@ -55,6 +55,7 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "admin.articleTitleError": ["max", "min"],
   "admin.articleUpdatedOn": ["date"],
   "admin.articleWordCount": ["max", "min"],
+  "admin.recipeAddedOn": ["date"],
   "admin.recipeSubmissions.approveFailed": ["message"],
   "admin.recipeSubmissions.approveNotesFailed": ["message"],
   "admin.recipeSubmissions.rejectReasonTooLong": ["max"],
