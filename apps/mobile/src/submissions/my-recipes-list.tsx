@@ -198,7 +198,16 @@ function AuthorActions({ item }: { item: MyRecipeSubmissionSummary }) {
         </>
       ) : (
         <View style={styles.actions}>
+          {/* Spec 0103 AC-2: make your own recipe step by step. */}
           <Button
+            onPress={() =>
+              router.push({ pathname: "/my-recipes/[id]/make", params: { id: item.id } })
+            }
+          >
+            {t("guidedMode.makeIt")}
+          </Button>
+          <Button
+            variant="secondary"
             onPress={() =>
               router.push({ pathname: "/my-recipes/[id]/edit", params: { id: item.id } })
             }

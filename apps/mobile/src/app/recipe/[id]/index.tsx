@@ -128,6 +128,7 @@ export default function RecipeDetailScreen() {
               recipeName={recipe.name}
               method={recipe.method}
               ingredients={recipe.ingredients}
+              guidedRecipe={recipe}
             />
 
             <RecipeInstructions instructions={recipe.instructions} />

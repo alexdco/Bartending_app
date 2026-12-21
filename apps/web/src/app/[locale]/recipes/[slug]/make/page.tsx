@@ -5,7 +5,7 @@ import {
   parseGuidedParams,
   type GuidedRawParams,
 } from "@bartendingapp/shared";
-import { GuidedModeScreen } from "@/guided-mode/guided-mode-screen";
+import { RecipeGuidedMode } from "@/guided-mode/guided-mode-screen";
 
 // Spec 0103: guided make it mode for a catalog recipe. The recipe loads on the
 // client through TanStack Query, so this route stays thin; it is never
@@ -25,7 +25,7 @@ export default async function GuidedModePage({
 }) {
   const { slug } = await params;
   return (
-    <GuidedModeScreen
+    <RecipeGuidedMode
       recipeId={extractIdFromRecipeSlug(slug)}
       slug={slug}
       params={parseGuidedParams(await searchParams)}

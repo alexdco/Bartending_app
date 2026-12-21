@@ -1741,6 +1741,7 @@
   },
   "guidedMode": {
     "pageTitle": "Make it step by step",
+    "submissionPageTitle": "Make your recipe step by step",
     "makeItButton": "Make it step by step",
     "close": "Close",
     "loading": "Loading recipe",
@@ -1762,6 +1763,8 @@
     "logIt": "Log it",
     "logged": "Logged {drink}",
     "backToRecipe": "Back to recipe",
+    "backToMyRecipes": "Back to My recipes",
+    "makeIt": "Make it",
     "startOver": "Start over",
     "composedAddToShaker": "Add the ingredients to your shaker",
     "composedAddToMixingGlass": "Add the ingredients to your mixing glass",

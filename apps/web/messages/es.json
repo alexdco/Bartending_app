@@ -1741,6 +1741,7 @@
   },
   "guidedMode": {
     "pageTitle": "Prepáralo paso a paso",
+    "submissionPageTitle": "Prepara tu receta paso a paso",
     "makeItButton": "Prepáralo paso a paso",
     "close": "Cerrar",
     "loading": "Cargando receta",
@@ -1762,6 +1763,8 @@
     "logIt": "Registrarlo",
     "logged": "{drink} registrado",
     "backToRecipe": "Volver a la receta",
+    "backToMyRecipes": "Volver a Mis recetas",
+    "makeIt": "Prepáralo",
     "startOver": "Empezar de nuevo",
     "composedAddToShaker": "Pon los ingredientes en la coctelera",
     "composedAddToMixingGlass": "Pon los ingredientes en el vaso mezclador",

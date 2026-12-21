@@ -1741,6 +1741,7 @@
   },
   "guidedMode": {
     "pageTitle": "क़दम दर क़दम बनाएं",
+    "submissionPageTitle": "अपनी रेसिपी क़दम दर क़दम बनाएं",
     "makeItButton": "क़दम दर क़दम बनाएं",
     "close": "बंद करें",
     "loading": "रेसिपी लोड हो रही है",
@@ -1762,6 +1763,8 @@
     "logIt": "दर्ज करें",
     "logged": "{drink} दर्ज हो गया",
     "backToRecipe": "रेसिपी पर वापस",
+    "backToMyRecipes": "मेरी रेसिपी पर वापस",
+    "makeIt": "बनाएं",
     "startOver": "फिर से शुरू करें",
     "composedAddToShaker": "सामग्री शेकर में डालें",
     "composedAddToMixingGlass": "सामग्री मिक्सिंग ग्लास में डालें",

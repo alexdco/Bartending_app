@@ -8,6 +8,7 @@ import {
   guidedHasUnitToggle,
   guidedShowsChecklistHint,
   guidedTimerStep,
+  parseGuidedParams,
   resolveGuidedResume,
   type ConvertibleUnit,
   type GuidedParams,
@@ -29,11 +30,31 @@ import { GuidedTimerControl, GuidedTimerPill } from "./guided-timer";
 import { GuidedChecklist, GuidedFinish, GuidedStepView, type GuidedLogState } from "./guided-views";
 import { useGuidedKeys } from "./use-guided-keys";
 import { useGuidedPlan } from "./use-guided-plan";
-import { useGuidedRecipe, type GuidedReady } from "./use-guided-recipe";
+import { useGuidedRecipe, type GuidedLoad, type GuidedReady } from "./use-guided-recipe";
+import { useGuidedSubmission } from "./use-guided-submission";
 import { useGuidedText } from "./use-guided-text";
 import { useGuidedTimer } from "./use-guided-timer";
 
-export interface GuidedModeScreenProps {
+/** Where Close, "Back to …", and the not found link go for one kind of guided session. */
+interface GuidedWayBack {
+  /** Where Close goes when there is no page to go back to (AC-3). */
+  readonly fallbackHref: string;
+  /** The finish screen's way back (AC-13). */
+  readonly backLabel: string;
+  /** The not found state's link back (AC-15). */
+  readonly notFoundHref: string;
+  readonly notFoundLabel: string;
+}
+
+interface GuidedModeScreenProps {
+  readonly load: GuidedLoad;
+  /** The resume key's id (AC-12): the catalog recipe id, or the submission id. */
+  readonly resumeId: string | null;
+  readonly params: GuidedParams;
+  readonly wayBack: GuidedWayBack;
+}
+
+export interface RecipeGuidedModeProps {
   /** The catalog recipe id from the slug; null when the slug holds none. */
   readonly recipeId: string | null;
   /** The slug as requested, for Close before the recipe has loaded. */
@@ -48,6 +69,51 @@ function recipeFallbackHref(slugPath: string, params: GuidedParams): string {
     ...(params.mocktail ? { mocktail: "1" } : {}),
   }).toString();
   return `/recipes/${slugPath}${query ? `?${query}` : ""}`;
+}
+
+/** Guided mode for a catalog recipe, a version of one, or its mocktail (AC-1, AC-14). */
+export function RecipeGuidedMode({ recipeId, slug, params }: RecipeGuidedModeProps) {
+  const t = useTranslations("guidedMode");
+  const load = useGuidedRecipe(recipeId, params);
+  const slugPath =
+    load.status === "ready" && load.recipe
+      ? buildRecipeSlugPath(load.recipe.id, load.recipe.name, load.recipe.baseName)
+      : slug;
+  return (
+    <GuidedModeScreen
+      load={load}
+      resumeId={recipeId}
+      params={params}
+      wayBack={{
+        fallbackHref: recipeFallbackHref(slugPath, params),
+        backLabel: t("backToRecipe"),
+        notFoundHref: "/search",
+        notFoundLabel: t("notFoundLink"),
+      }}
+    />
+  );
+}
+
+/** A submission carries no params: oz, one serving, no version, no mocktail (AC-2). */
+const SUBMISSION_PARAMS: GuidedParams = parseGuidedParams({});
+
+/** Guided mode for one of your own pending or rejected submissions (AC-2). */
+export function SubmissionGuidedMode({ submissionId }: { readonly submissionId: string }) {
+  const t = useTranslations("guidedMode");
+  const load = useGuidedSubmission(submissionId);
+  return (
+    <GuidedModeScreen
+      load={load}
+      resumeId={submissionId}
+      params={SUBMISSION_PARAMS}
+      wayBack={{
+        fallbackHref: "/my-recipes",
+        backLabel: t("backToMyRecipes"),
+        notFoundHref: "/my-recipes",
+        notFoundLabel: t("backToMyRecipes"),
+      }}
+    />
+  );
 }
 
 function CloseIcon() {
@@ -65,22 +131,16 @@ function CloseIcon() {
  * finish screen; all of it works offline once loaded except Log it (AC-15).
  * The screen is kept awake the whole time it is open (AC-11).
  */
-export function GuidedModeScreen({ recipeId, slug, params }: GuidedModeScreenProps) {
+function GuidedModeScreen({ load, resumeId, params, wayBack }: GuidedModeScreenProps) {
   const t = useTranslations("guidedMode");
-  const load = useGuidedRecipe(recipeId, params);
   const router = useRouter();
   const getDepth = useNavigationDepth();
   const titleId = useId();
   const wakeLock = useScreenWakeLock(true);
 
-  const slugPath =
-    load.status === "ready" && load.recipe
-      ? buildRecipeSlugPath(load.recipe.id, load.recipe.name, load.recipe.baseName)
-      : slug;
-
-  // Back to where it was opened, with its query state; else the recipe page (AC-3).
+  // Back to where it was opened, with its query state; else the fallback (AC-3).
   const close = () => {
-    const action = chooseBack(getDepth(), recipeFallbackHref(slugPath, params));
+    const action = chooseBack(getDepth(), wayBack.fallbackHref);
     if (action.kind === "back") router.back();
     else router.replace(action.href);
   };
@@ -121,8 +181,14 @@ export function GuidedModeScreen({ recipeId, slug, params }: GuidedModeScreenPro
         )}
       </header>
 
-      {load.status === "ready" && recipeId !== null ? (
-        <GuidedSession load={load} resumeId={recipeId} params={params} onClose={close} />
+      {load.status === "ready" && resumeId !== null ? (
+        <GuidedSession
+          load={load}
+          resumeId={resumeId}
+          params={params}
+          backLabel={wayBack.backLabel}
+          onClose={close}
+        />
       ) : (
         <GuidedBody>
           {load.status === "loading" && <ChecklistSkeleton />}
@@ -131,9 +197,9 @@ export function GuidedModeScreen({ recipeId, slug, params }: GuidedModeScreenPro
               <Text variant="heading" as="h1">
                 {t("notFound")}
               </Text>
-              <Link href="/search" className="underline">
+              <Link href={wayBack.notFoundHref} className="underline">
                 <Text variant="label" as="span">
-                  {t("notFoundLink")}
+                  {wayBack.notFoundLabel}
                 </Text>
               </Link>
             </div>
@@ -184,9 +250,11 @@ function ChecklistSkeleton() {
 
 interface GuidedSessionProps {
   readonly load: GuidedReady;
-  /** The catalog recipe id from the slug: the resume key's id (AC-12). */
+  /** The catalog recipe id from the slug, or the submission id: the resume key's id (AC-12). */
   readonly resumeId: string;
   readonly params: GuidedParams;
+  /** "Back to recipe" or "Back to My recipes" on the finish screen (AC-13). */
+  readonly backLabel: string;
   readonly onClose: () => void;
 }
 
@@ -198,7 +266,7 @@ function initialPlace(outcome: GuidedResumeOutcome) {
 }
 
 /** One guided session over a loaded recipe: checklist → steps → finish. */
-function GuidedSession({ load, resumeId, params, onClose }: GuidedSessionProps) {
+function GuidedSession({ load, resumeId, params, backLabel, onClose }: GuidedSessionProps) {
   const t = useTranslations("guidedMode");
   const tJournal = useTranslations("recipeJournal");
   const locale = useLocale() as Locale;
@@ -361,7 +429,7 @@ function GuidedSession({ load, resumeId, params, onClose }: GuidedSessionProps) 
             log={
               logRecipeId === null ? null : { state: logState, ready: session !== null, onLog: log }
             }
-            backLabel={t("backToRecipe")}
+            backLabel={backLabel}
             onBack={onClose}
             onStartOver={startOver}
           />

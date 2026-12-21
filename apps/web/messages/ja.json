@@ -1741,6 +1741,7 @@
   },
   "guidedMode": {
     "pageTitle": "ステップごとに作る",
+    "submissionPageTitle": "自分のレシピをステップごとに作る",
     "makeItButton": "ステップごとに作る",
     "close": "閉じる",
     "loading": "レシピを読み込み中",
@@ -1762,6 +1763,8 @@
     "logIt": "記録する",
     "logged": "{drink}を記録しました",
     "backToRecipe": "レシピに戻る",
+    "backToMyRecipes": "マイレシピに戻る",
+    "makeIt": "作る",
     "startOver": "最初から",
     "composedAddToShaker": "材料をシェーカーに入れる",
     "composedAddToMixingGlass": "材料をミキシンググラスに入れる",

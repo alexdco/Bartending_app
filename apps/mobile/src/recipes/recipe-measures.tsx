@@ -14,12 +14,15 @@ import {
   VersionHeader,
 } from "@/recipe-versions/version-header";
 import { VersionSwitcher } from "@/recipe-versions/version-switcher";
-import type {
-  BatchUnit,
-  ConvertibleUnit,
-  RecipeIngredientDetail,
-  RecipeMethod,
+import {
+  validateServings,
+  type BatchUnit,
+  type ConvertibleUnit,
+  type GuidedRecipeInput,
+  type RecipeIngredientDetail,
+  type RecipeMethod,
 } from "@bartendingapp/shared";
+import { MakeItButton } from "@/guided-mode/make-it-button";
 import { useMocktail } from "./mocktail-context";
 import { MocktailHeader, MocktailInstructionsNote, MocktailSwitch } from "./mocktail-controls";
 
@@ -28,9 +31,12 @@ export interface RecipeMeasuresProps {
   recipeName: string;
   method: RecipeMethod | null;
   ingredients: readonly RecipeIngredientDetail[];
+  /** What guided mode reads of the recipe, so its button can find a saved place (spec 0103 AC-12). */
+  guidedRecipe: GuidedRecipeInput;
 }
 
 const NO_PICK = () => undefined;
+const NO_PICKS = {};
 
 /**
  * Holds the recipe screen's unit state (spec 0035 AC-6): the single serving
@@ -42,9 +48,17 @@ const NO_PICK = () => undefined;
  * version selected (spec 0083), they show the version's lines, and the
  * mocktail switch is hidden.
  */
-export function RecipeMeasures({ recipeId, recipeName, method, ingredients }: RecipeMeasuresProps) {
+export function RecipeMeasures({
+  recipeId,
+  recipeName,
+  method,
+  ingredients,
+  guidedRecipe,
+}: RecipeMeasuresProps) {
   const [toggleUnit, setToggleUnit] = useState<ConvertibleUnit>("oz");
   const [pickedBatchUnit, setPickedBatchUnit] = useState<BatchUnit | null>(null);
+  // Held here so guided mode can carry it (spec 0103 AC-1).
+  const [servingsInput, setServingsInput] = useState("");
   const mocktail = useMocktail();
   const versionState = useRecipeVersionSelection();
   const selectedVersion = versionState?.selected ?? null;
@@ -76,6 +90,15 @@ export function RecipeMeasures({ recipeId, recipeName, method, ingredients }: Re
             </>
           )
         )}
+        {/* Spec 0103 AC-1: directly above the ingredient list. */}
+        <MakeItButton
+          recipe={guidedRecipe}
+          unit={toggleUnit}
+          servings={servingsInput === "" ? null : validateServings(servingsInput)}
+          version={selectedVersion}
+          mocktail={mocktailVersion}
+          picks={mocktail?.picks ?? NO_PICKS}
+        />
         <IngredientList
           ingredients={versionLines ?? ingredients}
           mocktail={mocktailVersion}
@@ -94,6 +117,8 @@ export function RecipeMeasures({ recipeId, recipeName, method, ingredients }: Re
         ingredients={versionLines ?? (mocktailVersion ? mocktailVersion.lines : ingredients)}
         unit={pickedBatchUnit ?? toggleUnit}
         onUnitChange={setPickedBatchUnit}
+        servingsInput={servingsInput}
+        onServingsInputChange={setServingsInput}
       />
     </>
   );

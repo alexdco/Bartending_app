@@ -196,6 +196,7 @@ function MySubmissionRow({
 function AuthorActions({ item }: { item: MyRecipeSubmissionSummary }) {
   const t = useTranslations("submissions");
   const tCommon = useTranslations("common");
+  const tGuided = useTranslations("guidedMode");
   const withdraw = useWithdrawRecipeSubmission();
   const [isConfirming, setIsConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -228,6 +229,8 @@ function AuthorActions({ item }: { item: MyRecipeSubmissionSummary }) {
           </>
         ) : (
           <>
+            {/* Spec 0103 AC-2: make your own recipe step by step. */}
+            <LinkButton href={`/my-recipes/${item.id}/make`}>{tGuided("makeIt")}</LinkButton>
             <LinkButton href={`/my-recipes/${item.id}/edit`}>
               {item.status === "rejected" ? t("editAndResubmit") : t("edit")}
             </LinkButton>

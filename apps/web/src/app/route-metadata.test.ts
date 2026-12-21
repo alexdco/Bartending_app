@@ -137,6 +137,11 @@ const ROUTES: Record<string, RouteMeta> = {
   "taste-profile/page.tsx": { title: ["tasteProfile", "metaTitle"], description: null },
   "my-recipes/new/page.tsx": { title: ["submissions", "submitMetaTitle"], description: null },
   "my-recipes/[id]/edit/page.tsx": { title: ["submissions", "editMetaTitle"], description: null },
+  // Spec 0103 AC-2: guided make it mode for a submission, never indexed.
+  "my-recipes/[id]/make/page.tsx": {
+    title: ["guidedMode", "submissionPageTitle"],
+    description: null,
+  },
   "service/page.tsx": { title: ["service", "metaTitle"], description: null },
   "service/search/page.tsx": { title: ["service", "searchMetaTitle"], description: null },
   "service/build/[kind]/[id]/page.tsx": {

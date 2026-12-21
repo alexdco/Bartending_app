@@ -19,6 +19,7 @@ import { MocktailsOnlyProvider } from "@/mocktails/mocktails-context";
 import { i18n, initI18n } from "@/i18n";
 import { useBarRemovalEviction } from "@/service/use-bar-removal-eviction";
 import { SearchSortProvider } from "@/recipes/search-sort-context";
+import { sweepGuidedResume } from "@/guided-mode/guided-resume-storage";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -72,6 +73,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     initI18n().then(() => setI18nReady(true));
+    // Spec 0103 AC-12: guided places older than 2 hours go when the app starts.
+    void sweepGuidedResume();
   }, []);
 
   // Analytics start only after the age gate is confirmed (spec 0037, AC-15).
