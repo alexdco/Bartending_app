@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
@@ -67,6 +67,7 @@ const METHOD_HINT_KEYS = {
 export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }: BatchPanelProps) {
   const t = useTranslations("batch");
   const locale = useLocale() as Locale;
+  const titleId = useId();
 
   const dilutionLabel = (level: DilutionLevel) => {
     if (level === "none") return t("dilutionNone");
@@ -205,8 +206,14 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
   return (
     // Spec 0071 AC-7: the printed card keeps a computed batch (the servings
     // choice on screen) but never the controls; with no batch, nothing prints.
-    <Card className={`flex flex-col gap-three ${result ? "" : "print:hidden"}`}>
-      <Text variant="heading" as="h2">
+    // Spec 0101: a named region, so screen readers and the smoke tests find
+    // the panel by its heading.
+    <Card
+      role="region"
+      aria-labelledby={titleId}
+      className={`flex flex-col gap-three ${result ? "" : "print:hidden"}`}
+    >
+      <Text variant="heading" as="h2" id={titleId}>
         {t("title")}
       </Text>
 
