@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, SafeAreaView, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Chip } from "@/components/chip";
 import { EmptyState } from "@/components/empty-state";
@@ -161,9 +161,12 @@ export default function SearchScreen() {
   }, [debouncedQuery, effectiveSort, data, isPending, isFetchingNextPage]);
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+    // The header badge bar and the tab bar already clear the system bars.
+    <SafeAreaView
+      edges={["left", "right"]}
+      style={[styles.container, { backgroundColor: theme.bg }]}
+    >
       <View style={styles.header}>
-        <BackButton />
         <Text variant="display">Find a recipe</Text>
         <Input
           label="Search by name or ingredient"

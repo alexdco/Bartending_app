@@ -3,14 +3,13 @@ import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persi
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { ensureAnonymousSession, isMocktailsOnly } from "@bartendingapp/shared";
-import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 import { useColorScheme } from "react-native";
 import { I18nextProvider } from "react-i18next";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
-import AppTabs from "@/components/app-tabs";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/auth/use-session";
 import { identify, initAnalytics } from "@/analytics/posthog-client";
@@ -22,6 +21,10 @@ import { useBarRemovalEviction } from "@/service/use-bar-removal-eviction";
 import { SearchSortProvider } from "@/recipes/search-sort-context";
 
 SplashScreen.preventAutoHideAsync();
+
+// A deep link straight onto a stack screen still gets the tabs (Home) beneath
+// it, so back lands on Home instead of exiting (spec 0102 AC-6).
+export const unstable_settings = { anchor: "(tabs)" };
 
 const queryClient = new QueryClient();
 
@@ -60,7 +63,7 @@ function BarRemovalEvictionRunner() {
   return null;
 }
 
-export default function TabLayout() {
+export default function RootLayout() {
   const colorScheme = useColorScheme();
   const { session } = useSession();
   const [i18nReady, setI18nReady] = useState(false);
@@ -119,8 +122,10 @@ export default function TabLayout() {
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
           <MocktailsOnlyProvider mocktailsOnly={isMocktailsOnly(ageGate.state)}>
             <SearchSortProvider>
+              {/* Both overlays sit outside the Stack so they draw above any
+                  stack screen, including one opened by a cold start link (AC-11). */}
               <AnimatedSplashOverlay />
-              <AppTabs />
+              <Stack screenOptions={{ headerShown: false }} />
               <AgeGateOverlay
                 state={ageGate.state}
                 onConfirm={ageGate.confirm}

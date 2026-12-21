@@ -101,7 +101,10 @@
   },
   "home": {
     "classicsTitle": "Classics to start with",
-    "drinkOfTheDay": "Drink of the day"
+    "drinkOfTheDay": "Drink of the day",
+    "learnTitle": "Learn the bar",
+    "learnDescription": "Short articles on bar tools, spirits, and more, plus quizzes to test yourself.",
+    "learnAction": "Start learning"
   },
   "popular": {
     "emptyTitle": "No popular drinks yet",

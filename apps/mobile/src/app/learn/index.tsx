@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   isMocktailsHiddenLearnCategory,
   LEARN_CATEGORIES,
@@ -46,7 +47,7 @@ export default function LearnScreen() {
             <TouchableOpacity
               key={category}
               style={[styles.gridItem, styles.row]}
-              onPress={() => router.push(`/learn/${category}` as never)}
+              onPress={() => router.push(`/learn/${category}`)}
               accessibilityRole="button"
               accessibilityLabel={CATEGORY_LABELS[category]}
             >
@@ -58,10 +59,7 @@ export default function LearnScreen() {
         </View>
 
         {!mocktailsOnly && (
-          <TouchableOpacity
-            onPress={() => router.push("/quizzes" as never)}
-            accessibilityRole="button"
-          >
+          <TouchableOpacity onPress={() => router.push("/quizzes")} accessibilityRole="button">
             <Card>
               <Text variant="label">Take a quiz</Text>
             </Card>

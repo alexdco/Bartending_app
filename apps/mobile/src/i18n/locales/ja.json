@@ -101,7 +101,10 @@
   },
   "home": {
     "classicsTitle": "まずはこの定番から",
-    "drinkOfTheDay": "今日の一杯"
+    "drinkOfTheDay": "今日の一杯",
+    "learnTitle": "バーについて学ぶ",
+    "learnDescription": "バーツールやスピリッツなどの短い記事と、知識を試せるクイズ。",
+    "learnAction": "学び始める"
   },
   "popular": {
     "emptyTitle": "人気のドリンクはまだありません",

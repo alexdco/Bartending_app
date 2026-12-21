@@ -1,17 +1,10 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import {
-  AccessibilityInfo,
-  FlatList,
-  Pressable,
-  SafeAreaView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { AccessibilityInfo, FlatList, Pressable, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { formatNumber, localToday } from "@bartendingapp/shared";
 
-import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/input";
@@ -91,9 +84,12 @@ export default function PantryScreen() {
   const pantryIds = new Set((pantry.data ?? []).map((item) => item.ingredientId));
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+    // The header badge bar and the tab bar already clear the system bars.
+    <SafeAreaView
+      edges={["left", "right"]}
+      style={[styles.container, { backgroundColor: theme.bg }]}
+    >
       <View style={styles.header}>
-        <BackButton />
         <Text variant="display">Your pantry</Text>
         {/* Spec 0074 AC-1: waits for the pantry so the review can mark owned bottles. */}
         <Button

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter, type Href } from "expo-router";
-import { FlatList, Pressable, SafeAreaView, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { formatNumber, recipeImageUrl, type CollectionSummary } from "@bartendingapp/shared";
 
 import { BackButton } from "@/components/back-button";

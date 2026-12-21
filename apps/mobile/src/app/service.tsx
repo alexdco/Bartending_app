@@ -1,9 +1,11 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Modal, SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { Modal, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { houseRecipeHasSubstitute } from "@bartendingapp/shared";
 
+import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/input";
@@ -185,9 +187,7 @@ function CurrentMenuSection({ barId }: { barId: string }) {
               <Button
                 key={item.id}
                 variant="secondary"
-                onPress={() =>
-                  router.push(`/bartender-build/bar_recipe/${item.barRecipeId}` as never)
-                }
+                onPress={() => router.push(`/bartender-build/bar_recipe/${item.barRecipeId}`)}
               >
                 {`${item.name}${eightySixedNames.length > 0 ? "  ⚠" : ""}${
                   swapAvailable ? ` · ${t("substitutes.swapAvailable")}` : ""
@@ -241,6 +241,7 @@ function ServiceScreen() {
   if (guard.isError) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+        <BackButton />
         <EmptyState
           title={t("common.somethingWentWrong")}
           description={t("service.loadFailed")}
@@ -262,12 +263,13 @@ function ServiceScreen() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <ScrollView contentContainerStyle={styles.content}>
+        <BackButton />
         <Text variant="display">Service</Text>
 
         <Input
           label="Search"
           placeholder="old f, marg, esp mart..."
-          onFocus={() => router.push("/bartender-search" as never)}
+          onFocus={() => router.push("/bartender-search")}
         />
 
         {currentBar.showSwitcher && (
@@ -293,9 +295,9 @@ function ServiceScreen() {
                 variant="secondary"
                 onPress={() =>
                   router.push(
-                    (pin.recipeId
+                    pin.recipeId
                       ? `/bartender-build/recipe/${pin.recipeId}`
-                      : `/bartender-build/bar_recipe/${pin.barRecipeId}`) as never,
+                      : `/bartender-build/bar_recipe/${pin.barRecipeId}`,
                   )
                 }
               >

@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   isLearnCategory,
   isMocktailsHiddenLearnCategory,
@@ -77,7 +78,7 @@ function LearnCategoryContent() {
             {articles.map((article) => (
               <TouchableOpacity
                 key={article.id}
-                onPress={() => router.push(`/learn/${category}/${article.id}` as never)}
+                onPress={() => router.push(`/learn/${category}/${article.id}`)}
                 accessibilityRole="button"
                 accessibilityLabel={article.title}
                 accessibilityHint={article.summary}
@@ -96,7 +97,7 @@ function LearnCategoryContent() {
 
         {quiz && (
           <TouchableOpacity
-            onPress={() => router.push(`/quizzes/${quiz.id}` as never)}
+            onPress={() => router.push(`/quizzes/${quiz.id}`)}
             accessibilityRole="button"
           >
             <Card>

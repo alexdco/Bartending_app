@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
-import { FlatList, Pressable, SafeAreaView, StyleSheet, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { quantityParts } from "@bartendingapp/shared";
 
-import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/input";
@@ -52,9 +52,12 @@ export default function ShoppingListScreen() {
   const pantryIds = new Set((pantry.data ?? []).map((item) => item.ingredientId));
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+    // The header badge bar and the tab bar already clear the system bars.
+    <SafeAreaView
+      edges={["left", "right"]}
+      style={[styles.container, { backgroundColor: theme.bg }]}
+    >
       <View style={styles.header}>
-        <BackButton />
         <View style={styles.titleRow}>
           <Text variant="display">Shopping list</Text>
           {/* Spec 0072 AC-1: the mobile entry to party plans. */}

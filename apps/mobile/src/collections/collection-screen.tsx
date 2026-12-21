@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
-import { Alert, SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import type { RecipeSearchResult } from "@bartendingapp/shared";
 
 import { BackButton } from "@/components/back-button";

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ScrollView, SafeAreaView, StyleSheet, Switch, View } from "react-native";
+import { ScrollView, StyleSheet, Switch, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 

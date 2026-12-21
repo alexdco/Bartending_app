@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { SafeAreaView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
 import { AuthError, completePasswordReset } from "@bartendingapp/shared";
 
+import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { PasswordInput } from "@/components/password-input";
@@ -24,6 +26,9 @@ function ResetPasswordScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+      <View style={styles.topBar}>
+        <BackButton />
+      </View>
       <View style={styles.centered}>
         <Card style={styles.card}>
           <Text variant="heading">Set a new password</Text>
@@ -53,6 +58,10 @@ function ResetPasswordScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  topBar: {
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.two,
   },
   centered: {
     flex: 1,

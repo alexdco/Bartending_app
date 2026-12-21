@@ -101,7 +101,10 @@
   },
   "home": {
     "classicsTitle": "처음 만들어 볼 클래식",
-    "drinkOfTheDay": "오늘의 드링크"
+    "drinkOfTheDay": "오늘의 드링크",
+    "learnTitle": "바에 대해 배우기",
+    "learnDescription": "바 도구, 증류주 등에 관한 짧은 글과 실력을 확인할 수 있는 퀴즈.",
+    "learnAction": "배우기 시작"
   },
   "popular": {
     "emptyTitle": "아직 인기 드링크가 없어요",

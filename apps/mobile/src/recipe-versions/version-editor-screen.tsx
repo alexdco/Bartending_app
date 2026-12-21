@@ -1,8 +1,11 @@
 import { useRef, useState } from "react";
-import { Alert, Pressable, SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { randomUUID } from "expo-crypto";
 import { useNavigation, useRouter } from "expo-router";
-import { usePreventRemove } from "@react-navigation/native";
+// Expo Router 57 runs its own copy of React Navigation; the hook must come
+// from it, or it finds no navigation object (spec 0102 AC-2).
+import { usePreventRemove } from "expo-router/react-navigation";
 import { useTranslation } from "react-i18next";
 import {
   buildMocktailVersion,

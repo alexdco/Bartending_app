@@ -4,6 +4,7 @@ import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Modal, Pressable, StyleSheet, Switch, useColorScheme, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Colors, LegacyColors, Radii, Spacing, panelBackground } from "@/constants/theme";
 import { InverseSurface, useTheme, useThemeName } from "@/hooks/use-theme";
@@ -77,6 +78,22 @@ function AccountMenu({
                 {t("menu.myRecipes")}
               </Text>
             </Pressable>
+            {/* Service is a bar feature: only while Bartender Mode is on. The menu
+                itself is absent in mocktails only mode (spec 0063 AC-11). */}
+            {bartenderModeEnabled ? (
+              <Pressable
+                accessibilityRole="button"
+                style={styles.menuItem}
+                onPress={() => {
+                  onClose();
+                  router.push("/service");
+                }}
+              >
+                <Text variant="label" style={{ color: theme.text }}>
+                  {t("nav.service")}
+                </Text>
+              </Pressable>
+            ) : null}
             <View style={[styles.menuItem, styles.menuToggleItem]}>
               <Text variant="label" style={{ color: theme.text }}>
                 {t("menu.bartenderMode")}
@@ -144,9 +161,15 @@ function HeaderBadge() {
   // The top bar is a dark panel in light (the forest nav); in dark it stays on
   // the page. The account menu opens in a modal, off the panel, so only the
   // avatar reads the inverse tokens.
+  // The app draws edge to edge, so the bar clears the status bar itself;
+  // otherwise the badge sits under it and taps go to the system (spec 0102 AC-2).
+  const insets = useSafeAreaInsets();
   const headerStyle = [
     styles.header,
-    { backgroundColor: panelBackground(useThemeName(), "nav") ?? undefined },
+    {
+      backgroundColor: panelBackground(useThemeName(), "nav") ?? undefined,
+      paddingTop: insets.top + Spacing.two,
+    },
   ];
   const router = useRouter();
   const { session, isLinked, isLoading } = useSession();
@@ -214,15 +237,15 @@ export default function AppTabs() {
           labelStyle: { selected: { color: accent } },
         };
   const { t } = useTranslation();
-  const { data: profile } = useProfile();
-  const mocktailsOnly = useMocktailsOnly();
-  // The service tab is a bar feature, hidden in mocktails only mode (spec 0063 AC-11).
-  const showService = (profile?.bartenderModeEnabled ?? true) && !mocktailsOnly;
 
   return (
     <View style={styles.container}>
       <HeaderBadge />
-      <NativeTabs {...tabBar}>
+      {/* Exactly six triggers, never more: Android's bottom bar crashes past 6
+          (spec 0102). Any other destination goes on the root stack, not here,
+          and never as a `hidden` tab (a hidden native tab can't be navigated to).
+          backBehavior is the library default, written out for Android back (AC-5). */}
+      <NativeTabs {...tabBar} backBehavior="initialRoute">
         <NativeTabs.Trigger name="index">
           <NativeTabs.Trigger.Label>{t("nav.home")}</NativeTabs.Trigger.Label>
           <NativeTabs.Trigger.Icon
@@ -275,30 +298,6 @@ export default function AppTabs() {
             renderingMode="template"
           />
         </NativeTabs.Trigger>
-
-        {/* TODO: missing asset: a dedicated learn tab icon; reusing explore.png as a placeholder per the engineer's call */}
-        <NativeTabs.Trigger name="learn">
-          <NativeTabs.Trigger.Label>{t("nav.learn")}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon
-            src={require("@/assets/images/tabIcons/explore.png")}
-            renderingMode="template"
-          />
-        </NativeTabs.Trigger>
-
-        <NativeTabs.Trigger name="quizzes" hidden />
-
-        {/* TODO: missing asset: a dedicated service/bartender tab icon; reusing home.png as a placeholder per the engineer's call */}
-        {showService ? (
-          <NativeTabs.Trigger name="service">
-            <NativeTabs.Trigger.Label>{t("nav.service")}</NativeTabs.Trigger.Label>
-            <NativeTabs.Trigger.Icon
-              src={require("@/assets/images/tabIcons/home.png")}
-              renderingMode="template"
-            />
-          </NativeTabs.Trigger>
-        ) : (
-          <NativeTabs.Trigger name="service" hidden />
-        )}
       </NativeTabs>
     </View>
   );

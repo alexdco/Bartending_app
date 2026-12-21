@@ -101,7 +101,10 @@
   },
   "home": {
     "classicsTitle": "从经典开始",
-    "drinkOfTheDay": "每日一杯"
+    "drinkOfTheDay": "每日一杯",
+    "learnTitle": "了解调酒",
+    "learnDescription": "关于调酒工具、烈酒等内容的简短文章，以及检验所学的测验。",
+    "learnAction": "开始学习"
   },
   "popular": {
     "emptyTitle": "暂无热门饮品",

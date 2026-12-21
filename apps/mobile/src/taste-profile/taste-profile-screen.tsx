@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { useRouter } from "expo-router";
-import { Alert, Pressable, SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import {
   NEUTRAL_TASTE_VALUES,
@@ -18,6 +18,7 @@ import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useMocktailsQuery } from "@/mocktails/mocktails-context";
 import { useSearchSort } from "@/recipes/search-sort-context";
+import { goToTab } from "@/navigation/go-to-tab";
 import { TasteScale } from "./taste-scale";
 import {
   useResetTasteProfile,
@@ -143,7 +144,6 @@ function FirstTakeQuiz({ onSaved }: { onSaved: () => void }) {
 function SavedConfirmation() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const router = useRouter();
   const [, pickSort] = useSearchSort();
 
   return (
@@ -155,14 +155,14 @@ function SavedConfirmation() {
           hitSlop={8}
           onPress={() => {
             pickSort("for_you");
-            router.push("/search");
+            goToTab("/search");
           }}
         >
           <Text variant="label" style={[styles.link, { color: theme.accent }]}>
             {t("tasteProfile.savedSearchLink")}
           </Text>
         </Pressable>
-        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push("/")}>
+        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => goToTab("/")}>
           <Text variant="label" style={[styles.link, { color: theme.accent }]}>
             {t("tasteProfile.savedHomeLink")}
           </Text>

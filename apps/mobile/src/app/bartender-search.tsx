@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, SafeAreaView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import type { BartenderSearchResult, SearchResultTier } from "@bartendingapp/shared";
 
 import { BackButton } from "@/components/back-button";
@@ -37,9 +38,9 @@ function ResultRow({ result }: { result: BartenderSearchResult }) {
       variant="secondary"
       onPress={() =>
         router.push(
-          (result.kind === "bar_recipe"
+          result.kind === "bar_recipe"
             ? `/bartender-build/bar_recipe/${result.id}`
-            : `/bartender-build/recipe/${result.id}`) as never,
+            : `/bartender-build/recipe/${result.id}`,
         )
       }
     >
