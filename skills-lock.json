@@ -39,10 +39,11 @@
     },
     "eas-workflows": {
       "source": "expo/skills",
-      "commit": "dfdebcc6c4c1bf7a9471cefd6b6f39c7ba6c884d",
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
       "sourceType": "github",
       "skillPath": "plugins/expo/skills/eas-workflows/SKILL.md",
-      "computedHash": "d8ed69300f50bcd1f153c8cf0149d5be0018b4a5c834680d14e2b09b4d734431"
+      "installMode": "copy",
+      "computedHash": "ecd2bfd95f4057414cf7bae1e2a1d81757b1906e49dd6386ff0a32ab9c2892f1"
     },
     "i18next-localization": {
       "source": "i18next/i18next-cli",
@@ -58,8 +59,10 @@
     },
     "playwright-best-practices": {
       "source": "currents-dev/playwright-best-practices-skill",
+      "commit": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
       "sourceType": "github",
       "skillPath": "playwright-best-practices/SKILL.md",
+      "installMode": "copy",
       "computedHash": "111e9d3e9d63dea34814120fb6583c0b28ee45371662801d8e8d8bdf4b05dcb0"
     },
     "posthog-instrumentation": {
