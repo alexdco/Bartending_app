@@ -3,6 +3,7 @@ import { AppState, Vibration } from "react-native";
 import {
   GUIDED_TIMER_IDLE,
   guidedTimerSecondsLeft,
+  guidedTimerShouldVibrate,
   guidedTimerTick,
   guidedTimerToggle,
   type GuidedTimer,
@@ -46,7 +47,7 @@ export function useGuidedTimer(timer: GuidedTimer | null): GuidedTimerControls {
     if (state.status !== "running") {
       return;
     }
-    const settle = (vibrate: boolean) => {
+    const settle = (active: boolean) => {
       const at = Date.now();
       setNow(at);
       const next = guidedTimerTick(state, at);
@@ -55,11 +56,13 @@ export function useGuidedTimer(timer: GuidedTimer | null): GuidedTimerControls {
       }
       setState(next);
       setDoneAlert(true);
-      if (vibrate) {
+      // Only when it runs out in front of you. On coming back from the
+      // background the overdue tick can run before the AppState listener with
+      // the app already active, so lateness, not just being active, decides.
+      if (guidedTimerShouldVibrate(state, at, active)) {
         Vibration.vibrate(DONE_VIBRATION_MS);
       }
     };
-    // Only when it runs out in front of you, never on coming back from the background.
     const interval = setInterval(() => settle(isActive()), TICK_MS);
     const subscription = AppState.addEventListener("change", (next) => {
       if (next === "active") settle(false);

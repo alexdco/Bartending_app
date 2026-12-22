@@ -121,6 +121,9 @@ export function useLogMake(recipeId: string, source: DrinkLoggedSource = "recipe
       current === undefined ? current : journalWithoutEntry(current, id),
     );
   return useMutation({
+    // Spec 0103 AC-13: offline, Log it fails with "Couldn't log {drink}"
+    // instead of pausing with the button disabled until the network returns.
+    networkMode: "always",
     mutationFn: async (entry: JournalEntry) =>
       reportUnknown(await logMake(supabase, { id: entry.id, recipeId, madeOn: entry.madeOn })),
     onMutate: async (entry) => {

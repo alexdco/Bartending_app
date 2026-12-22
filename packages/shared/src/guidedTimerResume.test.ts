@@ -13,6 +13,8 @@ import {
   guidedTimerRemainingMs,
   guidedTimerSecondsLeft,
   guidedTimerStep,
+  GUIDED_TIMER_FRESH_MS,
+  guidedTimerShouldVibrate,
   guidedTimerTick,
   guidedTimerToggle,
   parseStepSeconds,
@@ -277,6 +279,39 @@ describe("timer state", () => {
 
   it("keeps a done timer done on tap", () => {
     expect(guidedTimerToggle({ status: "done" }, total, 0)).toEqual({ status: "done" });
+  });
+});
+
+describe("guidedTimerShouldVibrate", () => {
+  const running = { status: "running", endsAt: 12_000 } as const;
+
+  it("vibrates when zero passes while the app is in front (AC-10)", () => {
+    expect(guidedTimerShouldVibrate(running, 12_000, true)).toBe(true);
+    expect(guidedTimerShouldVibrate(running, 12_249, true)).toBe(true);
+  });
+
+  it("stays silent when the timer ran out in the background and the first tick comes on return (AC-10)", () => {
+    // The emulator case: 8 s past zero, the app already active when the overdue tick fires.
+    expect(guidedTimerShouldVibrate(running, 20_000, true)).toBe(false);
+    expect(guidedTimerShouldVibrate(running, 13_001, true)).toBe(false);
+  });
+
+  it("still counts a run out noticed exactly one second late as in front of you (AC-10)", () => {
+    expect(guidedTimerShouldVibrate(running, 12_000 + GUIDED_TIMER_FRESH_MS, true)).toBe(true);
+    expect(guidedTimerShouldVibrate(running, 12_000 + GUIDED_TIMER_FRESH_MS + 1, true)).toBe(false);
+  });
+
+  it("leaves room for several 250 ms redraw ticks, so a slow frame in front still vibrates", () => {
+    expect(GUIDED_TIMER_FRESH_MS).toBeGreaterThanOrEqual(4 * 250);
+  });
+
+  it("never vibrates while the app is in the background, before zero, or when not running", () => {
+    expect(guidedTimerShouldVibrate(running, 12_100, false)).toBe(false);
+    expect(guidedTimerShouldVibrate(running, 11_999, true)).toBe(false);
+    expect(guidedTimerShouldVibrate({ status: "paused", remainingMs: 0 }, 12_000, true)).toBe(
+      false,
+    );
+    expect(guidedTimerShouldVibrate({ status: "done" }, 12_000, true)).toBe(false);
   });
 });
 

@@ -552,6 +552,28 @@ export function guidedTimerTick(state: GuidedTimerState, now: number): GuidedTim
   return state.status === "running" && now >= state.endsAt ? { status: "done" } : state;
 }
 
+/** How late a run out may be noticed and still count as "in front of you". */
+export const GUIDED_TIMER_FRESH_MS = 1000;
+
+/**
+ * AC-10: vibrate only when zero passed while you were watching. Being in front
+ * at the tick is not enough: timers pause in the background, so on coming back
+ * the first, overdue tick sees the app already active; a run out noticed more
+ * than a second late happened in the background and stays silent.
+ */
+export function guidedTimerShouldVibrate(
+  state: GuidedTimerState,
+  now: number,
+  active: boolean,
+): boolean {
+  return (
+    active &&
+    state.status === "running" &&
+    now >= state.endsAt &&
+    now - state.endsAt <= GUIDED_TIMER_FRESH_MS
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Checklist (AC-4)
 // ---------------------------------------------------------------------------
