@@ -146,3 +146,38 @@ _Steps derived from spec 0103 acceptance criteria, for the mobile `recipe/[id]/m
 - AC-1, AC-3, AC-4, AC-7, AC-10 to AC-15 on mobile: the mobile steps above
 - AC-2: the submission steps, on both apps
 - Still later: AC-17 analytics builders (beyond the log source), the AC-18 accessibility pass, AC-16 glossary
+
+# Verify: guided make it mode, milestone 4 (finish) · spec 0103 · updated 2026-12-21
+_Steps for the Finish milestone. Analytics steps need an environment with `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_POSTHOG_HOST` set (and the mobile equivalents), with analytics consent accepted on a normal page first: the guided layer sits above the consent banner._
+
+## UI / manual (analytics, web and mobile)
+- [ ] Open the Negroni guided page from the recipe page in ml with 2 servings → PostHog gets one `guided_mode_opened` with `kind: recipe`, `variant: original`, `resumed: false`, `step_count` equal to the step total, `recipe_id` the Negroni id, and nothing else → AC-17
+- [ ] Reload on step 2 within 2 hours → a new `guided_mode_opened` with `resumed: true` → AC-17
+- [ ] Open with the mocktail switch on → `variant: mocktail`; open a saved version → `kind: version` with the original's `recipe_id`; open a version whose original is gone → no `recipe_id` property at all → AC-17
+- [ ] Open your own pending submission → `kind: submission`, no `recipe_id`, and no name, step text, or ingredient in any property → AC-17
+- [ ] Tap "Start 30 s timer" on the stir step → one `guided_timer_started` with `method: stir`, `seconds: 30`; pause and resume send nothing more → AC-17
+- [ ] Reach the finish screen → `guided_mode_completed` with `kind`, `step_count`, `seconds_taken` (roughly the wall time since the guided page opened), and `recipe_id`; Start over and finish again → a second one → AC-17
+- [ ] Tap Log it → `drink_logged` with `source: guided_mode` → AC-17
+
+## UI / manual (access and states, web and mobile)
+- [ ] Visit `/en/recipes/nope-00000000-0000-4000-8000-000000000000/make` → guided mode's own "We couldn't find this recipe" with "Browse recipes", not the site's "Page not found" → AC-15
+- [ ] Visit `/en/recipes/nope-00000000-0000-4000-8000-000000000000` → still the site 404, and the real Negroni page still has its `og:image` card → AC-15 (no regression to spec 0071)
+- [ ] Open `?version=<another user's version id>` → the original recipe shows, Log it logs the original → AC-14
+- [ ] Open `/my-recipes/<another user's submission id>/make` signed in, and any submission id as a guest → not found → AC-2, AC-15
+- [ ] Turn on mocktails only mode and open an alcoholic recipe's guided page, with and without an ignored `version` → the unavailable state both times → AC-15
+
+## UI / manual (accessibility)
+- [ ] Web, with a screen reader: each Next moves focus to the step heading, which reads "Step n of total" and the step text once → AC-18
+- [ ] Mobile, with VoiceOver or TalkBack: each step change announces "Step n of total" and the step text; checklist rows read as checkboxes with their labels → AC-18
+- [ ] The timer button reads its remaining seconds and running or paused state; Back, Next, Start, and Close measure at least 48 by 48 → AC-18
+- [ ] Switch the UI through all 9 locales on both apps → no raw key or English fallback on any guided screen (Russian "scaled for" reads correctly for 2, 5, and 21 servings) → AC-18
+
+## Commands
+- [ ] `pnpm vitest run packages/shared/src/guidedLoad.test.ts packages/shared/src/analytics.test.ts` → all pass → AC-2, AC-14, AC-15, AC-17
+- [ ] `pnpm vitest run apps/web/src/i18n/messages.test.ts` → every guided key in every locale → AC-18
+
+## Acceptance-criteria coverage (milestone 4)
+- AC-17: the analytics steps, plus the builder tests
+- AC-14, AC-15, AC-2: the access steps, plus `guidedLoad.test.ts` (the shared resolver both apps use)
+- AC-18: the accessibility and locale steps
+- Still later: AC-16 glossary terms (waits on spec 0084)

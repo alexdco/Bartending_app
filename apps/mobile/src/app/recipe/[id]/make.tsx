@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { parseGuidedParams } from "@bartendingapp/shared";
@@ -10,7 +11,7 @@ import { useGuidedRecipe } from "@/guided-mode/use-guided-recipe";
 export default function RecipeGuidedModeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
-  const { id, ...raw } = useLocalSearchParams<{
+  const { id, unit, servings, version, mocktail, picks } = useLocalSearchParams<{
     id: string;
     unit?: string;
     servings?: string;
@@ -18,7 +19,11 @@ export default function RecipeGuidedModeScreen() {
     mocktail?: string;
     picks?: string;
   }>();
-  const params = parseGuidedParams(raw);
+  // Parsed once per param change, so the guided load and its steps stay stable.
+  const params = useMemo(
+    () => parseGuidedParams({ unit, servings, version, mocktail, picks }),
+    [unit, servings, version, mocktail, picks],
+  );
   const load = useGuidedRecipe(id, params);
 
   return (

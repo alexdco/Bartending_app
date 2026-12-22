@@ -14,7 +14,12 @@ import { SymbolView } from "expo-symbols";
 import { useTranslation } from "react-i18next";
 import {
   buildGuidedChecklist,
+  buildGuidedModeCompletedEvent,
+  buildGuidedModeOpenedEvent,
+  buildGuidedTimerStartedEvent,
   guidedHasUnitToggle,
+  guidedModeKind,
+  guidedSecondsTaken,
   guidedShowsChecklistHint,
   guidedTimerStep,
   resolveGuidedResume,
@@ -23,6 +28,7 @@ import {
   type GuidedResumeOutcome,
 } from "@bartendingapp/shared";
 
+import { track } from "@/analytics/posthog-client";
 import { useSession } from "@/auth/use-session";
 import { Button } from "@/components/button";
 import { Text } from "@/components/text";
@@ -265,6 +271,50 @@ function GuidedSession({
   const timerStep = guidedTimerStep(steps);
   const timer = useGuidedTimer(timerStep?.timer ?? null);
 
+  // AC-17: opened once per session, completed each time the finish screen
+  // shows, timed from when this session first showed a screen.
+  const kind = guidedModeKind(source);
+  const [startedAt] = useState(() => Date.now());
+  const openedSent = useRef(false);
+  useEffect(() => {
+    if (openedSent.current) return;
+    openedSent.current = true;
+    const event = buildGuidedModeOpenedEvent({
+      kind,
+      variant: mocktail === null ? "original" : "mocktail",
+      resumed: outcome.kind === "resume",
+      step_count: steps.length,
+      recipe_id: logRecipeId,
+    });
+    track(event.name, event.properties);
+  }, [kind, mocktail, outcome.kind, steps.length, logRecipeId]);
+
+  const wasFinished = useRef(finished);
+  useEffect(() => {
+    if (finished && !wasFinished.current) {
+      const event = buildGuidedModeCompletedEvent({
+        kind,
+        step_count: steps.length,
+        seconds_taken: guidedSecondsTaken(startedAt, Date.now()),
+        recipe_id: logRecipeId,
+      });
+      track(event.name, event.properties);
+    }
+    wasFinished.current = finished;
+  }, [finished, kind, steps.length, startedAt, logRecipeId]);
+
+  // The big button and the T key: a start from idle is the one tracked moment.
+  const timerControls = {
+    ...timer,
+    toggle: () => {
+      if (timer.state.status === "idle" && timerStep?.timer) {
+        const event = buildGuidedTimerStartedEvent(timerStep.timer);
+        track(event.name, event.properties);
+      }
+      timer.toggle();
+    },
+  };
+
   // AC-12: saved on every step change and check; Finish deletes it. The
   // first run is the open itself, which saves nothing.
   const opened = useRef(false);
@@ -421,7 +471,7 @@ function GuidedSession({
         )}
         {step && (
           <GuidedStepView step={step} total={steps.length} showChecklistHint={showHint}>
-            {step.timer && <GuidedTimerControl timer={step.timer} controls={timer} />}
+            {step.timer && <GuidedTimerControl timer={step.timer} controls={timerControls} />}
           </GuidedStepView>
         )}
         {finished && (
