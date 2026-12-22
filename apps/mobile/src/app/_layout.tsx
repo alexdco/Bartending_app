@@ -41,8 +41,20 @@ const asyncStoragePersister = createAsyncStoragePersister({
   key: "bartenderModeQueryCache",
 });
 
-// "glossary": spec 0084 AC-9, so technique terms still link offline once loaded.
+// "glossary": spec 0084 AC-9, so the glossary is read at most once per locale
+// per 24 hours and survives a relaunch within `maxAge` (it can't make a recipe
+// readable offline on its own).
 const PERSISTED_QUERY_KEY_PREFIXES = ["bar-service-data", "quick-build-recipe", "glossary"];
+
+// Only a query holding data is saved, so a pending or failed first read is
+// never persisted. Not `status === "success"` (TanStack's default): with no
+// onlineManager, an offline refetch fails and flips a query that still holds
+// its data to "error", and the strict rule would then drop a saved Quick
+// Build recipe from storage (spec 0023 AC-6).
+const shouldDehydrateQuery = (query: { queryKey: readonly unknown[]; state: { data: unknown } }) =>
+  query.state.data !== undefined &&
+  typeof query.queryKey[0] === "string" &&
+  PERSISTED_QUERY_KEY_PREFIXES.includes(query.queryKey[0]);
 
 const PERSIST_OPTIONS = {
   persister: asyncStoragePersister,
@@ -51,11 +63,7 @@ const PERSIST_OPTIONS = {
   // spec's "buster key tied to the app version" requirement).
   buster: "bartender-mode-v3",
   maxAge: 24 * 60 * 60 * 1000,
-  dehydrateOptions: {
-    shouldDehydrateQuery: (query: { queryKey: readonly unknown[] }) =>
-      typeof query.queryKey[0] === "string" &&
-      PERSISTED_QUERY_KEY_PREFIXES.includes(query.queryKey[0]),
-  },
+  dehydrateOptions: { shouldDehydrateQuery },
 };
 
 // Mounted inside PersistQueryClientProvider so it can call useQueryClient();

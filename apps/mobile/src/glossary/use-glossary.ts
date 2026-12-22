@@ -13,9 +13,12 @@ const NO_TERMS: readonly GlossaryTerm[] = [];
 
 /**
  * The terms linkable in `locale`, the language the text is written in, not
- * the UI locale (AC-4). Fresh for 24 hours and persisted, so terms still link
- * offline once loaded (AC-9). A failed read gives no terms and no message, so
- * the text renders exactly as before (AC-10); terms already loaded are kept.
+ * the UI locale (AC-4). Read at most once per locale per 24 hours and
+ * persisted, so later recipes and relaunches within the persister's 24 hour
+ * `maxAge` link with no glossary request (AC-9). This does not make recipes
+ * readable offline; the recipe screen owns that. A failed read gives no terms
+ * and no message, so the text renders exactly as before (AC-10); terms
+ * already loaded are kept.
  */
 export function useGlossary(locale: Locale): readonly GlossaryTerm[] {
   const { data, error } = useQuery({
