@@ -39,6 +39,7 @@ import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
 import { newEntryForToday, useLogMake } from "@/recipe-journal/use-recipe-journal";
 import { MocktailHeader } from "@/recipes/mocktail-controls";
 import { clearGuidedResume, loadGuidedResume, saveGuidedResume } from "./guided-resume-storage";
+import { guidedSwipeClaims, guidedSwipeMove } from "./guided-swipe";
 import {
   GUIDED_TARGET,
   GuidedChecklist,
@@ -55,11 +56,6 @@ import { useGuidedTimer } from "./use-guided-timer";
 
 /** Its own tag, so no other screen's keep awake is touched (AC-11). */
 const KEEP_AWAKE_TAG = "guided-mode";
-/** A swipe that starts this close to the left edge is the stack's back gesture (AC-7). */
-const EDGE_ZONE = 24;
-/** How far a horizontal move must go before it counts as a swipe. */
-const SWIPE_CLAIM = 16;
-const SWIPE_DISTANCE = 56;
 
 /** Where Close, "Back to …", and the not found action go for one kind of session. */
 export interface GuidedWayBack {
@@ -416,13 +412,10 @@ function GuidedSession({
       );
     };
     return PanResponder.create({
-      onMoveShouldSetPanResponder: (event, gesture) =>
-        gesture.x0 > EDGE_ZONE &&
-        Math.abs(gesture.dx) > SWIPE_CLAIM &&
-        Math.abs(gesture.dx) > Math.abs(gesture.dy) * 2,
+      onMoveShouldSetPanResponder: (_event, gesture) => guidedSwipeClaims(gesture),
       onPanResponderRelease: (_event, gesture) => {
-        if (gesture.dx <= -SWIPE_DISTANCE) move(1);
-        else if (gesture.dx >= SWIPE_DISTANCE) move(-1);
+        const delta = guidedSwipeMove(gesture.dx);
+        if (delta !== 0) move(delta);
       },
     });
   }, [dismissDoneAlert, stepCount]);
