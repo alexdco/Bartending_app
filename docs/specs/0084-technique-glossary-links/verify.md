@@ -58,6 +58,8 @@ How to see glossary requests: Metro does not show Supabase HTTPS calls. Either a
 ## Commands (mobile)
 - [ ] `pnpm --filter mobile typecheck` and `pnpm --filter mobile lint` → no errors → build gate
 - [ ] In React Query devtools (or a log), the glossary query key is `["glossary", <instructions locale>]` with `staleTime` and `gcTime` of 24 hours → AC-9
+- [ ] Persist rule, unit test (added 2026-12-23, for `/test`): export `shouldDehydrateQuery` from `_layout.tsx` (or move it to a small module beside it) and test it in vitest with fake queries → pending with no data: not saved; error with data: saved; success: saved; `data: null`: saved; a key outside `bar-service-data`, `quick-build-recipe`, `glossary`: not saved → AC-9
+- [ ] Persist rule, device smoke test: open a Quick Build recipe online, turn on airplane mode, open it again and wait about 10 seconds (three retries) for the refetch to fail, then fully close and relaunch the app still offline and open it within 5 minutes → the saved data is still there (the screen shows "Something went wrong" rather than "Not available offline" until the Quick Build Follow-up lands) → AC-9
 
 ## Value sourcing (mobile)
 - [ ] Text locale: switch the app locale between one with its own instructions and one without → the query key and links follow `instructionsLocale`, not the app locale → Value sourcing row 1
