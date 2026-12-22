@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
-import { ScrollView, SafeAreaView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { isLearnCategory, isMocktailsHiddenLearnCategory } from "@bartendingapp/shared";
 
 import { BackButton } from "@/components/back-button";

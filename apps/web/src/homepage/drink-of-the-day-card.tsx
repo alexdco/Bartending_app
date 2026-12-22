@@ -33,7 +33,7 @@ export function DrinkOfTheDayCard({ localDate }: { localDate: string | null }) {
   // the whole card, so all of it opens the recipe and draws the focus ring.
   return (
     <section className="px-six" aria-labelledby="drink-of-the-day-label">
-      <Card className="relative flex items-center gap-four">
+      <Card elevated className="relative flex items-center gap-four">
         <div className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-small md:w-40">
           <Image
             src={cardImageUrl ?? "/recipe-placeholder.svg"}
@@ -45,7 +45,7 @@ export function DrinkOfTheDayCard({ localDate }: { localDate: string | null }) {
           />
         </div>
         <div className="flex min-w-0 flex-col items-start gap-two">
-          <Text variant="label" muted id="drink-of-the-day-label">
+          <Text variant="label" className="text-accent-soft" id="drink-of-the-day-label">
             {t("drinkOfTheDay")}
           </Text>
           <Text variant="heading" as="h2">

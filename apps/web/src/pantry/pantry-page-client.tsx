@@ -76,7 +76,7 @@ export function PantryPageClient() {
         <PantryShoppingSwitcher />
       </div>
       {/* Spec 0077 AC-1. */}
-      <Link href="/starter-kit" className="self-start text-body-small text-accent underline">
+      <Link href="/starter-kit" className="self-start text-body-small text-accent-soft underline">
         {t("starterKitLink")}
       </Link>
 
@@ -168,15 +168,17 @@ export function PantryPageClient() {
             <Spinner label={t("loading")} />
           </div>
         ) : (pantry.data ?? []).length === 0 ? (
-          <EmptyState
-            title={t("emptyTitle")}
-            description={t("emptyDescription")}
-            action={
-              <Link href="/starter-kit" className="text-body text-accent underline">
-                {t("emptyStarterKit")}
-              </Link>
-            }
-          />
+          <div className="surface-inverse rounded-large border border-border-subtle bg-surface-empty px-four">
+            <EmptyState
+              title={t("emptyTitle")}
+              description={t("emptyDescription")}
+              action={
+                <Link href="/starter-kit" className="text-body text-accent-soft underline">
+                  {t("emptyStarterKit")}
+                </Link>
+              }
+            />
+          </div>
         ) : (
           <ul className="flex flex-col gap-one">
             {(pantry.data ?? []).map((item) => (

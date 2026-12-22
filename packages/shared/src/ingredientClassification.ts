@@ -13,6 +13,7 @@
 // Spec 0066 adds wine_beer, takes the category list from ingredientCategory.ts,
 // and lets reviewed overrides (catalogOverrides.json ingredientCategories)
 // win over Haiku whatever the hash says.
+import { CLAUDE_HAIKU_MODEL } from "./claudeModel";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -173,7 +174,9 @@ async function classifyBatch(anthropic: Anthropic, batch: IngredientInput[]) {
   const itemsText = batch.map((item) => `id: ${item.id}\nname: ${item.name}`).join("\n---\n");
 
   const message = await anthropic.messages.parse({
-    model: "claude-haiku-4-5-20251001",
+    model: CLAUDE_HAIKU_MODEL,
+    // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+    thinking: { type: "disabled" },
     max_tokens: 4096,
     messages: [
       {

@@ -22,6 +22,7 @@
 // - The caller's own taste profile (read with their JWT) adds one prompt line for
 //   its +2 and -2 tastes; none, or a failed read, leaves the prompt unchanged (0081 AC-14).
 // - The garnish's in_pantry is decided here, never by the model (0059 AC-1).
+import { CLAUDE_HAIKU_MODEL } from "../_shared/claude-model.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@0.124.0";
 import { zodOutputFormat } from "npm:@anthropic-ai/sdk@0.124.0/helpers/zod";
@@ -540,7 +541,9 @@ async function generateWithClaude(
   try {
     message = await anthropic.messages.parse(
       {
-        model: "claude-haiku-4-5-20251001",
+        model: CLAUDE_HAIKU_MODEL,
+        // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+        thinking: { type: "disabled" },
         max_tokens: 1536,
         messages: [{ role: "user", content }],
         output_config: {

@@ -239,7 +239,7 @@ function Composer({
         placeholder={t("placeholder")}
         aria-label={t("comment")}
         rows={3}
-        className="rounded-small border border-border bg-surface px-three py-two text-body text-text placeholder:text-text-muted"
+        className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text placeholder:text-text-muted"
       />
       <PhotoDraftField photos={photos} disabled={isBusy} onRetryUpload={() => void submit()} />
       {formError && (
@@ -307,7 +307,7 @@ function CommentEditForm({
         maxLength={COMMENT_MAX_LENGTH + 200}
         aria-label={t("editComment")}
         rows={3}
-        className="rounded-small border border-border bg-surface px-three py-two text-body text-text"
+        className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text"
       />
       <PhotoDraftField photos={photos} disabled={isBusy} onRetryUpload={() => void save()} />
       {formError && (

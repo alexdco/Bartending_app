@@ -48,7 +48,7 @@ export function RecipeCard({ recipe, missingIngredientNames, onOpen }: RecipeCar
   // hover variant only fires on hover capable pointers, and motion-safe skips
   // it under prefers-reduced-motion. Keyboard focus gets the same lift.
   return (
-    <Card className="relative flex flex-col gap-two transition-[transform,box-shadow] duration-200 ease-out motion-safe:hover:z-20 motion-safe:hover:scale-105 motion-safe:hover:shadow-xl motion-safe:focus-within:z-20 motion-safe:focus-within:scale-105 motion-safe:focus-within:shadow-xl">
+    <Card className="relative flex flex-col gap-two transition-[transform,box-shadow,border-color] duration-200 ease-out hover:border-border-hover focus-within:border-border-hover motion-safe:hover:z-20 motion-safe:hover:scale-105 motion-safe:hover:shadow-xl motion-safe:focus-within:z-20 motion-safe:focus-within:scale-105 motion-safe:focus-within:shadow-xl">
       <div className="relative aspect-square w-full overflow-hidden rounded-small">
         <Image
           src={cardImageUrl ?? "/recipe-placeholder.svg"}

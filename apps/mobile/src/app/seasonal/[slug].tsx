@@ -1,6 +1,7 @@
 import { useMemo } from "react";
-import { FlatList, SafeAreaView, StyleSheet, View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { FlatList, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { BackButton } from "@/components/back-button";
@@ -12,6 +13,7 @@ import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { useSeasonalCollectionRecipes } from "@/seasonal/use-seasonal-collection";
+import { goToTab } from "@/navigation/go-to-tab";
 
 // Spec 0080 AC-12, AC-14: the full seasonal collection, opened from the
 // homepage row's title (or a deep link), by fame_score, loading more as the
@@ -24,7 +26,6 @@ import { useSeasonalCollectionRecipes } from "@/seasonal/use-seasonal-collection
 // apart in the mode, and the web page makes the same call).
 export default function SeasonalCollectionScreen() {
   const theme = useTheme();
-  const router = useRouter();
   const { t } = useTranslation();
   const { slug: rawSlug } = useLocalSearchParams<{ slug?: string }>();
   const slug = typeof rawSlug === "string" ? rawSlug : "";
@@ -42,7 +43,7 @@ export default function SeasonalCollectionScreen() {
 
   const recipes = useMemo(() => data?.pages.flatMap((page) => page.recipes) ?? [], [data]);
   const collection = data?.pages[0]?.collection ?? null;
-  const goHome = () => router.push("/");
+  const goHome = () => goToTab("/");
 
   const header = (
     <View style={styles.header}>

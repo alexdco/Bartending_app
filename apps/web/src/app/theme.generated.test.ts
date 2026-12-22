@@ -83,8 +83,34 @@ describe("theme.generated.css color themes", () => {
     expect(printAt).toBeGreaterThan(css.indexOf(':root[data-theme="dark"] {'));
     expect(css.slice(printAt)).toMatch(/^@media print \{\s*:root,\s*:root\[data-theme\] \{/);
     const print = declarationsOf(":root[data-theme]");
+    // The page and the dark panels (nav, footer, featured card, empty state)
+    // print white; whatever sits on a panel prints with the page's own token.
+    const white = new Set([
+      "--color-bg",
+      "--color-surface",
+      "--color-surface-nav",
+      "--color-surface-feature",
+      "--color-surface-empty",
+    ]);
+    const inversePartner: Record<string, keyof typeof colors.light> = {
+      "--color-inverse-text": "text",
+      "--color-inverse-text-muted": "textMuted",
+      "--color-inverse-accent": "accentSoft",
+      "--color-inverse-control": "surfaceControl",
+      "--color-inverse-selected": "surfaceSelected",
+      "--color-inverse-border": "border",
+      "--color-inverse-border-subtle": "borderSubtle",
+      "--color-inverse-focus": "focus",
+      "--color-inverse-fill": "accent",
+      "--color-inverse-fill-hover": "accentHover",
+    };
     for (const [name, value] of expectedColorVars(colors.light)) {
-      const expected = name === "--color-bg" || name === "--color-surface" ? "#ffffff" : value;
+      const partner = inversePartner[name];
+      const expected = white.has(name)
+        ? "#ffffff"
+        : partner
+          ? colors.light[partner].toLowerCase()
+          : value;
       expect(print.get(name), name).toBe(expected);
     }
   });

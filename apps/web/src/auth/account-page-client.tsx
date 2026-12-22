@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { AuthError, getInitials, type UpdateDisplayNameError } from "@bartendingapp/shared";
+import {
+  AuthError,
+  getInitials,
+  hasEmailIdentity,
+  type UpdateDisplayNameError,
+} from "@bartendingapp/shared";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
@@ -12,6 +17,7 @@ import { PasswordInput } from "@/components/password-input";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { BlockedPeopleCard } from "@/comments/blocked-people-card";
+import { ProviderButtons } from "./provider-buttons";
 import { useSession } from "./use-session";
 import { useDisplayNameState, useUpdateDisplayName } from "./use-preferences";
 import {
@@ -88,6 +94,7 @@ function GuestAuthForm({
         <Text variant="heading" as="h2">
           {mode === "sign-in" ? t("signIn") : t("createAccount")}
         </Text>
+        <ProviderButtons />
         <Input
           label={t("email")}
           type="email"
@@ -126,7 +133,7 @@ function GuestAuthForm({
         </Button>
         <button
           type="button"
-          className="text-body-small text-text-muted underline"
+          className="text-body-small text-accent-soft underline"
           onClick={() => setMode(mode === "sign-in" ? "sign-up" : "sign-in")}
         >
           {mode === "sign-in" ? t("needAccountSignUp") : t("alreadyHaveAccountSignIn")}
@@ -235,7 +242,16 @@ function DisplayNameCard({ email, prefillName }: { email: string; prefillName: s
   );
 }
 
-function LinkedAccountPanel({ email, prefillName }: { email: string; prefillName: string }) {
+function LinkedAccountPanel({
+  email,
+  prefillName,
+  canUseEmailActions,
+}: {
+  email: string;
+  prefillName: string;
+  /** Spec 0044 AC-7: false for an account signed up only with Google or Apple. */
+  canUseEmailActions: boolean;
+}) {
   const t = useTranslations("account");
   const authErrorMessage = useAuthErrorMessage();
   const [newEmail, setNewEmail] = useState("");
@@ -265,62 +281,66 @@ function LinkedAccountPanel({ email, prefillName }: { email: string; prefillName
 
       <BlockedPeopleCard />
 
-      <Card>
-        <form
-          className="flex flex-col gap-two"
-          onSubmit={(event) => {
-            event.preventDefault();
-            changeEmail.mutate(newEmail);
-          }}
-        >
-          <Text variant="heading" as="h2">
-            {t("changeEmail")}
-          </Text>
-          <Input
-            label={t("newEmail")}
-            type="email"
-            required
-            value={newEmail}
-            onChange={(event) => setNewEmail(event.target.value)}
-          />
-          {changeEmail.isSuccess && (
-            <Text variant="bodySmall" muted>
-              {t("checkNewEmailToConfirm")}
-            </Text>
-          )}
-          {changeEmail.isError && (
-            <Text variant="bodySmall" className="text-danger" role="alert">
-              {authErrorMessage(changeEmail.error)}
-            </Text>
-          )}
-          <Button type="submit" variant="secondary" disabled={changeEmail.isPending}>
-            {changeEmail.isPending ? t("saving") : t("updateEmail")}
-          </Button>
-        </form>
-      </Card>
+      {canUseEmailActions && (
+        <>
+          <Card>
+            <form
+              className="flex flex-col gap-two"
+              onSubmit={(event) => {
+                event.preventDefault();
+                changeEmail.mutate(newEmail);
+              }}
+            >
+              <Text variant="heading" as="h2">
+                {t("changeEmail")}
+              </Text>
+              <Input
+                label={t("newEmail")}
+                type="email"
+                required
+                value={newEmail}
+                onChange={(event) => setNewEmail(event.target.value)}
+              />
+              {changeEmail.isSuccess && (
+                <Text variant="bodySmall" muted>
+                  {t("checkNewEmailToConfirm")}
+                </Text>
+              )}
+              {changeEmail.isError && (
+                <Text variant="bodySmall" className="text-danger" role="alert">
+                  {authErrorMessage(changeEmail.error)}
+                </Text>
+              )}
+              <Button type="submit" variant="secondary" disabled={changeEmail.isPending}>
+                {changeEmail.isPending ? t("saving") : t("updateEmail")}
+              </Button>
+            </form>
+          </Card>
 
-      <Card>
-        <div className="flex flex-col gap-two">
-          <Text variant="heading" as="h2">
-            {t("changePassword")}
-          </Text>
-          <Text variant="bodySmall" muted>
-            {t("resetEmailDescription")}
-          </Text>
-          {requestPasswordReset.isSuccess && (
-            <Text variant="bodySmall" muted>
-              {t("checkEmailForResetLink")}
-            </Text>
-          )}
-          <Button
-            variant="secondary"
-            onClick={() => requestPasswordReset.mutate(email)}
-            disabled={requestPasswordReset.isPending}
-          >
-            {requestPasswordReset.isPending ? t("sendingResetEmail") : t("sendResetEmail")}
-          </Button>
-        </div>
-      </Card>
+          <Card>
+            <div className="flex flex-col gap-two">
+              <Text variant="heading" as="h2">
+                {t("changePassword")}
+              </Text>
+              <Text variant="bodySmall" muted>
+                {t("resetEmailDescription")}
+              </Text>
+              {requestPasswordReset.isSuccess && (
+                <Text variant="bodySmall" muted>
+                  {t("checkEmailForResetLink")}
+                </Text>
+              )}
+              <Button
+                variant="secondary"
+                onClick={() => requestPasswordReset.mutate(email)}
+                disabled={requestPasswordReset.isPending}
+              >
+                {requestPasswordReset.isPending ? t("sendingResetEmail") : t("sendResetEmail")}
+              </Button>
+            </div>
+          </Card>
+        </>
+      )}
 
       <Card>
         <div className="flex flex-col gap-two">
@@ -374,8 +394,12 @@ export function AccountPageClient() {
         <div className="flex justify-center py-six">
           <Spinner label={t("loadingAccount")} />
         </div>
-      ) : isLinked && session?.user.email ? (
-        <LinkedAccountPanel email={session.user.email} prefillName={unsavedSignUpName} />
+      ) : isLinked && session ? (
+        <LinkedAccountPanel
+          email={session.user.email ?? ""}
+          prefillName={unsavedSignUpName}
+          canUseEmailActions={hasEmailIdentity(session.user)}
+        />
       ) : (
         <GuestAuthForm onSignedUpWithUnsavedName={setUnsavedSignUpName} />
       )}

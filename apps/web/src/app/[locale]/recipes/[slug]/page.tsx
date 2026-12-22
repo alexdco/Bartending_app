@@ -273,6 +273,15 @@ export default async function RecipeDetailPage({
               method={recipe.method}
               ingredients={recipe.ingredients}
               ingredientsHeading={t("ingredients")}
+              guidedRecipe={{
+                id: recipe.id,
+                name: recipe.name,
+                instructions: recipe.instructions,
+                method: recipe.method,
+                straining: recipe.straining,
+                glass: recipe.glass,
+                ingredients: recipe.ingredients,
+              }}
               instructions={
                 <section className="flex flex-col gap-two">
                   <Text variant="heading" as="h2">

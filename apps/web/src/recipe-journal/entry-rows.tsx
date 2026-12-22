@@ -23,7 +23,7 @@ import { useEditEntry, useRemoveEntry, useRestoreEntry } from "./use-recipe-jour
 // panel and the Made it history.
 
 const linkButtonClass =
-  "rounded-small text-label font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50";
+  "rounded-small text-label font-medium text-accent-soft underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50";
 
 export interface RemovedState<T extends RestorableEntry> {
   /** Entries inside their Undo window, each shown in its own place. */

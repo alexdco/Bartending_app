@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
@@ -48,6 +48,12 @@ export interface BatchPanelProps {
   /** Follows the single serving toggle until the bartender picks one (spec 0035 AC-6). */
   unit: BatchUnit;
   onUnitChange: (unit: BatchUnit) => void;
+  /**
+   * The servings text, when the page holds it so guided mode can read it at
+   * tap time (spec 0103 AC-1). Left out, the panel keeps its own.
+   */
+  servingsInput?: string;
+  onServingsInputChange?: (value: string) => void;
 }
 
 const SCOPE_KEYS = {
@@ -64,9 +70,18 @@ const METHOD_HINT_KEYS = {
   blend: "methodHintBlend",
 } as const satisfies Record<DilutionHintMethod, string>;
 
-export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }: BatchPanelProps) {
+export function BatchPanel({
+  recipeId,
+  method,
+  ingredients,
+  unit,
+  onUnitChange,
+  servingsInput: heldServingsInput,
+  onServingsInputChange,
+}: BatchPanelProps) {
   const t = useTranslations("batch");
   const locale = useLocale() as Locale;
+  const titleId = useId();
 
   const dilutionLabel = (level: DilutionLevel) => {
     if (level === "none") return t("dilutionNone");
@@ -74,7 +89,9 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
     return t("percent", { value: Number(level) });
   };
 
-  const [servingsInput, setServingsInput] = useState("");
+  const [ownServingsInput, setOwnServingsInput] = useState("");
+  const servingsInput = heldServingsInput ?? ownServingsInput;
+  const setServingsInput = onServingsInputChange ?? setOwnServingsInput;
   const [scope, setScope] = useState<BatchScope>("everything");
   // The level starts at the method's default and resets only when a
   // different recipe opens; a refetch of the same recipe keeps the pick
@@ -205,8 +222,14 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
   return (
     // Spec 0071 AC-7: the printed card keeps a computed batch (the servings
     // choice on screen) but never the controls; with no batch, nothing prints.
-    <Card className={`flex flex-col gap-three ${result ? "" : "print:hidden"}`}>
-      <Text variant="heading" as="h2">
+    // Spec 0101: a named region, so screen readers and the smoke tests find
+    // the panel by its heading.
+    <Card
+      role="region"
+      aria-labelledby={titleId}
+      className={`flex flex-col gap-three ${result ? "" : "print:hidden"}`}
+    >
+      <Text variant="heading" as="h2" id={titleId}>
         {t("title")}
       </Text>
 

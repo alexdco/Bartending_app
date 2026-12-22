@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
 
 import { Button } from "@/components/button";
@@ -6,11 +5,11 @@ import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { useDrinkIdeas } from "@/drink-ideas/use-drink-ideas";
+import { goToTab } from "@/navigation/go-to-tab";
 import { HOMEPAGE_CAROUSEL_LIMIT, isSessionError } from "@bartendingapp/shared";
 import { Carousel, CarouselSkeleton } from "./carousel";
 
 export function DrinkIdeasCarousel({ onSessionError }: { onSessionError: () => void }) {
-  const router = useRouter();
   const { data, error, isPending } = useDrinkIdeas();
 
   if (isPending) {
@@ -34,7 +33,7 @@ export function DrinkIdeasCarousel({ onSessionError }: { onSessionError: () => v
           <Text variant="body" muted>
             Add a few ingredients to your pantry and we&apos;ll show you what you can make.
           </Text>
-          <Button onPress={() => router.push("/pantry")}>Go to pantry</Button>
+          <Button onPress={() => goToTab("/pantry")}>Go to pantry</Button>
         </View>
       </View>
     );
@@ -45,7 +44,7 @@ export function DrinkIdeasCarousel({ onSessionError }: { onSessionError: () => v
       title="Drink ideas from your pantry"
       data={matches}
       keyExtractor={(match) => match.id}
-      onSeeMore={() => router.push("/drink-ideas")}
+      onSeeMore={() => goToTab("/drink-ideas")}
       renderItem={(match) => (
         <RecipeCard
           recipe={{

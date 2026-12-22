@@ -1,0 +1,92 @@
+import { useMemo } from "react";
+import {
+  resolveGuidedRecipeLoad,
+  resolveGuidedSubmissionLoad,
+  type GuidedLoadState,
+  type GuidedParams,
+  type GuidedReadyState,
+} from "@bartendingapp/shared";
+
+import { useSession } from "@/auth/use-session";
+import { useActiveLocale } from "@/i18n";
+import { useMocktailsOnly } from "@/mocktails/mocktails-context";
+import { useRecipeVersion } from "@/recipe-versions/use-recipe-versions";
+import { useRecipeDetail } from "@/recipes/use-recipe-detail";
+import { useMyRecipeSubmission } from "@/submissions/use-submissions";
+
+export type GuidedReady = GuidedReadyState;
+
+/** The shared load state, with Retry attached to the read that failed. */
+export type GuidedLoad =
+  | Exclude<GuidedLoadState, { readonly status: "error" }>
+  | { readonly status: "error"; readonly retry: () => void };
+
+function withRetry(state: GuidedLoadState, retry: () => void): GuidedLoad {
+  return state.status === "error" ? { status: "error", retry } : state;
+}
+
+/**
+ * Loads what guided mode shows for a catalog recipe (spec 0103 AC-14,
+ * AC-15); which state that lands in is the shared `resolveGuidedRecipeLoad`,
+ * the same rules as web. The detail read is the recipe screen's own query,
+ * so opening from there shows the first step from the cache with no new
+ * fetch. Memoized, so the steps and the resume fingerprint stay stable
+ * across renders.
+ */
+export function useGuidedRecipe(recipeId: string, params: GuidedParams): GuidedLoad {
+  const locale = useActiveLocale();
+  const query = useRecipeDetail(recipeId);
+  const versionQuery = useRecipeVersion(params.versionId);
+  const mocktailsOnly = useMocktailsOnly();
+
+  const state = useMemo(
+    () =>
+      resolveGuidedRecipeLoad({
+        recipeId,
+        params,
+        locale,
+        recipe: { status: query.status, data: query.data },
+        version: { status: versionQuery.status, data: versionQuery.data },
+        mocktailsOnly,
+      }),
+    [
+      recipeId,
+      params,
+      locale,
+      query.status,
+      query.data,
+      versionQuery.status,
+      versionQuery.data,
+      mocktailsOnly,
+    ],
+  );
+
+  return withRetry(
+    state,
+    () =>
+      void (state.status === "error" && state.failed === "version"
+        ? versionQuery.refetch()
+        : query.refetch()),
+  );
+}
+
+/**
+ * Loads one of your own submissions for guided mode (AC-2, AC-15) through
+ * the read the edit form uses; the shared `resolveGuidedSubmissionLoad`
+ * decides the state (a guest, another user's id, or a removed id is not
+ * found).
+ */
+export function useGuidedSubmission(submissionId: string): GuidedLoad {
+  const { isLinked, isLoading } = useSession();
+  const query = useMyRecipeSubmission(submissionId);
+  const state = useMemo(
+    () =>
+      resolveGuidedSubmissionLoad({
+        sessionLoading: isLoading,
+        isLinked,
+        submission: { status: query.status, data: query.data },
+      }),
+    [isLoading, isLinked, query.status, query.data],
+  );
+  return withRetry(state, () => void query.refetch());
+}

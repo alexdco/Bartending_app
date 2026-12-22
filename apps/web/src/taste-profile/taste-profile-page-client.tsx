@@ -136,10 +136,13 @@ function SavedConfirmation() {
     >
       <Text variant="label">{t("savedTitle")}</Text>
       <div className="flex flex-wrap gap-four">
-        <Link href={buildSearchUrl("", "for_you")} className="text-label text-accent underline">
+        <Link
+          href={buildSearchUrl("", "for_you")}
+          className="text-label text-accent-soft underline"
+        >
           {t("savedSearchLink")}
         </Link>
-        <Link href="/" className="text-label text-accent underline">
+        <Link href="/" className="text-label text-accent-soft underline">
           {t("savedHomeLink")}
         </Link>
       </div>

@@ -10,6 +10,8 @@ describe("toSaveSubmissionError (spec 0064)", () => {
       "pending_cap",
       "daily_cap",
       "not_editable",
+      "edit_cap",
+      "edit_daily_cap",
     ]) {
       expect(toSaveSubmissionError({ code: "P0001", message: code })).toEqual({ reason: code });
     }

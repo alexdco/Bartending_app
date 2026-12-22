@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import { useRouter } from "expo-router";
 import { useProfile } from "@/auth/use-preferences";
+import { goToTab } from "@/navigation/go-to-tab";
 
 export interface BartenderModeGuardState {
   /** True once the profile loaded and bartender mode is on. */
@@ -18,15 +18,14 @@ export interface BartenderModeGuardState {
 export function useBartenderModeGuardState({
   retry,
 }: { retry?: number } = {}): BartenderModeGuardState {
-  const router = useRouter();
   const profileQuery = useProfile({ retry });
   const profile = profileQuery.data;
 
   useEffect(() => {
     if (!profileQuery.isPending && profile && !profile.bartenderModeEnabled) {
-      router.replace("/");
+      goToTab("/");
     }
-  }, [profileQuery.isPending, profile, router]);
+  }, [profileQuery.isPending, profile]);
 
   return {
     allowed:

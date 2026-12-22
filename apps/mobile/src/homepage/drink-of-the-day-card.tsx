@@ -8,6 +8,7 @@ import { Radii, Spacing } from "@/constants/theme";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
+import { InverseSurface } from "@/hooks/use-theme";
 import { alcoholicStatusLabel } from "@/recipes/format";
 import { RecipeImage } from "@/recipes/recipe-image";
 import { useHomeDrinkOfTheDay } from "./use-homepage-data";
@@ -36,20 +37,25 @@ export function DrinkOfTheDayCard({ localDate }: { localDate: string | null }) {
       accessibilityLabel={`${label}: ${recipe.name}`}
       style={styles.pressable}
     >
-      <Card style={styles.card}>
-        <View style={styles.imageWrapper}>
-          <RecipeImage uri={recipeImageUrl(recipe.imageUrl, "card")} style={styles.image} />
-        </View>
-        <View style={styles.text}>
-          <Text variant="label" muted>
-            {label}
-          </Text>
-          <Text variant="heading" numberOfLines={2}>
-            {recipe.name}
-          </Text>
-          <Chip>{alcoholicStatusLabel(recipe.alcoholicStatus)}</Chip>
-        </View>
-      </Card>
+      {/* A featured card is a dark panel: inside it the card fill reads
+          inverseControl, which equals surfaceFeature in light and surface in
+          dark, so mobile dark is unchanged. */}
+      <InverseSurface>
+        <Card style={styles.card}>
+          <View style={styles.imageWrapper}>
+            <RecipeImage uri={recipeImageUrl(recipe.imageUrl, "card")} style={styles.image} />
+          </View>
+          <View style={styles.text}>
+            <Text variant="label" muted>
+              {label}
+            </Text>
+            <Text variant="heading" numberOfLines={2}>
+              {recipe.name}
+            </Text>
+            <Chip>{alcoholicStatusLabel(recipe.alcoholicStatus)}</Chip>
+          </View>
+        </Card>
+      </InverseSurface>
     </Pressable>
   );
 }

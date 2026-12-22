@@ -3,11 +3,11 @@ import {
   AccessibilityInfo,
   findNodeHandle,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
@@ -39,6 +39,7 @@ import { useActiveLocale } from "@/i18n";
 import { useMocktailsQuery } from "@/mocktails/mocktails-context";
 import { usePantry } from "@/pantry/use-pantry";
 import { useShoppingList } from "@/shopping-list/use-shopping-list";
+import { goToTab } from "@/navigation/go-to-tab";
 import { useAddStarterKitItems } from "./use-add-starter-kit-items";
 import { useGuestSessionFailure } from "./use-guest-session-failure";
 import { useStarterKitCatalog } from "./use-starter-kit-catalog";
@@ -163,7 +164,7 @@ export function StarterKitScreen() {
         <Text variant="body" muted>
           {mocktail ? t("starterKit.mocktailIntro") : t("starterKit.intro")}
         </Text>
-        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => router.push("/pantry")}>
+        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => goToTab("/pantry")}>
           <Text variant="bodySmall" style={{ color: theme.accent }}>
             {t("starterKit.pantryLink")}
           </Text>

@@ -22,6 +22,7 @@
 // method and still stamps the hash, so an unclear recipe stays null until
 // its instructions change or --all runs. A failed batch writes nothing, so
 // its hashes stay old and the next run retries it.
+import { CLAUDE_HAIKU_MODEL } from "./claudeModel";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -107,7 +108,9 @@ async function classifyBatch(anthropic: Anthropic, batch: RecipeInput[]) {
     .join("\n---\n");
 
   const message = await anthropic.messages.parse({
-    model: "claude-haiku-4-5-20251001",
+    model: CLAUDE_HAIKU_MODEL,
+    // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+    thinking: { type: "disabled" },
     max_tokens: 4096,
     messages: [
       {

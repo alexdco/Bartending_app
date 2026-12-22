@@ -1,8 +1,9 @@
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   buildSubstituteBanner,
   buildSubstitutesShownEvent,
@@ -58,7 +59,6 @@ function QuickBuildModeScreen() {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
   const locale = isSupportedLocale(i18n.language) ? i18n.language : "en";
-  const router = useRouter();
   const params = useLocalSearchParams<{ kind: QuickBuildKind; id: string }>();
   const { kind, id } = params;
 
@@ -311,7 +311,7 @@ function QuickBuildModeScreen() {
           {keepAwakeOn ? "Keep awake: on" : "Keep awake: off"}
         </Button>
 
-        <Button variant="secondary" onPress={() => goBackOrHome(router)}>
+        <Button variant="secondary" onPress={() => goBackOrHome()}>
           Back to search
         </Button>
       </ScrollView>

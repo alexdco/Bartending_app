@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { SafeAreaView, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
@@ -11,10 +11,10 @@ import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { useFavoriteRecipes } from "@/favorites/use-favorites";
+import { goToTab } from "@/navigation/go-to-tab";
 
 export default function FavoritesScreen() {
   const theme = useTheme();
-  const router = useRouter();
 
   const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } =
     useFavoriteRecipes();
@@ -43,7 +43,7 @@ export default function FavoritesScreen() {
           <EmptyState
             title="No favorites yet"
             description="Favorite a recipe from its card or detail page to see it here."
-            action={<Button onPress={() => router.push("/")}>Browse recipes</Button>}
+            action={<Button onPress={() => goToTab("/")}>Browse recipes</Button>}
           />
         </View>
       ) : (

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { SafeAreaView, StyleSheet, Text as RNText, View } from "react-native";
+import { StyleSheet, Text as RNText, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Spinner } from "@/components/spinner";
@@ -26,6 +26,7 @@ import { GearFilterChip } from "@/pantry/gear-filter-chip";
 import { useGenerateDrinkIdea } from "@/drink-ideas/use-generate-drink-idea";
 import { GeneratedRecipeCard } from "@/drink-ideas/generated-recipe-card";
 import { useMocktailsOnly } from "@/mocktails/mocktails-context";
+import { goToTab } from "@/navigation/go-to-tab";
 
 const MIN_PANTRY_INGREDIENTS_FOR_GENERATION = 2;
 
@@ -154,9 +155,12 @@ export default function DrinkIdeasScreen() {
   );
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+    // The header badge bar and the tab bar already clear the system bars.
+    <SafeAreaView
+      edges={["left", "right"]}
+      style={[styles.container, { backgroundColor: theme.bg }]}
+    >
       <View style={styles.header}>
-        <BackButton />
         <Text variant="display">Drink ideas</Text>
         {pantry.isSuccess && pantry.data.length > 0 && <GearFilterChip surface="drink_ideas" />}
       </View>
@@ -176,9 +180,7 @@ export default function DrinkIdeasScreen() {
             title={t("drinkIdeas.emptyPantryTitle")}
             description={t("drinkIdeas.emptyPantryDescription")}
             action={
-              <Button onPress={() => router.push("/pantry")}>
-                {t("drinkIdeas.addIngredients")}
-              </Button>
+              <Button onPress={() => goToTab("/pantry")}>{t("drinkIdeas.addIngredients")}</Button>
             }
           />
         </View>
@@ -196,7 +198,7 @@ export default function DrinkIdeasScreen() {
           <EmptyState
             title="No drink ideas yet"
             description="Add a few ingredients to your pantry and we'll show you what you can make."
-            action={<Button onPress={() => router.push("/pantry")}>Go to pantry</Button>}
+            action={<Button onPress={() => goToTab("/pantry")}>Go to pantry</Button>}
           />
           {generateSection}
         </View>

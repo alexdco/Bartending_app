@@ -6,7 +6,7 @@ export function SiteFooter() {
   const t = useTranslations("footer");
 
   return (
-    <footer className="flex flex-wrap items-center justify-between gap-four border-t border-border px-six py-three">
+    <footer className="flex flex-wrap items-center justify-between gap-four surface-inverse border-t border-border-subtle bg-surface-nav px-six py-three">
       <Link href="/privacy">
         <Text variant="label" as="span" muted>
           {t("privacyPolicy")}

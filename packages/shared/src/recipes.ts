@@ -308,6 +308,8 @@ export interface RecipeDetail {
   glass: string | null;
   /** Build method; null when unknown. Picks the batch's starting dilution (spec 0054 AC-10). */
   method: RecipeMethod | null;
+  /** Straining as stored (e.g. "Double strain"); null when none. Read by guided mode (spec 0103 AC-5). */
+  straining: string | null;
   ingredients: RecipeIngredientDetail[];
   /**
    * Flavor profile: the recipe's taste tags (tags.kind = 'taste'), already
@@ -400,6 +402,7 @@ export async function fetchRecipeDetail(
     alcoholicStatus: data.alcoholic_status,
     glass: data.glass,
     method: toRecipeMethod(data.method),
+    straining: data.straining ?? null,
     ingredients,
     flavorProfile: data.taste_tags ?? [],
     isFavorited: data.is_favorited,

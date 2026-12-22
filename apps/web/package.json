@@ -12,7 +12,8 @@
     "postbuild": "tsx ./scripts/check-script-font-css.mjs",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test --project=smoke"
   },
   "dependencies": {
     "@bartendingapp/shared": "workspace:*",
@@ -36,6 +37,7 @@
   },
   "devDependencies": {
     "@formatjs/icu-messageformat-parser": "^3.5.23",
+    "@playwright/test": "^1.66.1",
     "@types/mdast": "^4.0.4",
     "@types/node": "^20",
     "@types/react": "^19",

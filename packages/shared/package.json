@@ -17,7 +17,8 @@
     "./units": "./src/units.ts",
     "./catalog-names": "./src/catalogNames.ts",
     "./recipe-images": "./src/recipeImages.ts",
-    "./quiz-generation": "./src/quizGeneration.ts"
+    "./quiz-generation": "./src/quizGeneration.ts",
+    "./claude-model": "./src/claudeModel.ts"
   },
   "scripts": {
     "lint": "eslint .",

@@ -111,7 +111,7 @@ export function HomemadeSyrupTracker({
             <Popover.Trigger
               disabled={pending}
               aria-label={`${t("age", { days: freshness.ageDays })}. ${t("editLabel", { name })}`}
-              className="rounded-small text-text underline decoration-dotted underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
+              className="rounded-small text-text underline decoration-dotted underline-offset-4 hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
             >
               {t("age", { days: freshness.ageDays })}
             </Popover.Trigger>
@@ -129,7 +129,7 @@ export function HomemadeSyrupTracker({
           <Popover.Trigger
             disabled={pending}
             aria-label={t("addDateLabel", { name })}
-            className="self-start rounded-small text-body-small text-text-muted underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
+            className="self-start rounded-small text-body-small text-text-muted underline underline-offset-4 hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
           >
             {t("addDate")}
           </Popover.Trigger>
@@ -140,7 +140,7 @@ export function HomemadeSyrupTracker({
             aria-label={t("editorTitle")}
             sideOffset={8}
             collisionPadding={16}
-            className="z-50 w-72 max-w-[calc(100vw-2rem)] rounded-medium border border-border bg-surface p-three shadow-lg focus-visible:outline-none"
+            className="z-50 w-72 max-w-[calc(100vw-2rem)] rounded-medium border border-border-subtle bg-surface-elevated p-three shadow-lg focus-visible:outline-none"
           >
             {/* Remounted on each open, so the draft starts from the stored batch or today. */}
             <BatchEditor
@@ -245,7 +245,7 @@ function BatchEditor({
           <button
             type="button"
             onClick={onUntrack}
-            className="rounded-small text-body-small text-text-muted underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="rounded-small text-body-small text-text-muted underline underline-offset-4 hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {t("notHomemade")}
           </button>

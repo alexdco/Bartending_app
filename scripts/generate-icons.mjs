@@ -13,7 +13,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = join(ROOT, "assets/brand/mark.svg");
 
 // Mirrors colors.dark.bg in packages/shared/src/tokens.ts.
-export const CHARCOAL = "#121212";
+export const CHARCOAL = "#101612";
 
 // The glass spans 4..20 of the 24 unit viewBox, centered on 12.
 const MARK_CENTER = 12;

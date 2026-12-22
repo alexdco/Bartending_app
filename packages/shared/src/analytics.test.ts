@@ -1,3 +1,12 @@
+import {
+  buildAccountLinkedEvent,
+  buildGuidedModeCompletedEvent,
+  buildGuidedModeOpenedEvent,
+  buildGuidedTimerStartedEvent,
+  buildSignedInEvent,
+  guidedModeKind,
+  guidedSecondsTaken,
+} from "./analytics";
 import { describe, expect, it } from "vitest";
 import {
   buildQuizSourceLinkClickedEvent,
@@ -339,6 +348,100 @@ describe("glossary events (spec 0084 AC-14)", () => {
     expect(buildGlossaryReadMoreClickedEvent({ term_slug: "muddle", surface: "learn" })).toEqual({
       name: "glossary_read_more_clicked",
       properties: { term_slug: "muddle", surface: "learn" },
+    });
+  });
+});
+
+describe("auth events (spec 0044 AC-12)", () => {
+  it("carries only the method", () => {
+    expect(buildAccountLinkedEvent({ method: "google" })).toEqual({
+      name: "account_linked",
+      properties: { method: "google" },
+    });
+    expect(buildSignedInEvent({ method: "email" })).toEqual({
+      name: "signed_in",
+      properties: { method: "email" },
+    });
+  });
+});
+
+describe("guided make it mode events (spec 0103 AC-17)", () => {
+  it("names the session kind from the source", () => {
+    expect(guidedModeKind({ kind: "recipe", versionId: null })).toBe("recipe");
+    expect(guidedModeKind({ kind: "recipe", versionId: "v1" })).toBe("version");
+    expect(guidedModeKind({ kind: "submission", versionId: null })).toBe("submission");
+  });
+
+  it("rounds the seconds taken and never goes below zero", () => {
+    expect(guidedSecondsTaken(1_000, 62_400)).toBe(61);
+    expect(guidedSecondsTaken(1_000, 1_499)).toBe(0);
+    expect(guidedSecondsTaken(5_000, 1_000)).toBe(0);
+  });
+
+  it("sends the opened event with the recipe id when there is one", () => {
+    expect(
+      buildGuidedModeOpenedEvent({
+        kind: "version",
+        variant: "original",
+        resumed: true,
+        step_count: 4,
+        recipe_id: "r1",
+      }),
+    ).toEqual({
+      name: "guided_mode_opened",
+      properties: {
+        kind: "version",
+        variant: "original",
+        resumed: true,
+        step_count: 4,
+        recipe_id: "r1",
+      },
+    });
+  });
+
+  it("leaves recipe_id out, not null, for a submission", () => {
+    const event = buildGuidedModeOpenedEvent({
+      kind: "submission",
+      variant: "original",
+      resumed: false,
+      step_count: 3,
+      recipe_id: null,
+    });
+    expect(event.properties).toEqual({
+      kind: "submission",
+      variant: "original",
+      resumed: false,
+      step_count: 3,
+    });
+    expect("recipe_id" in event.properties).toBe(false);
+  });
+
+  it("sends the completed event with only kind, counts, seconds, and the id", () => {
+    expect(
+      buildGuidedModeCompletedEvent({
+        kind: "recipe",
+        step_count: 5,
+        seconds_taken: 140,
+        recipe_id: "r2",
+      }),
+    ).toEqual({
+      name: "guided_mode_completed",
+      properties: { kind: "recipe", step_count: 5, seconds_taken: 140, recipe_id: "r2" },
+    });
+    expect(
+      buildGuidedModeCompletedEvent({
+        kind: "version",
+        step_count: 2,
+        seconds_taken: 9,
+        recipe_id: null,
+      }).properties,
+    ).toEqual({ kind: "version", step_count: 2, seconds_taken: 9 });
+  });
+
+  it("sends the timer started event with the method and seconds only", () => {
+    expect(buildGuidedTimerStartedEvent({ method: "stir", seconds: 30 })).toEqual({
+      name: "guided_timer_started",
+      properties: { method: "stir", seconds: 30 },
     });
   });
 });

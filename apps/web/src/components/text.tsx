@@ -27,6 +27,10 @@ const defaultTag: Record<Variant, ElementType> = {
   label: "span",
 };
 
+// A color class in className replaces the default text color instead of
+// competing with it in the cascade.
+const COLOR_OVERRIDE = /(^|\s)text-(accent-text|accent-soft|danger)(\s|$)/;
+
 export function Text({
   children,
   variant = "body",
@@ -36,7 +40,7 @@ export function Text({
   ...rest
 }: TextProps) {
   const Tag = as ?? defaultTag[variant];
-  const hasColorOverride = className.includes("text-accent-text");
+  const hasColorOverride = COLOR_OVERRIDE.test(className);
   const color = hasColorOverride ? "" : muted ? "text-text-muted" : "text-text";
   return (
     <Tag className={`${variantClass[variant]} ${color} ${className}`} {...rest}>

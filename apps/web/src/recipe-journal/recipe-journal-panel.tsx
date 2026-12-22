@@ -136,7 +136,7 @@ function NoteSection({ recipeId, noteBody }: NoteSectionProps) {
           <button
             type="button"
             onClick={open}
-            className="rounded-small text-label font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="rounded-small text-label font-medium text-accent-soft underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {t("editNote")}
           </button>
@@ -160,7 +160,7 @@ function NoteSection({ recipeId, noteBody }: NoteSectionProps) {
         maxLength={NOTE_BODY_MAX}
         aria-describedby="recipe-note-counter"
         onChange={(event) => setDraft(clampToLength(event.target.value, NOTE_BODY_MAX))}
-        className="w-full rounded-small border border-border bg-surface px-three py-two text-body text-text placeholder:text-text-muted"
+        className="w-full rounded-small border border-border bg-surface-control px-three py-two text-body text-text placeholder:text-text-muted"
       />
       <Text variant="bodySmall" as="span" muted id="recipe-note-counter" aria-hidden="true">
         {t("counter", { remaining })}
@@ -275,7 +275,7 @@ function MadeItSection({ recipeId, drinkName, makeCount, lastMadeOn, latest }: M
         <div>
           <Link
             href="/saved/made-it"
-            className="rounded-small text-label font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            className="rounded-small text-label font-medium text-accent-soft underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
             {t("seeAll")}
           </Link>

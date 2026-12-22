@@ -1,4 +1,5 @@
-const STORAGE_KEY = "cookieConsent";
+// Exported so the Playwright overlay seeding (specs 0058, 0101) never copies the string.
+export const COOKIE_CONSENT_KEY = "cookieConsent";
 
 interface CookieConsent {
   accepted: true;
@@ -20,7 +21,7 @@ export function getCookieConsent(): CookieConsent | null {
   }
 
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(COOKIE_CONSENT_KEY);
     if (!raw) {
       return null;
     }
@@ -37,7 +38,7 @@ export function acceptCookieConsent(): void {
   const consent: CookieConsent = { accepted: true, acceptedAt: new Date().toISOString() };
 
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(consent));
+    window.localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(consent));
   } catch {
     // Local storage may be unavailable (private browsing, quota); the banner will
     // simply reappear on the next load rather than the choice failing to save.

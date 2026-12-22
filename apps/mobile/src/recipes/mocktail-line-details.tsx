@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import {
   CONVERTIBLE_UNITS,
+  lineAmountText,
+  localizedMeasure,
   formatSubstituteAmount,
   unitLabel,
   type ConvertibleUnit,
@@ -15,7 +17,6 @@ import {
 import { Text } from "@/components/text";
 import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
-import { lineAmountText, localizedMeasure } from "./line-amount";
 import { useSubstituteAmountText } from "./use-substitute-amount-text";
 
 // Make it a mocktail (spec 0076): what a mocktail line shows under its name,

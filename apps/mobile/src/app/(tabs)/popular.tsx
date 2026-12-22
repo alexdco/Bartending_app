@@ -1,9 +1,8 @@
-import { useState } from "react";
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
-import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
@@ -16,6 +15,7 @@ import { RecipeCard } from "@/recipes/recipe-card";
 import { usePopularRegions, usePopularByRegion } from "@/popular/use-popular-by-region";
 import { useQuizBySource } from "@/quizzes/use-quizzes";
 import { useMocktailsOnly } from "@/mocktails/mocktails-context";
+import { goToTab } from "@/navigation/go-to-tab";
 
 export default function PopularScreen() {
   const theme = useTheme();
@@ -25,9 +25,12 @@ export default function PopularScreen() {
   const regionsQuery = usePopularRegions();
   const regions = regionsQuery.data ?? [];
 
-  const [explicitRegion, setExplicitRegion] = useState<string | null>(params.region ?? null);
+  // The route param is the one source of the region: this tab stays mounted,
+  // so a later goToTab with a new region must win over an earlier pick, and a
+  // chip writes the param instead of local state (spec 0102 AC-12).
+  const requestedRegion = params.region ?? null;
   const selectedRegion =
-    explicitRegion && regions.includes(explicitRegion) ? explicitRegion : (regions[0] ?? null);
+    requestedRegion && regions.includes(requestedRegion) ? requestedRegion : (regions[0] ?? null);
 
   const recipesQuery = usePopularByRegion(selectedRegion);
   const recipes = recipesQuery.data ?? [];
@@ -36,13 +39,16 @@ export default function PopularScreen() {
   const quizQuery = useQuizBySource("recipe_region", mocktailsOnly ? null : selectedRegion);
   const quiz = mocktailsOnly ? null : (quizQuery.data ?? null);
   const { t } = useTranslation();
-  const browseAll = () => router.push("/search");
+  const browseAll = () => goToTab("/search");
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+    // The header badge bar and the tab bar already clear the system bars.
+    <SafeAreaView
+      edges={["left", "right"]}
+      style={[styles.container, { backgroundColor: theme.bg }]}
+    >
       <ScrollView contentContainerStyle={styles.list}>
         <View style={styles.header}>
-          <BackButton />
           <Text variant="display">Popular drinks by region</Text>
         </View>
 
@@ -70,7 +76,7 @@ export default function PopularScreen() {
                   key={region}
                   accessibilityRole="button"
                   selected={region === selectedRegion}
-                  onSelectedChange={() => setExplicitRegion(region)}
+                  onSelectedChange={() => router.setParams({ region })}
                 >
                   {region}
                 </Chip>
@@ -79,7 +85,7 @@ export default function PopularScreen() {
 
             {quiz && (
               <TouchableOpacity
-                onPress={() => router.push(`/quizzes/${quiz.id}` as never)}
+                onPress={() => router.push(`/quizzes/${quiz.id}`)}
                 accessibilityRole="button"
               >
                 <Card>

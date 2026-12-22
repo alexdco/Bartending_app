@@ -28,12 +28,16 @@ const ROUTES: Record<string, RouteMeta> = {
     title: ["search", "metaTitle"],
     description: ["search", "metaDescription"],
   },
+  // Where the For you sort links without a taste profile; never indexed.
+  "search/for-you/page.tsx": { title: ["forYouLocked", "metaTitle"], description: null },
   "recipes/[slug]/page.tsx": { title: "data", description: ["recipe", "metaDescription"] },
   // Spec 0083 AC-1: the private version editor, never indexed.
   "recipes/[slug]/my-version/page.tsx": {
     title: ["recipeVersion", "editorMetaTitle"],
     description: null,
   },
+  // Spec 0103 AC-3: guided make it mode, never indexed.
+  "recipes/[slug]/make/page.tsx": { title: ["guidedMode", "pageTitle"], description: null },
   "recipes/[slug]/more-like-this/page.tsx": {
     title: ["moreLikeThis", "metaTitle"],
     description: ["moreLikeThis", "metaDescription"],
@@ -133,6 +137,11 @@ const ROUTES: Record<string, RouteMeta> = {
   "taste-profile/page.tsx": { title: ["tasteProfile", "metaTitle"], description: null },
   "my-recipes/new/page.tsx": { title: ["submissions", "submitMetaTitle"], description: null },
   "my-recipes/[id]/edit/page.tsx": { title: ["submissions", "editMetaTitle"], description: null },
+  // Spec 0103 AC-2: guided make it mode for a submission, never indexed.
+  "my-recipes/[id]/make/page.tsx": {
+    title: ["guidedMode", "submissionPageTitle"],
+    description: null,
+  },
   "service/page.tsx": { title: ["service", "metaTitle"], description: null },
   "service/search/page.tsx": { title: ["service", "searchMetaTitle"], description: null },
   "service/build/[kind]/[id]/page.tsx": {

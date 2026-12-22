@@ -6,6 +6,7 @@ import { mocktailCounts, type MocktailVersion } from "./mocktailVersion";
 import type { StrengthState } from "./strength";
 import type { RecipeVersionOrigin, SaveRecipeVersionInput } from "./recipeVersions";
 import type { Locale } from "./locale";
+import type { GuidedSource, GuidedTimer } from "./guidedMode";
 
 export const ANALYTICS_EVENT_NAMES = {
   searchPerformed: "search_performed",
@@ -54,6 +55,11 @@ export const ANALYTICS_EVENT_NAMES = {
   recipeVersionSubmitOpened: "recipe_version_submit_opened",
   glossaryTermOpened: "glossary_term_opened",
   glossaryReadMoreClicked: "glossary_read_more_clicked",
+  guidedModeOpened: "guided_mode_opened",
+  guidedModeCompleted: "guided_mode_completed",
+  guidedTimerStarted: "guided_timer_started",
+  accountLinked: "account_linked",
+  signedIn: "signed_in",
 } as const;
 
 export interface SearchPerformedProperties {
@@ -650,8 +656,8 @@ export function buildRecipeNoteSavedEvent({
   return { name: ANALYTICS_EVENT_NAMES.recipeNoteSaved, properties: { action, recipe_id } };
 }
 
-/** Where a make was logged; guided make it mode (feature 103) may add one later. */
-export type DrinkLoggedSource = "recipe_page";
+/** Where a make was logged from; `guided_mode` is the guided finish screen (spec 0103 AC-17). */
+export type DrinkLoggedSource = "recipe_page" | "guided_mode";
 
 export interface DrinkLoggedProperties {
   recipe_id: string;
@@ -863,4 +869,115 @@ export function buildGlossaryReadMoreClickedEvent({
     name: ANALYTICS_EVENT_NAMES.glossaryReadMoreClicked,
     properties: { term_slug, surface },
   };
+}
+
+// Spec 0103 AC-17: guided make it mode. Kinds, counts, seconds, and the
+// catalog recipe id only; never step text, an ingredient name, or anything
+// from a submission.
+
+export type GuidedModeKind = "recipe" | "version" | "submission";
+export type GuidedModeVariant = "original" | "mocktail";
+
+/** What kind of guided session a source opens: a submission, a version, or a catalog recipe. */
+export function guidedModeKind(source: Pick<GuidedSource, "kind" | "versionId">): GuidedModeKind {
+  if (source.kind === "submission") return "submission";
+  return source.versionId === null ? "recipe" : "version";
+}
+
+/** Whole seconds from the first screen of the session to the finish screen, never negative. */
+export function guidedSecondsTaken(startedAtMs: number, finishedAtMs: number): number {
+  return Math.max(0, Math.round((finishedAtMs - startedAtMs) / 1000));
+}
+
+/**
+ * `recipe_id` is the catalog recipe's id (a version's original). It is left
+ * out, not sent as null, for a submission or a version whose original is gone.
+ */
+export interface GuidedModeOpenedProperties {
+  kind: GuidedModeKind;
+  variant: GuidedModeVariant;
+  resumed: boolean;
+  step_count: number;
+  recipe_id?: string;
+}
+
+export interface GuidedModeOpenedInput extends Omit<GuidedModeOpenedProperties, "recipe_id"> {
+  recipe_id: string | null;
+}
+
+export function buildGuidedModeOpenedEvent({
+  kind,
+  variant,
+  resumed,
+  step_count,
+  recipe_id,
+}: GuidedModeOpenedInput): AnalyticsEvent<GuidedModeOpenedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.guidedModeOpened,
+    properties: {
+      kind,
+      variant,
+      resumed,
+      step_count,
+      ...(recipe_id === null ? {} : { recipe_id }),
+    },
+  };
+}
+
+export interface GuidedModeCompletedProperties {
+  kind: GuidedModeKind;
+  step_count: number;
+  seconds_taken: number;
+  recipe_id?: string;
+}
+
+export interface GuidedModeCompletedInput extends Omit<GuidedModeCompletedProperties, "recipe_id"> {
+  recipe_id: string | null;
+}
+
+export function buildGuidedModeCompletedEvent({
+  kind,
+  step_count,
+  seconds_taken,
+  recipe_id,
+}: GuidedModeCompletedInput): AnalyticsEvent<GuidedModeCompletedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.guidedModeCompleted,
+    properties: {
+      kind,
+      step_count,
+      seconds_taken,
+      ...(recipe_id === null ? {} : { recipe_id }),
+    },
+  };
+}
+
+export type GuidedTimerStartedProperties = GuidedTimer;
+
+export function buildGuidedTimerStartedEvent({
+  method,
+  seconds,
+}: GuidedTimerStartedProperties): AnalyticsEvent<GuidedTimerStartedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.guidedTimerStarted, properties: { method, seconds } };
+}
+
+/** Spec 0044 AC-12: how the user authenticated. No email, name, or token. */
+export type AuthMethod = "email" | "google" | "apple";
+
+export interface AuthMethodProperties {
+  method: AuthMethod;
+}
+
+/** A guest became a real account (same user id). */
+export function buildAccountLinkedEvent({
+  method,
+}: AuthMethodProperties): AnalyticsEvent<AuthMethodProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.accountLinked, properties: { method } };
+}
+
+/** An existing account signed in on this device. */
+export function buildSignedInEvent({
+  method,
+}: AuthMethodProperties): AnalyticsEvent<AuthMethodProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.signedIn, properties: { method } };
 }

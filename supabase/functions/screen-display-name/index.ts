@@ -21,6 +21,7 @@
 // - Only the database may call this: the caller must present the legacy
 //   service role key or a new `sb_secret_...` key, as a Bearer token or an
 //   `apikey` header, checked in constant time (as screen-recipe-submission).
+import { CLAUDE_HAIKU_MODEL } from "../_shared/claude-model.ts";
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@0.124.0";
 import * as Sentry from "npm:@sentry/deno@10";
@@ -35,7 +36,7 @@ import {
 } from "./name-verdict.ts";
 
 const SWEEP_LIMIT = 20;
-const DEFAULT_MODEL = "claude-haiku-5-5";
+const DEFAULT_MODEL = CLAUDE_HAIKU_MODEL;
 const ANTHROPIC_TIMEOUT_MS = 15_000;
 
 const NAME_VERDICT_TOOL: Anthropic.Tool = {

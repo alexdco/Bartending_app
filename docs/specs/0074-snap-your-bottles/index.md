@@ -172,11 +172,11 @@ Tracer Bullet: one thin web thread through the function, shared client, and pant
 - Guests can't use the feature, which may hurt it as a sign up hook (the sign in prompt is the mitigation).
 
 **Neutral**:
-- `scan-shelf` uses Haiku 5.5 while `generate-drink-idea` still uses Haiku 4.5, so the two AI functions now differ in model.
+- Both AI functions now share one model: `scan-shelf` and `generate-drink-idea` take it from `CLAUDE_HAIKU_MODEL` (feature 90, 2026-12-20). `scan-shelf` keeps its `SHELF_SCAN_MODEL` override.
 - The web and mobile photo shrink helpers live under `comments/` and gain a second caller.
 
 ## Follow-up
 
 - [ ] If a third feature needs on device photo shrinking, move the `process-photo.ts` helpers out of `comments/` into a neutral `photos/` folder in each app.
-- [ ] Consider moving `generate-drink-idea` to Haiku 5.5 so both AI functions share a model.
+- [x] Consider moving `generate-drink-idea` to Haiku 5.5 so both AI functions share a model. Done by feature 90 (v32 deployed 2026-12-20).
 - [ ] After launch, review the `shelf_scan_completed` ratios. A high unmatched share means the catalog needs ingredients or the prompt needs tuning.

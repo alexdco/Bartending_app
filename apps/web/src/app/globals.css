@@ -1,6 +1,51 @@
 @import "tailwindcss";
 @import "./theme.generated.css";
 
+/* Emerald Speakeasy backdrops, built from tokens so the light theme stays
+   neutral: the home welcome region fades into the page, and a soft glow sits
+   behind the sign in form. */
+@utility bg-hero-gradient {
+  background-image:
+    linear-gradient(to bottom, transparent 40%, var(--color-bg) 100%),
+    linear-gradient(
+      110deg,
+      var(--color-backdrop-glow) 0%,
+      var(--color-backdrop-mid) 55%,
+      var(--color-bg) 100%
+    );
+}
+
+@utility bg-auth-gradient {
+  background-image: radial-gradient(
+    ellipse at center,
+    var(--color-backdrop-glow) 0%,
+    var(--color-bg) 70%
+  );
+}
+
+/* A dark panel (nav, footer, featured card, pantry empty state). Inside it
+   the page tokens point at their inverse partners, so every existing text,
+   chip, link, border, hover, selected and focus utility reads correctly on
+   the dark fill without a second set of components. Menus and dialogs open
+   in a portal, outside the panel, so they keep the page tokens. In dark the
+   inverse tokens equal the page ones, so nothing changes there. Pair it with
+   the panel's own fill: bg-surface-nav, bg-surface-feature or
+   bg-surface-empty. */
+@utility surface-inverse {
+  --color-text: var(--color-inverse-text);
+  --color-text-muted: var(--color-inverse-text-muted);
+  --color-accent-soft: var(--color-inverse-accent);
+  --color-surface-control: var(--color-inverse-control);
+  --color-surface-selected: var(--color-inverse-selected);
+  --color-border: var(--color-inverse-border);
+  --color-border-subtle: var(--color-inverse-border-subtle);
+  --color-border-hover: var(--color-inverse-focus);
+  --color-focus: var(--color-inverse-focus);
+  --color-accent: var(--color-inverse-fill);
+  --color-accent-hover: var(--color-inverse-fill-hover);
+  color: var(--color-text);
+}
+
 @layer base {
   html {
     height: 100%;
@@ -38,6 +83,115 @@
   :focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 2px;
+  }
+
+  /* Native checkboxes drawn from tokens: an unchecked box is the surface with
+     a visible border, a checked one is the accent fill with a check mark, so
+     state never rests on color alone. Still a real input for keyboard and
+     assistive tech. */
+  input[type="checkbox"] {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-small);
+    background-color: var(--color-surface);
+    cursor: pointer;
+    transition:
+      background-color 120ms,
+      border-color 120ms;
+  }
+
+  input[type="checkbox"]:hover:not(:disabled) {
+    border-color: var(--color-border-hover);
+  }
+
+  input[type="checkbox"]:checked {
+    border-color: var(--color-accent);
+    background-color: var(--color-accent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M3.5 8.5l3 3 6-7' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 80%;
+  }
+
+  input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    input[type="checkbox"] {
+      transition: none;
+    }
+  }
+}
+
+/* Spec 0044 AC-5: Google and Apple sign in buttons follow each provider's own
+   branding, not our tokens (Google: white or #131314 with its outline; Apple:
+   black in light theme, white in dark). Same selectors as theme.generated.css:
+   dark by default, light by system preference or an explicit light choice. */
+:root {
+  --provider-google-bg: #131314;
+  --provider-google-border: #8e918f;
+  --provider-google-text: #e3e3e3;
+  --provider-apple-bg: #ffffff;
+  --provider-apple-text: #000000;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --provider-google-bg: #ffffff;
+    --provider-google-border: #747775;
+    --provider-google-text: #1f1f1f;
+    --provider-apple-bg: #000000;
+    --provider-apple-text: #ffffff;
+  }
+}
+
+:root[data-theme="light"] {
+  --provider-google-bg: #ffffff;
+  --provider-google-border: #747775;
+  --provider-google-text: #1f1f1f;
+  --provider-apple-bg: #000000;
+  --provider-apple-text: #ffffff;
+}
+
+@layer components {
+  .provider-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-medium);
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 500;
+    transition: opacity 120ms ease;
+  }
+
+  .provider-button:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  .provider-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .provider-button-google {
+    background: var(--provider-google-bg);
+    border-color: var(--provider-google-border);
+    color: var(--provider-google-text);
+  }
+
+  .provider-button-apple {
+    background: var(--provider-apple-bg);
+    border-color: var(--provider-apple-bg);
+    color: var(--provider-apple-text);
   }
 }
 

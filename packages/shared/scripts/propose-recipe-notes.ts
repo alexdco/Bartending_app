@@ -17,6 +17,7 @@
 //   --force          replace an existing review file
 //   --locale <code>  backfill one supported non English locale, launched or not
 //   --limit <n>      with --locale: only the first n picked recipes
+import { CLAUDE_HAIKU_MODEL } from "../src/claudeModel";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -44,7 +45,6 @@ import {
 import {
   assertSameIds,
   chunk,
-  HAIKU_MODEL,
   MAX_RETRIES,
   parseLimitFlag,
   parseLocaleFlag,
@@ -125,7 +125,9 @@ async function proposeBatch(
   batch: readonly RecipeInput[],
 ): Promise<RecipeNoteProposal[]> {
   const message = await anthropic.messages.parse({
-    model: HAIKU_MODEL,
+    model: CLAUDE_HAIKU_MODEL,
+    // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+    thinking: { type: "disabled" },
     max_tokens: 8192,
     messages: [
       {
@@ -274,7 +276,9 @@ async function proposeLocaleBatch(
   batch: readonly LocaleInput[],
 ): Promise<RecipeTranslationNoteProposal[]> {
   const message = await anthropic.messages.parse({
-    model: HAIKU_MODEL,
+    model: CLAUDE_HAIKU_MODEL,
+    // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+    thinking: { type: "disabled" },
     max_tokens: 8192,
     messages: [
       {

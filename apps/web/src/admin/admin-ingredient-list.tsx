@@ -350,7 +350,7 @@ function AdminIngredientSyrupKind({ ingredient }: { ingredient: AdminIngredient 
             setKind(isSyrupKind(event.target.value) ? event.target.value : null);
             setIsDirty(true);
           }}
-          className="rounded-small border border-border bg-surface px-three py-two text-body text-text"
+          className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text"
         >
           <option value="">{t("syrupKindNone")}</option>
           {SYRUP_KIND_LIST.map((option) => (

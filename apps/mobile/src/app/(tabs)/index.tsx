@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Button } from "@/components/button";
 import { Text } from "@/components/text";
@@ -18,6 +19,7 @@ import { useHomePopularRegions } from "@/homepage/use-homepage-data";
 import { MocktailsBadge } from "@/mocktails/mocktails-badge";
 import { DrinkFilterToggle } from "@/mocktails/drink-filter-toggle";
 import { TasteQuizCard } from "@/taste-profile/taste-quiz-card";
+import { LearnCard } from "@/homepage/learn-card";
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -32,7 +34,11 @@ export default function HomeScreen() {
   const showBanner = sessionErrorCount > 0 && !dismissed;
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+    // The header badge bar and the tab bar already clear the system bars.
+    <SafeAreaView
+      edges={["left", "right"]}
+      style={[styles.container, { backgroundColor: theme.bg }]}
+    >
       <ScrollView contentContainerStyle={styles.list}>
         {/* Spec 0063 AC-15: plain text pill, only in mocktails only mode. */}
         <MocktailsBadge />
@@ -68,6 +74,9 @@ export default function HomeScreen() {
         <RecommendationsCarousel onSessionError={onSessionError} />
         <RecentlyViewedCarousel />
         {firstRegion && <PopularByRegionCarousel region={firstRegion} />}
+
+        {/* Learn is a stack screen, not a tab (Android caps the bar at 6), so Home links to it. */}
+        <LearnCard />
       </ScrollView>
     </SafeAreaView>
   );
