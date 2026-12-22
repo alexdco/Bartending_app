@@ -1,7 +1,7 @@
 # Verify: Technique glossary links · spec 0084 · updated 2026-12-05
 _Steps derived from spec 0084 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
 
-Milestone 1 (thin thread on web). Tracer data: one term, `dry-shake`, English only. White Lady (`ad56493f-0bce-481b-95e3-c13e32e6d7f2`) has its own instructions in every locale; The Clover Club Cocktail (`771fd259-d4d5-488d-9ba7-a5a5f10bb7b8`) has no translations, so it falls back to English.
+Milestone 1 (thin thread on web). Tracer data: one term, `dry-shake`, English only. White Lady (`ad56493f-0bce-481b-95e3-c13e32e6d7f2`) has its own instructions in every locale; Southern Charm (`6cf93a46-cd07-4f98-8564-177036ac1e5d`) has no Spanish instructions, so `es` falls back to English. (Updated 2026-12-22: The Clover Club Cocktail, the first fallback recipe, has since been translated into every locale.)
 
 ## UI / manual
 - [ ] Open `/en/recipes/white-lady-ad56493f-0bce-481b-95e3-c13e32e6d7f2` → "Dry shake" in the instructions has a dotted underline, keeps its original case, and every other character and line break matches the stored text → AC-1
@@ -12,7 +12,7 @@ Milestone 1 (thin thread on web). Tracer data: one term, `dry-shake`, English on
 - [ ] Scroll so the term sits mid page, focus it, press Space → the popover toggles and the page does not scroll; the term is one tab stop and DevTools Accessibility shows role button → AC-15
 - [ ] Narrow the window until "Dry shake" sits at a line end → it splits across the line like plain text → AC-15
 - [ ] Open `/es/recipes/white-lady-…` → Spanish instructions, no links (no Spanish terms yet), page otherwise unchanged → AC-4, AC-5
-- [ ] Open `/es/recipes/the-clover-club-cocktail-771fd259-d4d5-488d-9ba7-a5a5f10bb7b8` → English instructions with "Dry shake" linked and the English definition; the Close label is "Cerrar" → AC-4
+- [ ] Open `/es/recipes/southern-charm-6cf93a46-cd07-4f98-8564-177036ac1e5d` → English instructions with "Muddle" linked and the English definition; the Close label is "Cerrar" → AC-4
 - [ ] On a recipe with a saved version (spec 0083), switch to the version → its instructions are plain, no links → AC-11
 - [ ] Print preview the recipe → the term prints as plain text, no underline, no popover → AC-11
 - [ ] Make the glossary read fail (for example, point `fetch_glossary` at a bad name locally) → instructions render exactly as before, no message, one `[glossary]` server log line → AC-10 (Sentry pending feature 20)
@@ -20,7 +20,7 @@ Milestone 1 (thin thread on web). Tracer data: one term, `dry-shake`, English on
 ## Commands
 - [ ] `select * from public.fetch_glossary('en')` → one row, `dry-shake`, four forms, `learn_article` null → AC-5
 - [ ] `select count(*) from public.fetch_glossary('es')` and `('xx')` → 0, no error → AC-5
-- [ ] `select instructions_locale from public.fetch_recipe_detail('ad56493f-0bce-481b-95e3-c13e32e6d7f2', l)` for `en`, `es`, `ja`, `zh` → the same locale; for the Clover Club with `es` → `en` → AC-4
+- [ ] `select instructions_locale from public.fetch_recipe_detail('ad56493f-0bce-481b-95e3-c13e32e6d7f2', l)` for `en`, `es`, `ja`, `zh` → the same locale; for Southern Charm (`6cf93a46-cd07-4f98-8564-177036ac1e5d`) with `es` → `en` → AC-4
 - [ ] As `anon`, insert into each glossary table → refused → AC-12
 - [ ] Insert a second form `DRY SHAKE` for `en` (as the service role, inside `begin … rollback`) → rejected by `glossary_term_forms_locale_form_key` → AC-12
 - [ ] `npx vitest run packages/shared/src/glossary.test.ts` → all pass (longest form wins, first occurrence only, boundaries, folding, substring locales, exact rejoin) → AC-3
@@ -44,11 +44,15 @@ Milestone 2 (mobile recipe screen), added 2026-12-05. Same tracer data and recip
 - [ ] Close it with the Close button, then with a tap on the backdrop, then (Android) with the back action → each closes it → AC-2
 - [ ] With VoiceOver and TalkBack on, focus the term → it is announced as a button with the hint "Shows what Dry shake means"; open it → the term name is announced first; close it → focus lands back on the instructions paragraph → AC-2, AC-15
 - [ ] Switch the app to Spanish and open White Lady → Spanish instructions, no links → AC-4, AC-5
-- [ ] In Spanish, open The Clover Club Cocktail → English instructions with "Dry shake" linked, the English definition, and the Close label "Cerrar" → AC-4
+- [ ] In Spanish, open Southern Charm → English instructions with "Muddle" linked, the English definition, and the Close label "Cerrar" → AC-4
 - [ ] On a recipe with a saved version, select the version → its instructions are plain, no links; switch back → links return → AC-11
-- [ ] Open a recipe once, fully close the app, turn on airplane mode, reopen and open the same recipe from Quick Build or a cached path → the term still links → AC-9
-- [ ] Fresh install with no network, then open a recipe once the network returns → no links before, links after, no error shown either way → AC-9, AC-10
-- [ ] Make the glossary read fail (for example, temporarily break the RPC name in a local build) → instructions render exactly as before, no message, one `[glossary]` console line per failure → AC-10 (Sentry pending feature 20)
+How to see glossary requests: Metro does not show Supabase HTTPS calls. Either add a temporary `console.log` in the `useGlossary` `queryFn` (it prints in the Metro log on every read), or check the Supabase API logs for `rpc/fetch_glossary` from this device. Remove the log after.
+
+- [ ] Open one recipe so its terms link, then open a second recipe in the same locale → the second recipe links, and no new glossary read is logged → AC-9 (narrowed 2026-12-22)
+- [ ] Open a recipe so its terms link, fully close the app, relaunch within 24 hours, and open a recipe in the same locale → it links, and no glossary read is logged, so the glossary came back from the persisted cache → AC-9
+- [ ] Turn on airplane mode, open a recipe (the recipe error state shows; that is the recipe screen, not the glossary), turn the network back on and reopen the recipe → its terms link and nothing glossary related shows an error → AC-9, AC-10
+- [ ] Make the glossary read fail while the recipe still loads (for example, temporarily break the RPC name in a local build) → instructions render exactly as before, no message, one `[glossary]` console line per failure → AC-10 (Sentry pending feature 20)
+- Not checked here: the 24 hour expiry (a restored glossary older than 24 hours is read again, and the persister drops its whole cache 24 hours after its last write). It can only be seen by temporarily shortening `DAY_MS` and the persister `maxAge` in a local build. Also not checkable: links on a recipe opened offline, because the recipe screen can't render offline today (spec 0084 Follow-up).
 - [ ] Quick Build, Service, and share card screens for the same recipe → no links anywhere → AC-11
 
 ## Commands (mobile)
@@ -60,7 +64,7 @@ Milestone 2 (mobile recipe screen), added 2026-12-05. Same tracer data and recip
 - [ ] Sheet labels: Close follows the app locale while the heading and definition follow the text locale → Value sourcing rows 6, 7
 
 ## Acceptance-criteria coverage (milestone 2)
-- AC-1: step 1 · AC-2: steps 2 to 4 · AC-4: steps 5, 6 · AC-9: offline steps and the query key command · AC-10: failure step · AC-11: version and Quick Build steps · AC-15: the screen reader step (full pass in milestone 5)
+- AC-1: step 1 · AC-2: steps 2 to 4 · AC-4: steps 5, 6 · AC-9: cache and relaunch steps and the query key command · AC-10: failure step · AC-11: version and Quick Build steps · AC-15: the screen reader step (full pass in milestone 5)
 
 # Verify: Learn articles and Read more (milestone 3) · spec 0084 · updated 2026-12-05
 _Most steps need the reviewed seed (build task 4): today no published article mentions a seeded term, and the tracer term has no Read more article. To check sooner, publish a test article that says "dry shake" and point the tracer term at a published article in a local database._

@@ -163,6 +163,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 150 | Mobile accessibility lint | Slice 43 | planned |
 | 151 | Caching for other public pages | Slice 43 | planned |
 | 152 | Monetization | Slice 43 | planned |
+| 153 | Offline recipe reading on mobile | Slice 43 | planned |
 
 ## Foundations
 
@@ -1823,6 +1824,11 @@ Ads or a subscription, decided once there is real usage to base it on. Moved fro
 **Done when:** a spec picks ads, a subscription, or neither based on real usage, and the chosen path is built.
 - [ ] Design it (spec): `/architect monetization`
 
+### 153. Offline recipe reading on mobile · needs a decision
+Keep recently opened recipes readable with no signal: persist the recipe detail query (`["recipes", "detail", id, locale]`) across restarts and show the saved recipe when a refetch fails. The mobile side of feature 110. Glossary terms then link offline with no extra work, within the persister's `maxAge` (from spec 0084, feature 108).
+**Done when:** a recipe opened once still opens and reads with no network after an app restart, within a lifetime the spec sets, with its glossary terms linked.
+- [ ] Design it (spec): `/architect offline recipe reading on mobile`
+
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
 - **Store keyword tuning**: revisit listing keywords with App Store and Play search analytics about a month after launch (feature 60) · from spec 0057
@@ -1846,6 +1852,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Guided mode from the standalone version view**: a "Make it" entry on `/saved/versions/[id]` for versions whose original is gone (feature 103) · from spec 0103
 - **Stored guided steps**: a reviewed `steps` column, if split steps prove poor for old one paragraph catalog rows (feature 103) · needs a decision · from spec 0103
 - **Shelf scan quality review**: a month after launch, check the unmatched share in `shelf_scan_completed`; a high share means missing catalog ingredients or prompt tuning (feature 100) · from spec 0074
+- **Recipe screen keeps loaded data on a failed refetch**: `apps/mobile/src/app/recipe/[id]/index.tsx` checks `error` before `recipe`, so going offline replaces a recipe already on screen with the error state; a `/debug` candidate (feature 108) · from spec 0084
 
 ## Legend
 
