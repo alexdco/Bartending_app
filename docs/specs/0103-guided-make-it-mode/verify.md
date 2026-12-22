@@ -115,3 +115,34 @@ _Recipes used: New York Sour (`374d5a6c-11e4-406b-9a4d-beea8e839655`, shake, "Sh
 - AC-12: resume, unit, finish, separate keys, expiry, per tab, changed note steps
 - AC-14: version and mocktail steps
 - Still later: AC-2, AC-1 to AC-15 on mobile, AC-16 to AC-18
+
+# Verify: guided make it mode, milestone 3 (mobile parity and submissions) · spec 0103 · updated 2026-12-21
+_Steps derived from spec 0103 acceptance criteria, for the mobile `recipe/[id]/make` and `my-recipes/[id]/make` screens and web `/my-recipes/[id]/make`. `/check verify` runs these; `/test` locks the durable ones._
+
+## UI / manual (mobile, on a device or emulator)
+- [ ] Open a shake recipe, set the toggle to ml, type 4 in the batch panel servings, tap "Make it step by step" (above the ingredient list) → the checklist shows ml amounts scaled for 4, with "Scaled for 4 servings, no dilution" → AC-1, AC-4
+- [ ] On a step, swipe left from the middle of the screen → next step; swipe right → previous step; a swipe starting at the very left edge (within 24 points) does not change the step (iOS: it pops back to the recipe) → AC-7
+- [ ] Tap Close, Android hardware back, and the iOS edge swipe each return to the recipe screen with its version and mocktail state unchanged; cold start a `recipe/<id>/make?version=<id>` link and tap Close → the recipe screen opens with that version selected → AC-3
+- [ ] On the timer step, tap Start, send the app to the background for 20 seconds, come back → the countdown is right (or shows Done at once, with no vibration, if it ran out); let it run out in front of you → full color change, "Done", a short vibration, and the "Timer done" announcement with a screen reader on → AC-10
+- [ ] Leave guided mode open 2 minutes without touching it → the screen never dims or locks; close it → the screen locks normally again → AC-11
+- [ ] Tick 2 rows, go to step 3, close, reopen the recipe → the button reads "Continue making (step 3)" and opens on step 3 with the same 2 rows ticked; change the unit inside guided mode → the place is kept; reach Finish → the entry is gone and the button reads "Make it step by step" again → AC-1, AC-12
+- [ ] Force close the app, set the device clock 3 hours ahead, reopen → the saved guided entry was deleted at app start (the button reads "Make it step by step") → AC-12
+- [ ] Finish a catalog recipe, tap Log it → "Logged {drink}" and the entry shows in Saved → Made it, and PostHog `drink_logged` carries `source: guided_mode`; turn on airplane mode and tap Log it on another run → "Couldn't log {drink}, try again" with the button still active → AC-13, AC-15
+- [ ] Select a saved version, open guided mode → the version's lines and instructions; turn "Make it a mocktail" on with a non default pick, open guided mode → the picked swap in the checklist, and "Lower alcohol version" when alcohol remains → AC-14
+- [ ] Load a recipe in guided mode, turn on airplane mode → every step, the checklist, the timer, and resume still work → AC-15
+- [ ] In mocktails only mode, open `recipe/<alcoholic id>/make` → the mocktails unavailable state → AC-15
+
+## UI / manual (submissions, web and mobile)
+- [ ] Signed in with a pending and a rejected submission, open My recipes → each row has "Make it"; an approved row keeps its link to the live recipe → AC-2
+- [ ] Tap "Make it" → the checklist uses the submission's lines (the unit toggle converts parsed measures), no step has a timer, the finish screen has no Log it and offers "Back to My recipes" and "Start over" → AC-2, AC-8, AC-13
+- [ ] Open `/my-recipes/<another user's id>/make` (web) or the same id on mobile → "We couldn't find this recipe" with "Back to My recipes"; as a guest → the same not found state → AC-2, AC-15
+- [ ] Web `/my-recipes/<id>/make` has `robots: noindex` and the title "Make your recipe step by step" → AC-3
+
+## Commands
+- [ ] `pnpm --filter mobile typecheck` and `pnpm --filter mobile lint` → no errors
+- [ ] `pnpm --filter web typecheck` and `pnpm vitest run apps/web/src/app/route-metadata.test.ts apps/mobile/src/i18n` → pass → AC-3, AC-18 (strings in every locale)
+
+## Acceptance-criteria coverage (milestone 3)
+- AC-1, AC-3, AC-4, AC-7, AC-10 to AC-15 on mobile: the mobile steps above
+- AC-2: the submission steps, on both apps
+- Still later: AC-17 analytics builders (beyond the log source), the AC-18 accessibility pass, AC-16 glossary
