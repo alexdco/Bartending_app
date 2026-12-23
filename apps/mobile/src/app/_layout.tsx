@@ -18,6 +18,7 @@ import { useAgeGate } from "@/age-gate/use-age-gate";
 import { MocktailsOnlyProvider } from "@/mocktails/mocktails-context";
 import { i18n, initI18n } from "@/i18n";
 import { useBarRemovalEviction } from "@/service/use-bar-removal-eviction";
+import { useApplyThemePreference } from "@/appearance/use-apply-theme-preference";
 import { SearchSortProvider } from "@/recipes/search-sort-context";
 import { sweepGuidedResume } from "@/guided-mode/guided-resume-storage";
 
@@ -41,7 +42,8 @@ const asyncStoragePersister = createAsyncStoragePersister({
   key: "bartenderModeQueryCache",
 });
 
-const PERSISTED_QUERY_KEY_PREFIXES = ["bar-service-data", "quick-build-recipe"];
+// "preferences": the stored theme, so a relaunch opens in it without a flash.
+const PERSISTED_QUERY_KEY_PREFIXES = ["bar-service-data", "quick-build-recipe", "preferences"];
 
 const PERSIST_OPTIONS = {
   persister: asyncStoragePersister,
@@ -61,6 +63,12 @@ const PERSIST_OPTIONS = {
 // runs on mount and on every foreground while a linked session exists.
 function BarRemovalEvictionRunner() {
   useBarRemovalEviction();
+  return null;
+}
+
+// Applies the account page's dark mode switch app wide.
+function ThemePreferenceRunner() {
+  useApplyThemePreference();
   return null;
 }
 
@@ -124,6 +132,7 @@ export default function RootLayout() {
         <BarRemovalEvictionRunner />
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
           <MocktailsOnlyProvider mocktailsOnly={isMocktailsOnly(ageGate.state)}>
+            <ThemePreferenceRunner />
             <SearchSortProvider>
               {/* Both overlays sit outside the Stack so they draw above any
                   stack screen, including one opened by a cold start link (AC-11). */}
