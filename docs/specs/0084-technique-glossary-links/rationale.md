@@ -85,6 +85,14 @@ Chosen: narrow AC-9 to what the glossary itself controls. The glossary is read a
 
 Runner up: grow this feature to persist the recipe detail and show cached data when a refetch fails. That gives real offline reading, but it changes the recipe screen for every user, adds storage per visited recipe and locale, needs its own eviction rule, and reopens a finished build for a concern that isn't the glossary's. Also rejected: removing the persisted glossary cache. It is already built, cheap, and becomes useful the moment recipes render offline.
 
+### Outside click focus (2026-12-22)
+
+The first AC-2 said that every way of closing the web popover (Escape, a click outside, the close button) returns focus to the term. The web verify run on 2026-12-22 found that Escape and the close button do, but a click outside leaves focus wherever the click landed (the page body when the click hits plain content). That is Radix Popover's built in behavior: it returns focus to the trigger only when the close did not come from a pointer outside the popover.
+
+Chosen: relax AC-2 to match. Escape and the close button are keyboard and explicit closes, so the reader expects to continue from the term and focus goes back there. A click outside is the reader choosing a new place on the page, and pulling focus back to the term would fight that choice (a click on a link or field next to the paragraph would lose its focus). The WAI-ARIA dialog guidance asks for focus return on an explicit close, not on a pointer dismissal, so this keeps the popover accessible. No code changes.
+
+Runner up: keep the first AC-2 and force focus back to the term on every close (an `onCloseAutoFocus` handler that always focuses the trigger). It is a small change, but it would steal focus from whatever the reader clicked next, which is worse for keyboard and screen reader users mixing pointer and keys, and it fights the library's default for no user benefit.
+
 ### Persist rule (2026-12-23)
 
 The custom `shouldDehydrateQuery` in `apps/mobile/src/app/_layout.tsx` replaced TanStack's default, which saves only queries whose status is `success`, so it would also save a pending or failed first read. The first draft of the Follow-up asked to restore that default check. The build found a problem with it: the app has no `onlineManager`, so on React Native an offline refetch really runs and fails. The query keeps its data, but its status becomes `error`. Quick Build queries refetch on every open (`staleTime` 0), so with the strict check one offline Quick Build open would drop that recipe from storage on the next write, and after a restart it would be gone. That works against spec 0023 AC-6.
