@@ -6,7 +6,11 @@
     "retry": "Retry",
     "somethingWentWrong": "Something went wrong",
     "cancel": "Cancel",
-    "remove": "Remove"
+    "remove": "Remove",
+    "close": "Close",
+    "discardChanges": "Discard your changes?",
+    "keepEditing": "Keep editing",
+    "discard": "Discard"
   },
   "nav": {
     "home": "Home",
@@ -541,7 +545,9 @@
       "takePhoto": "Take a photo",
       "choosePhoto": "Choose a photo",
       "cameraDenied": "Allow camera access in Settings to take a photo.",
-      "done": "Done"
+      "done": "Done",
+      "discardResults": "Discard scan results?",
+      "keepReviewing": "Keep reviewing"
     },
     "starterKitLink": "Build a starter kit",
     "emptyStarterKit": "Not sure where to start? See a starter kit"

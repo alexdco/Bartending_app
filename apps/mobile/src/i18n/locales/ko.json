@@ -6,7 +6,11 @@
     "retry": "다시 시도",
     "somethingWentWrong": "문제가 생겼어요",
     "cancel": "취소",
-    "remove": "삭제"
+    "remove": "삭제",
+    "close": "닫기",
+    "discardChanges": "변경사항을 삭제할까요?",
+    "keepEditing": "계속 편집",
+    "discard": "삭제"
   },
   "nav": {
     "home": "홈",
@@ -527,7 +531,9 @@
       "takePhoto": "사진 찍기",
       "choosePhoto": "사진 선택",
       "cameraDenied": "사진을 찍으려면 설정에서 카메라 접근을 허용하세요.",
-      "done": "완료"
+      "done": "완료",
+      "discardResults": "스캔 결과를 삭제할까요?",
+      "keepReviewing": "계속 확인"
     },
     "starterKitLink": "스타터 키트 만들기",
     "emptyStarterKit": "어디서 시작할지 모르겠다면 스타터 키트를 보세요"

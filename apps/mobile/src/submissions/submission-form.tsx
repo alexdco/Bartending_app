@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { randomUUID } from "expo-crypto";
-import { useRouter } from "expo-router";
+import { useNavigation, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import {
@@ -45,8 +45,11 @@ import { Text } from "@/components/text";
 import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
+import { useCloseGuard } from "@/navigation/use-close-guard";
 import { useIngredientSearch } from "@/pantry/use-ingredient-search";
+import { submissionDraftsEqual, type SubmissionDraft } from "./submission-draft";
 import { SubmissionPhotoField } from "./submission-photo-field";
+import { submitLanding } from "./submit-landing";
 import {
   useDuplicateRecipeNames,
   useMyRecipeSubmission,
@@ -123,7 +126,14 @@ export function NewSubmission({
       <EmptyState
         title={t("recipeVersion.versionUnavailable")}
         action={
-          <Button onPress={() => router.replace("/saved/versions")}>
+          // Spec 0104 AC-10: close the modal, then My versions over where you
+          // came from. No form is mounted here, so there is nothing to guard.
+          <Button
+            onPress={() => {
+              router.back();
+              router.push("/saved/versions");
+            }}
+          >
             {t("recipeVersion.myVersionsTitle")}
           </Button>
         }
@@ -255,29 +265,67 @@ function SubmissionForm({
   const { t } = useTranslation();
   const locale = useActiveLocale();
   const router = useRouter();
+  const navigation = useNavigation();
   const save = useSaveRecipeSubmission();
   // Generated once for a new submission, so a retried save updates the same
   // row and names the photo path. An edit keeps the existing id.
   const [submissionId] = useState(() => existing?.id ?? randomUUID());
-  const [name, setName] = useState(prefill?.name ?? existing?.name ?? "");
-  const [ingredients, setIngredients] = useState(() =>
-    prefill?.ingredients && prefill.ingredients.length > 0
-      ? prefill.ingredients.map((i) => ({ ...i }))
-      : initialIngredients(existing),
-  );
-  const [instructions, setInstructions] = useState(
-    prefill?.instructions ?? existing?.instructions ?? "",
-  );
-  const [glass, setGlass] = useState(prefill?.glass ?? existing?.glass ?? "");
-  const [alcoholicStatus, setAlcoholicStatus] = useState<string>(
-    prefill?.alcoholicStatus ?? existing?.alcoholicStatus ?? "alcoholic",
-  );
-  const [note, setNote] = useState(existing?.note ?? "");
-  const [photoChange, setPhotoChange] = useState<SubmissionPhotoChange>({ kind: "keep" });
+  // The values the form opened with, taken once. Every field starts from it,
+  // so the unsaved work check compares against exactly what was shown (spec
+  // 0104 AC-5).
+  const [baseline] = useState<SubmissionDraft>(() => ({
+    name: prefill?.name ?? existing?.name ?? "",
+    ingredients:
+      prefill?.ingredients && prefill.ingredients.length > 0
+        ? prefill.ingredients.map((i) => ({ ...i }))
+        : initialIngredients(existing),
+    instructions: prefill?.instructions ?? existing?.instructions ?? "",
+    glass: prefill?.glass ?? existing?.glass ?? "",
+    alcoholicStatus: prefill?.alcoholicStatus ?? existing?.alcoholicStatus ?? "alcoholic",
+    note: existing?.note ?? "",
+    displayName: "",
+    photoChange: { kind: "keep" },
+  }));
+  const [name, setName] = useState(baseline.name);
+  const [ingredients, setIngredients] = useState(() => baseline.ingredients.map((i) => ({ ...i })));
+  const [instructions, setInstructions] = useState(baseline.instructions);
+  const [glass, setGlass] = useState(baseline.glass);
+  const [alcoholicStatus, setAlcoholicStatus] = useState<string>(baseline.alcoholicStatus);
+  const [note, setNote] = useState(baseline.note);
+  const [photoChange, setPhotoChange] = useState<SubmissionPhotoChange>(baseline.photoChange);
   const currentPhotoPath = existing?.photoPath ?? null;
   const { data: photoUrls } = useSubmissionPhotoUrls([currentPhotoPath], "card");
   const currentPhotoUrl = currentPhotoPath ? (photoUrls?.[currentPhotoPath] ?? null) : null;
-  const [displayName, setDisplayName] = useState("");
+  const [displayName, setDisplayName] = useState(baseline.displayName);
+  // From the submit tap, through the duplicate check, until the save settles.
+  const [submitting, setSubmitting] = useState(false);
+
+  // Spec 0104: only a new recipe is a modal; editing stays a pushed screen
+  // with no guard (AC-2, AC-5). The hook still runs, so hook order is fixed.
+  const guarded = existing === undefined;
+  const closeGuard = useCloseGuard({
+    busy: guarded && (submitting || save.isPending),
+    dirty:
+      guarded &&
+      !submissionDraftsEqual(
+        {
+          name,
+          ingredients,
+          instructions,
+          glass,
+          alcoholicStatus,
+          note,
+          displayName,
+          photoChange,
+        },
+        baseline,
+      ),
+    prompt: {
+      title: t("common.discardChanges"),
+      keep: t("common.keepEditing"),
+      discard: t("common.discard"),
+    },
+  });
   const [errors, setErrors] = useState<readonly SubmissionValidationError[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
   const [activeIngredientIndex, setActiveIngredientIndex] = useState<number | null>(null);
@@ -304,6 +352,15 @@ function SubmissionForm({
     );
 
   const handleSubmit = async () => {
+    setSubmitting(true);
+    try {
+      await submit();
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const submit = async () => {
     setFormError(null);
 
     if (typedKey.length > 0 && !alreadyWarned) {
@@ -341,7 +398,18 @@ function SubmissionForm({
       locale: existing?.locale ?? locale,
     });
     track(savedEvent.name, savedEvent.properties);
-    router.replace("/my-recipes");
+    if (existing) {
+      router.replace("/my-recipes");
+      return;
+    }
+    // Spec 0104 AC-8: close the modal, then My Recipes unless it is right
+    // beneath. The stack is read when leaving, not at render.
+    closeGuard.leave(() => {
+      const stack = navigation.getState();
+      const below = stack ? stack.routes[stack.index - 1]?.name : undefined;
+      router.back();
+      if (submitLanding(below) === "back-then-my-recipes") router.push("/my-recipes");
+    });
   };
 
   const isSaving = save.isPending;

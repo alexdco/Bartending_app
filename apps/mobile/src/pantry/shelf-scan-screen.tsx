@@ -21,13 +21,14 @@ import {
 
 import { track } from "@/analytics/posthog-client";
 import { useSession } from "@/auth/use-session";
-import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
+import { CloseButton } from "@/components/close-button";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
+import { useCloseGuard } from "@/navigation/use-close-guard";
 import { ShelfScanUnmatchedRow } from "./shelf-scan-unmatched-row";
 import { usePantry } from "./use-pantry";
 import {
@@ -109,6 +110,20 @@ export function ShelfScanScreen() {
   const [state, setState] = useState<ScanState>(PICKING);
 
   const isBusy = state.step === "processing" || state.step === "scanning";
+
+  // Spec 0104: no closing while a photo is read or results are added (AC-7);
+  // unadded results ask first, since the scan already used one (AC-6). The
+  // review list's Cancel goes through router.back(), so it asks too.
+  const closeGuard = useCloseGuard({
+    busy: isBusy || addItems.isPending,
+    dirty: state.step === "review",
+    prompt: {
+      title: t("pantry.scan.discardResults"),
+      keep: t("pantry.scan.keepReviewing"),
+      discard: t("common.discard"),
+    },
+  });
+
   const pantryIds = new Set((pantry.data ?? []).map((item) => item.ingredientId));
 
   const resetTime = state.step === "limited" ? formatResetTime(state.resetsAt, locale) : null;
@@ -265,7 +280,18 @@ export function ShelfScanScreen() {
       return (
         <View style={styles.section}>
           <Text variant="body">{t("pantry.scan.signIn")}</Text>
-          <Button onPress={() => router.push("/account")}>{t("account.signIn")}</Button>
+          {/* Spec 0104 AC-10: Account opens over where you came from, not
+              inside the modal. */}
+          <Button
+            onPress={() =>
+              closeGuard.leave(() => {
+                router.back();
+                router.push("/account");
+              })
+            }
+          >
+            {t("account.signIn")}
+          </Button>
         </View>
       );
     }
@@ -390,7 +416,7 @@ export function ShelfScanScreen() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <View style={styles.header}>
-        {!isBusy && <BackButton />}
+        {!isBusy && <CloseButton />}
         <Text variant="display" accessibilityRole="header">
           {t("pantry.scan.title")}
         </Text>
