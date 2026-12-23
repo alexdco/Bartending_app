@@ -66,7 +66,7 @@ function BarRemovalEvictionRunner() {
   return null;
 }
 
-// Applies the account page's dark mode switch app wide.
+// Applies the account page's theme choice (System / Light / Dark) app wide.
 function ThemePreferenceRunner() {
   useApplyThemePreference();
   return null;
