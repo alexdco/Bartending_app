@@ -44,6 +44,31 @@ function toAuthError(error: { message: string; code?: string }): AuthError {
   return new AuthError("network_error", error.message);
 }
 
+// How many deliberate session replacements are running per client. Auth is
+// I/O at the edge, and this is the one bit of state its listeners need: the
+// SIGNED_OUT that sign in and sign out fire themselves is not a lapsed guest
+// session, so the guest re-bootstrap in each app must skip it. Without the
+// skip, the re-bootstrap's anonymous sign in races the password sign in and,
+// with AsyncStorage's slower reads on mobile, lands last and replaces it.
+const replacingSessions = new WeakMap<SupabaseClient<Database>, number>();
+
+/** True while this client is signing in or signing out to a new guest on purpose. */
+export function isReplacingSession(client: SupabaseClient<Database>): boolean {
+  return (replacingSessions.get(client) ?? 0) > 0;
+}
+
+async function replacingSession<T>(
+  client: SupabaseClient<Database>,
+  replace: () => Promise<T>,
+): Promise<T> {
+  replacingSessions.set(client, (replacingSessions.get(client) ?? 0) + 1);
+  try {
+    return await replace();
+  } finally {
+    replacingSessions.set(client, (replacingSessions.get(client) ?? 1) - 1);
+  }
+}
+
 export interface SignUpResult {
   /** False only when a name was provided but saving it after linking failed; sign up itself still succeeded. */
   nameSaved: boolean;
@@ -77,16 +102,21 @@ export async function signInWithPassword(
   password: string,
   guestLocale?: Locale | null,
 ): Promise<void> {
-  const { error: signOutError } = await client.auth.signOut();
-  if (signOutError) {
-    throw toAuthError(signOutError);
-  }
+  await replacingSession(client, async () => {
+    const { error: signOutError } = await client.auth.signOut();
+    if (signOutError) {
+      throw toAuthError(signOutError);
+    }
 
-  const { error } = await client.auth.signInWithPassword({ email, password });
+    const { error } = await client.auth.signInWithPassword({ email, password });
 
-  if (error) {
-    throw toAuthError(error);
-  }
+    if (error) {
+      // The guest session is already gone (spec 0008), so leave the device
+      // on a fresh guest, as a lapsed session would.
+      await ensureAnonymousSession(client).catch(() => undefined);
+      throw toAuthError(error);
+    }
+  });
 
   await applyGuestLocale(client, guestLocale);
 }
@@ -112,12 +142,14 @@ export async function applyGuestLocale(
 }
 
 export async function signOutToAnonymous(client: SupabaseClient<Database>): Promise<void> {
-  const { error } = await client.auth.signOut();
-  if (error) {
-    throw toAuthError(error);
-  }
+  await replacingSession(client, async () => {
+    const { error } = await client.auth.signOut();
+    if (error) {
+      throw toAuthError(error);
+    }
 
-  await ensureAnonymousSession(client);
+    await ensureAnonymousSession(client);
+  });
 }
 
 export async function requestPasswordReset(

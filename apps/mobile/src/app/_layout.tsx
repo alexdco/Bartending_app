@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { ensureAnonymousSession, isMocktailsOnly } from "@bartendingapp/shared";
+import { ensureAnonymousSession, isMocktailsOnly, isReplacingSession } from "@bartendingapp/shared";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
@@ -108,7 +108,9 @@ export default function RootLayout() {
       }
 
       if (event === "SIGNED_OUT") {
-        if (!sawLinkedSession) {
+        // Sign in and sign out fire their own SIGNED_OUT and set up the next
+        // session themselves; a re-bootstrap then would race them.
+        if (!sawLinkedSession && !isReplacingSession(supabase)) {
           // A lapsed anonymous session has no account to sign back into; silently
           // re-bootstrap rather than surface a sign in prompt.
           ensureAnonymousSession(supabase).catch((error) => {

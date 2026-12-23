@@ -4,7 +4,7 @@ import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persi
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ensureAnonymousSession } from "@bartendingapp/shared";
+import { ensureAnonymousSession, isReplacingSession } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 import { ConsentBanner } from "@/consent/consent-banner";
 import { getCookieConsent, subscribeToConsent } from "@/consent/consent-storage";
@@ -215,7 +215,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
         // re-bootstrap rather than surface a sign in prompt. Skip the very first
         // SIGNED_OUT before any session has been observed - that's just the
         // client reporting "nothing yet" while sign-in is already in flight.
-        if (sawAnySession && !sawLinkedSession) {
+        // Sign in and sign out fire their own SIGNED_OUT and set up the next
+        // session themselves; a re-bootstrap then would race them.
+        if (sawAnySession && !sawLinkedSession && !isReplacingSession(supabase)) {
           bootstrapGuestSession();
         }
         sawLinkedSession = false;
