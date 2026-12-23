@@ -130,9 +130,9 @@ export default function RootLayout() {
     <I18nextProvider i18n={i18n}>
       <PersistQueryClientProvider client={queryClient} persistOptions={PERSIST_OPTIONS}>
         <BarRemovalEvictionRunner />
+        <ThemePreferenceRunner />
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
           <MocktailsOnlyProvider mocktailsOnly={isMocktailsOnly(ageGate.state)}>
-            <ThemePreferenceRunner />
             <SearchSortProvider>
               {/* Both overlays sit outside the Stack so they draw above any
                   stack screen, including one opened by a cold start link (AC-11). */}
