@@ -446,9 +446,10 @@ describe("the guest re-bootstrap outside a replacement", () => {
     const fake = fakeClient({ passwordOk: true });
 
     fake.lapse();
-    await wait(60);
 
-    expect(fake.anonymousSignUps()).toHaveLength(1);
+    // Wait for the outcome, not a fixed time: under a busy full suite run the
+    // fake's delays can stretch past any fixed sleep.
+    await vi.waitFor(() => expect(fake.anonymousSignUps()).toHaveLength(1));
     expect(fake.currentUserId()).toBe(fake.anonymousSignUps()[0]);
   });
 });
