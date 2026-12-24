@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import type { Database } from "./database.types";
+import { ensureAnonymousSession } from "./supabaseClient";
 import {
   AuthError,
   completeOAuthRedirect,
@@ -13,6 +14,7 @@ import {
   providerErrorReason,
   readOAuthRedirect,
   signInWithPassword,
+  signOutToAnonymous,
   startOAuthLink,
   startOAuthSignIn,
 } from "./auth";
@@ -355,5 +357,33 @@ describe("signInWithPassword", () => {
       reason: "invalid_credentials",
     });
     expect(signOut).not.toHaveBeenCalled();
+  });
+});
+
+describe("signOutToAnonymous", () => {
+  it("mints one guest even though the SIGNED_OUT listener also bootstraps one", async () => {
+    let session: { user: { id: string } } | null = { user: { id: "member" } };
+    let minted = 0;
+    const auth = {
+      getSession: vi.fn(async () => ({ data: { session }, error: null })),
+      signInAnonymously: vi.fn(async () => {
+        await Promise.resolve();
+        minted += 1;
+        session = { user: { id: `guest-${minted}` } };
+        return { data: { session }, error: null };
+      }),
+      signOut: vi.fn(async () => {
+        session = null;
+        // Each app's root listener answers SIGNED_OUT with a guest bootstrap.
+        void ensureAnonymousSession(client);
+        return { error: null };
+      }),
+    };
+    const client = asClient({ auth });
+
+    await signOutToAnonymous(client);
+
+    expect(auth.signInAnonymously).toHaveBeenCalledTimes(1);
+    expect(session).toEqual({ user: { id: "guest-1" } });
   });
 });
