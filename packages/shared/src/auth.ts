@@ -77,11 +77,10 @@ export async function signInWithPassword(
   password: string,
   guestLocale?: Locale | null,
 ): Promise<void> {
-  const { error: signOutError } = await client.auth.signOut();
-  if (signOutError) {
-    throw toAuthError(signOutError);
-  }
-
+  // No signOut() first: it fires SIGNED_OUT, which each app's root listener
+  // answers by minting a new guest session that races this sign in and wins.
+  // A successful sign in replaces the guest session on its own, and a wrong
+  // password now leaves the guest (and its data) in place.
   const { error } = await client.auth.signInWithPassword({ email, password });
 
   if (error) {

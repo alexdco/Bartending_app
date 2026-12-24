@@ -12,6 +12,7 @@ import {
   providerDisplayName,
   providerErrorReason,
   readOAuthRedirect,
+  signInWithPassword,
   startOAuthLink,
   startOAuthSignIn,
 } from "./auth";
@@ -321,5 +322,38 @@ describe("completeOAuthRedirect", () => {
   it("fails when the provider identity is not on the session", async () => {
     const client = clientWith({ message: "expired" }, { id: "u1", identities: [] });
     await expect(completeOAuthRedirect(client, "google", "c")).rejects.toBeInstanceOf(AuthError);
+  });
+});
+
+describe("signInWithPassword", () => {
+  const clientWith = (error: { message: string; code?: string } | null) => {
+    const signOut = vi.fn(async () => ({ error: null }));
+    const signIn = vi.fn(async () => ({ data: {}, error }));
+    return {
+      signOut,
+      signIn,
+      client: asClient({ auth: { signOut, signInWithPassword: signIn } }),
+    };
+  };
+
+  // A sign out first fires SIGNED_OUT, and each app's root listener answers
+  // it by minting a new guest session that races the password sign in and
+  // replaces it, so the user stays signed out.
+  it("replaces the guest session without signing out first", async () => {
+    const { client, signOut, signIn } = clientWith(null);
+    await signInWithPassword(client, "a@b.co", "secret");
+    expect(signIn).toHaveBeenCalledWith({ email: "a@b.co", password: "secret" });
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
+  it("keeps the guest session when the password is wrong", async () => {
+    const { client, signOut } = clientWith({
+      message: "Invalid login credentials",
+      code: "invalid_credentials",
+    });
+    await expect(signInWithPassword(client, "a@b.co", "nope")).rejects.toMatchObject({
+      reason: "invalid_credentials",
+    });
+    expect(signOut).not.toHaveBeenCalled();
   });
 });
