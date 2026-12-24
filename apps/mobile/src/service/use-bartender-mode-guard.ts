@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useProfile } from "@/auth/use-preferences";
-import { goToTab } from "@/navigation/go-to-tab";
+import { dismissToTab } from "@/navigation/go-to-tab";
 
 export interface BartenderModeGuardState {
   /** True once the profile loaded and bartender mode is on. */
@@ -23,7 +23,12 @@ export function useBartenderModeGuardState({
 
   useEffect(() => {
     if (!profileQuery.isPending && profile && !profile.bartenderModeEnabled) {
-      goToTab("/");
+      // Every guarded screen sits on the root stack, so this is always a
+      // dismissTo. goToTab would ask canDismiss(), which reads the router
+      // store; on the first render after a link opens the screen the store has
+      // not caught up yet, says false, and navigate pushes a second (tabs) on
+      // top, so Android back returns to the guarded screen.
+      dismissToTab("/");
     }
   }, [profileQuery.isPending, profile]);
 
