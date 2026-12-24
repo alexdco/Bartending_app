@@ -36,6 +36,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { track } from "@/analytics/posthog-client";
 import { refreshRecipeVersions, useRecipeVersion } from "@/recipe-versions/use-recipe-versions";
+import { goBackOrHome } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Chip } from "@/components/chip";
 import { EmptyState } from "@/components/empty-state";
@@ -130,7 +131,7 @@ export function NewSubmission({
           // came from. No form is mounted here, so there is nothing to guard.
           <Button
             onPress={() => {
-              router.back();
+              goBackOrHome();
               router.push("/saved/versions");
             }}
           >
@@ -407,7 +408,7 @@ function SubmissionForm({
     closeGuard.leave(() => {
       const stack = navigation.getState();
       const below = stack ? stack.routes[stack.index - 1]?.name : undefined;
-      router.back();
+      goBackOrHome();
       if (submitLanding(below) === "back-then-my-recipes") router.push("/my-recipes");
     });
   };
