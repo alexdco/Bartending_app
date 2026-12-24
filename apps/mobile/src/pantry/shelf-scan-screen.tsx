@@ -21,6 +21,7 @@ import {
 
 import { track } from "@/analytics/posthog-client";
 import { useSession } from "@/auth/use-session";
+import { goBackOrHome } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { CloseButton } from "@/components/close-button";
 import { Spinner } from "@/components/spinner";
@@ -113,7 +114,7 @@ export function ShelfScanScreen() {
 
   // Spec 0104: no closing while a photo is read or results are added (AC-7);
   // unadded results ask first, since the scan already used one (AC-6). The
-  // review list's Cancel goes through router.back(), so it asks too.
+  // review list's Cancel goes through goBackOrHome, so it asks too.
   const closeGuard = useCloseGuard({
     busy: isBusy || addItems.isPending,
     dirty: state.step === "review",
@@ -285,7 +286,7 @@ export function ShelfScanScreen() {
           <Button
             onPress={() =>
               closeGuard.leave(() => {
-                router.back();
+                goBackOrHome();
                 router.push("/account");
               })
             }
@@ -344,7 +345,7 @@ export function ShelfScanScreen() {
               {failureMessage}
             </Text>
             {state.step === "limited" ? (
-              <Button variant="secondary" onPress={() => router.back()}>
+              <Button variant="secondary" onPress={goBackOrHome}>
                 {t("pantry.scan.close")}
               </Button>
             ) : (
@@ -359,7 +360,7 @@ export function ShelfScanScreen() {
             <Text variant="body" accessibilityLiveRegion="polite">
               {statusMessage}
             </Text>
-            <Button onPress={() => router.back()}>{t("pantry.scan.done")}</Button>
+            <Button onPress={goBackOrHome}>{t("pantry.scan.done")}</Button>
           </View>
         );
 
@@ -394,11 +395,7 @@ export function ShelfScanScreen() {
                 </Text>
               )}
               <View style={styles.footerButtons}>
-                <Button
-                  variant="secondary"
-                  onPress={() => router.back()}
-                  disabled={addItems.isPending}
-                >
+                <Button variant="secondary" onPress={goBackOrHome} disabled={addItems.isPending}>
                   {t("common.cancel")}
                 </Button>
                 <Button onPress={add} disabled={state.selected.size === 0 || addItems.isPending}>

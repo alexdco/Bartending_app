@@ -4,8 +4,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BAR_FORM_UNITS, validateBarAmount, type BarFormUnit } from "@bartendingapp/shared";
 
-import { useRouter } from "expo-router";
-
+import { goBackOrHome } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { CloseButton } from "@/components/close-button";
 import { EmptyState } from "@/components/empty-state";
@@ -94,7 +93,6 @@ function BarRecipeFormScreen() {
   const [ingredients, setIngredients] = useState<DraftIngredient[]>([]);
   const bartenderModeAllowed = useBartenderModeGuard();
   const { t } = useTranslation();
-  const router = useRouter();
 
   // Spec 0104: above the early return so hook order never changes. Typed
   // text or an added ingredient asks before closing (AC-5); a save in flight
@@ -160,7 +158,7 @@ function BarRecipeFormScreen() {
       },
       {
         // Spec 0104 AC-9: back to Service, whose list already refreshes on save.
-        onSuccess: () => closeGuard.leave(() => router.back()),
+        onSuccess: () => closeGuard.leave(goBackOrHome),
       },
     );
   };
