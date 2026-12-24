@@ -161,7 +161,7 @@ export function ReportDialog({ recipeId, target, onClose }: ReportDialogProps) {
                   rows={3}
                   maxLength={REPORT_NOTE_MAX_LENGTH + 50}
                   aria-describedby="report-note-counter"
-                  className="rounded-small border border-border bg-surface px-three py-two text-body text-text"
+                  className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text"
                 />
                 <Text
                   variant="bodySmall"

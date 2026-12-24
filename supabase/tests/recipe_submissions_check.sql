@@ -52,6 +52,7 @@ declare
   v_n int;
   v_ok boolean;
   v_updated timestamptz;
+  v_edits int;
   v_name text;
   v_ing constant text := '''[{"name":" Gin ","measure":"2 oz"},{"name":"Lime juice","measure":"  "}]''::jsonb';
   i int;
@@ -78,7 +79,7 @@ begin
     case when v_res = 'anonymous' then 'PASS' else 'FAIL' end, v_res);
   v_report := v_report || format(E'\n%s AC-4 anon role has no execute on save',
     case when not has_function_privilege('anon',
-      'public.save_recipe_submission(uuid, text, jsonb, text, text, text, text, text, text, text)', 'execute')
+      'public.save_recipe_submission(uuid, text, jsonb, text, text, text, text, text, text, text, uuid)', 'execute')
     then 'PASS' else 'FAIL' end);
 
   -- AC-3: display name required once.
@@ -198,14 +199,32 @@ begin
   v_report := v_report || format(E'\n%s AC-6 edit keeps locale',
     case when v_n = 1 then 'PASS' else 'FAIL' end);
 
-  -- AC-5: daily cap (6 saves so far today; force the count to 10).
+  -- Spec 0086 AC-1, AC-2 (scope feature 88 Done when): with count forced to
+  -- 10, an edit still succeeds and leaves count at 10, and a new id gets
+  -- daily_cap and writes nothing. 'Cap 1' is set aside (rejected) so the new
+  -- id is under the pending cap, then put back.
   update public.recipe_submission_usage set count = 10 where user_id = v_author;
   v_res := pg_temp.try_as('authenticated', pg_temp.claims(v_author), format(
     $q$select public.save_recipe_submission(%L, 'Test Sour again', %s, 'Shake.', null, 'alcoholic', null, null, 'en', null)$q$,
     v_sub, v_ing));
-  v_report := v_report || format(E'\n%s AC-5 the 11th save in a UTC day gets daily_cap (%s)',
-    case when v_res = 'daily_cap' then 'PASS' else 'FAIL' end, v_res);
-  update public.recipe_submission_usage set count = 6 where user_id = v_author;
+  select count(*) into v_n from public.recipe_submission_usage u
+  where u.user_id = v_author and u.count = 10;
+  v_report := v_report || format(E'\n%s 0086 AC-2 an edit at count 10 succeeds, count stays 10 (%s)',
+    case when v_res = 'ok' and v_n = 1 then 'PASS' else 'FAIL' end, v_res);
+
+  update public.recipe_submissions set status = 'rejected', rejection_reason = 'Set aside'
+  where author_id = v_author and name = 'Cap 1';
+  v_recipe_admin := gen_random_uuid();
+  v_res := pg_temp.try_as('authenticated', pg_temp.claims(v_author), format(
+    $q$select public.save_recipe_submission(%L, 'Brand New Sour', %s, 'Shake.', null, 'alcoholic', null, null, 'en', null)$q$,
+    v_recipe_admin, v_ing));
+  select count(*) into v_n from public.recipe_submissions s where s.id = v_recipe_admin;
+  v_report := v_report || format(E'\n%s 0086 AC-1 the 11th new submission in a UTC day gets daily_cap, no row (%s)',
+    case when v_res = 'daily_cap' and v_n = 0 then 'PASS' else 'FAIL' end, v_res);
+  update public.recipe_submissions set status = 'pending', rejection_reason = null
+  where author_id = v_author and name = 'Cap 1';
+  update public.recipe_submission_usage set count = 5 where user_id = v_author;
+  v_recipe_admin := null;
 
   -- AC-23: admin functions check is_admin.
   v_res := pg_temp.try_as('authenticated', pg_temp.claims(v_other), format(
@@ -231,7 +250,7 @@ begin
     case when v_n = 5 and coalesce(v_ok, false) then 'PASS' else 'FAIL' end, v_n);
 
   -- AC-14: stale token fails and writes nothing.
-  select s.updated_at into v_updated from public.recipe_submissions s where s.id = v_sub;
+  select s.updated_at, s.edit_count into v_updated, v_edits from public.recipe_submissions s where s.id = v_sub;
   v_res := pg_temp.try_as('authenticated', pg_temp.claims(v_admin), format(
     $q$select public.admin_approve_recipe_submission(%L, %L::timestamptz - interval '1 second', %L, 'Test Sour', 'Shake.', null, 'alcoholic', null, '[{"name":"Gin","measure":"2 oz","sortOrder":0}]', '[]')$q$,
     v_sub, v_updated, v_recipe));
@@ -255,6 +274,13 @@ begin
   where s.id = v_sub and s.status = 'approved' and s.approved_recipe_id = v_recipe and s.reviewed_at is not null;
   v_report := v_report || format(E'\n%s AC-11 submission marked approved with the recipe id',
     case when v_n = 1 then 'PASS' else 'FAIL' end);
+
+  -- Spec 0086 AC-9: approve leaves the edit counts alone (2 edits so far).
+  select count(*) into v_n from public.recipe_submissions s
+  where s.id = v_sub and s.edit_count = v_edits and v_edits = 2
+    and s.edit_day = (now() at time zone 'utc')::date;
+  v_report := v_report || format(E'\n%s 0086 AC-9 approve leaves edit_day and edit_count (%s)',
+    case when v_n = 1 then 'PASS' else 'FAIL' end, v_edits);
 
   select count(*) into v_n from public.search_recipes('Submission Check Sour', null, 10, 0, 'en', 'popular', false) sr
   where sr.id = v_recipe;

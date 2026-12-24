@@ -180,7 +180,7 @@ Tracer Bullet: task 1 runs one thin real thread (database, shared client, owner 
 
 ## Follow-up
 
-- [ ] Universal links so shared plan and collection links open the app: scope feature 128 should cover `/p/{token}` as well as recipe links.
+- [ ] Universal links so shared plan and collection links open the app: scope feature 120 should cover `/p/{token}` as well as recipe links.
 - [ ] Co host Save a copy or "send to my shopping list" if co hosts ask for it; both were left out to keep the link read only (scope Deferred).
 - [ ] Revisit screening shared plan names (spec 0068 pipeline) if reports of abusive shared names appear (scope Deferred).
-- [ ] Mobile shared plan view in the app, once feature 128 lands (scope Deferred).
+- [ ] Mobile shared plan view in the app, once feature 120 lands (scope Deferred).

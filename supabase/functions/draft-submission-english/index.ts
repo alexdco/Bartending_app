@@ -10,6 +10,7 @@
 // - One Haiku call with a forced tool; the draft keeps one ingredient per
 //   original ingredient, in order. A bad or failed reply is a 502.
 // - Sentry: ids only, never recipe text (invariant 8).
+import { CLAUDE_HAIKU_MODEL } from "../_shared/claude-model.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@0.124.0";
 import * as Sentry from "npm:@sentry/deno@10";
@@ -20,7 +21,7 @@ import {
   parseEnglishDraft,
 } from "./english-draft.ts";
 
-const MODEL = "claude-haiku-5-5";
+const MODEL = CLAUDE_HAIKU_MODEL;
 const ANTHROPIC_TIMEOUT_MS = 45_000;
 
 const SYSTEM_PROMPT = `You translate cocktail recipes that users submitted in another language into natural English for a recipe app.

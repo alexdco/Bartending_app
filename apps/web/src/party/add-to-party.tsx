@@ -128,7 +128,7 @@ export function AddToParty({ recipeId }: { recipeId: string }) {
           <DropdownMenu.Content
             align="start"
             sideOffset={4}
-            className="max-h-80 min-w-56 overflow-y-auto rounded-medium border border-border bg-surface py-two shadow-lg"
+            className="max-h-80 min-w-56 overflow-y-auto rounded-medium border border-border-subtle bg-surface-elevated py-two shadow-lg"
           >
             {plans.isPending ? (
               <div className="flex justify-center px-four py-two">

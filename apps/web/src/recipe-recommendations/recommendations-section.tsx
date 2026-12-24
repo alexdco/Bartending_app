@@ -67,7 +67,7 @@ export function RecommendationsSection({
           </div>
           <Link
             href={`/recipes/${buildRecipeSlugPath(recipeId, recipeName, recipeBaseName)}/more-like-this`}
-            className="text-label font-medium text-accent hover:underline"
+            className="text-label font-medium text-accent-soft hover:underline"
           >
             {t("seeMore")}
           </Link>

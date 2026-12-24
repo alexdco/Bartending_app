@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { colors, radii, spacing, typeScale, verifiedContrastPairs } from "./tokens";
+import {
+  colors,
+  inverseColorTokens,
+  radii,
+  spacing,
+  typeScale,
+  verifiedContrastPairs,
+} from "./tokens";
 import { contrastRatio } from "./contrastRatio";
 
 // covers: AC-5
@@ -70,5 +77,19 @@ describe("scale tokens", () => {
       ([, entry]) => entry.lineHeight < 1 || entry.lineHeight > 2,
     );
     expect(outOfRange).toEqual([]);
+  });
+});
+
+describe("inverse tokens", () => {
+  it("leave the dark theme unchanged on a dark panel", () => {
+    expect(inverseColorTokens(colors.dark)).toEqual(colors.dark);
+  });
+
+  it("point light text, controls and boundaries at their inverse partners", () => {
+    const onPanel = inverseColorTokens(colors.light);
+    expect(onPanel.text).toBe(colors.light.inverseText);
+    expect(onPanel.accent).toBe(colors.light.inverseFill);
+    expect(onPanel.surface).toBe(colors.light.inverseControl);
+    expect(onPanel.bg).toBe(colors.light.bg);
   });
 });

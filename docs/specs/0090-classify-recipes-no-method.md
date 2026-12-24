@@ -13,7 +13,7 @@ Spec 0054 added `recipes.method` (shake, stir, build, blend, layer, or null) and
 
 They fall into two groups. 14 are admin added recipes created after the classifier last ran. They have no `method_source_name_hash`, and their instructions are clear ("Fill a mixing glass with ice… stir", "Shake vigorously"). The other 34 are catalog recipes the classifier already answered null for, and their hash is stamped, so a normal run skips them. About 22 of those aren't mixed drinks at all (hot chocolate, cooked egg nog, mulled wine, homemade Kahlua, Jello shots). The other 12 or so have vague instructions ("pour it in and mix it", "Mix it as a ordinary drink", "Prepare in a blender or shaker").
 
-The scope's Done when (feature 121) is: no published recipe has a null method unless an admin marked it as unclassifiable, and the gear filter covers those recipes. Today that can't hold for two reasons. The database rule `recipes_method_source_pair_check` makes `method_source` null whenever `method` is null, so there's nowhere to store an admin's "no method" mark. And nothing stops new nulls from arriving: the admin form's Method field is optional (blank means "let the classifier fill it"), and approved user submissions arrive with no method too.
+The scope's Done when (feature 143) is: no published recipe has a null method unless an admin marked it as unclassifiable, and the gear filter covers those recipes. Today that can't hold for two reasons. The database rule `recipes_method_source_pair_check` makes `method_source` null whenever `method` is null, so there's nowhere to store an admin's "no method" mark. And nothing stops new nulls from arriving: the admin form's Method field is optional (blank means "let the classifier fill it"), and approved user submissions arrive with no method too.
 
 ## Requirements
 
@@ -36,7 +36,7 @@ The scope's Done when (feature 121) is: no published recipe has a null method un
 - **AC-9**: After the build, the backfill runs once against the live project (`--null-only`), and an admin then sets a method or "No method" on every recipe still listed under Not set. The check `select count(*) from recipes where deleted_at is null and method is null and method_source is null` returns 0.
 - **AC-10**: Every new or changed admin string (`methodPlaceholder`, the reworded `methodNone` and `methodHint`, `errorMethodRequired`, the filter label and its eight choices) exists in all nine web locale files.
 
-**Out of scope**: classifying on save (no Edge Function), a sixth method value, any user facing "prepared, not mixed" label, strainer and muddler as gear (feature 120), and changes to mobile.
+**Out of scope**: classifying on save (no Edge Function), a sixth method value, any user facing "prepared, not mixed" label, strainer and muddler as gear (feature 144), and changes to mobile.
 
 ## Options considered
 

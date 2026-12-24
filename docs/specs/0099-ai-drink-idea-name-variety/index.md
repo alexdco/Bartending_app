@@ -101,7 +101,7 @@ The function picks one of 24 reviewed naming styles at random for each request a
 **Key invariants**:
 - The style sentence never weakens a spec 0059 rule. It comes after them and says they still apply. The server side name check (`name_source_names` against the recipe) is untouched, so a style that tempts a false ingredient name still gets rejected and retried.
 - The style changes the name only. No change to the schema, the checks, or the response.
-- No sampling parameter is sent. Haiku 5.5 rejects non default values, and API version `2026-10-21` rejects them on every model, so adding one would break feature 134.
+- No sampling parameter is sent. Haiku 5.5 rejects non default values, and API version `2026-10-21` rejects them on every model, so adding one would break feature 90.
 
 **Security model**: unchanged. The style comes from a fixed list on the server. Nothing from the client reaches it. No new PII, no new stored data, no new secret.
 
@@ -129,7 +129,7 @@ Tracer Bullet: the thin thread is one live request carrying a style end to end. 
 
 **Positive**:
 - Repeat requests get different names with no table, no RLS, and no stored user text.
-- Works the same on Haiku 4.5 and Haiku 5.5, so feature 134 does not undo it.
+- Works the same on Haiku 4.5 and Haiku 5.5, so feature 90 does not undo it.
 - The prompt gains about 40 input tokens. Output, quota, and cost limits stay as they are.
 
 **Negative / tradeoffs**:

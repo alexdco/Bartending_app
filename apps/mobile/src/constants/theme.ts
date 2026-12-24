@@ -14,6 +14,24 @@ import {
 export const Colors = sharedColors;
 export type ThemeColor = keyof ColorTokens;
 
+export type Panel = "nav" | "feature" | "empty";
+
+/**
+ * The fill of a dark panel, or null where the panel has no fill of its own.
+ * Light gets the Emerald Speakeasy dark panels (forest nav, featured card,
+ * moss empty state). Mobile dark keeps what it had before them: the top bar
+ * on the page, a plain surface card, and no empty state panel.
+ */
+export function panelBackground(theme: "dark" | "light", panel: Panel): string | null {
+  const tokens = sharedColors[theme];
+  if (theme === "light") {
+    return { nav: tokens.surfaceNav, feature: tokens.surfaceFeature, empty: tokens.surfaceEmpty }[
+      panel
+    ];
+  }
+  return { nav: tokens.bg, feature: tokens.surface, empty: null }[panel];
+}
+
 export const Spacing = sharedSpacing;
 export const Radii = sharedRadii;
 export const TypeScale = sharedTypeScale;

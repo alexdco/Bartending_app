@@ -13,7 +13,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sw.json",
-    "build-sw": "tsx ./scripts/build-sw.mjs"
+    "build-sw": "tsx ./scripts/build-sw.mjs",
+    "test:e2e": "playwright test --project=smoke"
   },
   "dependencies": {
     "@bartendingapp/shared": "workspace:*",
@@ -37,6 +38,7 @@
   },
   "devDependencies": {
     "@formatjs/icu-messageformat-parser": "^3.5.23",
+    "@playwright/test": "^1.66.1",
     "@types/mdast": "^4.0.4",
     "@types/node": "^20",
     "@types/react": "^19",

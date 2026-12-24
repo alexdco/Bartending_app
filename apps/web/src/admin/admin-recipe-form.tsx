@@ -451,7 +451,7 @@ export function AdminRecipeForm({
           maxLength={10000}
           rows={8}
           required
-          className={`rounded-small border bg-surface px-three py-two text-body text-text placeholder:text-text-muted ${
+          className={`rounded-small border bg-surface-control px-three py-two text-body text-text placeholder:text-text-muted ${
             errorFor(t, errors, "instructions") ? "border-danger" : "border-border"
           }`}
         />
@@ -492,7 +492,7 @@ export function AdminRecipeForm({
           id="alcoholicStatus"
           value={alcoholicStatus}
           onChange={(event) => setAlcoholicStatus(event.target.value as AdminAlcoholicStatus)}
-          className={`rounded-small border bg-surface px-three py-two text-body text-text ${
+          className={`rounded-small border bg-surface-control px-three py-two text-body text-text ${
             errorFor(t, errors, "alcoholicStatus") ? "border-danger" : "border-border"
           }`}
         >
@@ -548,7 +548,7 @@ export function AdminRecipeForm({
           }
           aria-describedby="method-hint"
           aria-invalid={errorFor(t, errors, "method") ? true : undefined}
-          className={`rounded-small border bg-surface px-three py-two text-body text-text ${
+          className={`rounded-small border bg-surface-control px-three py-two text-body text-text ${
             errorFor(t, errors, "method") ? "border-danger" : "border-border"
           }`}
         >
@@ -696,7 +696,7 @@ export function AdminRecipeForm({
                       };
                       setFlavorProfile(next);
                     }}
-                    className="rounded-small border border-border bg-surface px-three py-two text-body text-text"
+                    className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text"
                   >
                     <option value="">{t("flavorCountsAsNone")}</option>
                     {TASTE_AXES.map((axis) => (
@@ -803,7 +803,7 @@ export function AdminRecipeForm({
             onChange={(event) =>
               setDrinkStyle(event.target.value ? (event.target.value as DrinkStyle) : null)
             }
-            className={`rounded-small border bg-surface px-three py-two text-body text-text ${
+            className={`rounded-small border bg-surface-control px-three py-two text-body text-text ${
               errorFor(t, errors, "drinkStyle") ? "border-danger" : "border-border"
             }`}
           >

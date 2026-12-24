@@ -1,12 +1,11 @@
-import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { goToTab } from "@/navigation/go-to-tab";
 
 export function RegionShortcutRow({ regions }: { regions: string[] }) {
-  const router = useRouter();
   const theme = useTheme();
 
   if (regions.length === 0) {
@@ -21,7 +20,7 @@ export function RegionShortcutRow({ regions }: { regions: string[] }) {
           accessibilityRole="button"
           accessibilityLabel={`Popular in ${region}`}
           hitSlop={8}
-          onPress={() => router.push({ pathname: "/popular", params: { region } })}
+          onPress={() => goToTab({ pathname: "/popular", params: { region } })}
           style={[styles.pill, { backgroundColor: theme.surface, borderColor: theme.border }]}
         >
           <Text variant="label">{region}</Text>

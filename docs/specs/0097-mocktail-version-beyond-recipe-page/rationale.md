@@ -2,7 +2,7 @@
 
 ## Context
 
-Spec 0076 built the mocktail version on the recipe page only: one pure function (`buildMocktailVersion`) turns a recipe's lines plus reviewed non alcoholic swaps (ranks 6 to 8 in `ingredient_substitutes`) into a version that is either fully alcohol free or "lower alcohol". It explicitly left search, drink ideas, and the party planner untouched (0076 Neutral and Follow-up), and scope feature 126 asks for exactly those three.
+Spec 0076 built the mocktail version on the recipe page only: one pure function (`buildMocktailVersion`) turns a recipe's lines plus reviewed non alcoholic swaps (ranks 6 to 8 in `ingredient_substitutes`) into a version that is either fully alcohol free or "lower alcohol". It explicitly left search, drink ideas, and the party planner untouched (0076 Neutral and Follow-up), and scope feature 122 asks for exactly those three.
 
 The forces:
 - **Honesty about alcohol.** 0076 never calls a version with an alcoholic line a mocktail, and never reaches mocktail versions in mocktails only mode (0076 AC-12, spec 0063). Any new surface that drifts from that rule would show alcohol to the wrong people or mislabel drinks.

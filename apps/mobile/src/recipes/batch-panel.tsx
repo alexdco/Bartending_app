@@ -49,6 +49,12 @@ export interface BatchPanelProps {
   /** Follows the single serving toggle until the bartender picks one (spec 0035 AC-6). */
   unit: BatchUnit;
   onUnitChange: (unit: BatchUnit) => void;
+  /**
+   * The servings text, when the screen holds it so guided mode can read it at
+   * tap time (spec 0103 AC-1). Left out, the panel keeps its own.
+   */
+  servingsInput?: string;
+  onServingsInputChange?: (value: string) => void;
 }
 
 const SCOPE_LABELS: Record<BatchScope, string> = {
@@ -73,11 +79,21 @@ const METHOD_HINT_KEYS = {
   blend: "batch.methodHintBlend",
 } as const satisfies Record<DilutionHintMethod, string>;
 
-export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }: BatchPanelProps) {
+export function BatchPanel({
+  recipeId,
+  method,
+  ingredients,
+  unit,
+  onUnitChange,
+  servingsInput: heldServingsInput,
+  onServingsInputChange,
+}: BatchPanelProps) {
   const { t, i18n } = useTranslation();
   const locale = isSupportedLocale(i18n.language) ? i18n.language : "en";
 
-  const [servingsInput, setServingsInput] = useState("");
+  const [ownServingsInput, setOwnServingsInput] = useState("");
+  const servingsInput = heldServingsInput ?? ownServingsInput;
+  const setServingsInput = onServingsInputChange ?? setOwnServingsInput;
   const [scope, setScope] = useState<BatchScope>("everything");
   // The level starts at the method's default and resets only when a
   // different recipe opens; a refetch of the same recipe keeps the pick

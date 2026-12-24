@@ -4,6 +4,8 @@ import { useId, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
   CONVERTIBLE_UNITS,
+  lineAmountText,
+  localizedMeasure,
   formatSubstituteAmount,
   unitLabel,
   type ConvertibleUnit,
@@ -13,7 +15,6 @@ import {
   type SubstituteRatioPhrase,
 } from "@bartendingapp/shared";
 import { Text } from "@/components/text";
-import { lineAmountText, localizedMeasure } from "./line-amount";
 import { useSubstituteAmountText } from "./use-substitute-amount-text";
 
 // Make it a mocktail (spec 0076): what a mocktail line shows under its name.

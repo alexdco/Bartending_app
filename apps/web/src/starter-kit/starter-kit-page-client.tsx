@@ -155,7 +155,7 @@ export function StarterKitPageClient() {
         <Text variant="body" muted>
           {mode === "mocktail" ? t("mocktailIntro") : t("intro")}
         </Text>
-        <Link href="/pantry" className="self-start text-body-small text-accent underline">
+        <Link href="/pantry" className="self-start text-body-small text-accent-soft underline">
           {t("pantryLink")}
         </Link>
         {/* Spec 0095 AC-11: bar kit only, and hidden before paint in mocktails mode. */}
@@ -373,7 +373,12 @@ function StarterKitBody({ kit, size, mode, onSizeChange }: StarterKitBodyProps) 
             >
               <div className="flex flex-wrap items-center justify-between gap-two">
                 <div className="flex min-w-0 items-start gap-three">
-                  <Text variant="subheading" as="span" aria-hidden="true" className="text-accent">
+                  <Text
+                    variant="subheading"
+                    as="span"
+                    aria-hidden="true"
+                    className="text-accent-soft"
+                  >
                     {row.rank}
                   </Text>
                   <div className="flex min-w-0 flex-col">
@@ -418,7 +423,7 @@ function StarterKitBody({ kit, size, mode, onSizeChange }: StarterKitBodyProps) 
                       <li key={recipe.id}>
                         <Link
                           href={`/recipes/${buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName)}`}
-                          className="text-body-small text-accent underline"
+                          className="text-body-small text-accent-soft underline"
                         >
                           {recipe.name}
                         </Link>

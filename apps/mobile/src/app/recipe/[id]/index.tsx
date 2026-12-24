@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, SafeAreaView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
@@ -128,6 +129,7 @@ export default function RecipeDetailScreen() {
               recipeName={recipe.name}
               method={recipe.method}
               ingredients={recipe.ingredients}
+              guidedRecipe={recipe}
             />
 
             <RecipeInstructions

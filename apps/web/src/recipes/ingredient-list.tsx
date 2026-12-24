@@ -6,6 +6,7 @@ import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
 import {
   CONVERTIBLE_UNITS,
+  lineAmountText,
   hasVolumeIngredient,
   mocktailLineKey,
   unitLabel,
@@ -21,7 +22,6 @@ import { useAddPantryItem } from "@/pantry/use-pantry-mutations";
 import { useOfflineLock } from "@/offline/use-is-offline";
 import { useShoppingList } from "@/shopping-list/use-shopping-list";
 import { useAddShoppingListItem } from "@/shopping-list/use-shopping-list-mutations";
-import { lineAmountText } from "./line-amount";
 import { MocktailLineDetails, selectedRatio, useSwapAmountText } from "./mocktail-line-details";
 
 export interface IngredientListProps {

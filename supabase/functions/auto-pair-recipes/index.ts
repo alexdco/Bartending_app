@@ -25,6 +25,7 @@
 //   legacy service role key or any SUPABASE_SECRET_KEYS value, as a Bearer
 //   token or an apikey header, checked in constant time (the
 //   cleanup-orphan-recipe-images pattern). Never logs a key, only its shape.
+import { CLAUDE_HAIKU_MODEL } from "../_shared/claude-model.ts";
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@0.124.0";
 import { zodOutputFormat } from "npm:@anthropic-ai/sdk@0.124.0/helpers/zod";
@@ -46,7 +47,7 @@ import {
 
 const JOB = "auto-pair-recipes";
 // The same model and batch size as propose-recipe-pairings.
-const MODEL = "claude-haiku-5-5";
+const MODEL = CLAUDE_HAIKU_MODEL;
 const BATCH_SIZE = 10;
 const MAX_RECIPES_PER_RUN = 30;
 const MAX_ATTEMPTS_PER_BATCH = 4; // the first try plus 3 retries

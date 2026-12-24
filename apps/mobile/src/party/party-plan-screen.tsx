@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
-import { SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   PARTY_PLAN_LIMITS,
   canSendPlan,
@@ -28,6 +29,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
 import { useMocktailsQuery } from "@/mocktails/mocktails-context";
 import { usePantry } from "@/pantry/use-pantry";
+import { goToTab } from "@/navigation/go-to-tab";
 import { PartyDrinkCard } from "./party-drink-card";
 import { PartyMergedList } from "./party-merged-list";
 import { PartyPlanSharing } from "./party-plan-sharing";
@@ -277,7 +279,7 @@ function PlanSheetView({ plan }: { plan: PartyPlan }) {
                     value: formatNumber(sentCount, locale, 0),
                   })}
                 </Text>
-                <Button variant="secondary" onPress={() => router.push("/shopping-list")}>
+                <Button variant="secondary" onPress={() => goToTab("/shopping-list")}>
                   {t("nav.shoppingList")}
                 </Button>
               </View>

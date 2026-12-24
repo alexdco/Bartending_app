@@ -16,6 +16,10 @@ export const SAVE_SUBMISSION_CODES = [
   // pending submission from the same version.
   "invalid_version",
   "version_pending",
+  // Spec 0086 AC-3, AC-4: 5 counted edits per submission and 20 per user per
+  // UTC day. daily_cap now only refuses a save that creates a submission.
+  "edit_cap",
+  "edit_daily_cap",
 ] as const;
 
 export type SaveSubmissionCode = (typeof SAVE_SUBMISSION_CODES)[number];

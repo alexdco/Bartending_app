@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function AccountPage() {
   return (
-    <main className="flex flex-1 flex-col">
+    <main className="bg-auth-gradient flex flex-1 flex-col">
       <AccountPageClient />
     </main>
   );

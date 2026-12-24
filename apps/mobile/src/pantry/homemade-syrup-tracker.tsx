@@ -220,7 +220,10 @@ function BatchEditor({
     const event = buildSyrupStorageLinkOpenedEvent({ kind, platform: "mobile" });
     track(event.name, event.properties);
     onCancel();
-    router.push(`/learn/${SYRUP_STORAGE_ARTICLE.category}/${SYRUP_STORAGE_ARTICLE.id}` as never);
+    router.push({
+      pathname: "/learn/[category]/[id]",
+      params: { category: SYRUP_STORAGE_ARTICLE.category, id: SYRUP_STORAGE_ARTICLE.id },
+    });
   };
 
   const onPick = (event: DateTimePickerEvent, picked?: Date) => {

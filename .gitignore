@@ -25,3 +25,8 @@ packages/import-job/lock-candidates.json
 apps/mobile/store/.generated/
 # Store screenshot captures (spec 0060): Maestro output, never committed
 apps/mobile/store/.captures/
+
+# Playwright (specs 0058, 0101)
+apps/web/playwright-report/
+apps/web/test-results/
+apps/web/e2e/.auth/

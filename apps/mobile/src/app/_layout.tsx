@@ -3,14 +3,13 @@ import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persi
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { ensureAnonymousSession, isMocktailsOnly } from "@bartendingapp/shared";
-import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
 import { useColorScheme } from "react-native";
 import { I18nextProvider } from "react-i18next";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
-import AppTabs from "@/components/app-tabs";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/auth/use-session";
 import { identify, initAnalytics } from "@/analytics/posthog-client";
@@ -19,9 +18,15 @@ import { useAgeGate } from "@/age-gate/use-age-gate";
 import { MocktailsOnlyProvider } from "@/mocktails/mocktails-context";
 import { i18n, initI18n } from "@/i18n";
 import { useBarRemovalEviction } from "@/service/use-bar-removal-eviction";
+import { useApplyThemePreference } from "@/appearance/use-apply-theme-preference";
 import { SearchSortProvider } from "@/recipes/search-sort-context";
+import { sweepGuidedResume } from "@/guided-mode/guided-resume-storage";
 
 SplashScreen.preventAutoHideAsync();
+
+// A deep link straight onto a stack screen still gets the tabs (Home) beneath
+// it, so back lands on Home instead of exiting (spec 0102 AC-6).
+export const unstable_settings = { anchor: "(tabs)" };
 
 const queryClient = new QueryClient();
 
@@ -38,7 +43,13 @@ const asyncStoragePersister = createAsyncStoragePersister({
 });
 
 // "glossary": spec 0084 AC-9, so technique terms still link offline once loaded.
-const PERSISTED_QUERY_KEY_PREFIXES = ["bar-service-data", "quick-build-recipe", "glossary"];
+// "preferences": the stored theme, so a relaunch opens in it without a flash.
+const PERSISTED_QUERY_KEY_PREFIXES = [
+  "bar-service-data",
+  "quick-build-recipe",
+  "glossary",
+  "preferences",
+];
 
 const PERSIST_OPTIONS = {
   persister: asyncStoragePersister,
@@ -61,7 +72,13 @@ function BarRemovalEvictionRunner() {
   return null;
 }
 
-export default function TabLayout() {
+// Applies the account page's theme choice (System / Light / Dark) app wide.
+function ThemePreferenceRunner() {
+  useApplyThemePreference();
+  return null;
+}
+
+export default function RootLayout() {
   const colorScheme = useColorScheme();
   const { session } = useSession();
   const [i18nReady, setI18nReady] = useState(false);
@@ -70,6 +87,8 @@ export default function TabLayout() {
 
   useEffect(() => {
     initI18n().then(() => setI18nReady(true));
+    // Spec 0103 AC-12: guided places older than 2 hours go when the app starts.
+    void sweepGuidedResume();
   }, []);
 
   // Analytics start only after the age gate is confirmed (spec 0037, AC-15).
@@ -117,11 +136,14 @@ export default function TabLayout() {
     <I18nextProvider i18n={i18n}>
       <PersistQueryClientProvider client={queryClient} persistOptions={PERSIST_OPTIONS}>
         <BarRemovalEvictionRunner />
+        <ThemePreferenceRunner />
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
           <MocktailsOnlyProvider mocktailsOnly={isMocktailsOnly(ageGate.state)}>
             <SearchSortProvider>
+              {/* Both overlays sit outside the Stack so they draw above any
+                  stack screen, including one opened by a cold start link (AC-11). */}
               <AnimatedSplashOverlay />
-              <AppTabs />
+              <Stack screenOptions={{ headerShown: false }} />
               <AgeGateOverlay
                 state={ageGate.state}
                 onConfirm={ageGate.confirm}

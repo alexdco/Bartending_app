@@ -15,6 +15,7 @@
 //              applying replaces them, admin edits included
 //   --force    replace an existing proposals file
 //   --limit <n>  only the first n picked recipes (a trial run before the full one)
+import { CLAUDE_HAIKU_MODEL } from "../src/claudeModel";
 import { createClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -44,7 +45,7 @@ import {
 } from "./review-file";
 
 // The same Haiku model the glossary draft and food list scripts use.
-const MODEL = "claude-haiku-5-5";
+const MODEL = CLAUDE_HAIKU_MODEL;
 const BATCH_SIZE = 10;
 const PROPOSALS_FILE_PATH = reviewFilePath("recipe-pairings-proposals.json");
 

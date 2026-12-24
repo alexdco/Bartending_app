@@ -4,7 +4,7 @@ _Decision record for [index.md](index.md)._
 
 ## Context
 
-Spec 0056 (feature 59) added `recipe_aliases` rows with `source = 'merge'`. `import_catalog` writes one per merge in `catalogOverrides.json`, holding the hidden recipe's stored English name on the kept recipe. `search_recipes` matches them in its `alias_matches` tier (bucket 1, trigram rule). Its Consequences noted the gap this spec closes: merge aliases are English only. Scope feature 138 sets the bar: searching a merged recipe's old translated name in any locale finds the surviving recipe.
+Spec 0056 (feature 59) added `recipe_aliases` rows with `source = 'merge'`. `import_catalog` writes one per merge in `catalogOverrides.json`, holding the hidden recipe's stored English name on the kept recipe. `search_recipes` matches them in its `alias_matches` tier (bucket 1, trigram rule). Its Consequences noted the gap this spec closes: merge aliases are English only. Scope feature 139 sets the bar: searching a merged recipe's old translated name in any locale finds the surviving recipe.
 
 State of the live project (`ctuzjhhpnkkhooneporu`) on 2026-12-11: there are 5 merges, and all 5 hidden recipes are soft deleted (`deleted_at` set, `merged_into_recipe_id` pointing at the kept recipe). Each hidden recipe still has `recipe_translations` rows from before it was hidden, but only in `es` and `pt`. The translation job (`packages/shared/src/catalogTranslation.ts`) reads only live recipes, so it never wrote the other 6 locales and never will. Every recipe that is live today has all 8 locales, though, so a future merge of a live recipe will bring its full set of old translated names.
 

@@ -34,6 +34,7 @@
 // also picks up every recipe whose extra_tools is still null. With
 // --extra-tools-only, only null extra_tools rows are classified and only
 // extra_tools is written (method, straining, aliases, and the hash stay).
+import { CLAUDE_HAIKU_MODEL } from "./claudeModel";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -150,7 +151,9 @@ async function classifyBatch(anthropic: Anthropic, batch: RecipeInput[]) {
     .join("\n---\n");
 
   const message = await anthropic.messages.parse({
-    model: "claude-haiku-4-5-20251001",
+    model: CLAUDE_HAIKU_MODEL,
+    // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+    thinking: { type: "disabled" },
     max_tokens: 4096,
     messages: [
       {

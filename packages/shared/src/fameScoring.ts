@@ -4,6 +4,7 @@
 // @anthropic-ai/sdk and needs the service role; import it via
 // "@bartendingapp/shared/fame-scoring" instead.
 // Spec: docs/specs/0056-catalog-freshness-rules/index.md
+import { CLAUDE_HAIKU_MODEL } from "./claudeModel";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -72,7 +73,9 @@ async function tagFameBatch(
   batch: readonly FameRecipeInput[],
 ): Promise<RegionProposal[]> {
   const message = await anthropic.messages.parse({
-    model: "claude-haiku-4-5-20251001",
+    model: CLAUDE_HAIKU_MODEL,
+    // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+    thinking: { type: "disabled" },
     max_tokens: 4096,
     messages: [{ role: "user", content: famePrompt(batch) }],
     output_config: {

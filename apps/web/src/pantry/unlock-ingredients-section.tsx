@@ -266,7 +266,7 @@ export function UnlockIngredientsSection({
                       <li key={recipe.id}>
                         <Link
                           href={`/recipes/${buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName)}`}
-                          className="text-body-small text-accent underline"
+                          className="text-body-small text-accent-soft underline"
                         >
                           {recipe.name}
                         </Link>

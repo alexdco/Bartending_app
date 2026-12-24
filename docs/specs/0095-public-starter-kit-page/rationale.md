@@ -2,7 +2,7 @@
 
 ## Context
 
-Spec 0077 shipped a personal starter kit (`/starter-kit`): a greedy pick of the bottles that unlock the most drinks from the user's own pantry. It renders on the client, is `noindex`, and stays out of the sitemap, because its content differs per visitor. Its Follow-up proposed a public, server rendered "best starter bottles" page for search traffic, and scope feature 122 enrolled it: a public page in every locale, in the sitemap with hreflang, linking into the app's kit.
+Spec 0077 shipped a personal starter kit (`/starter-kit`): a greedy pick of the bottles that unlock the most drinks from the user's own pantry. It renders on the client, is `noindex`, and stays out of the sitemap, because its content differs per visitor. Its Follow-up proposed a public, server rendered "best starter bottles" page for search traffic, and scope feature 154 enrolled it: a public page in every locale, in the sitemap with hreflang, linking into the app's kit.
 
 Forces:
 - **Data access.** The catalog comes from `public.starter_kit_catalog`, which raises `28000` when `auth.uid()` is null. A server render uses `supabasePublic` (the anon key with no session), so today the call fails. RLS on every table it reads already allows `anon`, and the helper functions it calls are already granted to `anon`.

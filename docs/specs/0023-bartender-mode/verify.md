@@ -34,7 +34,7 @@ _Steps derived from spec 0023-bartender-mode-toggle.md acceptance criteria. `/ch
 - AC-10 (invite-accept exemption + auto-enable) · covered by the invite exemption step
 
 # Verify: bartender search 86'd marker · spec 0023 (bar data model AC-10, search results) · updated 2026-12-13
-_Steps for feature 141, the search result part of AC-10. `/check verify` runs these; `/test` locks the durable ones._
+_Steps for feature 149, the search result part of AC-10. `/check verify` runs these; `/test` locks the durable ones._
 ## UI / manual
 - [ ] As a bar member on web, 86 lime on the Service screen, open `/service/search`, search "daiquiri" → every catalog result that uses lime shows `⚠ 86'd` after its name; results without lime show the plain name → AC-10
 - [ ] Same on mobile (Service → Search) → same marked results, label in the app language (e.g. `⚠ Agotado (86)` in Spanish) → AC-10

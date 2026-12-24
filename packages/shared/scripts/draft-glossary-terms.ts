@@ -11,6 +11,7 @@
 //   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... ANTHROPIC_API_KEY=... pnpm draft-glossary-terms
 //   --force          replace an existing proposals file
 //   --slugs a,b      redraft only these approved slugs, keeping every other entry
+import { CLAUDE_HAIKU_MODEL } from "../src/claudeModel";
 import { createClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -40,7 +41,7 @@ import {
 } from "./review-file";
 
 // Haiku 5.5, as spec 0065's substitute drafts use.
-const MODEL = "claude-haiku-5-5";
+const MODEL = CLAUDE_HAIKU_MODEL;
 const CANDIDATES_FILE_PATH = reviewFilePath("glossary-candidates.json");
 const PROPOSALS_FILE_PATH = reviewFilePath("glossary-proposals.json");
 const EXAMPLES_PER_TERM = 6;

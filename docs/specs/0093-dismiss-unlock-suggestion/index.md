@@ -187,7 +187,7 @@ Tracer Bullet: one hide on web travels end to end through a real table and the r
 
 ## Follow-up
 
-- [ ] Fold `rank_unlock_ingredients` onto `unlock_recipe_pairs`, so the counting rules live once, proven by the same before and after output comparison as build step 2. Do this with the "Shared matching CTE" item, or before feature 116 changes the rules.
+- [ ] Fold `rank_unlock_ingredients` onto `unlock_recipe_pairs`, so the counting rules live once, proven by the same before and after output comparison as build step 2. Do this with the "Shared matching CTE" item, or before feature 153 changes the rules.
 - [ ] If the "Shared matching CTE" item is picked up, fold `match_recipes_to_pantry` into `unlock_recipe_pairs` or a sibling, so drink ideas share the same rules.
 - [ ] Feature 116 (substitute aware matching) changes how `unlock_recipe_pairs` decides "missing"; design it against the helper, not the old inline CTE.
 - [ ] Review the dismiss rate per ingredient after launch; a widely dismissed ingredient may point to a catalog or ranking problem.

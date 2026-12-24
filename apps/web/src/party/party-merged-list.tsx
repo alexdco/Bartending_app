@@ -77,7 +77,7 @@ export function PartyMergedList(props: PartyMergedListProps) {
                 <label htmlFor={inputId} className="flex min-w-0 flex-1 flex-col gap-half">
                   {body}
                   {props.pantryIds.has(line.ingredientId) && (
-                    <Text variant="bodySmall" as="span" className="text-accent">
+                    <Text variant="bodySmall" as="span" className="text-accent-soft">
                       {t("inPantry")}
                     </Text>
                   )}

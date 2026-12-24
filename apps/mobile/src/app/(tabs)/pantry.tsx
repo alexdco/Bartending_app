@@ -1,24 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
-import {
-  AccessibilityInfo,
-  FlatList,
-  Pressable,
-  SafeAreaView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { AccessibilityInfo, FlatList, Pressable, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { localToday } from "@bartendingapp/shared";
 
-import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/input";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
-import { Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
+import { Colors, Radii, Spacing, panelBackground } from "@/constants/theme";
+import { InverseSurface, useTheme, useThemeName } from "@/hooks/use-theme";
 import { useIngredientSearch } from "@/pantry/use-ingredient-search";
 import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem, useRemovePantryItem } from "@/pantry/use-pantry-mutations";
@@ -37,8 +30,28 @@ import { useSyrupWarningShown } from "@/pantry/use-syrup-warning-shown";
 
 const DEBOUNCE_MS = 300;
 
+/**
+ * The moss green empty state panel in light (Emerald Speakeasy). Mobile dark
+ * had no panel here, so it renders the empty state as before.
+ */
+function PantryEmptyPanel({ children }: { children: ReactNode }) {
+  const themeName = useThemeName();
+  const background = panelBackground(themeName, "empty");
+  if (background === null) {
+    return <>{children}</>;
+  }
+  return (
+    <View style={[styles.emptyPanel, { backgroundColor: background }]}>
+      <InverseSurface>{children}</InverseSurface>
+    </View>
+  );
+}
+
 export default function PantryScreen() {
   const theme = useTheme();
+  // Light: the pale sage link on the moss panel. Dark: the link as it was.
+  const starterKitLinkColor =
+    useThemeName() === "light" ? Colors.light.inverseAccent : theme.accent;
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   // Spec 0070 AC-7, spec 0093 AC-3: lives outside the section so it survives
@@ -86,9 +99,12 @@ export default function PantryScreen() {
   const pantryIds = new Set((pantry.data ?? []).map((item) => item.ingredientId));
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+    // The header badge bar and the tab bar already clear the system bars.
+    <SafeAreaView
+      edges={["left", "right"]}
+      style={[styles.container, { backgroundColor: theme.bg }]}
+    >
       <View style={styles.header}>
-        <BackButton />
         <Text variant="display">{t("pantry.title")}</Text>
         {/* Spec 0074 AC-1: waits for the pantry so the review can mark owned bottles. */}
         <Button
@@ -227,21 +243,23 @@ export default function PantryScreen() {
             </View>
           }
           ListEmptyComponent={
-            <EmptyState
-              title={t("pantry.emptyTitle")}
-              description={t("pantry.emptyDescription")}
-              action={
-                <Pressable
-                  accessibilityRole="link"
-                  hitSlop={8}
-                  onPress={() => router.push("/starter-kit")}
-                >
-                  <Text variant="body" style={{ color: theme.accent }}>
-                    {t("pantry.emptyStarterKit")}
-                  </Text>
-                </Pressable>
-              }
-            />
+            <PantryEmptyPanel>
+              <EmptyState
+                title={t("pantry.emptyTitle")}
+                description={t("pantry.emptyDescription")}
+                action={
+                  <Pressable
+                    accessibilityRole="link"
+                    hitSlop={8}
+                    onPress={() => router.push("/starter-kit")}
+                  >
+                    <Text variant="body" style={{ color: starterKitLinkColor }}>
+                      {t("pantry.emptyStarterKit")}
+                    </Text>
+                  </Pressable>
+                }
+              />
+            </PantryEmptyPanel>
           }
         />
       )}
@@ -252,6 +270,11 @@ export default function PantryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  emptyPanel: {
+    marginHorizontal: Spacing.four,
+    paddingHorizontal: Spacing.four,
+    borderRadius: Radii.large,
   },
   header: {
     gap: Spacing.three,

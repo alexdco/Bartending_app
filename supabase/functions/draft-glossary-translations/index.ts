@@ -11,6 +11,7 @@
 //   broken reply is a 502; a draft that breaks a prompt rule is returned as
 //   is, for the editor's validator to flag.
 // - Sentry: error codes only, never term or recipe text.
+import { CLAUDE_HAIKU_MODEL } from "../_shared/claude-model.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@0.124.0";
 import * as Sentry from "npm:@sentry/deno@10";
@@ -23,7 +24,7 @@ import {
   SYSTEM_PROMPT,
 } from "./glossary-draft.ts";
 
-const MODEL = "claude-haiku-5-5";
+const MODEL = CLAUDE_HAIKU_MODEL;
 const ANTHROPIC_TIMEOUT_MS = 45_000;
 
 const sentryDsn = Deno.env.get("SENTRY_DSN");

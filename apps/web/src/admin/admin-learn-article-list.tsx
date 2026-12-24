@@ -41,7 +41,7 @@ const badgeClass = {
 } as const;
 
 const selectClass =
-  "rounded-small border border-border bg-surface px-three py-two text-body text-text";
+  "rounded-small border border-border bg-surface-control px-three py-two text-body text-text";
 
 function readFilters(params: URLSearchParams): AdminLearnArticleFilters {
   const status = params.get("status");
@@ -141,7 +141,7 @@ export function AdminLearnArticleList() {
         </div>
         <Link
           href="/admin/articles/new"
-          className="inline-flex items-center justify-center gap-two rounded-medium bg-accent px-four py-two text-label font-medium text-accent-text transition-colors hover:opacity-90"
+          className="inline-flex items-center justify-center gap-two rounded-medium bg-accent px-four py-two text-label font-medium text-accent-text transition-colors hover:bg-accent-hover"
         >
           {t("newArticle")}
         </Link>

@@ -46,6 +46,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The bundled offline worker, a build output (spec 0086).
     "public/sw.js",
+    // Playwright output (specs 0058, 0101).
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

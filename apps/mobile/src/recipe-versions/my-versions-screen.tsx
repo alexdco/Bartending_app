@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useRouter, type Href } from "expo-router";
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { groupMyRecipeVersions, type MyRecipeVersion } from "@bartendingapp/shared";
 

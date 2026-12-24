@@ -11,6 +11,7 @@
 // Usage:
 //   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... ANTHROPIC_API_KEY=... pnpm propose-pairing-foods
 //   --force    replace an existing proposals file
+import { CLAUDE_HAIKU_MODEL } from "../src/claudeModel";
 import { createClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -36,7 +37,7 @@ import {
 } from "./review-file";
 
 // The same Haiku model the glossary draft script uses (spec 0085, script mechanics).
-const MODEL = "claude-haiku-5-5";
+const MODEL = CLAUDE_HAIKU_MODEL;
 const PROPOSALS_FILE_PATH = reviewFilePath("pairing-foods-proposals.json");
 
 const ResponseSchema = z.object({

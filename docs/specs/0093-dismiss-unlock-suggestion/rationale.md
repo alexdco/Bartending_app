@@ -2,7 +2,7 @@
 
 ## Context
 
-Spec 0070 added "One more ingredient" to the pantry page: missing ingredients ranked by how many drinks each would finish. The ranking is derived fresh on every read by `rank_unlock_ingredients` and stores nothing. So an ingredient a user has decided never to buy (a liqueur they dislike, something not sold where they live) keeps its spot at the top until they buy it or the catalog changes. 0070 recorded this as a known gap and deferred it (feature 117).
+Spec 0070 added "One more ingredient" to the pantry page: missing ingredients ranked by how many drinks each would finish. The ranking is derived fresh on every read by `rank_unlock_ingredients` and stores nothing. So an ingredient a user has decided never to buy (a liqueur they dislike, something not sold where they live) keeps its spot at the top until they buy it or the catalog changes. 0070 recorded this as a known gap and deferred it (feature 124).
 
 The forces: the ranking must keep its 0070 contract (exact counts, 20 rows, mocktails mode rules) for every ingredient the user has not ruled out. The app runs on anonymous Supabase sessions that upgrade to accounts with the same user id, so anything stored per user follows that id. Both apps ship together, and the scope's Done when asks for persistence across sessions, across devices once signed in, and a way back. Spec 0063 forbids showing alcoholic names in mocktails mode, which applies to any list of hidden ingredients as much as to the ranking.
 

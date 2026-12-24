@@ -2,7 +2,7 @@
 
 ## Context
 
-Scope feature 120 asks that users can mark a strainer and a muddler as owned, that recipes needing them are classified, and that the gear filter honors both. Spec 0075 (feature 104) left this out on purpose. Its tool requirement comes from `recipes.method` alone (shake → shaker, stir → mixing glass, blend → blender), and it noted that the `straining` column is mostly empty.
+Scope feature 144 asks that users can mark a strainer and a muddler as owned, that recipes needing them are classified, and that the gear filter honors both. Spec 0075 (feature 104) left this out on purpose. Its tool requirement comes from `recipes.method` alone (shake → shaker, stir → mixing glass, blend → blender), and it noted that the `straining` column is mostly empty.
 
 What the live catalog held on 2026-12-14 (674 live recipes):
 - **Method**: shake 244, build 216, stir 133, blend 33, layer 21, null 27.

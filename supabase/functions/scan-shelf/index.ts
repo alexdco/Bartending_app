@@ -18,6 +18,7 @@
 // - The photo lives only in request memory. It is never stored or logged, and
 //   no error object, request, or body reaches Sentry or the console: only a
 //   stage, a status, and a message (AC-11).
+import { CLAUDE_HAIKU_MODEL } from "../_shared/claude-model.ts";
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@0.124.0";
 import * as Sentry from "npm:@sentry/deno@10";
@@ -45,7 +46,7 @@ import {
   type MatchedBottle,
 } from "./match-bottles.ts";
 
-const DEFAULT_MODEL = "claude-haiku-5-5";
+const DEFAULT_MODEL = CLAUDE_HAIKU_MODEL;
 const ANTHROPIC_TIMEOUT_MS = 30_000;
 const CATALOG_READ_LIMIT = 5000;
 

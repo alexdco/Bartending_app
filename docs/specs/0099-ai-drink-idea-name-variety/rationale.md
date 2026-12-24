@@ -4,7 +4,7 @@ _Build spec: [index.md](index.md)._
 
 ## Context
 
-`generate-drink-idea` (spec 0007, hardened by spec 0059) builds one prompt from the caller's pantry, staples, gear, taste profile, and locale, then asks Claude Haiku 4.5 for one structured idea. For a given user and pantry, that prompt is byte for byte the same on every request. During the spec 0052 and spec 0059 live reviews, the same pantry gave the same name every time. Spec 0059's own proof had to use three different pantries to get three different names. Scope feature 133 records the gap: repeat requests feel stuck, and the "another idea" action is close to pointless for a stable pantry.
+`generate-drink-idea` (spec 0007, hardened by spec 0059) builds one prompt from the caller's pantry, staples, gear, taste profile, and locale, then asks Claude Haiku 4.5 for one structured idea. For a given user and pantry, that prompt is byte for byte the same on every request. During the spec 0052 and spec 0059 live reviews, the same pantry gave the same name every time. Spec 0059's own proof had to use three different pantries to get three different names. Scope feature 130 records the gap: repeat requests feel stuck, and the "another idea" action is close to pointless for a stable pantry.
 
 The obvious knob is not there. The function sends no `temperature`, so it already runs at the API default of 1.0, the top of the range. Sameness at full temperature means the model's preferred name for that prompt is simply very likely. Turning a sampling knob further is not possible. It is also about to be ruled out: Claude Haiku 5.5 returns a 400 for non default `temperature` or `top_p`, and API version `2026-10-21` rejects them on every model. Feature 134 moves this function to Haiku 5.5, so any fix that relies on sampling parameters would break the moment that ships.
 
@@ -63,7 +63,7 @@ Options 1 and 3 together.
 
 ## Rationale
 
-The decisive fact is that the prompt is identical across requests and the sampling is already at its maximum. Only changing the prompt per request moves the outcome, and it is the one lever that survives the Haiku 5.5 move (feature 134) and the API version that drops sampling parameters. Option 1 is the cheapest prompt change that does this. It adds no state, which fits the project's pure function and no shared mutable state rules, and no new data to protect, which matters because guests use this function too.
+The decisive fact is that the prompt is identical across requests and the sampling is already at its maximum. Only changing the prompt per request moves the outcome, and it is the one lever that survives the Haiku 5.5 move (feature 90) and the API version that drops sampling parameters. Option 1 is the cheapest prompt change that does this. It adds no state, which fits the project's pure function and no shared mutable state rules, and no new data to protect, which matters because guests use this function too.
 
 Option 2 buys a guarantee the done when line does not ask for ("usually give different names"), at the price of a table of stored model text per user and two extra database calls on every request. Option 3 spends output tokens on candidates that come from the same unchanged prompt, so they cluster, and it reopens the schema order that spec 0059 depends on. Both fail the "no change to cost limits" spirit more than Option 1 does.
 

@@ -23,7 +23,7 @@ export function Chip({
       onPressedChange={onSelectedChange}
       disabled={disabled}
       aria-label={ariaLabel}
-      className="inline-flex items-center rounded-full border border-border bg-surface px-three py-one text-label text-text transition-colors data-[state=on]:bg-accent data-[state=on]:text-accent-text data-[state=on]:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
+      className="inline-flex items-center rounded-full border border-border bg-surface-control px-three py-one text-label text-text transition-colors hover:bg-surface-selected data-[state=on]:bg-accent data-[state=on]:text-accent-text data-[state=on]:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
     >
       {children}
     </Toggle.Root>

@@ -174,4 +174,19 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // Spec 0084 AC-15: a glossary term's hint; ru.json phrases it as label
   // plus term ("Показывает значение: {{term}}").
   "glossary.termHint": ["term"],
+  // Spec 0103 guided make it mode: label plus value where Russian needs it.
+  "guidedMode.composedServeIn": ["glass"],
+  "guidedMode.continueMaking": ["step"],
+  "guidedMode.glassRow": ["glass"],
+  "guidedMode.logged": ["drink"],
+  "guidedMode.readyCount": ["checked", "total"],
+  "guidedMode.stepOf": ["step", "total"],
+  "guidedMode.timerPaused": ["seconds"],
+  "guidedMode.timerPill": ["seconds"],
+  "guidedMode.timerPillLabel": ["status"],
+  "guidedMode.timerPillPaused": ["seconds"],
+  "guidedMode.timerRunning": ["seconds"],
+  "guidedMode.timerStart": ["seconds"],
+  "guidedMode.timerStatusPaused": ["seconds"],
+  "guidedMode.timerStatusRunning": ["seconds"],
 };
