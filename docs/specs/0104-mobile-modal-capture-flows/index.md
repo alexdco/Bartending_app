@@ -12,7 +12,7 @@ The three mobile screens where you capture something (the pantry shelf scan, the
 **User stories**:
 - As a home bartender, I want scanning my shelf or writing a recipe to feel like a quick task I step into and out of, so I always land back where I started.
 - As someone halfway through a form, I want the app to ask before a stray swipe or back press throws my work away.
-- As a bar owner adding a house recipe, I want the form to close and show me the new recipe in my list, so I know the save worked.
+- As a bar owner adding a house recipe, I want the form to close back to Service and Service to show the new recipe's ingredients in its 86 list, so I know the save worked.
 
 **Acceptance criteria**:
 - **AC-1**: `pantry-scan`, `bar-recipe-form`, and `my-recipes/new` open as modals from every entry point (Pantry "Scan your shelf", Service "Add house recipe", the account menu "Submit a recipe", My Recipes, the search submission prompt, and a recipe version's submit action). On iOS each shows as a page sheet (the screen behind peeks at the top); on Android each slides up from the bottom and covers the screen. No tab bar or badge bar shows on them.
@@ -23,7 +23,7 @@ The three mobile screens where you capture something (the pantry shelf scan, the
 - **AC-6**: A shelf scan showing its review list (results found, not yet added) asks "Discard scan results?" with **Keep reviewing** and **Discard** before closing, on all three close paths and on its **Cancel** button. Every other scan state (picking a photo, no results, an error, the scan limit notice, done after adding) closes without asking.
 - **AC-7**: While a scan is reading a photo, while scan results are being added to the pantry, or while a recipe or house recipe save request is in flight, swipe down, Android back, and the close X do nothing. On the scan the X is hidden while a photo is read (as today) and shown but inert while results are added; on the two forms the X stays shown but inert. "In flight" for a new recipe starts when you tap submit, including the duplicate check that runs before the save. Once the request finishes, AC-4 to AC-6 apply again.
 - **AC-8**: Saving a new recipe successfully closes the modal with no discard prompt. If the screen beneath the modal is My Recipes, you land on it. Otherwise My Recipes opens on top of the screen you came from, and Back from My Recipes returns to that screen. This holds even when My Recipes sits further back in history (for example My Recipes → a recipe → submit): you get a fresh My Recipes on top, a known and accepted edge. A failed save keeps the modal open with your edits and the existing error message.
-- **AC-9**: Saving a house recipe successfully closes the modal back to Service with no discard prompt, and the new recipe shows in Service's house recipe list. A failed save keeps the modal open with your edits and the existing error message.
+- **AC-9**: Saving a house recipe successfully closes the modal back to Service with no discard prompt, and Service shows the refreshed bar data: every ingredient of the new recipe is in the 86 list. Service has no list of house recipes by name, and this feature does not add one; a house recipe appears under Current menu only once it is put on the menu, which is unchanged. A failed save keeps the modal open with your edits and the existing error message.
 - **AC-10**: Links inside the modals: the duplicate warning's recipe link (new recipe form) opens the recipe on top of the modal, and Back returns to the form with every edit kept. **Sign in** on the shelf scan and **My versions** on the new recipe form (when the source version is gone) close the modal first, then open that screen on top of where you came from.
 - **AC-11**: Gating still works inside a modal. In mocktails only mode, the new recipe and house recipe modals show the mocktails unavailable notice with its existing back chevron (not swapped for the X), and its own controls close the modal. No guard runs in that state, so swipe down closes it freely. With Bartender Mode off, opening the house recipe form lands on Home in the one tab bar, as the guard does today.
 - **AC-12**: Every new user facing string (the close label, both discard prompts and their buttons) has a key in all nine locales.
@@ -69,6 +69,7 @@ The three routes get `presentation: "modal"` (plus, on Android only via `Platfor
 | Close guard, all | `leaving` | a React state (not a ref, because `usePreventRemove` reads a render time value) holding the pending exit, e.g. `{ kind: "my-recipes" }`. The screen sets it, and an effect runs the navigation on the next render, after the guard has re-registered with prevention off (AC-8 to AC-10) |
 | New recipe save landing | `belowRouteName` | the root stack navigation state, read inside the exit effect (not at render): `navigation.getState().routes[index - 1]?.name`, compared with `"my-recipes/index"` |
 | Leave then open (AC-8, AC-10) | order of actions | `router.back()` then `router.push(target)` in the same effect; the navigator applies dispatched actions in order, so the push lands on the stack after the pop |
+| House recipe save (AC-9) | what Service shows after the close | `useCreateBarRecipe` invalidates `["bar-service-data", barId]` on success (existing, unchanged); Service stays mounted under the modal and refetches it in the background. The refetch is not awaited, so the 86 list updates when it lands, with no pull to refresh; a brief stale frame as the modal closes is accepted. The 86 list is built from every ingredient in `data.houseRecipes`; Current menu lists only `data.menu` items |
 | Prompt texts | titles and buttons | i18n keys below |
 
 **i18n keys** (new, all nine locales under `src/i18n/locales/`):
@@ -118,7 +119,7 @@ Tracer Bullet: one capture screen fully working as a modal first (presentation, 
 **Positive**:
 - Capture tasks read as tasks: you step in, finish or cancel, and land where you were.
 - Lost work from a stray swipe or back press can't happen on these three screens anymore.
-- The house recipe form finally confirms a save by closing to the list, which it never did.
+- The house recipe form finally confirms a save by closing back to Service, which it never did.
 - One guard hook gives the version editor's discard pattern a shared home other screens can reuse.
 
 **Negative / tradeoffs**:
