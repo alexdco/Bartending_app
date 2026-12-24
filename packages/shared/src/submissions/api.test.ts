@@ -2,7 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../database.types";
 import type { AdminRecipeFormValues } from "../adminRecipes";
-import { approveRecipeSubmission } from "./api";
+import {
+  approveRecipeSubmission,
+  checkDuplicateRecipeNamesBeforeSubmit,
+  DUPLICATE_SUBMIT_CHECK_TIMEOUT_MS,
+} from "./api";
 
 const values: AdminRecipeFormValues = {
   recipeId: null,
@@ -80,5 +84,49 @@ describe("approveRecipeSubmission flavor profile (spec 0081 AC-20)", () => {
         }),
       }),
     );
+  });
+});
+
+describe("checkDuplicateRecipeNamesBeforeSubmit", () => {
+  const row = {
+    id: "r1",
+    name: "Negroni",
+    image_url: null,
+    alcoholic_status: "alcoholic",
+    base_name: null,
+    missing_tool: null,
+    missing_glass_family: null,
+    hidden_by_gear: 0,
+  };
+  const clientWith = (rpc: () => Promise<unknown>) =>
+    ({ rpc: vi.fn(rpc) }) as unknown as SupabaseClient<Database>;
+  const args = { name: "Negroni", locale: "en" } as const;
+
+  it("returns the matches when the check answers in time", async () => {
+    const client = clientWith(() => Promise.resolve({ data: [row], error: null }));
+
+    const matches = await checkDuplicateRecipeNamesBeforeSubmit(client, args);
+
+    expect(matches.map((match) => match.id)).toEqual(["r1"]);
+  });
+
+  it("gives up with no matches once the check runs past its deadline, so the save goes ahead", async () => {
+    vi.useFakeTimers();
+    try {
+      const client = clientWith(() => new Promise(() => {}));
+
+      const check = checkDuplicateRecipeNamesBeforeSubmit(client, args);
+      await vi.advanceTimersByTimeAsync(DUPLICATE_SUBMIT_CHECK_TIMEOUT_MS);
+
+      await expect(check).resolves.toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("treats a failed check as no matches", async () => {
+    const client = clientWith(() => Promise.resolve({ data: null, error: new Error("offline") }));
+
+    await expect(checkDuplicateRecipeNamesBeforeSubmit(client, args)).resolves.toEqual([]);
   });
 });
