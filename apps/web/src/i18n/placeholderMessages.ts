@@ -160,6 +160,9 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "admin.allergensFor": ["name"],
   "admin.saveAllergensFailed": ["message"],
   "admin.pageOf": ["page", "pages"],
+  // The admin recipe list's added date, a formatted medium date; ru.json
+  // phrases it as label plus value ("Добавлен {date}").
+  "admin.recipeAddedOn": ["date"],
   "admin.deletedRecipeNotice": ["name"],
   "moreLikeThis.metaTitle": ["name"],
   "moreLikeThis.metaDescription": ["name"],
