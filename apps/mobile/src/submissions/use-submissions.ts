@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   buildRecipeSubmissionWithdrawnEvent,
+  checkDuplicateRecipeNamesBeforeSubmit,
   fetchMyRecipeSubmission,
   fetchMyRecipeSubmissions,
   fetchSubmissionFormContext,
@@ -115,7 +116,8 @@ export function useDuplicateRecipeNames(name: string) {
   return {
     matches: debouncedName.length > 0 ? (query.data ?? []) : [],
     checkedName: debouncedName,
-    checkNow: (value: string) => findDuplicateRecipeNames(supabase, { name: value, locale }),
+    checkNow: (value: string) =>
+      checkDuplicateRecipeNamesBeforeSubmit(supabase, { name: value, locale }),
   };
 }
 

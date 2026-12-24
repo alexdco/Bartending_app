@@ -26,6 +26,11 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // Spec 0071 AC-13: the Share and Print icon labels; ru.json phrases them as
   // label plus name ("Поделиться: {name}").
   "recipe.shareLabel": ["name"],
+  // Spec 0093 AC-1: the hide icon's label; ru.json phrases it as label plus
+  // name ("Скрыть из подсказок: {name}").
+  "pantry.unlockHide": ["name"],
+  // Spec 0093 AC-3: the status line after a hide ("Скрыто: {name}").
+  "pantry.unlockHidden": ["name"],
   "recipe.printLabel": ["name"],
   // Spec 0078 AC-4: the strength estimate. Each value is an already formatted
   // number or range; ru.json keeps every one standing alone after its label.
@@ -54,9 +59,10 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "admin.articleSummaryHint": ["count"],
   "admin.articleTitleError": ["max", "min"],
   "admin.articleUpdatedOn": ["date"],
-  "admin.articleWordCount": ["max", "min"],
-  // Same shape as articleUpdatedOn: "Добавлен {date}", the date stands alone.
+  // Admin recipe list "Added {date}"; ru.json mirrors articleUpdatedOn
+  // ("Добавлен {date}"). Still owes the native reviewer's pass.
   "admin.recipeAddedOn": ["date"],
+  "admin.articleWordCount": ["max", "min"],
   "admin.recipeSubmissions.approveFailed": ["message"],
   "admin.recipeSubmissions.approveNotesFailed": ["message"],
   "admin.recipeSubmissions.rejectReasonTooLong": ["max"],
@@ -72,6 +78,12 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "batch.countDash": ["value"],
   "batch.countSplash": ["value"],
   "batch.countDrop": ["value"],
+  // The garnish prep counts (spec 0092 AC-8).
+  "batch.countSlice": ["value"],
+  "batch.countWedge": ["value"],
+  "batch.countTwist": ["value"],
+  "batch.countSprig": ["value"],
+  "batch.countWheel": ["value"],
   "batch.approx": ["amount"],
   "drinkIdeas.quotaExceededUntil": ["time"],
   // The AI idea's garnish, label plus value in every locale (spec 0059 AC-2).
@@ -159,6 +171,10 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "admin.errorNoTranslationRow": ["language"],
   "admin.translationNotesSaveFailed": ["message"],
   "admin.notesSaveFailed": ["message"],
+  // Spec 0085 AC-9: the picker slot number and the pairings save error; ru.json
+  // phrases both as label plus value ("Закуска {position}").
+  "admin.foodPairingSlot": ["position"],
+  "admin.pairingsSaveFailed": ["message"],
   "admin.allergensFor": ["name"],
   "admin.saveAllergensFailed": ["message"],
   "admin.pageOf": ["page", "pages"],
@@ -191,6 +207,8 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "saved.createdNotAdded": ["name"],
   // Spec 0073 AC-8: the owner's approved display name on the shared page.
   "saved.sharedBy": ["name"],
+  // Spec 0089 AC-2: the shared plan owner line; ru.json phrases it as label plus name.
+  "party.sharedBy": ["name"],
   // Spec 0079 personal notes and made it log: a drink name or an entry date;
   // ru.json quotes the drink in «» or phrases it as label plus value.
   "recipeJournal.madeThisLabel": ["drink"],
@@ -247,4 +265,27 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // phrases both as label plus value ("Основа: {recipe}").
   "recipe.riffOn": ["recipe"],
   "admin.recipeSubmissions.basedOn": ["recipe"],
+  // Spec 0087: the swap editor's custom ratio, translation status, save
+  // error, and empty save confirm; ru.json phrases each as label plus value
+  // ("Своя: {value}", "Ингредиент: {ingredient}.").
+  "admin.swapRatioCustom": ["value"],
+  "admin.swapTranslated": ["n", "total"],
+  "admin.swapSaveFailed": ["message"],
+  "admin.swapConfirmEmpty": ["ingredient"],
+  // Spec 0088: the glossary admin. Counts shown outside a plural block, the
+  // save and delete errors, the form being checked, the other term that owns
+  // it, and the term being deleted; ru.json phrases each as label plus value
+  // ("Без форм: {count}", "Термин: {other}. Форма: «{form}».").
+  "admin.glossaryCoverage": ["current", "total"],
+  "admin.glossaryMissingCount": ["count"],
+  "admin.glossaryNoFormsIn": ["count"],
+  "admin.glossarySaveFailed": ["message"],
+  "admin.glossaryFormBad": ["form"],
+  "admin.glossaryFormTooShort": ["form"],
+  "admin.glossaryFormDuplicate": ["form"],
+  "admin.glossaryFormTakenByOther": ["form", "other"],
+  "admin.glossaryRemoveForm": ["form"],
+  "admin.glossaryConfirmDelete": ["name"],
+  "admin.glossaryDeleteFailed": ["message"],
+  "admin.glossaryInsideLonger": ["words"],
 };

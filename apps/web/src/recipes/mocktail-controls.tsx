@@ -11,25 +11,35 @@ import { Text } from "@/components/text";
 export interface MocktailSwitchProps {
   enabled: boolean;
   onChange: (enabled: boolean) => void;
+  /** Spec 0097 AC-12: the party card names it "Serve as mocktail". Defaults to "Make it a mocktail". */
+  label?: string;
+  /** Spec 0097 AC-12: disabled while a save is pending. */
+  disabled?: boolean;
 }
 
 /** A real switch with an accessible name and state (AC-16); never printed (AC-10). */
-export function MocktailSwitch({ enabled, onChange }: MocktailSwitchProps) {
+export function MocktailSwitch({
+  enabled,
+  onChange,
+  label,
+  disabled = false,
+}: MocktailSwitchProps) {
   const t = useTranslations("mocktail");
   const labelId = useId();
 
   return (
     <div className="flex items-center justify-between gap-three print:hidden">
       <Text variant="label" id={labelId}>
-        {t("switchLabel")}
+        {label ?? t("switchLabel")}
       </Text>
       <button
         type="button"
         role="switch"
         aria-checked={enabled}
         aria-labelledby={labelId}
+        disabled={disabled}
         onClick={() => onChange(!enabled)}
-        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+        className={`relative inline-flex disabled:cursor-not-allowed disabled:opacity-50 h-7 w-12 shrink-0 items-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
           enabled ? "bg-accent" : "bg-border"
         }`}
       >

@@ -13,7 +13,7 @@ function SubmitRecipeScreen() {
   const { from, fromVersion } = useLocalSearchParams<{ from?: string; fromVersion?: string }>();
 
   return (
-    <SubmissionScreen title={t("submissions.submitTitle")}>
+    <SubmissionScreen title={t("submissions.submitTitle")} closeControl="close">
       <NewSubmission
         entry={parseRecipeSubmissionFormEntry(from)}
         fromVersionId={parseVersionQuery(fromVersion)}

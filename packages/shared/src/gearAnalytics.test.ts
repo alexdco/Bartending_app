@@ -15,6 +15,16 @@ describe("gear analytics (spec 0075 AC-16)", () => {
       name: "gear_updated",
       properties: { tools_count: 0, glass_families_count: 2 },
     });
+    // Spec 0094 AC-5: tools_count now ranges 0 to 5.
+    expect(
+      buildGearUpdatedEvent({
+        tools: ["shaker", "mixing_glass", "blender", "strainer", "muddler"],
+        glassFamilies: null,
+      }),
+    ).toEqual({
+      name: "gear_updated",
+      properties: { tools_count: 5, glass_families_count: null },
+    });
   });
 
   it("never carries which items the user owns", () => {

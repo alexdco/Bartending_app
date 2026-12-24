@@ -3,8 +3,10 @@ import {
   buildSubstituteNoteTranslationsSql,
   buildSubstitutesApplySql,
   sanitizeProposedSubstitutes,
+  substituteProposeTarget,
   substituteRanks,
   validateSubstituteReviewFile,
+  withCurrentSubstitutes,
   type SubstituteReviewEntry,
 } from "./ingredientSubstituteProposals";
 
@@ -274,7 +276,7 @@ describe("buildSubstitutesApplySql (AC-13)", () => {
     const agaveBlock = sql.slice(sql.indexOf("-- Agave Syrup"));
     expect(agaveBlock).not.toContain("insert into");
     expect(agaveBlock).toContain(
-      `update public.ingredients set substitutes_reviewed_at = now() where id = '${AGAVE}';`,
+      `update public.ingredients set substitutes_reviewed_at = now(), substitutes_source = 'script' where id = '${AGAVE}';`,
     );
   });
 });
@@ -298,5 +300,73 @@ describe("buildSubstituteNoteTranslationsSql (AC-14)", () => {
       "on conflict (ingredient_id, substitute_ingredient_id, locale) do update",
     );
     expect(sql.trimEnd().endsWith("commit;")).toBe(true);
+  });
+});
+
+describe("apply SQL admin guard (spec 0087 AC-11)", () => {
+  const entries = [
+    { ingredientId: LIME, name: "Lime Juice", substitutes: [] },
+    { ingredientId: AGAVE, name: "Agave Syrup", substitutes: [] },
+  ];
+
+  it("locks the listed ingredients and refuses admin edits right after begin, before any delete", () => {
+    const sql = buildSubstitutesApplySql(entries);
+    const begin = sql.indexOf("begin;");
+    const guard = sql.indexOf("do $guard$");
+    expect(guard).toBeGreaterThan(begin);
+    expect(guard).toBeLessThan(sql.indexOf("delete from"));
+    expect(sql).toContain(
+      `perform 1 from public.ingredients where id in ('${LIME}', '${AGAVE}') for update;`,
+    );
+    expect(sql).toContain("substitutes_source = 'admin'");
+    expect(sql).toContain(
+      "raise exception 'apply blocked: admin edited ingredients: %; regenerate or pass --include-admin', v_names;",
+    );
+  });
+
+  it("leaves the guard out with includeAdmin", () => {
+    const sql = buildSubstitutesApplySql(entries, { includeAdmin: true });
+    expect(sql).not.toContain("$guard$");
+    expect(sql).toContain("substitutes_source = 'script'");
+  });
+});
+
+describe("substituteProposeTarget (spec 0087 AC-11)", () => {
+  const row = (reviewed: boolean, source: string | null, staple = false) => ({
+    is_staple: staple,
+    substitutes_reviewed_at: reviewed ? "2026-12-01T00:00:00Z" : null,
+    substitutes_source: source,
+  });
+  const plain = { all: false, includeAdmin: false };
+  const all = { all: true, includeAdmin: false };
+  const allAdmin = { all: true, includeAdmin: true };
+
+  it("never asks about staples", () => {
+    expect(substituteProposeTarget(row(false, null, true), allAdmin)).toBe("skip");
+  });
+
+  it("by default asks only about not reviewed ingredients", () => {
+    expect(substituteProposeTarget(row(false, null), plain)).toBe("target");
+    expect(substituteProposeTarget(row(true, "script"), plain)).toBe("skip");
+    expect(substituteProposeTarget(row(true, "admin"), plain)).toBe("skip");
+  });
+
+  it("with --all skips admin edits unless --include-admin", () => {
+    expect(substituteProposeTarget(row(true, "script"), all)).toBe("target");
+    expect(substituteProposeTarget(row(true, "admin"), all)).toBe("admin_skipped");
+    expect(substituteProposeTarget(row(true, "admin"), allAdmin)).toBe("target");
+  });
+});
+
+describe("withCurrentSubstitutes (spec 0087 AC-11)", () => {
+  it("adds the stored swaps to admin edited entries only, and the file still validates", () => {
+    const current = [{ id: LEMON, name: "Lemon Juice", rank: 1, ratio: 0.75, note: "Admin note" }];
+    const result = withCurrentSubstitutes(
+      [entry(), entry({ id: AGAVE, name: "Agave Syrup", category: "other" })],
+      new Map([[LIME, current]]),
+    );
+    expect(result[0]?.current).toEqual(current);
+    expect(result[1]).not.toHaveProperty("current");
+    expect(validateSubstituteReviewFile(result, known).ok).toBe(true);
   });
 });

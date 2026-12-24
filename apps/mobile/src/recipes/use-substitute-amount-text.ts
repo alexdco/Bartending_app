@@ -1,5 +1,9 @@
 import { useTranslation } from "react-i18next";
-import type { SubstituteAmount, SubstituteRatioPhrase } from "@bartendingapp/shared";
+import {
+  isCountedUnit,
+  type SubstituteAmount,
+  type SubstituteRatioPhrase,
+} from "@bartendingapp/shared";
 
 /**
  * Turns a swap's adjusted amount into display text, shared by the Quick
@@ -28,8 +32,9 @@ export function useSubstituteAmountText() {
         if (amount.unit === "each") {
           return amount.text;
         }
-        // Counted units reuse batch's plural word strings (spec 0054).
-        if (amount.unit === "dash" || amount.unit === "splash" || amount.unit === "drop") {
+        // Counted units, garnish included, reuse batch's plural word strings
+        // (spec 0054, spec 0092 AC-9).
+        if (isCountedUnit(amount.unit)) {
           return t(`batch.${amount.unit}`, { count: amount.count, value: amount.text });
         }
         return `${amount.text} ${amount.unit}`;

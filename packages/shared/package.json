@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./brand": "./src/brand.ts",
+    "./locale": "./src/locale.ts",
     "./tokens": "./src/tokens.ts",
     "./catalog-translation": "./src/catalogTranslation.ts",
     "./fame-scoring": "./src/fameScoring.ts",
@@ -43,9 +44,15 @@
     "apply-ingredient-substitutes": "tsx scripts/apply-ingredient-substitutes.ts",
     "propose-ingredient-strength": "tsx scripts/propose-ingredient-strength.ts",
     "apply-ingredient-strength": "tsx scripts/apply-ingredient-strength.ts",
+    "list-measure-review": "tsx scripts/list-measure-review.ts",
+    "apply-measure-review": "tsx scripts/apply-measure-review.ts",
     "propose-glossary-candidates": "tsx scripts/propose-glossary-candidates.ts",
     "draft-glossary-terms": "tsx scripts/draft-glossary-terms.ts",
-    "apply-glossary-terms": "tsx scripts/apply-glossary-terms.ts"
+    "apply-glossary-terms": "tsx scripts/apply-glossary-terms.ts",
+    "propose-pairing-foods": "tsx scripts/propose-pairing-foods.ts",
+    "apply-pairing-foods": "tsx scripts/apply-pairing-foods.ts",
+    "propose-recipe-pairings": "tsx scripts/propose-recipe-pairings.ts",
+    "apply-recipe-pairings": "tsx scripts/apply-recipe-pairings.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.124.0",

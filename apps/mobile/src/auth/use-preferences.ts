@@ -10,14 +10,18 @@ import {
   type Theme,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
+import { useSession } from "@/auth/use-session";
 
 export const preferencesQueryKey = ["preferences"] as const;
 export const profileQueryKey = ["profile"] as const;
 
 export function usePreferences() {
+  const { session } = useSession();
   return useQuery({
     queryKey: preferencesQueryKey,
     queryFn: () => fetchPreferences(supabase),
+    // Owner scoped row: wait for the guest session bootstrap.
+    enabled: session !== null,
   });
 }
 

@@ -8,6 +8,7 @@ import {
   adminListRecipeSubmissions,
   approveRecipeSubmission,
   buildRecipeSubmissionWithdrawnEvent,
+  checkDuplicateRecipeNamesBeforeSubmit,
   draftSubmissionEnglish,
   fetchMyRecipeSubmission,
   fetchMyRecipeSubmissions,
@@ -183,7 +184,8 @@ export function useDuplicateRecipeNames(name: string) {
     matches: debouncedName.length > 0 ? (query.data ?? []) : [],
     checkedName: debouncedName,
     /** The same check, run now (on submit). */
-    checkNow: (value: string) => findDuplicateRecipeNames(supabase, { name: value, locale }),
+    checkNow: (value: string) =>
+      checkDuplicateRecipeNamesBeforeSubmit(supabase, { name: value, locale }),
   };
 }
 

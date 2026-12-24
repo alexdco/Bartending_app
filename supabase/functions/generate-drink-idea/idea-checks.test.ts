@@ -14,6 +14,7 @@ import {
   ideaPromptGearRule,
   ideaPromptMocktailsRule,
   ideaPromptOpening,
+  missingExtraTools,
   nameEntryOutsideRecipe,
   parseMocktailsOnly,
   stapleNamesOutsidePantry,
@@ -39,6 +40,8 @@ const idea = (overrides: Partial<RawDrinkIdea> = {}): RawDrinkIdea => ({
   name_source_names: ["Vodka", "Lime Juice"],
   name: "Lime Vodka Sour",
   garnish: { name: "lime wheel", source_name: "Lime" },
+  needs_strainer: false,
+  needs_muddler: false,
   steps: ["Shake with ice.", "Strain into a chilled glass."],
   ...overrides,
 });
@@ -327,6 +330,97 @@ describe("tool rule (spec 0075 AC-10)", () => {
   });
 });
 
+describe("strainer and muddler rule (spec 0094 AC-8)", () => {
+  const shaken = (overrides: Partial<RawDrinkIdea> = {}): RawDrinkIdea =>
+    idea({ method: "shake", ...overrides });
+
+  it("passes an idea that needs a strainer and muddler the user owns", () => {
+    expect(
+      checkIdea(shaken({ needs_strainer: true, needs_muddler: true }), pantry, staples, [
+        "shaker",
+        "strainer",
+        "muddler",
+      ]).ok,
+    ).toBe(true);
+  });
+
+  it("passes an idea that needs neither, with neither owned", () => {
+    expect(checkIdea(shaken(), pantry, staples, ["shaker"]).ok).toBe(true);
+  });
+
+  it("rejects an idea that needs a strainer or a muddler the user lacks", () => {
+    expect(checkIdea(shaken({ needs_strainer: true }), pantry, staples, ["shaker"])).toEqual({
+      ok: false,
+      reason: "tool_mismatch",
+    });
+    expect(
+      checkIdea(shaken({ needs_muddler: true }), pantry, staples, ["shaker", "strainer"]),
+    ).toEqual({ ok: false, reason: "tool_mismatch" });
+  });
+
+  it("lets nothing stand in for a strainer or a muddler", () => {
+    expect(
+      checkIdea(shaken({ needs_strainer: true }), pantry, staples, [
+        "shaker",
+        "mixing_glass",
+        "blender",
+        "muddler",
+      ]).ok,
+    ).toBe(false);
+  });
+
+  it("rejects a missing or non boolean need once tools are set", () => {
+    expect(checkIdea(shaken({ needs_strainer: undefined }), pantry, staples, ["shaker"]).ok).toBe(
+      false,
+    );
+    expect(checkIdea(shaken({ needs_muddler: null }), pantry, staples, ["shaker"]).ok).toBe(false);
+  });
+
+  it("checks nothing about either tool when tools are unset", () => {
+    expect(
+      checkIdea(shaken({ needs_strainer: true, needs_muddler: undefined }), pantry, staples, null)
+        .ok,
+    ).toBe(true);
+  });
+
+  it("keeps the pantry rule first and beats a name slip", () => {
+    expect(
+      checkIdea(
+        shaken({ needs_muddler: true, ingredients: [ingredient("Rum")] }),
+        pantry,
+        staples,
+        ["shaker"],
+      ),
+    ).toEqual({ ok: false, reason: "pantry_mismatch" });
+    expect(
+      checkIdea(
+        shaken({ needs_muddler: true, name_source_names: ["Soda Water"] }),
+        pantry,
+        staples,
+        ["shaker"],
+      ),
+    ).toEqual({ ok: false, reason: "tool_mismatch" });
+  });
+
+  it("never returns either need to clients", () => {
+    const result = checkIdea(shaken({ needs_strainer: true }), pantry, staples, [
+      "shaker",
+      "strainer",
+    ]);
+    expect(result.ok && "needs_strainer" in result.idea).toBe(false);
+    expect(result.ok && "needs_muddler" in result.idea).toBe(false);
+  });
+});
+
+describe("missingExtraTools", () => {
+  it("lists the strainer and muddler the user lacks, in order, and none when unset", () => {
+    expect(missingExtraTools(null)).toEqual([]);
+    expect(missingExtraTools([])).toEqual(["strainer", "muddler"]);
+    expect(missingExtraTools(["shaker", "muddler"])).toEqual(["strainer"]);
+    expect(missingExtraTools(["strainer", "muddler"])).toEqual([]);
+  });
+});
+
 describe("allowedMethods", () => {
   it("matches the shared rule for every tool combination", () => {
     const combos: readonly (readonly GearTool[] | null)[] = [
@@ -338,6 +432,9 @@ describe("allowedMethods", () => {
       ["shaker", "blender"],
       ["mixing_glass", "blender"],
       ["shaker", "mixing_glass", "blender"],
+      ["strainer"],
+      ["muddler", "blender"],
+      ["shaker", "mixing_glass", "blender", "strainer", "muddler"],
     ];
     combos.forEach((tools) => {
       expect([...allowedMethods(tools)]).toEqual([...sharedAllowedMethods(tools)]);
@@ -361,11 +458,17 @@ describe("ideaGearFromRow", () => {
       glassFamilies: null,
     });
     expect(
-      ideaGearFromRow({ tools: ["shaker", "muddler"], glass_families: ["tall", "vase"] }),
+      ideaGearFromRow({ tools: ["shaker", "jigger"], glass_families: ["tall", "vase"] }),
     ).toEqual({
       tools: ["shaker"],
       glassFamilies: ["tall"],
     });
+  });
+
+  it("keeps stored strainer and muddler ticks (spec 0094 AC-8)", () => {
+    expect(ideaGearFromRow({ tools: ["strainer", "muddler"], glass_families: null }).tools).toEqual(
+      ["strainer", "muddler"],
+    );
   });
 });
 
@@ -379,7 +482,26 @@ describe("ideaPromptGearRule", () => {
     expect(rule).toContain("a shaker");
     expect(rule).toContain("a shaker also works for stirring");
     expect(rule).toContain('Set "method" to one of: shake, stir, build, layer.');
-    expect(rule).not.toContain("glass");
+    expect(rule).not.toContain("Serve the drink in one of the user's glasses");
+  });
+
+  it("says which of the strainer and muddler the user lacks (spec 0094 AC-8)", () => {
+    const both = ideaPromptGearRule({ tools: ["shaker"], glassFamilies: null });
+    expect(both).toContain("The user has no strainer and no muddler");
+    expect(both).toContain('"needs_strainer" is false');
+    expect(both).toContain('"needs_muddler" is false');
+
+    const muddlerOnly = ideaPromptGearRule({ tools: ["shaker", "strainer"], glassFamilies: null });
+    expect(muddlerOnly).toContain("a shaker, a strainer");
+    expect(muddlerOnly).toContain("The user has no muddler");
+    expect(muddlerOnly).not.toContain("needs_strainer");
+
+    const all = ideaPromptGearRule({
+      tools: ["shaker", "mixing_glass", "blender", "strainer", "muddler"],
+      glassFamilies: null,
+    });
+    expect(all).toContain("a strainer, a muddler");
+    expect(all).not.toContain("has no");
   });
 
   it("says the user owns no tools and allows only build and layer", () => {
@@ -401,5 +523,13 @@ describe("toolMismatchHint", () => {
   it("names the allowed methods, and is empty with tools unset", () => {
     expect(toolMismatchHint(["blender"])).toContain('Set "method" to one of: build, blend, layer.');
     expect(toolMismatchHint(null)).toBe("");
+  });
+
+  it("names the tools the user lacks (spec 0094 AC-8)", () => {
+    const hint = toolMismatchHint(["shaker", "strainer"]);
+    expect(hint).toContain("a method or a tool the user does not have");
+    expect(hint).toContain("The user has no muddler");
+    expect(hint).not.toContain("no strainer");
+    expect(toolMismatchHint(["shaker", "strainer", "muddler"])).not.toContain("has no");
   });
 });

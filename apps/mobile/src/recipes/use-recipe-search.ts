@@ -15,6 +15,8 @@ export interface UseRecipeSearchParams {
   query: string;
   statusFilter: AlcoholicStatusFilter | null;
   sort: SearchSort;
+  /** Spec 0097 AC-3: the "Mocktail versions" chip. Part of the query key. */
+  mocktailVersionOnly?: boolean;
   /** Spec 0075: label and filter by the caller's gear (either group set). Off by default (the party plan search and other out of scope lists). */
   useGear?: boolean;
   /** Spec 0075 AC-13: "off", or the gear row's updated_at. Part of the query key. */
@@ -33,12 +35,13 @@ export function recipeSearchQueryKey(
   mocktailsOnly: boolean,
   gearKey = "off",
   tasteKey = "none",
+  mocktailVersionOnly = false,
 ) {
   // Spec 0063 AC-5: the mode is part of the key.
   return [
     "recipes",
     "search",
-    { query, statusFilter, locale, sort, mocktailsOnly, gearKey, tasteKey },
+    { query, statusFilter, locale, sort, mocktailsOnly, gearKey, tasteKey, mocktailVersionOnly },
   ] as const;
 }
 
@@ -46,6 +49,7 @@ export function useRecipeSearch({
   query,
   statusFilter,
   sort,
+  mocktailVersionOnly = false,
   useGear = false,
   gearKey = "off",
   tasteKey = "none",
@@ -55,6 +59,8 @@ export function useRecipeSearch({
   const { mocktailsOnly, ready } = useMocktailsQuery();
   // In the mode the status filter is ignored, whatever state holds (AC-5).
   const effectiveStatus = mocktailsOnly ? null : statusFilter;
+  // Spec 0097 AC-2: the chip never applies in the mode.
+  const effectiveMocktailVersion = !mocktailsOnly && mocktailVersionOnly;
 
   return useInfiniteQuery({
     queryKey: recipeSearchQueryKey(
@@ -65,6 +71,7 @@ export function useRecipeSearch({
       mocktailsOnly,
       gearKey,
       tasteKey,
+      effectiveMocktailVersion,
     ),
     queryFn: ({ pageParam }) =>
       searchRecipes(supabase, {
@@ -76,6 +83,7 @@ export function useRecipeSearch({
         sort,
         mocktailsOnly,
         useGear,
+        mocktailVersionOnly: effectiveMocktailVersion,
       }),
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) =>
@@ -90,6 +98,8 @@ export interface UseGearHiddenProbeParams {
   query: string;
   statusFilter: AlcoholicStatusFilter | null;
   sort: SearchSort;
+  /** Spec 0097 AC-3: the probe asks within the chip results too. */
+  mocktailVersionOnly?: boolean;
   gearKey: string;
   /** Only for an empty page 1 with the gear filter on. */
   enabled: boolean;
@@ -104,18 +114,28 @@ export function useGearHiddenProbe({
   query,
   statusFilter,
   sort,
+  mocktailVersionOnly = false,
   gearKey,
   enabled,
 }: UseGearHiddenProbeParams) {
   const locale = useActiveLocale();
   const { mocktailsOnly } = useMocktailsQuery();
   const effectiveStatus = mocktailsOnly ? null : statusFilter;
+  const effectiveMocktailVersion = !mocktailsOnly && mocktailVersionOnly;
   return useQuery({
     queryKey: [
       "recipes",
       "search",
       "gearProbe",
-      { query, statusFilter: effectiveStatus, locale, sort, mocktailsOnly, gearKey },
+      {
+        query,
+        statusFilter: effectiveStatus,
+        locale,
+        sort,
+        mocktailsOnly,
+        mocktailVersionOnly: effectiveMocktailVersion,
+        gearKey,
+      },
     ] as const,
     queryFn: () =>
       searchHiddenByGear(supabase, {
@@ -124,6 +144,7 @@ export function useGearHiddenProbe({
         locale,
         sort,
         mocktailsOnly,
+        mocktailVersionOnly: effectiveMocktailVersion,
       }),
     enabled,
   });

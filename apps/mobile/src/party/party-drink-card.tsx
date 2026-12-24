@@ -6,6 +6,8 @@ import {
   DILUTION_LEVELS,
   PARTY_PLAN_LIMITS,
   formatNumber,
+  buildPartyDrinkMocktailToggledEvent,
+  hasFullMocktailVersion,
   parsePlanInteger,
   validateCustomDilutionPercent,
   type DilutionLevel,
@@ -22,28 +24,67 @@ import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
 import { BatchResultLines } from "@/recipes/batch-result-lines";
+import { MocktailSwitch } from "@/recipes/mocktail-controls";
+import { track } from "@/analytics/posthog-client";
 import { useAutosaveField } from "./use-autosave-field";
 import { useRemovePartyPlanDrink, useUpdatePartyPlanDrink } from "./use-party-plans";
 
 // One drink in a plan (spec 0072 AC-5 to AC-7, AC-12, AC-13): its servings
 // (an even share unless overridden), its saved dilution, and its batch from
 // computeBatch. Drinks that do not count show why instead of a batch.
+// Spec 0097 AC-12 to AC-14: a drink can be served as its mocktail version
+// (the batch then uses its rank 1 swaps, computed in planDrinkBatches); one
+// that lost its full mocktail version says so and takes no share. Matches
+// web's party-drink-card.tsx.
 
 type ServingsValue = number | "even";
 
 export interface PartyDrinkCardProps {
   planId: string;
   drink: PlannedDrink;
+  /** Spec 0097 AC-2: in mocktails only mode (or the adult filter) there is no mocktail switch. */
+  mocktailsOnly: boolean;
   /** Reports where the card sits, so the plan screen can scroll to it (AC-3). */
   onLayout?: (event: LayoutChangeEvent) => void;
 }
 
-export function PartyDrinkCard({ planId, drink, onLayout }: PartyDrinkCardProps) {
+interface FieldProps {
+  planId: string;
+  drink: PlannedDrink;
+}
+
+export function PartyDrinkCard({ planId, drink, mocktailsOnly, onLayout }: PartyDrinkCardProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const router = useRouter();
   const locale = useActiveLocale();
   const removeDrink = useRemovePartyPlanDrink(planId);
+  // AC-12, AC-14: the switch and "Serve the original" save through the
+  // existing update path; a failed save reverts (the optimistic snapshot) and
+  // shows the plan error.
+  const mocktailUpdate = useUpdatePartyPlanDrink(planId);
+  // AC-17: the switch and "Serve the original" both report `card`, once the
+  // change is saved.
+  const setAsMocktail = (asMocktail: boolean) =>
+    mocktailUpdate.mutate(
+      { recipeId: drink.recipeId, patch: { asMocktail } },
+      {
+        onSuccess: () => {
+          const event = buildPartyDrinkMocktailToggledEvent({
+            recipeId: drink.recipeId,
+            enabled: asMocktail,
+            source: "card",
+            platform: "mobile",
+          });
+          track(event.name, event.properties);
+        },
+      },
+    );
+  const mocktailError = mocktailUpdate.isError ? (
+    <Text variant="bodySmall" style={{ color: theme.danger }} accessibilityRole="alert">
+      {t("party.saveFailed")}
+    </Text>
+  ) : null;
 
   const removeButton = (
     <Button
@@ -85,17 +126,59 @@ export function PartyDrinkCard({ planId, drink, onLayout }: PartyDrinkCardProps)
   }
 
   const detail = drink.detail;
+  const recipeLink = (
+    <Pressable
+      accessibilityRole="link"
+      onPress={() =>
+        router.push({
+          pathname: "/recipe/[id]",
+          params: drink.asMocktail ? { id: detail.id, mocktail: "1" } : { id: detail.id },
+        })
+      }
+    >
+      <Text variant="heading">{detail.name}</Text>
+    </Pressable>
+  );
+
+  // Spec 0097 AC-14: never served silently as the alcoholic version.
+  if (drink.state === "mocktail_lost") {
+    return (
+      <Card style={styles.card} onLayout={onLayout}>
+        <View style={styles.headerRow}>
+          <View style={styles.flexText}>{recipeLink}</View>
+          {removeButton}
+        </View>
+        <Text variant="body" accessibilityLiveRegion="polite">
+          {t("party.mocktailLost")}
+        </Text>
+        <Button
+          variant="secondary"
+          disabled={mocktailUpdate.isPending}
+          onPress={() => setAsMocktail(false)}
+        >
+          {t("party.serveOriginal")}
+        </Button>
+        {mocktailError}
+        {removeError}
+      </Card>
+    );
+  }
+
+  // AC-12: shown once the detail loaded, when the drink has a full mocktail
+  // version or is already on (so it can always be turned off), never under AC-2.
+  const showMocktailSwitch = !mocktailsOnly && (drink.asMocktail || hasFullMocktailVersion(detail));
 
   return (
     <Card style={styles.card} onLayout={onLayout}>
       <View style={styles.headerRow}>
         <View style={styles.flexText}>
-          <Pressable
-            accessibilityRole="link"
-            onPress={() => router.push({ pathname: "/recipe/[id]", params: { id: detail.id } })}
-          >
-            <Text variant="heading">{detail.name}</Text>
-          </Pressable>
+          {recipeLink}
+          {/* Spec 0097 AC-13, AC-18: real text, the badge string reused. */}
+          {drink.asMocktail && (
+            <Text variant="bodySmall" style={{ color: theme.accent }}>
+              {t("mocktail.mocktailVersion")}
+            </Text>
+          )}
           {drink.servings !== null && (
             <Text variant="bodySmall" muted>
               {t("party.servingsCount", {
@@ -109,6 +192,17 @@ export function PartyDrinkCard({ planId, drink, onLayout }: PartyDrinkCardProps)
       </View>
       {removeError}
 
+      {showMocktailSwitch && (
+        <View style={styles.group}>
+          <MocktailSwitch
+            enabled={drink.asMocktail}
+            onChange={setAsMocktail}
+            label={t("party.serveAsMocktail")}
+            disabled={mocktailUpdate.isPending}
+          />
+          {mocktailError}
+        </View>
+      )}
       <ServingsField planId={planId} drink={drink} />
       <DilutionField planId={planId} drink={drink} />
 
@@ -127,7 +221,7 @@ export function PartyDrinkCard({ planId, drink, onLayout }: PartyDrinkCardProps)
   );
 }
 
-function ServingsField({ planId, drink }: PartyDrinkCardProps) {
+function ServingsField({ planId, drink }: FieldProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useActiveLocale();
@@ -182,7 +276,7 @@ function ServingsField({ planId, drink }: PartyDrinkCardProps) {
   );
 }
 
-function DilutionField({ planId, drink }: PartyDrinkCardProps) {
+function DilutionField({ planId, drink }: FieldProps) {
   const { t } = useTranslation();
   const theme = useTheme();
   const locale = useActiveLocale();

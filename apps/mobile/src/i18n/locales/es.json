@@ -6,7 +6,13 @@
     "retry": "Reintentar",
     "somethingWentWrong": "Algo salió mal",
     "cancel": "Cancelar",
-    "remove": "Quitar"
+    "remove": "Quitar",
+    "add": "Agregar",
+    "added": "Agregado",
+    "close": "Cerrar",
+    "discardChanges": "¿Descartar tus cambios?",
+    "keepEditing": "Seguir editando",
+    "discard": "Descartar"
   },
   "nav": {
     "home": "Inicio",
@@ -23,6 +29,10 @@
     "account": "Cuenta",
     "signOut": "Cerrar sesión",
     "language": "Idioma",
+    "theme": "Tema",
+    "theme_system": "Sistema",
+    "theme_light": "Claro",
+    "theme_dark": "Oscuro",
     "bartenderMode": "Modo bartender",
     "submitRecipe": "Enviar una receta",
     "myRecipes": "Mis recetas",
@@ -126,7 +136,8 @@
     "loadingBar": "Cargando datos del bar",
     "loadBarFailed": "No pudimos cargar este bar",
     "checkConnection": "Revisa tu conexión e inténtalo de nuevo.",
-    "amountError": "Ingresa un número mayor que 0."
+    "amountError": "Ingresa un número mayor que 0.",
+    "is86d": "Agotado (86)"
   },
   "ratings": {
     "none": "Todavía no hay calificaciones. Sé el primero en calificarla.",
@@ -185,6 +196,9 @@
     "drinkStyle": "Estilo de bebida",
     "bartenderTip": "Consejo del bartender",
     "presentationTip": "Consejo de presentación",
+    "foodPairings": {
+      "heading": "Combina bien con"
+    },
     "allergens": "Información sobre alérgenos",
     "allergensNone": "Ninguno de los alérgenos comunes está en los ingredientes de la lista.",
     "allergensIncomplete": "Esta información sobre alérgenos está incompleta: aún no se han revisado algunos ingredientes.",
@@ -240,7 +254,9 @@
       "partSize": "Supone 1 parte = {{ml}} ml",
       "noAbvTopUp": "La graduación no se muestra porque un ingrediente se añade al gusto.",
       "noAbvBlend": "La graduación no se muestra porque licuar con hielo añade una cantidad de agua imprevisible.",
-      "insufficientInfo": "La estimación solo aparece cuando cada ingrediente con alcohol tiene una cantidad medida y una graduación revisada."
+      "insufficientInfo": "La estimación solo aparece cuando cada ingrediente con alcohol tiene una cantidad medida y una graduación revisada.",
+      "noEstimate": "Sin estimación de graduación: un ingrediente no tiene una cantidad fija",
+      "noEstimateInfo": "Al menos un ingrediente con alcohol no tiene una cantidad fija, así que no hay nada de lo que partir para estimar."
     }
   },
   "batch": {
@@ -250,6 +266,16 @@
     "splash_other": "{{value}} chorritos",
     "drop_one": "{{value}} gota",
     "drop_other": "{{value}} gotas",
+    "slice_one": "{{value}} rodaja",
+    "slice_other": "{{value}} rodajas",
+    "wedge_one": "{{value}} gajo",
+    "wedge_other": "{{value}} gajos",
+    "twist_one": "{{value}} tira de cáscara",
+    "twist_other": "{{value}} tiras de cáscara",
+    "sprig_one": "{{value}} ramita",
+    "sprig_other": "{{value}} ramitas",
+    "wheel_one": "{{value}} rueda",
+    "wheel_other": "{{value}} ruedas",
     "approx": "(≈ {{amount}})",
     "methodHintStir": "Predeterminado para un cóctel removido",
     "methodHintShake": "Predeterminado para un cóctel agitado",
@@ -273,7 +299,8 @@
     "mocktailsEmpty": "Ningún mocktail coincide con tu búsqueda.",
     "sortForYou": "Para ti",
     "forYouNote": "Ordenado según tu perfil de gustos ·",
-    "forYouNoteEdit": "Editar"
+    "forYouNoteEdit": "Editar",
+    "mocktailVersionsChip": "Versiones mocktail"
   },
   "mocktails": {
     "badge": "Solo mocktails",
@@ -505,6 +532,17 @@
     "unlockOwnedFailed": "No se pudo añadir a tu despensa. Inténtalo de nuevo.",
     "unlockedDrinks_one": "Desbloqueaste {{value}} bebida",
     "unlockedDrinks_other": "Desbloqueaste {{value}} bebidas",
+    "unlockHide": "Ocultar {{name}} de las sugerencias",
+    "unlockHidden": "Se ocultó {{name}}",
+    "unlockUndo": "Deshacer",
+    "unlockHiddenToggle_zero": "Ocultos",
+    "unlockHiddenToggle_one": "Ocultos ({{value}})",
+    "unlockHiddenToggle_other": "Ocultos ({{value}})",
+    "unlockShowAgain": "Volver a mostrar",
+    "unlockAllHidden": "Ocultaste todas las sugerencias.",
+    "unlockHideFailed": "No se pudo ocultar. Inténtalo de nuevo.",
+    "unlockRestoreFailed": "No se pudo volver a mostrar. Inténtalo de nuevo.",
+    "unlockHiddenLoadError": "No pudimos cargar tus ingredientes ocultos. Revisa tu conexión e inténtalo de nuevo.",
     "scan": {
       "button": "Escanea tu estante",
       "buttonLabel": "Escanea tu estante para agregar botellas desde una foto",
@@ -541,10 +579,23 @@
       "takePhoto": "Tomar una foto",
       "choosePhoto": "Elegir una foto",
       "cameraDenied": "Permite el acceso a la cámara en Ajustes para tomar una foto.",
-      "done": "Listo"
+      "done": "Listo",
+      "discardResults": "¿Descartar los resultados del escaneo?",
+      "keepReviewing": "Seguir revisando"
     },
     "starterKitLink": "Arma un kit de inicio",
-    "emptyStarterKit": "¿No sabes por dónde empezar? Mira un kit de inicio"
+    "emptyStarterKit": "¿No sabes por dónde empezar? Mira un kit de inicio",
+    "title": "Tu despensa",
+    "addIngredient": "Agrega un ingrediente",
+    "addIngredientPlaceholder": "Lima, gin, jarabe simple...",
+    "searchingIngredients": "Buscando ingredientes",
+    "noMatchingIngredients": "No hay ingredientes que coincidan.",
+    "addFailed": "No pudimos agregar ese ingrediente. Revisa tu conexión e inténtalo de nuevo.",
+    "removeFailed": "No pudimos quitar ese ingrediente. Revisa tu conexión e inténtalo de nuevo.",
+    "loadError": "No pudimos cargar tu despensa. Revisa tu conexión e inténtalo de nuevo.",
+    "loading": "Cargando despensa",
+    "emptyTitle": "Tu despensa está vacía",
+    "emptyDescription": "Busca un ingrediente arriba para agregarlo a tu despensa."
   },
   "party": {
     "title": "Planes de fiesta",
@@ -627,7 +678,20 @@
     "customDilutionLabel": "Porcentaje de dilución personalizado",
     "customDilutionPlaceholder": "p. ej. 18",
     "dateHint": "Formato: AAAA-MM-DD",
-    "dateError": "Escribe una fecha como AAAA-MM-DD o déjala vacía."
+    "dateError": "Escribe una fecha como AAAA-MM-DD o déjala vacía.",
+    "shareLink": "Enlace para compartir",
+    "share": "Compartir",
+    "resetLink": "Restablecer enlace",
+    "confirmUnshare": "¿Dejar de compartir? Quien tenga el enlace perderá el acceso.",
+    "confirmReset": "¿Restablecer el enlace? El enlace anterior dejará de funcionar.",
+    "turnOff": "Desactivar",
+    "sharingFailed": "No se pudo actualizar el uso compartido, inténtalo de nuevo",
+    "signInToShare": "Inicia sesión para compartir este plan",
+    "serveAsMocktail": "Servir como mocktail",
+    "mocktailLost": "Esta bebida ya no tiene una versión mocktail completa",
+    "serveOriginal": "Servir la original",
+    "addedAsOriginal": "Se añadió la original. Esta bebida no tiene una versión mocktail completa.",
+    "alreadyInPlanMocktail": "Ya está en este plan. Cámbiala a mocktail en su tarjeta."
   },
   "saved": {
     "title": "Guardados",
@@ -686,12 +750,16 @@
     "tool": {
       "shaker": "Coctelera",
       "mixing_glass": "Vaso mezclador",
-      "blender": "Licuadora"
+      "blender": "Licuadora",
+      "strainer": "Colador",
+      "muddler": "Mortero"
     },
     "needs": {
       "shaker": "Necesita coctelera",
       "mixing_glass": "Necesita vaso mezclador",
-      "blender": "Necesita licuadora"
+      "blender": "Necesita licuadora",
+      "strainer": "Necesita colador",
+      "muddler": "Necesita mortero"
     },
     "saveFailed": "No pudimos guardar tu equipo. Revisa tu conexión e inténtalo de nuevo.",
     "onlyMyGear": "Solo bebidas que puedo hacer con mi equipo",
@@ -701,6 +769,7 @@
     "glassware": "Cristalería",
     "noneOfThese": "No tengo ninguno de estos",
     "unsetHint": "Sin configurar: suponemos que tienes de todo.",
+    "strainerHint": "Márcalo si tu coctelera tiene colador incorporado",
     "family": {
       "stemmed": "Con tallo",
       "tall": "Alto",
@@ -910,7 +979,8 @@
       "grenadine": "Granadina",
       "honey": "Jarabe de miel",
       "orgeat": "Orgeat",
-      "flavored": "Jarabe saborizado"
+      "flavored": "Jarabe saborizado",
+      "shrub": "Shrub"
     },
     "addDate": "¿Lo hiciste tú? Agrega la fecha",
     "addDateLabel": "Agregar la fecha en que preparaste {{name}}",
@@ -918,9 +988,11 @@
     "editorTitle": "¿Cuándo lo preparaste?",
     "madeOn": "Fecha de preparación",
     "type": "Tipo",
+    "storageLink": "Cuánto duran los jarabes",
     "variant": {
       "standard": "1:1",
-      "rich": "Concentrado 2:1"
+      "rich": "Concentrado 2:1",
+      "richHoney": "Concentrado 2:1 o 3:1"
     },
     "notHomemade": "No es casero",
     "save": "Guardar",

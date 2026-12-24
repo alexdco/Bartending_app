@@ -180,9 +180,9 @@ export function dilutionPercent(level: DilutionLevel, customPercent: number | nu
 }
 
 /**
- * Line states (spec 0054 line state matrix). "counted" is a drop or a plain
- * count ("each") on a non alcohol line: rendered and scaled as a count, with
- * no volume. Dash and splash lines are "normal": a count plus a volume.
+ * Line states (spec 0054 line state matrix). "counted" is a drop, a garnish
+ * (spec 0092 AC-3), or a plain count ("each") on a non alcohol line:
+ * rendered and scaled as a count, with no volume. Dash and splash lines are "normal": a count plus a volume.
  */
 export type BatchLineState = "normal" | "counted" | "unscaled" | "uncategorized" | "excluded";
 
@@ -205,7 +205,7 @@ export interface BatchLine {
   /** The batch amount of a rendered volume or part line, a range string for a range; null for count lines, unscaled, and excluded. */
   displayAmount: string | null;
   /**
-   * The scaled count of a rendered counted line (dash, splash, drop, each).
+   * The scaled count of a rendered counted line (dash, splash, drop, each, garnish).
    * The panel renders it with its plural word from the message catalog; an
    * "each" count shows as the number alone.
    */
@@ -324,8 +324,9 @@ const APPROX_HINT_MIN_ML = COUNTED_UNIT_ML.splash;
 const APPROX_HINT_TOLERANCE_ML = 1e-9;
 
 /**
- * Rounds a scaled count for display only (spec 0054 AC-4): dash, splash, and
- * drop to the nearest whole number, never below 1; "each" to the nearest
+ * Rounds a scaled count for display only (spec 0054 AC-4): dash, splash,
+ * drop, and the garnish units (spec 0092 AC-3: "1/2 slice" × 25 is 13) to
+ * the nearest whole number, ties up, never below 1; "each" to the nearest
  * half (ties up), never below 0.5. Volumes always use the unrounded count.
  */
 export function roundBatchCount(value: number, unit: CountedUnit): number {
@@ -408,8 +409,8 @@ function scaleLine(
     }
     mlPerUnit = partSizeMl(partSize);
   } else {
-    mlPerUnit =
-      amountUnit === "dash" || amountUnit === "splash" ? COUNTED_UNIT_ML[amountUnit] : null;
+    // Drop, each, and the garnish units (spec 0092 AC-3) have no volume.
+    mlPerUnit = hasCountedUnitMl(amountUnit) ? COUNTED_UNIT_ML[amountUnit] : null;
   }
 
   const low = amountValue * servings;
@@ -534,17 +535,25 @@ export function isBatchableIngredient(
 }
 
 /**
- * Whether the batch control renders (spec 0054 AC-7): at least one line adds
- * volume at 1 serving under the Everything scope, a volume, part, dash, or
- * splash line. Drops and plain counts alone (or a layered shooter of spirit
- * and liqueur shares) show no batch control.
+ * Whether the batch control renders (spec 0054 AC-7, spec 0092 AC-6): at
+ * least one line adds volume at 1 serving under the Everything scope, a
+ * volume, part, dash, or splash line. Counted units with no ml size (drops,
+ * plain counts, garnish) alone, or a layered shooter of spirit and liqueur
+ * shares, show no batch control.
  */
 export function hasScalableIngredient(
   ingredients: readonly Pick<BatchIngredientInput, "amountValue" | "amountUnit" | "category">[],
 ): boolean {
   return ingredients.some(
-    (i) => isBatchableIngredient(i) && i.amountUnit !== "drop" && i.amountUnit !== "each",
+    (i) =>
+      isBatchableIngredient(i) &&
+      i.amountUnit !== null &&
+      (!isCountedUnit(i.amountUnit) || hasCountedUnitMl(i.amountUnit)),
   );
+}
+
+function hasCountedUnitMl(unit: CountedUnit): unit is keyof typeof COUNTED_UNIT_ML {
+  return unit in COUNTED_UNIT_ML;
 }
 
 /** Whether the single serving oz/ml/cl toggle renders (spec 0035 AC-4): at least one line with a volume unit. */

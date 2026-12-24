@@ -2,30 +2,40 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { ensureAnonymousSession, isMocktailsOnly, isReplacingSession } from "@bartendingapp/shared";
+import { ensureAnonymousSession, isMocktailsOnly } from "@bartendingapp/shared";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
-import { useColorScheme } from "react-native";
+import { Platform, useColorScheme } from "react-native";
 import { I18nextProvider } from "react-i18next";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/auth/use-session";
 import { identify, initAnalytics } from "@/analytics/posthog-client";
+import { flushPendingLinkOpen } from "@/analytics/link-open";
 import { AgeGateOverlay } from "@/age-gate/age-gate-overlay";
 import { useAgeGate } from "@/age-gate/use-age-gate";
 import { MocktailsOnlyProvider } from "@/mocktails/mocktails-context";
 import { i18n, initI18n } from "@/i18n";
 import { useBarRemovalEviction } from "@/service/use-bar-removal-eviction";
+import { useApplyThemePreference } from "@/appearance/use-apply-theme-preference";
 import { SearchSortProvider } from "@/recipes/search-sort-context";
 import { sweepGuidedResume } from "@/guided-mode/guided-resume-storage";
+import { MODAL_ROUTES } from "@/navigation/modal-routes";
 
 SplashScreen.preventAutoHideAsync();
 
 // A deep link straight onto a stack screen still gets the tabs (Home) beneath
 // it, so back lands on Home instead of exiting (spec 0102 AC-6).
 export const unstable_settings = { anchor: "(tabs)" };
+
+// Spec 0104 AC-1: the capture flows slide up as modals. iOS keeps its native
+// page sheet transition; Android gets an explicit slide up from the bottom.
+const MODAL_SCREEN_OPTIONS = {
+  presentation: "modal",
+  ...Platform.select({ android: { animation: "slide_from_bottom" } as const, default: {} }),
+} as const;
 
 const queryClient = new QueryClient();
 
@@ -44,7 +54,13 @@ const asyncStoragePersister = createAsyncStoragePersister({
 // "glossary": spec 0084 AC-9, so the glossary is read at most once per locale
 // per 24 hours and survives a relaunch within `maxAge` (it can't make a recipe
 // readable offline on its own).
-const PERSISTED_QUERY_KEY_PREFIXES = ["bar-service-data", "quick-build-recipe", "glossary"];
+// "preferences": the stored theme, so a relaunch opens in it without a flash.
+const PERSISTED_QUERY_KEY_PREFIXES = [
+  "bar-service-data",
+  "quick-build-recipe",
+  "glossary",
+  "preferences",
+];
 
 // Only a query holding data is saved, so a pending or failed first read is
 // never persisted. Not `status === "success"` (TanStack's default): with no
@@ -73,6 +89,12 @@ function BarRemovalEvictionRunner() {
   return null;
 }
 
+// Applies the account page's theme choice (System / Light / Dark) app wide.
+function ThemePreferenceRunner() {
+  useApplyThemePreference();
+  return null;
+}
+
 export default function RootLayout() {
   const colorScheme = useColorScheme();
   const { session } = useSession();
@@ -90,6 +112,9 @@ export default function RootLayout() {
   useEffect(() => {
     if (!ageConfirmed) return;
     initAnalytics();
+    // Spec 0105 AC-11: a shared link that opened the app before analytics
+    // started (cold start, or a fresh install confirming age) is sent now.
+    flushPendingLinkOpen();
     if (session?.user.id) {
       identify(session.user.id);
     }
@@ -108,9 +133,7 @@ export default function RootLayout() {
       }
 
       if (event === "SIGNED_OUT") {
-        // Sign in and sign out fire their own SIGNED_OUT and set up the next
-        // session themselves; a re-bootstrap then would race them.
-        if (!sawLinkedSession && !isReplacingSession(supabase)) {
+        if (!sawLinkedSession) {
           // A lapsed anonymous session has no account to sign back into; silently
           // re-bootstrap rather than surface a sign in prompt.
           ensureAnonymousSession(supabase).catch((error) => {
@@ -133,13 +156,22 @@ export default function RootLayout() {
     <I18nextProvider i18n={i18n}>
       <PersistQueryClientProvider client={queryClient} persistOptions={PERSIST_OPTIONS}>
         <BarRemovalEvictionRunner />
+        <ThemePreferenceRunner />
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
           <MocktailsOnlyProvider mocktailsOnly={isMocktailsOnly(ageGate.state)}>
             <SearchSortProvider>
               {/* Both overlays sit outside the Stack so they draw above any
                   stack screen, including one opened by a cold start link (AC-11). */}
               <AnimatedSplashOverlay />
-              <Stack screenOptions={{ headerShown: false }} />
+              <Stack screenOptions={{ headerShown: false }}>
+                {/* Declared screens are ordered ahead of the rest, and a cold
+                    start with no initial state opens the first one, so the
+                    anchor has to lead or the app starts on a modal. */}
+                <Stack.Screen name={unstable_settings.anchor} />
+                {MODAL_ROUTES.map((name) => (
+                  <Stack.Screen key={name} name={name} options={MODAL_SCREEN_OPTIONS} />
+                ))}
+              </Stack>
               <AgeGateOverlay
                 state={ageGate.state}
                 onConfirm={ageGate.confirm}

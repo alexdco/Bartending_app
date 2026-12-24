@@ -11,6 +11,7 @@
 //   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... ANTHROPIC_API_KEY=... pnpm draft-glossary-terms
 //   --force          replace an existing proposals file
 //   --slugs a,b      redraft only these approved slugs, keeping every other entry
+import { CLAUDE_HAIKU_MODEL } from "../src/claudeModel";
 import { createClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -22,6 +23,7 @@ import {
   foldGlossaryText,
   GLOSSARY_SUBSTRING_LOCALES,
 } from "../src/glossary";
+import { glossaryDraftRulesText } from "../src/glossaryDraftRules";
 import type { GlossaryLocaleEntry, GlossaryProposal } from "../src/glossarySeed";
 import { LOCALE_AI_LANGUAGE, SUPPORTED_LOCALES, type Locale } from "../src/locale";
 import {
@@ -39,7 +41,7 @@ import {
 } from "./review-file";
 
 // Haiku 5.5, as spec 0065's substitute drafts use.
-const MODEL = "claude-haiku-5-5";
+const MODEL = CLAUDE_HAIKU_MODEL;
 const CANDIDATES_FILE_PATH = reviewFilePath("glossary-candidates.json");
 const PROPOSALS_FILE_PATH = reviewFilePath("glossary-proposals.json");
 const EXAMPLES_PER_TERM = 6;
@@ -69,7 +71,7 @@ const ResponseSchema = z.object({
       name: z.string().describe("The term's usual name in this language, 1 to 60 characters."),
       definition: z
         .string()
-        .describe("One or two plain sentences, at most 250 characters, alcohol neutral."),
+        .describe("One or two plain sentences, at most 280 characters, alcohol neutral."),
       forms: z
         .array(z.string())
         .describe("Every way the term is written in this language's instructions, as written."),
@@ -97,20 +99,9 @@ const INSTRUCTIONS =
   `For the one technique you are given, return one entry per language: ` +
   SUPPORTED_LOCALES.map((locale) => `${locale} (${LOCALE_AI_LANGUAGE[locale]})`).join(", ") +
   `.\n\n` +
-  `name: the name bartenders use in that language, short, as a heading.\n` +
-  `definition: what the technique is and why it is done, in one or two plain sentences, at ` +
-  `most 250 characters, written for a home bartender. It must be alcohol neutral: true for ` +
-  `any drink, alcoholic or not, never naming a spirit, wine, or beer as required. Use the ` +
-  `language's usual punctuation, no dashes, no marketing tone. In Korean, Japanese, and ` +
-  `Chinese use the usual polite written style of recipe text.\n` +
-  `forms: every way this technique is written in that language's recipe instructions you are ` +
-  `shown, copied exactly as it appears there (inflections, plurals, conjugations, spelling ` +
-  `variants), lowercase unless the language has no case. A form must be the technique words ` +
-  `only, never with a particle, article, or object attached unless the language writes them ` +
-  `as one word. For Japanese, Korean, and Chinese, every form must be at least 2 characters ` +
-  `and must not be a piece of a common unrelated word. Only list forms that really mean this ` +
-  `technique; leave forms empty for a language whose instructions never write it. Each form ` +
-  `is at most 40 characters.\n` +
+  // Spec 0088 AC-14: the name, definition, and forms rules are shared with
+  // the draft-glossary-translations Edge Function.
+  `${glossaryDraftRulesText()}\n` +
   `link_in_text: true, unless the words are so generic in recipe text that linking them ` +
   `would mostly link something else.\n` +
   `learn_article_key: the key of a Learn article from the list below whose main subject is ` +

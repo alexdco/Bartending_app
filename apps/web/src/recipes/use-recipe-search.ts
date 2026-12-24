@@ -20,6 +20,8 @@ export interface UseRecipeSearchParams {
   sort: SearchSort;
   /** Mocktails only mode (spec 0063 AC-5). Part of the query key. */
   mocktailsOnly: boolean;
+  /** Spec 0097 AC-3: the "Mocktail versions" chip. Part of the query key. */
+  mocktailVersionOnly?: boolean;
   /** Spec 0075: label and filter by the caller's gear (either group set). Off by default (party planner and other out of scope lists). */
   useGear?: boolean;
   /** Spec 0075 AC-13: "off", or the gear row's updated_at. Part of the query key. */
@@ -42,17 +44,18 @@ export function recipeSearchQueryKey(
   mocktailsOnly: boolean,
   gearKey = "off",
   tasteKey = "none",
+  mocktailVersionOnly = false,
 ) {
   return [
     "recipes",
     "search",
-    { query, statusFilter, locale, sort, mocktailsOnly, gearKey, tasteKey },
+    { query, statusFilter, locale, sort, mocktailsOnly, gearKey, tasteKey, mocktailVersionOnly },
   ] as const;
 }
 
 /** A server rendered row carries no gear labels (spec 0075 AC-12). */
 function withoutGear(recipe: RecipeSearchResult): GearLabelledSearchResult {
-  return { ...recipe, missingTool: null, missingGlassFamily: null, hiddenByGear: 0 };
+  return { ...recipe, missingTools: null, missingGlassFamily: null, hiddenByGear: 0 };
 }
 
 export function useRecipeSearch({
@@ -60,6 +63,7 @@ export function useRecipeSearch({
   statusFilter,
   sort,
   mocktailsOnly,
+  mocktailVersionOnly = false,
   useGear = false,
   gearKey = "off",
   tasteKey = "none",
@@ -77,6 +81,7 @@ export function useRecipeSearch({
       mocktailsOnly,
       gearKey,
       tasteKey,
+      mocktailVersionOnly,
     ),
     queryFn: ({ pageParam }) =>
       searchRecipes(supabase, {
@@ -88,6 +93,7 @@ export function useRecipeSearch({
         sort,
         mocktailsOnly,
         useGear,
+        mocktailVersionOnly,
       }),
     enabled,
     initialPageParam: 0,
@@ -96,9 +102,10 @@ export function useRecipeSearch({
         ? undefined
         : allPages.length * RECIPE_SEARCH_PAGE_SIZE,
     // Spec 0075 AC-13: the server list (no gear) seeds only the "off" key;
-    // it has no session, so no taste either (spec 0081 AC-10).
+    // it has no session, so no taste either (spec 0081 AC-10). It is never
+    // the chip list (spec 0097).
     initialData:
-      initialData !== undefined && gearKey === "off" && tasteKey === "none"
+      initialData !== undefined && gearKey === "off" && tasteKey === "none" && !mocktailVersionOnly
         ? { pages: [initialData.map(withoutGear)], pageParams: [0] }
         : undefined,
   });
@@ -109,6 +116,8 @@ export interface UseGearHiddenProbeParams {
   statusFilter: AlcoholicStatusFilter | null;
   sort: SearchSort;
   mocktailsOnly: boolean;
+  /** Spec 0097 AC-3: the probe asks within the chip results too. */
+  mocktailVersionOnly?: boolean;
   gearKey: string;
   /** Only for an empty page 1 with the gear filter on. */
   enabled: boolean;
@@ -124,6 +133,7 @@ export function useGearHiddenProbe({
   statusFilter,
   sort,
   mocktailsOnly,
+  mocktailVersionOnly = false,
   gearKey,
   enabled,
 }: UseGearHiddenProbeParams) {
@@ -133,10 +143,17 @@ export function useGearHiddenProbe({
       "recipes",
       "search",
       "gearProbe",
-      { query, statusFilter, locale, sort, mocktailsOnly, gearKey },
+      { query, statusFilter, locale, sort, mocktailsOnly, mocktailVersionOnly, gearKey },
     ] as const,
     queryFn: () =>
-      searchHiddenByGear(supabase, { query, statusFilter, locale, sort, mocktailsOnly }),
+      searchHiddenByGear(supabase, {
+        query,
+        statusFilter,
+        locale,
+        sort,
+        mocktailsOnly,
+        mocktailVersionOnly,
+      }),
     enabled,
   });
 }

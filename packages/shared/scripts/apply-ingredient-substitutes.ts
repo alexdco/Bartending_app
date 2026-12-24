@@ -6,8 +6,12 @@
 // Entries not marked reviewed are skipped and listed; rerun the propose
 // script later and it picks up only ingredients still not reviewed.
 //
+// The SQL refuses to run, changing nothing, if any listed ingredient was
+// edited in the web admin by the time you run it (spec 0087 AC-11).
+//
 // Usage:
 //   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... pnpm apply-ingredient-substitutes
+//   --include-admin  leave out that guard, so the SQL replaces admin edits too
 import { writeFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/database.types";
@@ -52,7 +56,13 @@ async function main() {
     process.exit(1);
   }
 
-  writeFileSync(SQL_FILE_PATH, buildSubstitutesApplySql(validation.entries));
+  const includeAdmin = process.argv.includes("--include-admin");
+  if (includeAdmin) {
+    console.warn(
+      "Warning: --include-admin leaves out the admin guard; the SQL replaces admin edits.",
+    );
+  }
+  writeFileSync(SQL_FILE_PATH, buildSubstitutesApplySql(validation.entries, { includeAdmin }));
   const swaps = validation.entries.reduce((sum, entry) => sum + entry.substitutes.length, 0);
   console.log(
     `Wrote ${SQL_FILE_PATH}: ${validation.entries.length} ingredients, ${swaps} swaps. ` +

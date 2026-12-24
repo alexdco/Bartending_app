@@ -26,6 +26,7 @@ import { GearFilterChip } from "@/pantry/gear-filter-chip";
 import { useGenerateDrinkIdea } from "@/drink-ideas/use-generate-drink-idea";
 import { GeneratedRecipeCard } from "@/drink-ideas/generated-recipe-card";
 import { useMocktailsOnly } from "@/mocktails/mocktails-context";
+import { openDrinkIdea } from "@/drink-ideas/drink-idea-opened";
 import { goToTab } from "@/navigation/go-to-tab";
 
 const MIN_PANTRY_INGREDIENTS_FOR_GENERATION = 2;
@@ -217,9 +218,11 @@ export default function DrinkIdeasScreen() {
                         baseName: match.baseName,
                         imageUrl: match.imageUrl,
                         alcoholicStatus: match.alcoholicStatus,
-                        missingTool: match.missingTool,
+                        missingTools: match.missingTools,
                         missingGlassFamily: match.missingGlassFamily,
                       }}
+                      mocktailVersion={match.version === "mocktail"}
+                      onOpen={() => openDrinkIdea(match.id, match.version)}
                     />
                   </View>
                 ))}
@@ -240,9 +243,11 @@ export default function DrinkIdeasScreen() {
                         baseName: match.baseName,
                         imageUrl: match.imageUrl,
                         alcoholicStatus: match.alcoholicStatus,
-                        missingTool: match.missingTool,
+                        missingTools: match.missingTools,
                         missingGlassFamily: match.missingGlassFamily,
                       }}
+                      mocktailVersion={match.version === "mocktail"}
+                      onOpen={() => openDrinkIdea(match.id, match.version)}
                       missingIngredientNames={match.missingIngredients.map(
                         (ingredient) => ingredient.name,
                       )}

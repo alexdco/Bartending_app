@@ -3,9 +3,9 @@ import {
   buildCollectionShareUrl,
   collectionErrorFromPostgres,
   isCollectionId,
-  isShareToken,
   validateCollectionName,
 } from "./collections";
+import { isShareToken } from "./shareLinks";
 
 describe("validateCollectionName", () => {
   it("trims and accepts 1 to 60 characters", () => {

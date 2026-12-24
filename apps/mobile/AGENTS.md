@@ -36,9 +36,10 @@ pnpm --filter mobile lint
 ## Conventions
 
 - Folder by feature under `src/<feature>/` (e.g. `src/recipes/`, `src/pantry/`, `src/shopping-list/`) for hooks and components; Expo Router screens in `src/app/` stay thin. Shared UI primitives live in `src/components/`. Not by technical layer.
-- Every user facing string goes through i18next, with the key added to both `src/i18n/locales/en.json` and `es.json`.
+- Every user facing string goes through i18next, with the key added to every locale file in `src/i18n/locales/` (en, es, pt, fr, ru, hi, ja, ko, zh).
 - Non UI logic (types, Supabase client, pantry matching) comes from `@bartendingapp/shared`, never duplicated here.
 - Queries for owner scoped rows (pantry, shopping list) pass `enabled: session !== null` from `useSession()`, so the first visit waits for the guest session bootstrap instead of failing and retrying.
+- Navigation (specs 0102, 0104): reach a tab only through `goToTab` / `dismissToTab` in `src/navigation/go-to-tab.ts`. The capture screens that open as modals are listed once in `src/navigation/modal-routes.ts`; each guards closing with `useCloseGuard`, and every exit from a stack or modal screen goes through `goBackOrHome` (`src/components/back-button.tsx`), never a bare `router.back()`, so a screen with nothing behind it still lands on Home.
 - Native module access goes through Expo config plugins (managed workflow with a custom dev client), not bare React Native ejection.
 - Pantry local cache uses Expo SQLite (or AsyncStorage) as a thin cache; Postgres via Supabase remains the source of truth.
 

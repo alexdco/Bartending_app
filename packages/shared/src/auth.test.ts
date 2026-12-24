@@ -8,7 +8,6 @@ import {
   guestHasData,
   hasEmailIdentity,
   isOAuthIntent,
-  isReplacingSession,
   isOAuthProvider,
   prefillDisplayName,
   providerDisplayName,
@@ -328,226 +327,63 @@ describe("completeOAuthRedirect", () => {
   });
 });
 
-// Spec 0008: sign in and sign out replace the session while each app re-bootstraps a lapsed guest.
-interface FakeSession {
-  readonly user: { readonly id: string; readonly is_anonymous: boolean };
-}
-
-type Listener = (event: string) => void;
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
- * A fake auth client with the timing seen on the phone: signOut notifies
- * listeners before it resolves, and an anonymous sign up answers later than
- * a password sign in, so a racing guest re-bootstrap lands last.
- */
-function fakeClient({ passwordOk }: { readonly passwordOk: boolean }) {
-  let session: FakeSession | null = { user: { id: "guest-1", is_anonymous: true } };
-  const listeners: Listener[] = [];
-  const anonymousSignUps: string[] = [];
-  const notify = (event: string) => listeners.forEach((listener) => listener(event));
-
-  const auth = {
-    getSession: async () => {
-      await wait(5);
-      return { data: { session }, error: null };
-    },
-    signOut: async () => {
-      session = null;
-      notify("SIGNED_OUT");
-      return { error: null };
-    },
-    signInWithPassword: async () => {
-      await wait(10);
-      if (!passwordOk) {
-        return { error: { message: "Invalid login credentials", code: "invalid_credentials" } };
-      }
-      session = { user: { id: "account-1", is_anonymous: false } };
-      notify("SIGNED_IN");
-      return { error: null };
-    },
-    signInAnonymously: async () => {
-      await wait(30);
-      const id = `guest-${anonymousSignUps.length + 2}`;
-      anonymousSignUps.push(id);
-      session = { user: { id, is_anonymous: true } };
-      notify("SIGNED_IN");
-      return { data: { session }, error: null };
-    },
-    onAuthStateChange: (listener: Listener) => {
-      listeners.push(listener);
-    },
+describe("signInWithPassword", () => {
+  const clientWith = (error: { message: string; code?: string } | null) => {
+    const signOut = vi.fn(async () => ({ error: null }));
+    const signIn = vi.fn(async () => ({ data: {}, error }));
+    return {
+      signOut,
+      signIn,
+      client: asClient({ auth: { signOut, signInWithPassword: signIn } }),
+    };
   };
 
-  const client = { auth } as unknown as SupabaseClient<Database>;
-
-  // The guest re-bootstrap both apps run on SIGNED_OUT (mobile _layout.tsx, web providers.tsx).
-  auth.onAuthStateChange((event) => {
-    if (event === "SIGNED_OUT" && !isReplacingSession(client)) {
-      void ensureAnonymousSession(client).catch(() => undefined);
-    }
+  // A sign out first fires SIGNED_OUT, and each app's root listener answers
+  // it by minting a new guest session that races the password sign in and
+  // replaces it, so the user stays signed out.
+  it("replaces the guest session without signing out first", async () => {
+    const { client, signOut, signIn } = clientWith(null);
+    await signInWithPassword(client, "a@b.co", "secret");
+    expect(signIn).toHaveBeenCalledWith({ email: "a@b.co", password: "secret" });
+    expect(signOut).not.toHaveBeenCalled();
   });
 
-  return {
-    client,
-    currentUserId: () => session?.user.id ?? null,
-    anonymousSignUps: () => anonymousSignUps,
-    /** A guest session lapsing on its own, outside any sign in or sign out. */
-    lapse: () => {
-      session = null;
-      notify("SIGNED_OUT");
-    },
-  };
-}
-
-describe("signInWithPassword and the guest re-bootstrap", () => {
-  it("keeps the account session instead of a racing new guest", async () => {
-    const fake = fakeClient({ passwordOk: true });
-
-    await signInWithPassword(fake.client, "test@example.com", "secret");
-    await wait(60);
-
-    expect(fake.currentUserId()).toBe("account-1");
-    expect(fake.anonymousSignUps()).toEqual([]);
-    expect(isReplacingSession(fake.client)).toBe(false);
-  });
-
-  it("leaves one fresh guest session when the password is wrong", async () => {
-    const fake = fakeClient({ passwordOk: false });
-
-    await expect(
-      signInWithPassword(fake.client, "test@example.com", "wrong"),
-    ).rejects.toMatchObject({
+  it("keeps the guest session when the password is wrong", async () => {
+    const { client, signOut } = clientWith({
+      message: "Invalid login credentials",
+      code: "invalid_credentials",
+    });
+    await expect(signInWithPassword(client, "a@b.co", "nope")).rejects.toMatchObject({
       reason: "invalid_credentials",
     });
-    await wait(60);
-
-    expect(fake.anonymousSignUps()).toHaveLength(1);
-    expect(fake.currentUserId()).toBe(fake.anonymousSignUps()[0]);
-    expect(isReplacingSession(fake.client)).toBe(false);
+    expect(signOut).not.toHaveBeenCalled();
   });
 });
 
-describe("signOutToAnonymous and the guest re-bootstrap", () => {
-  it("creates exactly one new guest session", async () => {
-    const fake = fakeClient({ passwordOk: true });
-
-    await signOutToAnonymous(fake.client);
-    await wait(60);
-
-    expect(fake.anonymousSignUps()).toHaveLength(1);
-    expect(fake.currentUserId()).toBe(fake.anonymousSignUps()[0]);
-  });
-});
-
-describe("the guest re-bootstrap outside a replacement", () => {
-  it("still replaces a guest session that lapses on its own", async () => {
-    const fake = fakeClient({ passwordOk: true });
-
-    fake.lapse();
-
-    // Wait for the outcome, not a fixed time: under a busy full suite run the
-    // fake's delays can stretch past any fixed sleep.
-    await vi.waitFor(() => expect(fake.anonymousSignUps()).toHaveLength(1));
-    expect(fake.currentUserId()).toBe(fake.anonymousSignUps()[0]);
-  });
-});
-
-/**
- * A client whose signOut waits until the test releases it, so the test can
- * look at isReplacingSession while a replacement is still running.
- */
-function gatedSignOutClient({ signOutError }: { readonly signOutError?: string } = {}) {
-  const releases: (() => void)[] = [];
-  const auth = {
-    signOut: () =>
-      new Promise<{ error: { message: string } | null }>((resolve) => {
-        releases.push(() => resolve({ error: signOutError ? { message: signOutError } : null }));
+describe("signOutToAnonymous", () => {
+  it("mints one guest even though the SIGNED_OUT listener also bootstraps one", async () => {
+    let session: { user: { id: string } } | null = { user: { id: "member" } };
+    let minted = 0;
+    const auth = {
+      getSession: vi.fn(async () => ({ data: { session }, error: null })),
+      signInAnonymously: vi.fn(async () => {
+        await Promise.resolve();
+        minted += 1;
+        session = { user: { id: `guest-${minted}` } };
+        return { data: { session }, error: null };
       }),
-    getSession: async () => ({
-      data: { session: { user: { id: "guest-2", is_anonymous: true } } },
-      error: null,
-    }),
-    signInAnonymously: async () => ({ data: { session: null }, error: null }),
-  };
-  return {
-    client: asClient({ auth }),
-    pendingSignOuts: () => releases.length,
-    releaseNextSignOut: () => releases.shift()?.(),
-  };
-}
+      signOut: vi.fn(async () => {
+        session = null;
+        // Each app's root listener answers SIGNED_OUT with a guest bootstrap.
+        void ensureAnonymousSession(client);
+        return { error: null };
+      }),
+    };
+    const client = asClient({ auth });
 
-const flush = () => wait(0);
+    await signOutToAnonymous(client);
 
-describe("isReplacingSession", () => {
-  it("is false for a client that has never signed in or out", () => {
-    expect(isReplacingSession(gatedSignOutClient().client)).toBe(false);
-  });
-
-  it("is true while a sign out runs and false once it finishes", async () => {
-    const gated = gatedSignOutClient();
-
-    const signingOut = signOutToAnonymous(gated.client);
-    await flush();
-    const during = isReplacingSession(gated.client);
-    gated.releaseNextSignOut();
-    await signingOut;
-
-    expect(during).toBe(true);
-    expect(isReplacingSession(gated.client)).toBe(false);
-  });
-
-  it("resets to false when the sign out fails", async () => {
-    const gated = gatedSignOutClient({ signOutError: "network down" });
-
-    const signingOut = signOutToAnonymous(gated.client);
-    await flush();
-    gated.releaseNextSignOut();
-
-    await expect(signingOut).rejects.toBeInstanceOf(AuthError);
-    expect(isReplacingSession(gated.client)).toBe(false);
-  });
-
-  it("resets to false when the sign out step of a sign in fails", async () => {
-    const gated = gatedSignOutClient({ signOutError: "network down" });
-
-    const signingIn = signInWithPassword(gated.client, "test@example.com", "secret");
-    await flush();
-    gated.releaseNextSignOut();
-
-    await expect(signingIn).rejects.toBeInstanceOf(AuthError);
-    expect(isReplacingSession(gated.client)).toBe(false);
-  });
-
-  it("only marks the client that is replacing its session", async () => {
-    const replacing = gatedSignOutClient();
-    const other = gatedSignOutClient();
-
-    const signingOut = signOutToAnonymous(replacing.client);
-    await flush();
-    const otherDuring = isReplacingSession(other.client);
-    replacing.releaseNextSignOut();
-    await signingOut;
-
-    expect(otherDuring).toBe(false);
-  });
-
-  it("stays true until every overlapping replacement on a client finishes", async () => {
-    const gated = gatedSignOutClient();
-
-    const first = signOutToAnonymous(gated.client);
-    const second = signOutToAnonymous(gated.client);
-    await flush();
-    expect(gated.pendingSignOuts()).toBe(2);
-
-    gated.releaseNextSignOut();
-    await first;
-    const afterFirst = isReplacingSession(gated.client);
-    gated.releaseNextSignOut();
-    await second;
-
-    expect(afterFirst).toBe(true);
-    expect(isReplacingSession(gated.client)).toBe(false);
+    expect(auth.signInAnonymously).toHaveBeenCalledTimes(1);
+    expect(session).toEqual({ user: { id: "guest-1" } });
   });
 });

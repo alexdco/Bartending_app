@@ -1,10 +1,12 @@
 import { useRef, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import { SymbolView } from "expo-symbols";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   buildUnlockIngredientAddedToListEvent,
+  buildUnlockIngredientDismissedEvent,
   buildUnlockIngredientMarkedOwnedEvent,
   formatNumber,
   splitUnlockPreview,
@@ -21,10 +23,19 @@ import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
 import { useAddShoppingListItem } from "@/shopping-list/use-shopping-list-mutations";
+import { UnlockHiddenList } from "./unlock-hidden-list";
+import { useDismissUnlock } from "./use-dismiss-unlock";
 import { useMarkUnlockOwned } from "./use-mark-unlock-owned";
+import { useUnlockDismissals } from "./use-unlock-dismissals";
 import { unlockIngredientsQueryKeyPrefix, useUnlockIngredients } from "./use-unlock-ingredients";
 
-type RowAction = "add" | "owned";
+type RowAction = "add" | "owned" | "hide";
+
+const rowErrorKey = {
+  add: "pantry.unlockAddFailed",
+  owned: "pantry.unlockOwnedFailed",
+  hide: "pantry.unlockHideFailed",
+} as const;
 
 const withId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => new Set([...set, id]);
 const withoutId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> =>
@@ -34,6 +45,10 @@ export interface UnlockIngredientsSectionProps {
   readonly hasPantryItems: boolean;
   /** AC-7: the screen owns the "Unlocked N drinks" line so it outlives the section. */
   readonly onUnlocked: (unlockCount: number) => void;
+  /** Spec 0093 AC-3: the "Campari hidden · Undo" line, set after the write lands. */
+  readonly onHidden: (row: { ingredientId: string; name: string; unlockCount: number }) => void;
+  /** Spec 0093 AC-3: a Show again for the ingredient the line names clears it. */
+  readonly onRestored: (ingredientId: string) => void;
   /** AC-7: any new ranking action clears that line. */
   readonly onAction: () => void;
 }
@@ -42,6 +57,8 @@ export interface UnlockIngredientsSectionProps {
 export function UnlockIngredientsSection({
   hasPantryItems,
   onUnlocked,
+  onHidden,
+  onRestored,
   onAction,
 }: UnlockIngredientsSectionProps) {
   const { t } = useTranslation();
@@ -52,13 +69,22 @@ export function UnlockIngredientsSection({
   const unlock = useUnlockIngredients({ enabled: hasPantryItems });
   const addToList = useAddShoppingListItem();
   const markOwned = useMarkUnlockOwned();
+  const dismiss = useDismissUnlock();
+  const dismissals = useUnlockDismissals({ enabled: hasPantryItems });
 
   // Keyed by ingredient id so they survive a reorder after refetch.
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
   const [rowErrors, setRowErrors] = useState<ReadonlyMap<string, RowAction>>(new Map());
   const [showAll, setShowAll] = useState(false);
+  // Spec 0093 AC-7, AC-9: collapsed by default, stays open after a Show
+  // again, and closes once nothing is hidden, so it reopens collapsed.
+  const [hiddenOpen, setHiddenOpen] = useState(false);
   const inFlight = useRef<ReadonlySet<string>>(new Set());
+
+  if (hiddenOpen && dismissals.isSuccess && dismissals.data.length === 0) {
+    setHiddenOpen(false);
+  }
 
   if (!hasPantryItems) {
     return null;
@@ -69,7 +95,7 @@ export function UnlockIngredientsSection({
     t(key, { count, value: formatNumber(count, locale, 0) });
 
   const runRowAction = async (row: UnlockIngredient, action: RowAction) => {
-    // AC-6, AC-7: one request per row at a time, both buttons disabled.
+    // AC-6, AC-7: one request per row at a time, all three buttons disabled.
     if (inFlight.current.has(row.ingredientId)) {
       return;
     }
@@ -93,6 +119,13 @@ export function UnlockIngredientsSection({
           { queryKey: unlockIngredientsQueryKeyPrefix },
           { cancelRefetch: false },
         );
+      } else if (action === "hide") {
+        // Spec 0093 AC-2: the row leaves the cached ranking at once; on
+        // failure the refetch brings it back with the error below (AC-12).
+        await dismiss.mutateAsync({ row });
+        const event = buildUnlockIngredientDismissedEvent(eventProperties);
+        track(event.name, event.properties);
+        onHidden({ ingredientId: row.ingredientId, name: row.name, unlockCount: row.unlockCount });
       } else {
         await markOwned.mutateAsync({ ingredientId: row.ingredientId });
         const event = buildUnlockIngredientMarkedOwnedEvent(eventProperties);
@@ -144,9 +177,34 @@ export function UnlockIngredientsSection({
     );
   }
 
-  // AC-1: no qualifiers, no section.
+  // Spec 0093 AC-10: the toggle renders itself only once the hidden list
+  // has loaded with entries, or failed (AC-12).
+  const hiddenList = (
+    <UnlockHiddenList
+      dismissals={dismissals}
+      open={hiddenOpen}
+      onToggle={() => setHiddenOpen((current) => !current)}
+      onRestored={onRestored}
+    />
+  );
+
   if (rows.length === 0) {
-    return null;
+    // Spec 0093 AC-10: everything that would rank is hidden, so a slim form
+    // keeps those entries restorable. Otherwise, 0070 AC-1: no section.
+    const someHiddenWouldRank =
+      dismissals.isSuccess && dismissals.data.some((entry) => entry.unlockCount !== null);
+    if (!someHiddenWouldRank) {
+      return null;
+    }
+    return (
+      <View style={styles.section}>
+        {heading}
+        <Text variant="bodySmall" muted>
+          {t("pantry.unlockAllHidden")}
+        </Text>
+        {hiddenList}
+      </View>
+    );
   }
 
   const visibleRows = showAll ? rows : rows.slice(0, UNLOCK_INGREDIENTS_VISIBLE);
@@ -217,11 +275,33 @@ export function UnlockIngredientsSection({
               >
                 {t("pantry.unlockHaveIt")}
               </Button>
+              {/* Spec 0093 AC-1: a 44 point square icon button, the share icon style. */}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t("pantry.unlockHide", { name: row.name })}
+                accessibilityState={{ disabled: pending }}
+                disabled={pending}
+                onPress={() => runRowAction(row, "hide")}
+                style={(state) => [
+                  styles.hideButton,
+                  {
+                    borderColor: theme.border,
+                    backgroundColor: theme.surface,
+                    opacity: pending ? 0.5 : state.pressed ? 0.85 : 1,
+                  },
+                ]}
+              >
+                <SymbolView
+                  name={{ ios: "xmark", android: "close", web: "close" }}
+                  size={20}
+                  tintColor={theme.text}
+                />
+              </Pressable>
             </View>
 
             {error && (
               <Text variant="bodySmall" accessibilityRole="alert" style={{ color: theme.danger }}>
-                {error === "add" ? t("pantry.unlockAddFailed") : t("pantry.unlockOwnedFailed")}
+                {t(rowErrorKey[error])}
               </Text>
             )}
           </View>
@@ -232,6 +312,7 @@ export function UnlockIngredientsSection({
           {t("pantry.unlockShowMore")}
         </Button>
       )}
+      {hiddenList}
     </View>
   );
 }
@@ -257,7 +338,16 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: "row",
     flexWrap: "wrap",
+    alignItems: "center",
     gap: Spacing.two,
+  },
+  hideButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
   },
   centered: {
     alignItems: "center",

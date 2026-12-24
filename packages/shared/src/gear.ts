@@ -9,8 +9,19 @@ import type { Database } from "./database.types";
  * the real labelling and filtering, these drive the UI.
  */
 
-export const GEAR_TOOLS = ["shaker", "mixing_glass", "blender"] as const;
+/**
+ * The ownable tools, in My gear and chip order. Spec 0094 AC-5 adds the
+ * strainer and muddler; keep in step with the `user_gear_tools_check`.
+ */
+export const GEAR_TOOLS = ["shaker", "mixing_glass", "blender", "strainer", "muddler"] as const;
 export type GearTool = (typeof GEAR_TOOLS)[number];
+
+/**
+ * Spec 0094 AC-1: the tools a recipe can need beyond its method's own,
+ * stored in `recipes.extra_tools` in this fixed order.
+ */
+export const EXTRA_TOOLS = ["strainer", "muddler"] as const;
+export type ExtraTool = (typeof EXTRA_TOOLS)[number];
 
 export const GLASS_FAMILIES = ["stemmed", "tall", "short", "shot", "wine", "mug", "beer"] as const;
 export type GlassFamily = (typeof GLASS_FAMILIES)[number];
@@ -82,7 +93,8 @@ export function requiredToolOf(method: string | null | undefined): GearTool | nu
 
 /**
  * AC-3: whether the user can use a tool. A null group owns everything, and a
- * shaker also works as a mixing glass.
+ * shaker also works as a mixing glass. Nothing substitutes for a strainer or
+ * a muddler (spec 0094 AC-5).
  */
 export function ownsTool(tool: GearTool, tools: readonly GearTool[] | null): boolean {
   if (tools === null) return true;
@@ -167,6 +179,22 @@ const isGearTool = (value: string): value is GearTool =>
   (GEAR_TOOLS as readonly string[]).includes(value);
 const isGlassFamily = (value: string): value is GlassFamily =>
   (GLASS_FAMILIES as readonly string[]).includes(value);
+
+/**
+ * Spec 0094 AC-7: a list row's missing tools, in the function's order
+ * (method tool, strainer, muddler); null when nothing is missing. Reads both
+ * shapes while a list function may still return the old `missing_tool`
+ * column (migration plan, phase 1); the fallback goes once both list
+ * functions return `missing_tools`.
+ */
+export function missingToolsFromRow(row: {
+  readonly missing_tools?: readonly string[] | null;
+  readonly missing_tool?: string | null;
+}): readonly GearTool[] | null {
+  const raw = row.missing_tools ?? (row.missing_tool ? [row.missing_tool] : null);
+  const tools = (raw ?? []).filter(isGearTool);
+  return tools.length > 0 ? tools : null;
+}
 
 export function userGearFromRow(row: UserGearRow): UserGear {
   return {

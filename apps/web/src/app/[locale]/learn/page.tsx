@@ -64,6 +64,13 @@ export default async function LearnPage({ params }: { params: Promise<LearnLandi
           <Text variant="label">{t("takeAQuiz")}</Text>
         </Card>
       </Link>
+
+      {/* Spec 0095 AC-11: the public best starter bottles page, hidden in mocktails mode. */}
+      <Link href="/best-starter-bottles" data-mocktails="hide">
+        <Card>
+          <Text variant="label">{t("bestBottlesLink")}</Text>
+        </Card>
+      </Link>
     </main>
   );
 }
