@@ -1,7 +1,7 @@
 # 0104. Modal capture flows on mobile
 
 **Date**: 2026-12-23
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

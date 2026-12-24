@@ -129,7 +129,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 116 | Emerald Speakeasy palette | Foundation | in-progress |
 | 117 | Mobile stack navigation | Slice 42 | in-progress |
 | 118 | iOS check of mobile stack navigation | Slice 43 | planned |
-| 119 | Modal capture flows on mobile | Slice 43 | in-progress |
+| 119 | Modal capture flows on mobile | Slice 43 | done |
 | 120 | Open shared links in the app | Slice 43 | planned |
 | 121 | Mobile pantry strings to i18next | Slice 43 | planned |
 | 122 | Mocktail version beyond the recipe page | Slice 43 | planned |
@@ -1653,7 +1653,7 @@ Run spec 0102's verify.md on an iPhone or EAS development build before the first
 **Done when:** spec 0102's verify.md passes on an iPhone or EAS development build, and any iOS only problem is fixed or written down before the first App Store submission.
 - [ ] Verify it on iOS: `/check verify mobile stack navigation` (on an iPhone or EAS development build)
 
-### 119. Modal capture flows on mobile · in-progress
+### 119. Modal capture flows on mobile · done
 Pantry scan, bar recipe form, and new recipe as modals instead of pushed screens, if the push feels wrong in use. Moved from Deferred (from spec 0102, feature 117).
 **Done when:** pantry scan, bar recipe form, and new recipe open as modals, close back to where you came from, and every other screen still pushes on the stack.
 - [x] Design it (spec): [0104](../specs/0104-mobile-modal-capture-flows/index.md)
@@ -1661,8 +1661,8 @@ Pantry scan, bar recipe form, and new recipe as modals instead of pushed screens
   - [x] Tracer thread: `MODAL_ROUTES` in the root stack, `CloseButton`, `closeDecision` and `useCloseGuard`, the shelf scan fully guarded, satisfies AC-1, AC-2, AC-3, AC-4, AC-6, AC-7
   - [x] Both forms: house recipe closes to Service on save; new recipe gets the `closeControl` prop, `submissionDraftsEqual`, and the `submitLanding` exit through the `leaving` effect, satisfies AC-3, AC-5, AC-7, AC-8, AC-9, AC-11
   - [x] Inner links, the nine locales, and vitest for the pure helpers and the leaving sequence, satisfies AC-1, AC-2, AC-10, AC-12
-- [ ] Verify it: `/check verify modal capture flows on mobile`
-- [ ] Test it: `/test modal capture flows on mobile`
+- [x] Verify it: `/check verify modal capture flows on mobile`
+- [x] Test it: `/test modal capture flows on mobile`
 Spec [0104](../specs/0104-mobile-modal-capture-flows/index.md) · code in `apps/mobile/src/navigation`, `apps/mobile/src/components/close-button.tsx`, `apps/mobile/src/app/_layout.tsx`, `apps/mobile/src/app/bar-recipe-form.tsx`, `apps/mobile/src/pantry/shelf-scan-screen.tsx`, `apps/mobile/src/submissions`
 
 ### 120. Open shared links in the app · needs a decision
