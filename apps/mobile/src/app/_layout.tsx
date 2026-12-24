@@ -13,6 +13,7 @@ import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/auth/use-session";
 import { identify, initAnalytics } from "@/analytics/posthog-client";
+import { flushPendingLinkOpen } from "@/analytics/link-open";
 import { AgeGateOverlay } from "@/age-gate/age-gate-overlay";
 import { useAgeGate } from "@/age-gate/use-age-gate";
 import { MocktailsOnlyProvider } from "@/mocktails/mocktails-context";
@@ -103,6 +104,9 @@ export default function RootLayout() {
   useEffect(() => {
     if (!ageConfirmed) return;
     initAnalytics();
+    // Spec 0105 AC-11: a shared link that opened the app before analytics
+    // started (cold start, or a fresh install confirming age) is sent now.
+    flushPendingLinkOpen();
     if (session?.user.id) {
       identify(session.user.id);
     }

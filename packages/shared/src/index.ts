@@ -47,6 +47,7 @@ export * from "./recentlyViewed";
 export * from "./popularByRegion";
 export * from "./seo";
 export * from "./recipeShare";
+export * from "./appLinks";
 export * from "./analytics";
 export * from "./homepage";
 export * from "./seasonal";

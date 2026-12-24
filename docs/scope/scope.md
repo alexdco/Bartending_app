@@ -130,7 +130,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 117 | Mobile stack navigation | Slice 42 | in-progress |
 | 118 | iOS check of mobile stack navigation | Slice 43 | planned |
 | 119 | Modal capture flows on mobile | Slice 43 | done |
-| 120 | Open shared links in the app | Slice 43 | planned |
+| 120 | Open shared links in the app | Slice 43 | in-progress |
 | 121 | Mobile pantry strings to i18next | Slice 43 | done |
 | 122 | Mocktail version beyond the recipe page | Slice 43 | in-progress |
 | 123 | Shared matching CTE | Slice 43 | planned |
@@ -1688,10 +1688,18 @@ Pantry scan, bar recipe form, and new recipe as modals instead of pushed screens
 - [x] Test it: `/test modal capture flows on mobile`
 Spec [0104](../specs/0104-mobile-modal-capture-flows/index.md) · code in `apps/mobile/src/navigation`, `apps/mobile/src/components/close-button.tsx`, `apps/mobile/src/app/_layout.tsx`, `apps/mobile/src/app/bar-recipe-form.tsx`, `apps/mobile/src/pantry/shelf-scan-screen.tsx`, `apps/mobile/src/submissions`
 
-### 120. Open shared links in the app · needs a decision
+### 120. Open shared links in the app · in-progress
 Universal links and Android app links so a shared recipe link opens the mobile app when installed (needs `associatedDomains`, `intentFilters`, and the well known files on web). Moved from Deferred (from spec 0071, feature 94).
 **Done when:** a shared recipe link opens the installed mobile app on iOS and Android, and still opens the web page when the app is not installed.
-- [ ] Design it (spec): `/architect open shared links in the app`
+- [x] Design it (spec): [0105](../specs/0105-open-shared-links-app/index.md)
+- [ ] Build it: `/develop open shared links in the app`
+  - [ ] Tracer thread on Android: `appLinks.ts` (hosts, IDs, per locale prefixes, parser), the `assetlinks.json` route, the Android intent filter, `+native-intent.tsx`, the IDs pasted, live `adb` proof on cocktailist.bar, satisfies AC-1, AC-3, AC-4
+  - [ ] iOS claim: the Apple file route, `associatedDomains`, curl checks on all three hosts, satisfies AC-2, AC-4
+  - [ ] Edges: only recipe paths, locale ignored, mocktail kept, bad links to Home, pass through of existing links, cold and warm back behavior, satisfies AC-5 to AC-10
+  - [x] Analytics pending link store sent by the root layout, and the `app.json`/`eas.json` drift test, satisfies AC-11, AC-12
+- [ ] Verify it: `/check verify open shared links in the app`
+- [ ] Test it: `/test open shared links in the app`
+Spec [0105](../specs/0105-open-shared-links-app/index.md) · code in `packages/shared/src/appLinks.ts`, `apps/web/src/app/.well-known`, `apps/mobile/app.json`, `apps/mobile/src/app/+native-intent.tsx`, `apps/mobile/src/analytics`, `apps/mobile/src/app/_layout.tsx`
 
 ### 121. Mobile pantry strings to i18next · done
 The mobile pantry screen still has hardcoded English (moved from Deferred, from spec 0070, feature 93).
@@ -2026,6 +2034,9 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Shelf scan quality review**: a month after launch, check the unmatched share in `shelf_scan_completed`; a high share means missing catalog ingredients or prompt tuning (feature 100) · from spec 0074
 - **One discard pattern**: move the version editor's own `usePreventRemove` prompt onto `useCloseGuard` once it exists (feature 119) · from spec 0104
 - **House recipe form strings to i18next**: the mobile house recipe form still has hardcoded English beyond the strings feature 119 adds · from spec 0104
+- **Promote the app on shared web pages**: an iOS Smart App Banner or an Open in app button on the web recipe page, once the store listings exist and the App Store app id is known (feature 120) · needs a decision · from spec 0105
+- **Share links on cocktailist.bar**: move `EXPO_PUBLIC_SITE_URL` and `NEXT_PUBLIC_SITE_URL` to the custom domain, which also moves canonical URLs, the sitemap, and OG images (feature 120) · needs a decision · from spec 0105
+- **Open more shared links in the app**: learn articles, quizzes, and shared collections (`/<locale>/c/...`), if usage shows people sharing them (feature 120) · from spec 0105
 
 ## Legend
 
