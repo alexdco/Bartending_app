@@ -81,5 +81,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
   ];
 
-  return [...homeEntries, ...recipeEntries, ...regionEntries, ...learnEntries, ...seasonalEntries];
+  // Spec 0095 AC-8: the public best starter bottles page, no lastModified.
+  const starterBottlesEntries = localizedEntries(() => "/best-starter-bottles");
+
+  return [
+    ...homeEntries,
+    ...recipeEntries,
+    ...regionEntries,
+    ...learnEntries,
+    ...seasonalEntries,
+    ...starterBottlesEntries,
+  ];
 }

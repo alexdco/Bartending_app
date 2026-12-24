@@ -15,6 +15,7 @@ import {
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 import { track } from "@/analytics/posthog-client";
+import { offlineGuarded, whenOnline } from "@/offline/offline-guard";
 import { pantryQueryKeyPrefix } from "./use-pantry";
 
 /** Thrown at the hook edge so TanStack rolls back; the message is the shared error key. */
@@ -71,10 +72,12 @@ export function useSetHomemadeBatch() {
   const optimistic = useOptimisticBatch();
 
   return useMutation({
-    mutationFn: async ({ ingredientId, madeOn, variant }: SetBatchVariables) => {
-      const result = await setHomemadeBatch(supabase, { ingredientId, madeOn, variant });
-      if (!result.ok) throw writeError(result.error);
-    },
+    ...offlineGuarded,
+    mutationFn: ({ ingredientId, madeOn, variant }: SetBatchVariables) =>
+      whenOnline(async () => {
+        const result = await setHomemadeBatch(supabase, { ingredientId, madeOn, variant });
+        if (!result.ok) throw writeError(result.error);
+      }),
     onMutate: ({ ingredientId, madeOn, variant }) =>
       optimistic.apply(ingredientId, { madeOn, variant }),
     onError: (_error, _variables, snapshot) => optimistic.rollback(snapshot),
@@ -97,10 +100,12 @@ export function useDeleteHomemadeBatch() {
   const optimistic = useOptimisticBatch();
 
   return useMutation({
-    mutationFn: async ({ ingredientId }: DeleteBatchVariables) => {
-      const result = await deleteHomemadeBatch(supabase, ingredientId);
-      if (!result.ok) throw writeError(result.error);
-    },
+    ...offlineGuarded,
+    mutationFn: ({ ingredientId }: DeleteBatchVariables) =>
+      whenOnline(async () => {
+        const result = await deleteHomemadeBatch(supabase, ingredientId);
+        if (!result.ok) throw writeError(result.error);
+      }),
     onMutate: ({ ingredientId }) => optimistic.apply(ingredientId, null),
     onError: (_error, _variables, snapshot) => optimistic.rollback(snapshot),
     onSuccess: (_data, { kind }) => {

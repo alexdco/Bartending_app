@@ -7,6 +7,8 @@
     "somethingWentWrong": "Une erreur s’est produite",
     "cancel": "Annuler",
     "remove": "Retirer",
+    "add": "Ajouter",
+    "added": "Ajouté",
     "close": "Fermer",
     "discardChanges": "Abandonner vos modifications ?",
     "keepEditing": "Continuer à modifier",
@@ -27,6 +29,10 @@
     "account": "Compte",
     "signOut": "Se déconnecter",
     "language": "Langue",
+    "theme": "Thème",
+    "theme_system": "Système",
+    "theme_light": "Clair",
+    "theme_dark": "Sombre",
     "bartenderMode": "Mode barman",
     "submitRecipe": "Proposer une recette",
     "myRecipes": "Mes recettes",
@@ -130,7 +136,8 @@
     "loadingBar": "Chargement des données du bar",
     "loadBarFailed": "Impossible de charger ce bar",
     "checkConnection": "Vérifiez votre connexion et réessayez.",
-    "amountError": "Saisissez un nombre supérieur à 0."
+    "amountError": "Saisissez un nombre supérieur à 0.",
+    "is86d": "En rupture (86)"
   },
   "ratings": {
     "none": "Pas encore de note. Soyez le premier à la noter.",
@@ -189,6 +196,9 @@
     "drinkStyle": "Style de cocktail",
     "bartenderTip": "Conseil du barman",
     "presentationTip": "Conseil de présentation",
+    "foodPairings": {
+      "heading": "Se marie bien avec"
+    },
     "allergens": "Informations sur les allergènes",
     "allergensNone": "Aucun des allergènes courants ne figure dans les ingrédients indiqués.",
     "allergensIncomplete": "Ces informations sur les allergènes sont incomplètes : certains ingrédients n’ont pas encore été vérifiés.",
@@ -244,7 +254,9 @@
       "partSize": "Suppose 1 part = {{ml}} ml",
       "noAbvTopUp": "La teneur en alcool n’est pas indiquée, car un ingrédient est versé à volonté.",
       "noAbvBlend": "La teneur en alcool n’est pas indiquée, car mixer avec de la glace ajoute une quantité d’eau imprévisible.",
-      "insufficientInfo": "L’estimation s’affiche seulement quand chaque ingrédient alcoolisé a une quantité mesurée et une teneur vérifiée."
+      "insufficientInfo": "L’estimation s’affiche seulement quand chaque ingrédient alcoolisé a une quantité mesurée et une teneur vérifiée.",
+      "noEstimate": "Pas d’estimation de la teneur en alcool : un ingrédient n’a pas de quantité fixe",
+      "noEstimateInfo": "Au moins un ingrédient alcoolisé n’a pas de quantité fixe, il n’y a donc rien sur quoi baser l’estimation."
     }
   },
   "batch": {
@@ -254,6 +266,16 @@
     "splash_other": "{{value}} filets",
     "drop_one": "{{value}} goutte",
     "drop_other": "{{value}} gouttes",
+    "slice_one": "{{value}} tranche",
+    "slice_other": "{{value}} tranches",
+    "wedge_one": "{{value}} quartier",
+    "wedge_other": "{{value}} quartiers",
+    "twist_one": "{{value}} zeste",
+    "twist_other": "{{value}} zestes",
+    "sprig_one": "{{value}} brin",
+    "sprig_other": "{{value}} brins",
+    "wheel_one": "{{value}} rondelle",
+    "wheel_other": "{{value}} rondelles",
     "approx": "(≈ {{amount}})",
     "methodHintStir": "Par défaut pour un cocktail remué",
     "methodHintShake": "Par défaut pour un cocktail shaké",
@@ -277,7 +299,8 @@
     "mocktailsEmpty": "Aucun mocktail ne correspond à votre recherche.",
     "sortForYou": "Pour vous",
     "forYouNote": "Trié selon votre profil de goûts ·",
-    "forYouNoteEdit": "Modifier"
+    "forYouNoteEdit": "Modifier",
+    "mocktailVersionsChip": "Versions mocktail"
   },
   "mocktails": {
     "badge": "Mocktails uniquement",
@@ -509,6 +532,17 @@
     "unlockOwnedFailed": "Impossible de l'ajouter à votre garde-manger. Réessayez.",
     "unlockedDrinks_one": "{{value}} boisson débloquée",
     "unlockedDrinks_other": "{{value}} boissons débloquées",
+    "unlockHide": "Masquer {{name}} des suggestions",
+    "unlockHidden": "Suggestion masquée : {{name}}",
+    "unlockUndo": "Annuler",
+    "unlockHiddenToggle_zero": "Masqués",
+    "unlockHiddenToggle_one": "Masqués ({{value}})",
+    "unlockHiddenToggle_other": "Masqués ({{value}})",
+    "unlockShowAgain": "Réafficher",
+    "unlockAllHidden": "Vous avez masqué toutes les suggestions.",
+    "unlockHideFailed": "Impossible de le masquer. Réessayez.",
+    "unlockRestoreFailed": "Impossible de le réafficher. Réessayez.",
+    "unlockHiddenLoadError": "Impossible de charger vos ingrédients masqués. Vérifiez votre connexion et réessayez.",
     "scan": {
       "button": "Scanner votre étagère",
       "buttonLabel": "Scanner votre étagère pour ajouter des bouteilles à partir d’une photo",
@@ -550,7 +584,18 @@
       "keepReviewing": "Continuer la vérification"
     },
     "starterKitLink": "Composer un kit de départ",
-    "emptyStarterKit": "Vous ne savez pas par où commencer ? Voir un kit de départ"
+    "emptyStarterKit": "Vous ne savez pas par où commencer ? Voir un kit de départ",
+    "title": "Votre garde-manger",
+    "addIngredient": "Ajouter un ingrédient",
+    "addIngredientPlaceholder": "Citron vert, gin, sirop de sucre...",
+    "searchingIngredients": "Recherche d’ingrédients",
+    "noMatchingIngredients": "Aucun ingrédient correspondant.",
+    "addFailed": "Impossible d’ajouter cet ingrédient. Vérifiez votre connexion et réessayez.",
+    "removeFailed": "Impossible de retirer cet ingrédient. Vérifiez votre connexion et réessayez.",
+    "loadError": "Nous n’avons pas pu charger votre garde-manger. Vérifiez votre connexion et réessayez.",
+    "loading": "Chargement du garde-manger",
+    "emptyTitle": "Votre garde-manger est vide",
+    "emptyDescription": "Recherchez un ingrédient ci-dessus pour l’ajouter à votre garde-manger."
   },
   "party": {
     "title": "Plans de soirée",
@@ -633,7 +678,20 @@
     "customDilutionLabel": "Pourcentage de dilution personnalisé",
     "customDilutionPlaceholder": "ex. 18",
     "dateHint": "Format : AAAA-MM-JJ",
-    "dateError": "Saisissez une date au format AAAA-MM-JJ, ou laissez vide."
+    "dateError": "Saisissez une date au format AAAA-MM-JJ, ou laissez vide.",
+    "shareLink": "Lien de partage",
+    "share": "Partager",
+    "resetLink": "Réinitialiser le lien",
+    "confirmUnshare": "Désactiver le partage ? Toute personne ayant le lien perdra l'accès.",
+    "confirmReset": "Réinitialiser le lien ? L'ancien lien ne fonctionnera plus.",
+    "turnOff": "Désactiver",
+    "sharingFailed": "Impossible de modifier le partage, réessayez",
+    "signInToShare": "Connectez-vous pour partager ce plan",
+    "serveAsMocktail": "Servir en mocktail",
+    "mocktailLost": "Cette boisson n’a plus de version mocktail complète",
+    "serveOriginal": "Servir l’original",
+    "addedAsOriginal": "Ajouté en version originale. Cette boisson n’a pas de version mocktail complète.",
+    "alreadyInPlanMocktail": "Déjà dans ce plan. Passez-la en mocktail sur sa carte."
   },
   "saved": {
     "title": "Enregistrés",
@@ -692,12 +750,16 @@
     "tool": {
       "shaker": "Shaker",
       "mixing_glass": "Verre à mélange",
-      "blender": "Blender"
+      "blender": "Blender",
+      "strainer": "Passoire",
+      "muddler": "Pilon"
     },
     "needs": {
       "shaker": "Nécessite un shaker",
       "mixing_glass": "Nécessite un verre à mélange",
-      "blender": "Nécessite un blender"
+      "blender": "Nécessite un blender",
+      "strainer": "Nécessite une passoire",
+      "muddler": "Nécessite un pilon"
     },
     "saveFailed": "Impossible d'enregistrer votre matériel. Vérifiez votre connexion et réessayez.",
     "onlyMyGear": "Seulement les boissons faisables avec mon matériel",
@@ -707,6 +769,7 @@
     "glassware": "Verrerie",
     "noneOfThese": "Je n'en ai aucun",
     "unsetHint": "Non défini : nous supposons que vous avez tout.",
+    "strainerHint": "Cochez si votre shaker a une passoire intégrée",
     "family": {
       "stemmed": "À pied",
       "tall": "Haut",
@@ -916,7 +979,8 @@
       "grenadine": "Grenadine",
       "honey": "Sirop de miel",
       "orgeat": "Orgeat",
-      "flavored": "Sirop aromatisé"
+      "flavored": "Sirop aromatisé",
+      "shrub": "Shrub"
     },
     "addDate": "Fait maison ? Ajouter la date",
     "addDateLabel": "Ajouter la date de préparation : {{name}}",
@@ -924,9 +988,11 @@
     "editorTitle": "Quand l’avez-vous préparé ?",
     "madeOn": "Date de préparation",
     "type": "Type",
+    "storageLink": "Combien de temps se gardent les sirops",
     "variant": {
       "standard": "1:1",
-      "rich": "Riche 2:1"
+      "rich": "Riche 2:1",
+      "richHoney": "Riche 2:1 ou 3:1"
     },
     "notHomemade": "Pas fait maison",
     "save": "Enregistrer",
@@ -1006,5 +1072,11 @@
     "timerPill": "Minuteur {{seconds}} s",
     "timerPillPaused": "Minuteur en pause, {{seconds}} s",
     "timerPillLabel": "{{status}}, aller à l'étape du minuteur"
+  },
+  "glossary": {
+    "close": "Fermer",
+    "readMore": "En savoir plus",
+    "inEnglish": "(en anglais)",
+    "termHint": "Affiche la signification de {{term}}"
   }
 }

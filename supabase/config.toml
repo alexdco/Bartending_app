@@ -402,6 +402,12 @@ verify_jwt = false
 # that key itself (spec 0064 AC-19).
 verify_jwt = false
 
+[functions.auto-pair-recipes]
+# Called only by the daily pg_cron job through pg_net with the `secret_key`
+# Vault secret on the apikey header, never by an end user. The function checks
+# that key itself (spec 0085 AC-13).
+verify_jwt = false
+
 [edge_runtime]
 enabled = true
 # Supported request policies: `oneshot`, `per_worker`.

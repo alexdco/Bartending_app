@@ -11,16 +11,11 @@ import {
   type BatchResult,
   type Locale,
 } from "@bartendingapp/shared";
+import { COUNT_KEYS } from "./count-keys";
 
 // A computed batch's lines, water line, and total, shared by the recipe
 // page's batch panel and the party planner's drink cards (spec 0072 AC-6), so
 // both show a batch exactly the same way.
-
-const COUNT_KEYS = {
-  dash: "countDash",
-  splash: "countSplash",
-  drop: "countDrop",
-} as const satisfies Record<Exclude<BatchCount["unit"], "each">, string>;
 
 export function BatchResultLines({ result }: { result: BatchResult }) {
   const t = useTranslations("batch");

@@ -18,6 +18,7 @@ import { useAgeGate } from "@/age-gate/use-age-gate";
 import { MocktailsOnlyProvider } from "@/mocktails/mocktails-context";
 import { i18n, initI18n } from "@/i18n";
 import { useBarRemovalEviction } from "@/service/use-bar-removal-eviction";
+import { useApplyThemePreference } from "@/appearance/use-apply-theme-preference";
 import { SearchSortProvider } from "@/recipes/search-sort-context";
 import { sweepGuidedResume } from "@/guided-mode/guided-resume-storage";
 import { MODAL_ROUTES } from "@/navigation/modal-routes";
@@ -49,14 +50,21 @@ const asyncStoragePersister = createAsyncStoragePersister({
   key: "bartenderModeQueryCache",
 });
 
-const PERSISTED_QUERY_KEY_PREFIXES = ["bar-service-data", "quick-build-recipe"];
+// "glossary": spec 0084 AC-9, so technique terms still link offline once loaded.
+// "preferences": the stored theme, so a relaunch opens in it without a flash.
+const PERSISTED_QUERY_KEY_PREFIXES = [
+  "bar-service-data",
+  "quick-build-recipe",
+  "glossary",
+  "preferences",
+];
 
 const PERSIST_OPTIONS = {
   persister: asyncStoragePersister,
   // Bump this when a persisted query's shape changes incompatibly, so a
   // stale shape from a previous build is never deserialized (per this
   // spec's "buster key tied to the app version" requirement).
-  buster: "bartender-mode-v2",
+  buster: "bartender-mode-v3",
   maxAge: 24 * 60 * 60 * 1000,
   dehydrateOptions: {
     shouldDehydrateQuery: (query: { queryKey: readonly unknown[] }) =>
@@ -69,6 +77,12 @@ const PERSIST_OPTIONS = {
 // runs on mount and on every foreground while a linked session exists.
 function BarRemovalEvictionRunner() {
   useBarRemovalEviction();
+  return null;
+}
+
+// Applies the account page's theme choice (System / Light / Dark) app wide.
+function ThemePreferenceRunner() {
+  useApplyThemePreference();
   return null;
 }
 
@@ -130,6 +144,7 @@ export default function RootLayout() {
     <I18nextProvider i18n={i18n}>
       <PersistQueryClientProvider client={queryClient} persistOptions={PERSIST_OPTIONS}>
         <BarRemovalEvictionRunner />
+        <ThemePreferenceRunner />
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
           <MocktailsOnlyProvider mocktailsOnly={isMocktailsOnly(ageGate.state)}>
             <SearchSortProvider>

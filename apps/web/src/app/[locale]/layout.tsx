@@ -35,6 +35,7 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { MAIN_CONTENT_ID } from "@/components/main-content";
 import { SkipLink } from "@/components/skip-link";
+import { OfflineBanner } from "@/offline/offline-banner";
 import { Providers } from "./providers";
 
 const fraunces = Fraunces({
@@ -221,6 +222,8 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <NextIntlClientProvider messages={messages}>
           <Providers>
             <SkipLink />
+            {/* Spec 0086 AC-9: above the nav, on every page. */}
+            <OfflineBanner />
             {/* Spec 0071 AC-7: the site chrome never prints. */}
             <div className="contents print:hidden">
               <SiteNav />

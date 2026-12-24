@@ -3,7 +3,7 @@ import { AccessibilityInfo, FlatList, Pressable, StyleSheet, View } from "react-
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { formatNumber, localToday } from "@bartendingapp/shared";
+import { localToday } from "@bartendingapp/shared";
 
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -16,11 +16,17 @@ import { useIngredientSearch } from "@/pantry/use-ingredient-search";
 import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem, useRemovePantryItem } from "@/pantry/use-pantry-mutations";
 import { UnlockIngredientsSection } from "@/pantry/unlock-ingredients-section";
+import {
+  clearIfHidden,
+  UnlockStatusLine,
+  useUnlockStatusText,
+  type UnlockStatus,
+} from "@/pantry/unlock-status-line";
+import { useMocktailsQuery } from "@/mocktails/mocktails-context";
 import { MyGearSection } from "@/pantry/my-gear-section";
 import { HomemadeSyrupTracker } from "@/pantry/homemade-syrup-tracker";
 import { SyrupWarningBanner } from "@/pantry/syrup-warning-banner";
 import { useSyrupWarningShown } from "@/pantry/use-syrup-warning-shown";
-import { useActiveLocale } from "@/i18n";
 
 const DEBOUNCE_MS = 300;
 
@@ -48,11 +54,22 @@ export default function PantryScreen() {
     useThemeName() === "light" ? Colors.light.inverseAccent : theme.accent;
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  // Spec 0070 AC-7: lives outside the section so it survives the last row leaving.
-  const [unlockedCount, setUnlockedCount] = useState<number | null>(null);
+  // Spec 0070 AC-7, spec 0093 AC-3: lives outside the section so it survives
+  // the last row leaving.
+  const [unlockStatus, setUnlockStatus] = useState<UnlockStatus | null>(null);
+  const statusText = useUnlockStatusText();
   const { t } = useTranslation();
-  const locale = useActiveLocale();
   const router = useRouter();
+
+  // Spec 0093 AC-3: a mocktails mode or filter change clears the line, so an
+  // alcoholic name never stays on screen in the mode. Adjusted during render,
+  // the way the section closes its hidden list.
+  const { mocktailsOnly } = useMocktailsQuery();
+  const [statusMocktailsOnly, setStatusMocktailsOnly] = useState(mocktailsOnly);
+  if (statusMocktailsOnly !== mocktailsOnly) {
+    setStatusMocktailsOnly(mocktailsOnly);
+    setUnlockStatus(null);
+  }
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedQuery(inputValue.trim()), DEBOUNCE_MS);
@@ -72,13 +89,11 @@ export default function PantryScreen() {
   useSyrupWarningShown(pantry.data, today);
 
   const hasPantryItems = (pantry.data ?? []).length > 0;
-  const unlockedLine = (count: number) =>
-    t("pantry.unlockedDrinks", { count, value: formatNumber(count, locale, 0) });
 
-  const handleUnlocked = (count: number) => {
-    setUnlockedCount(count);
+  const showUnlockStatus = (status: UnlockStatus) => {
+    setUnlockStatus(status);
     // iOS ignores live regions, so announce directly too.
-    AccessibilityInfo.announceForAccessibility(unlockedLine(count));
+    AccessibilityInfo.announceForAccessibility(statusText(status));
   };
 
   const pantryIds = new Set((pantry.data ?? []).map((item) => item.ingredientId));
@@ -90,7 +105,7 @@ export default function PantryScreen() {
       style={[styles.container, { backgroundColor: theme.bg }]}
     >
       <View style={styles.header}>
-        <Text variant="display">Your pantry</Text>
+        <Text variant="display">{t("pantry.title")}</Text>
         {/* Spec 0074 AC-1: waits for the pantry so the review can mark owned bottles. */}
         <Button
           variant="secondary"
@@ -115,8 +130,8 @@ export default function PantryScreen() {
         {/* Spec 0082 AC-5: built from the same fetched list as the rows (AC-15). */}
         {pantry.data && <SyrupWarningBanner items={pantry.data} today={today} />}
         <Input
-          label="Add an ingredient"
-          placeholder="Lime, gin, simple syrup..."
+          label={t("pantry.addIngredient")}
+          placeholder={t("pantry.addIngredientPlaceholder")}
           value={inputValue}
           onChangeText={setInputValue}
         />
@@ -129,11 +144,11 @@ export default function PantryScreen() {
           >
             {ingredientSearch.isPending ? (
               <View style={styles.centered}>
-                <Spinner label="Searching ingredients" />
+                <Spinner label={t("pantry.searchingIngredients")} />
               </View>
             ) : (ingredientSearch.data ?? []).length === 0 ? (
               <Text variant="bodySmall" muted>
-                No matching ingredients.
+                {t("pantry.noMatchingIngredients")}
               </Text>
             ) : (
               (ingredientSearch.data ?? []).map((ingredient) => {
@@ -151,7 +166,7 @@ export default function PantryScreen() {
                         )
                       }
                     >
-                      {alreadyAdded ? "Added" : "Add"}
+                      {alreadyAdded ? t("common.added") : t("common.add")}
                     </Button>
                   </View>
                 );
@@ -161,25 +176,25 @@ export default function PantryScreen() {
         )}
         {addPantryItem.isError && (
           <Text variant="bodySmall" style={{ color: theme.danger }}>
-            Couldn&apos;t add that ingredient. Check your connection and try again.
+            {t("pantry.addFailed")}
           </Text>
         )}
         {removePantryItem.isError && (
           <Text variant="bodySmall" style={{ color: theme.danger }}>
-            Couldn&apos;t remove that ingredient. Check your connection and try again.
+            {t("pantry.removeFailed")}
           </Text>
         )}
       </View>
 
       {pantry.error ? (
         <EmptyState
-          title="Something went wrong"
-          description="We couldn't load your pantry. Check your connection and try again."
-          action={<Button onPress={() => pantry.refetch()}>Retry</Button>}
+          title={t("common.somethingWentWrong")}
+          description={t("pantry.loadError")}
+          action={<Button onPress={() => pantry.refetch()}>{t("common.retry")}</Button>}
         />
       ) : pantry.isPending ? (
         <View style={styles.centered}>
-          <Spinner label="Loading pantry" />
+          <Spinner label={t("pantry.loading")} />
         </View>
       ) : (
         <FlatList
@@ -209,21 +224,19 @@ export default function PantryScreen() {
                 variant="secondary"
                 onPress={() => removePantryItem.mutate({ ingredientId: item.ingredientId })}
               >
-                Remove
+                {t("common.remove")}
               </Button>
             </View>
           )}
           ListFooterComponent={
             <View>
-              {unlockedCount !== null && (
-                <Text variant="bodySmall" accessibilityLiveRegion="polite" style={styles.status}>
-                  {unlockedLine(unlockedCount)}
-                </Text>
-              )}
+              <UnlockStatusLine status={unlockStatus} setStatus={setUnlockStatus} />
               <UnlockIngredientsSection
                 hasPantryItems={hasPantryItems}
-                onUnlocked={handleUnlocked}
-                onAction={() => setUnlockedCount(null)}
+                onUnlocked={(count) => showUnlockStatus({ kind: "unlocked", count })}
+                onHidden={(row) => showUnlockStatus({ kind: "hidden", ...row, undoError: false })}
+                onRestored={(ingredientId) => setUnlockStatus(clearIfHidden(ingredientId))}
+                onAction={() => setUnlockStatus(null)}
               />
               {/* Spec 0075 AC-4: My gear, below the bottles. */}
               <MyGearSection />
@@ -232,8 +245,8 @@ export default function PantryScreen() {
           ListEmptyComponent={
             <PantryEmptyPanel>
               <EmptyState
-                title="Your pantry is empty"
-                description="Search for an ingredient above to add it to your pantry."
+                title={t("pantry.emptyTitle")}
+                description={t("pantry.emptyDescription")}
                 action={
                   <Pressable
                     accessibilityRole="link"
@@ -298,9 +311,6 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     gap: Spacing.half,
     paddingRight: Spacing.two,
-  },
-  status: {
-    paddingTop: Spacing.four,
   },
   starterKitLink: {
     alignSelf: "flex-start",

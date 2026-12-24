@@ -5,6 +5,8 @@ import type { UserGear } from "./gear";
 import { mocktailCounts, type MocktailVersion } from "./mocktailVersion";
 import type { StrengthState } from "./strength";
 import type { RecipeVersionOrigin, SaveRecipeVersionInput } from "./recipeVersions";
+import type { Locale } from "./locale";
+import type { DrinkIdeaVersion } from "./drinkIdeas";
 import type { GuidedSource, GuidedTimer } from "./guidedMode";
 
 export const ANALYTICS_EVENT_NAMES = {
@@ -20,12 +22,15 @@ export const ANALYTICS_EVENT_NAMES = {
   substitutesShown: "substitutes_shown",
   unlockIngredientAddedToList: "unlock_ingredient_added_to_list",
   unlockIngredientMarkedOwned: "unlock_ingredient_marked_owned",
+  unlockIngredientDismissed: "unlock_ingredient_dismissed",
+  unlockIngredientRestored: "unlock_ingredient_restored",
   recipeShared: "recipe_shared",
   recipePrinted: "recipe_printed",
   partyPlanCreated: "party_plan_created",
   partyPlanDrinkAdded: "party_plan_drink_added",
   partyListSent: "party_list_sent",
   partyPlanPrinted: "party_plan_printed",
+  partyPlanShared: "party_plan_shared",
   collectionCreated: "collection_created",
   collectionRecipeAdded: "collection_recipe_added",
   collectionShared: "collection_shared",
@@ -37,9 +42,13 @@ export const ANALYTICS_EVENT_NAMES = {
   onlyMyGearToggled: "only_my_gear_toggled",
   mocktailToggled: "mocktail_toggled",
   mocktailAlternativePicked: "mocktail_alternative_picked",
+  mocktailVersionFilterToggled: "mocktail_version_filter_toggled",
+  partyDrinkMocktailToggled: "party_drink_mocktail_toggled",
+  drinkIdeaOpened: "drink_idea_opened",
   starterKitViewed: "starter_kit_viewed",
   starterKitSizeChanged: "starter_kit_size_changed",
   starterKitAddedToList: "starter_kit_added_to_list",
+  starterBottlesCtaClicked: "starter_bottles_cta_clicked",
   strengthInfoOpened: "strength_info_opened",
   recipeNoteSaved: "recipe_note_saved",
   drinkLogged: "drink_logged",
@@ -49,9 +58,12 @@ export const ANALYTICS_EVENT_NAMES = {
   homemadeBatchUntracked: "homemade_batch_untracked",
   syrupWindowWarningShown: "syrup_window_warning_shown",
   syrupRemovedFromWarning: "syrup_removed_from_warning",
+  syrupStorageLinkOpened: "syrup_storage_link_opened",
   recipeVersionSaved: "recipe_version_saved",
   recipeVersionDeleted: "recipe_version_deleted",
   recipeVersionSubmitOpened: "recipe_version_submit_opened",
+  glossaryTermOpened: "glossary_term_opened",
+  glossaryReadMoreClicked: "glossary_read_more_clicked",
   guidedModeOpened: "guided_mode_opened",
   guidedModeCompleted: "guided_mode_completed",
   guidedTimerStarted: "guided_timer_started",
@@ -83,6 +95,16 @@ export interface UnlockIngredientEventProperties {
   unlock_count: number;
   /** 1 based position in the full ordered list of up to 20. */
   rank: number;
+}
+
+/** Spec 0093 AC-14: which control brought a hidden ingredient back. */
+export type UnlockIngredientRestoredSource = "undo" | "hidden_list";
+
+/** Spec 0093 AC-14: the count shown at tap time, null when none was shown. */
+export interface UnlockIngredientRestoredProperties {
+  ingredient_id: string;
+  unlock_count: number | null;
+  source: UnlockIngredientRestoredSource;
 }
 
 export type DrinkIdeaGeneratedSource = "matched" | "ai";
@@ -196,6 +218,28 @@ export function buildUnlockIngredientMarkedOwnedEvent(
   };
 }
 
+/** Spec 0093 AC-14: the same three fields as the 0070 events. */
+export function buildUnlockIngredientDismissedEvent(
+  properties: UnlockIngredientEventProperties,
+): AnalyticsEvent<UnlockIngredientEventProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.unlockIngredientDismissed,
+    properties: unlockEventProperties(properties),
+  };
+}
+
+// Picks the three fields explicitly so a wider object can never leak extra properties.
+export function buildUnlockIngredientRestoredEvent({
+  ingredient_id,
+  unlock_count,
+  source,
+}: UnlockIngredientRestoredProperties): AnalyticsEvent<UnlockIngredientRestoredProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.unlockIngredientRestored,
+    properties: { ingredient_id, unlock_count, source },
+  };
+}
+
 export function buildDrinkIdeaGeneratedEvent(
   properties: DrinkIdeaGeneratedProperties,
 ): AnalyticsEvent<DrinkIdeaGeneratedProperties> {
@@ -286,8 +330,29 @@ export function buildPartyListSentEvent({
   return { name: ANALYTICS_EVENT_NAMES.partyListSent, properties: { line_count } };
 }
 
-export function buildPartyPlanPrintedEvent(): AnalyticsEvent<NoProperties> {
-  return { name: ANALYTICS_EVENT_NAMES.partyPlanPrinted, properties: {} };
+// Spec 0089 AC-12: sharing events carry fixed values only, never a plan name,
+// a share token, or any free text.
+
+export type PartyPlanPrintedSource = "owner" | "shared";
+
+export interface PartyPlanPrintedProperties {
+  source: PartyPlanPrintedSource;
+}
+
+export interface PartyPlanSharedProperties {
+  action: "enable" | "reset";
+}
+
+export function buildPartyPlanPrintedEvent({
+  source,
+}: PartyPlanPrintedProperties): AnalyticsEvent<PartyPlanPrintedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.partyPlanPrinted, properties: { source } };
+}
+
+export function buildPartyPlanSharedEvent({
+  action,
+}: PartyPlanSharedProperties): AnalyticsEvent<PartyPlanSharedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.partyPlanShared, properties: { action } };
 }
 
 // Spec 0073 AC-14: collection events never carry a collection name, a share
@@ -524,8 +589,81 @@ export function mocktailAlternativePickedEventFor({
   };
 }
 
+// Spec 0097 AC-17: the mocktail version events. Catalog ids, flags, and the
+// app only, nothing about the user.
+
+export interface MocktailVersionFilterToggledProperties {
+  enabled: boolean;
+  platform: MocktailPlatform;
+}
+
+/** `mocktail_version_filter_toggled` when the search chip is flipped. */
+export function buildMocktailVersionFilterToggledEvent({
+  enabled,
+  platform,
+}: MocktailVersionFilterToggledProperties): AnalyticsEvent<MocktailVersionFilterToggledProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.mocktailVersionFilterToggled,
+    properties: { enabled, platform },
+  };
+}
+
+/** Which control changed a party drink's `as_mocktail`. */
+export type PartyDrinkMocktailSource = "card" | "add_to_party";
+
+export interface PartyDrinkMocktailToggledProperties {
+  recipe_id: string;
+  enabled: boolean;
+  source: PartyDrinkMocktailSource;
+  platform: MocktailPlatform;
+}
+
+/**
+ * `party_drink_mocktail_toggled` when `as_mocktail` changes: the card switch
+ * and "Serve the original" (`card`), or an add to party that inserted the
+ * mocktail version (`add_to_party`).
+ */
+export function buildPartyDrinkMocktailToggledEvent({
+  recipeId,
+  enabled,
+  source,
+  platform,
+}: {
+  readonly recipeId: string;
+  readonly enabled: boolean;
+  readonly source: PartyDrinkMocktailSource;
+  readonly platform: MocktailPlatform;
+}): AnalyticsEvent<PartyDrinkMocktailToggledProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.partyDrinkMocktailToggled,
+    properties: { recipe_id: recipeId, enabled, source, platform },
+  };
+}
+
+export interface DrinkIdeaOpenedProperties {
+  recipe_id: string;
+  version: DrinkIdeaVersion;
+  platform: MocktailPlatform;
+}
+
+/** `drink_idea_opened` when a matched drink idea card is opened. */
+export function buildDrinkIdeaOpenedEvent({
+  recipeId,
+  version,
+  platform,
+}: {
+  readonly recipeId: string;
+  readonly version: DrinkIdeaVersion;
+  readonly platform: MocktailPlatform;
+}): AnalyticsEvent<DrinkIdeaOpenedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.drinkIdeaOpened,
+    properties: { recipe_id: recipeId, version, platform },
+  };
+}
+
 // Spec 0078 AC-12: the strength info panel opened. A recipe id, the state, and the platform.
-export type StrengthInfoState = "full" | "drinks_only" | "insufficient";
+export type StrengthInfoState = "full" | "drinks_only" | "insufficient" | "no_estimate";
 
 export interface StrengthInfoOpenedProperties {
   recipe_id: string;
@@ -537,6 +675,7 @@ const STRENGTH_INFO_STATES: Readonly<Record<Exclude<StrengthState, "none">, Stre
   full: "full",
   drinksOnly: "drinks_only",
   insufficient: "insufficient",
+  noEstimate: "no_estimate",
 };
 
 /**
@@ -635,6 +774,23 @@ export function buildStarterKitAddedToListEvent({
       mode,
       platform,
     },
+  };
+}
+
+// Spec 0095 AC-6: a "Build yours from your bar" link on the public
+// /best-starter-bottles page. Where on the page, and the platform; nothing else.
+export interface StarterBottlesCtaClickedProperties {
+  position: "top" | "bottom";
+  platform: StarterKitPlatform;
+}
+
+export function buildStarterBottlesCtaClickedEvent({
+  position,
+  platform,
+}: StarterBottlesCtaClickedProperties): AnalyticsEvent<StarterBottlesCtaClickedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.starterBottlesCtaClicked,
+    properties: { position, platform },
   };
 }
 
@@ -742,6 +898,14 @@ export function buildSyrupRemovedFromWarningEvent({
   return { name: ANALYTICS_EVENT_NAMES.syrupRemovedFromWarning, properties: { kind, platform } };
 }
 
+/** Spec 0098 AC-11: the date editor's "How long syrups keep" link was tapped. */
+export function buildSyrupStorageLinkOpenedEvent({
+  kind,
+  platform,
+}: SyrupKindEventProperties): AnalyticsEvent<SyrupKindEventProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.syrupStorageLinkOpened, properties: { kind, platform } };
+}
+
 export interface SyrupWindowWarningShownProperties {
   past_count: number;
   soon_count: number;
@@ -825,6 +989,46 @@ export function buildRecipeVersionSubmitOpenedEvent({
   return {
     name: ANALYTICS_EVENT_NAMES.recipeVersionSubmitOpened,
     properties: { recipe_id, resubmit },
+  };
+}
+
+// Spec 0084 AC-14: glossary term events. The term's slug, the text's locale,
+// and where it was read; never the definition or the instruction text.
+
+/** Where a glossary term was read: recipe instructions or a Learn article. */
+export type GlossarySurface = "recipe" | "learn";
+
+export interface GlossaryTermOpenedProperties {
+  term_slug: string;
+  /** The language the text is written in (AC-4), not the UI locale. */
+  locale: Locale;
+  surface: GlossarySurface;
+}
+
+/** Sent every time a term opens, by tap, click, or keyboard. */
+export function buildGlossaryTermOpenedEvent({
+  term_slug,
+  locale,
+  surface,
+}: GlossaryTermOpenedProperties): AnalyticsEvent<GlossaryTermOpenedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.glossaryTermOpened,
+    properties: { term_slug, locale, surface },
+  };
+}
+
+export interface GlossaryReadMoreClickedProperties {
+  term_slug: string;
+  surface: GlossarySurface;
+}
+
+export function buildGlossaryReadMoreClickedEvent({
+  term_slug,
+  surface,
+}: GlossaryReadMoreClickedProperties): AnalyticsEvent<GlossaryReadMoreClickedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.glossaryReadMoreClicked,
+    properties: { term_slug, surface },
   };
 }
 

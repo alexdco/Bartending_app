@@ -7,8 +7,9 @@
 //   recipe's ingredient source names.
 // - Garnish (spec 0059 AC-1, AC-8): a blank garnish becomes null, and the server
 //   alone decides in_pantry, folding a trailing plural on both sides.
-// - Tool rule (spec 0075 AC-10): with the user's tools set, the idea's method
-//   must be one their tools allow; glass is only a prompt hint, never checked.
+// - Tool rule (spec 0075 AC-10, spec 0094 AC-8): with the user's tools set, the
+//   idea's method must be one their tools allow, and it must not need a
+//   strainer or muddler they lack; glass is only a prompt hint, never checked.
 
 export interface IdeaIngredient {
   readonly name: string;
@@ -29,6 +30,9 @@ export interface RawDrinkIdea {
   readonly garnish: IdeaGarnish | null;
   /** Spec 0075 AC-10: used only for the tool check, never returned to clients. */
   readonly method?: string | null;
+  /** Spec 0094 AC-8: used only for the tool check, never returned to clients. */
+  readonly needs_strainer?: boolean | null;
+  readonly needs_muddler?: boolean | null;
   readonly steps: readonly string[];
 }
 
@@ -46,11 +50,16 @@ export interface CheckedDrinkIdea {
 
 export type IdeaCheckFailure = "pantry_mismatch" | "name_mismatch" | "tool_mismatch";
 
-// Hand copies of GEAR_TOOLS, GLASS_FAMILIES, requiredToolOf, ownsTool, and
-// allowedMethods in packages/shared/src/gear.ts (spec 0075 AC-3, AC-10); this
-// Deno function can't import packages/shared, so change both in the same commit.
-export const GEAR_TOOLS = ["shaker", "mixing_glass", "blender"] as const;
+// Hand copies of GEAR_TOOLS, EXTRA_TOOLS, GLASS_FAMILIES, requiredToolOf,
+// ownsTool, and allowedMethods in packages/shared/src/gear.ts (spec 0075 AC-3,
+// AC-10, spec 0094 AC-8); this Deno function can't import packages/shared, so
+// change both in the same commit.
+export const GEAR_TOOLS = ["shaker", "mixing_glass", "blender", "strainer", "muddler"] as const;
 export type GearTool = (typeof GEAR_TOOLS)[number];
+
+/** Spec 0094: the tools an idea can need beyond its method's own. */
+export const EXTRA_TOOLS = ["strainer", "muddler"] as const;
+export type ExtraTool = (typeof EXTRA_TOOLS)[number];
 
 export const GLASS_FAMILIES = ["stemmed", "tall", "short", "shot", "wine", "mug", "beer"] as const;
 export type GlassFamily = (typeof GLASS_FAMILIES)[number];
@@ -71,6 +80,7 @@ function requiredToolOf(method: IdeaMethod): GearTool | null {
   }
 }
 
+/** A null group owns everything; a shaker also works as a mixing glass; nothing stands in for a strainer or muddler. */
 function ownsTool(tool: GearTool, tools: readonly GearTool[] | null): boolean {
   if (tools === null) return true;
   return tools.includes(tool) || (tool === "mixing_glass" && tools.includes("shaker"));
@@ -112,7 +122,30 @@ const TOOL_PROMPT_NAMES: Record<GearTool, string> = {
   shaker: "a shaker",
   mixing_glass: "a mixing glass",
   blender: "a blender",
+  strainer: "a strainer",
+  muddler: "a muddler",
 };
+
+/** What the drink must avoid when the user lacks each extra tool (spec 0094 AC-8). */
+const EXTRA_TOOL_AVOID: Record<ExtraTool, string> = {
+  strainer:
+    'never strain it out of a shaker or mixing glass (serve it with the ice, built, blended, or layered), so "needs_strainer" is false',
+  muddler: 'never muddle, crush, or mash anything, so "needs_muddler" is false',
+};
+
+/** The extra tools the user lacks, in EXTRA_TOOLS order; none when tools are unset. */
+export function missingExtraTools(tools: readonly GearTool[] | null): readonly ExtraTool[] {
+  return EXTRA_TOOLS.filter((tool) => !ownsTool(tool, tools));
+}
+
+function missingToolsSentence(tools: readonly GearTool[]): string {
+  const missing = missingExtraTools(tools);
+  if (missing.length === 0) return "";
+  return (
+    `The user has no ${missing.map((tool) => TOOL_PROMPT_NAMES[tool].replace(/^a /, "")).join(" and no ")}, ` +
+    `so the drink must not need one: ${missing.map((tool) => EXTRA_TOOL_AVOID[tool]).join("; ")}.`
+  );
+}
 
 const FAMILY_PROMPT_NAMES: Record<GlassFamily, string> = {
   stemmed: "a stemmed glass (cocktail, coupe, martini)",
@@ -129,11 +162,13 @@ function methodsSentence(tools: readonly GearTool[]): string {
 }
 
 /**
- * The gear lines for the prompt (AC-10): the owned tools and allowed methods
- * when tools are set, and an owned glass hint when glass families are set and
- * not empty. Empty when both groups are null, so the prompt is unchanged.
+ * The gear lines for the prompt (AC-10): the owned tools, the allowed methods,
+ * and the strainer or muddler the user lacks (spec 0094 AC-8) when tools are
+ * set, and an owned glass hint when glass families are set and not empty.
+ * Empty when both groups are null, so the prompt is unchanged.
  */
 export function ideaPromptGearRule(gear: IdeaGear): string {
+  const missing = gear.tools === null ? "" : missingToolsSentence(gear.tools);
   const toolLine =
     gear.tools === null
       ? ""
@@ -141,7 +176,9 @@ export function ideaPromptGearRule(gear: IdeaGear): string {
           ? "The user owns no bar tools. "
           : `The user's bar tools: ${gear.tools.map((tool) => TOOL_PROMPT_NAMES[tool]).join(", ")}. `) +
         `Only use a method these tools allow (a shaker also works for stirring). ` +
-        `${methodsSentence(gear.tools)}\n`;
+        `${methodsSentence(gear.tools)}` +
+        (missing === "" ? "" : ` ${missing}`) +
+        `\n`;
   const glassLine =
     gear.glassFamilies === null || gear.glassFamilies.length === 0
       ? ""
@@ -150,11 +187,17 @@ export function ideaPromptGearRule(gear: IdeaGear): string {
   return toolLine + glassLine;
 }
 
-/** The retry's extra sentence after a tool_mismatch (AC-10); empty with tools unset. */
+/**
+ * The retry's extra sentence after a tool_mismatch (AC-10): the allowed
+ * methods and the tools the user lacks (spec 0094 AC-8); empty with tools unset.
+ */
 export function toolMismatchHint(tools: readonly GearTool[] | null): string {
-  return tools === null
-    ? ""
-    : `Your last recipe used a method the user's tools do not allow. ${methodsSentence(tools)} `;
+  if (tools === null) return "";
+  const missing = missingToolsSentence(tools);
+  return (
+    `Your last recipe used a method or a tool the user does not have. ${methodsSentence(tools)} ` +
+    (missing === "" ? "" : `${missing} `)
+  );
 }
 
 /**
@@ -164,6 +207,25 @@ export function toolMismatchHint(tools: readonly GearTool[] | null): string {
 export function methodFitsTools(method: unknown, tools: readonly GearTool[] | null): boolean {
   if (tools === null) return true;
   return (allowedMethods(tools) as readonly unknown[]).includes(method);
+}
+
+/**
+ * Spec 0094 AC-8: with tools set, each of needs_strainer and needs_muddler must
+ * be a boolean, and true only for a tool the user owns. With tools unset,
+ * nothing is checked, as with the method.
+ */
+export function extraToolsFit(
+  idea: Pick<RawDrinkIdea, "needs_strainer" | "needs_muddler">,
+  tools: readonly GearTool[] | null,
+): boolean {
+  if (tools === null) return true;
+  const needs: Record<ExtraTool, unknown> = {
+    strainer: idea.needs_strainer,
+    muddler: idea.needs_muddler,
+  };
+  return EXTRA_TOOLS.every(
+    (tool) => typeof needs[tool] === "boolean" && (needs[tool] === false || ownsTool(tool, tools)),
+  );
 }
 
 export type IdeaCheckResult =
@@ -303,7 +365,8 @@ export function checkGarnish(
  * Runs every check, in order pantry, tool, name: the pantry rule wins when an
  * idea fails several (spec 0059 AC-7), and the tool rule (spec 0075 AC-10)
  * beats a name slip, since a drink the user can't make is the worse failure.
- * `tools` null (the default) skips the tool rule.
+ * The tool rule checks the method, then the strainer and muddler (spec 0094
+ * AC-8), all under one tool_mismatch. `tools` null (the default) skips it.
  */
 export function checkIdea(
   idea: RawDrinkIdea,
@@ -314,7 +377,7 @@ export function checkIdea(
   if (!usesOnlyAvailableIngredients(idea.ingredients, pantryNames, stapleNames)) {
     return { ok: false, reason: "pantry_mismatch" };
   }
-  if (!methodFitsTools(idea.method, tools)) {
+  if (!methodFitsTools(idea.method, tools) || !extraToolsFit(idea, tools)) {
     return { ok: false, reason: "tool_mismatch" };
   }
   const offending = nameEntryOutsideRecipe(idea.name_source_names, idea.ingredients);

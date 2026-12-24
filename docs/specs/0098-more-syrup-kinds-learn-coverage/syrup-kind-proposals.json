@@ -1,0 +1,110 @@
+{
+  "spec": "0098 AC-5",
+  "drafted": "2026-12-19",
+  "approved": "2026-12-19, by the engineer: the five proposals as drafted. Both yourCall rows stay untagged. Applied by supabase/migrations/20261219130000_more_syrup_kinds_seed.sql.",
+  "source": "Live catalog (BartendingAppWeb), 2026-12-19: untagged ingredients whose normalized name contains syrup, grenadine, orgeat, shrub, cordial, falernum, oleo, gomme, or gum, plus a check for sugared juice rows. Rows the spec 0082 file already excluded (junk measure rows, maple, agave, corn, chocolate, coconut, Liber & Co.) are not repeated here and stay untagged. Each proposed name matched exactly one row when drafted. Review before the seed migration: approve, change a kind, or move a row between lists.",
+  "rules": "Same as spec 0082: junk measure rows and branded or usually store bought products stay untagged unless approved. Cordials, oleo saccharum, and falernum stay untracked (spec 0098 follow up). The seed never changes a row that already has a kind.",
+  "proposals": [
+    {
+      "normalizedName": "rich honey syrup (2:1 honey-to-water ratio)",
+      "name": "Rich Honey Syrup (2:1 Honey-To-Water Ratio)",
+      "kind": "honey",
+      "note": "Rich honey is a Type of honey, not its own kind. The row defaults to 1:1 (14 days) until you pick Rich 2:1 or 3:1 once (spec 0098 AC-3)."
+    },
+    {
+      "normalizedName": "mixed berry shrub",
+      "name": "Mixed Berry Shrub",
+      "kind": "shrub",
+      "note": "A fruit, sugar, and vinegar shrub: the new 28 day kind."
+    },
+    {
+      "normalizedName": "cinnamon syrup",
+      "name": "Cinnamon Syrup",
+      "kind": "flavored",
+      "note": "Missed by the spec 0082 seed; an infused syrup."
+    },
+    {
+      "normalizedName": "peach syrup",
+      "name": "Peach Syrup",
+      "kind": "flavored",
+      "note": "Missed by the spec 0082 seed; a fruit syrup."
+    },
+    {
+      "normalizedName": "turbinado or demerara syrup",
+      "name": "Turbinado Or Demerara Syrup",
+      "kind": "simple",
+      "note": "Missed by the spec 0082 seed. Made like simple syrup; its Type choice gives the 1:1 or rich window."
+    }
+  ],
+  "yourCall": [
+    {
+      "normalizedName": "rosemary-infused maple syrup",
+      "name": "Rosemary-Infused Maple Syrup",
+      "suggestedKind": "flavored",
+      "reason": "Homemade infusion, so tracking it makes sense, but plain maple syrup was excluded as store bought and no source gives a window for infused maple. Flavored (7 days) is the cautious choice; leaving it untagged is also reasonable."
+    },
+    {
+      "normalizedName": "fresh pressed ginger juice (mixed with an equal part of sugar)",
+      "name": "Fresh Pressed Ginger Juice (mixed With An Equal Part Of Sugar)",
+      "suggestedKind": "flavored",
+      "reason": "A 1:1 ginger juice and sugar syrup, which is what Ginger Syrup (already flavored) is. The name reads like a recipe note rather than a clean ingredient, so you may prefer to leave it."
+    }
+  ],
+  "excluded": [
+    {
+      "normalizedName": "elderflower cordial",
+      "name": "Elderflower Cordial",
+      "reason": "cordial, out of scope (usually store bought; no sourced window)"
+    },
+    {
+      "normalizedName": "raspberry cordial",
+      "name": "Raspberry Cordial",
+      "reason": "cordial, out of scope"
+    },
+    {
+      "normalizedName": "blackcurrant cordial",
+      "name": "Blackcurrant Cordial",
+      "reason": "cordial, out of scope"
+    },
+    {
+      "normalizedName": "smoked portobello mushroom cordial",
+      "name": "Smoked Portobello Mushroom Cordial",
+      "reason": "cordial, out of scope"
+    },
+    {
+      "normalizedName": "belvoir raspberry-and-rose cordial",
+      "name": "Belvoir Raspberry-And-Rose Cordial",
+      "reason": "branded cordial, store bought"
+    },
+    {
+      "normalizedName": "oleo saccharum",
+      "name": "Oleo Saccharum",
+      "reason": "citrus oil sugar, out of scope for now (spec 0098 follow up)"
+    },
+    {
+      "normalizedName": "falernum",
+      "name": "Falernum",
+      "reason": "out of scope for now (spec 0098 follow up)"
+    },
+    {
+      "normalizedName": "velvet falernum",
+      "name": "Velvet Falernum",
+      "reason": "a liqueur, not a homemade syrup"
+    },
+    {
+      "normalizedName": "spoonful orgeat syrup (approximately ⅙ oz if using a teaspoon)",
+      "name": "Spoonful Orgeat Syrup (approximately ⅙ Oz If Using A Teaspoon)",
+      "reason": "junk measure row"
+    },
+    {
+      "normalizedName": "spoonful calvados gum syrup (approximately ⅙ oz if using a teaspoon)",
+      "name": "Spoonful Calvados Gum Syrup (approximately ⅙ Oz If Using A Teaspoon)",
+      "reason": "junk measure row"
+    },
+    {
+      "normalizedName": "pierre ferrand dry curaçao or rhum clément créole shrubb",
+      "name": "Pierre Ferrand Dry Curaçao Or Rhum Clément Créole Shrubb",
+      "reason": "a liqueur (Créole Shrubb), not a shrub"
+    }
+  ]
+}

@@ -41,6 +41,7 @@ function ingredient(sortOrder: number, naSwaps: readonly NaSwap[] = []): RecipeI
     naSwaps: [...naSwaps],
     abv: null,
     volumeRole: null,
+    noMeasureReviewed: false,
   };
 }
 

@@ -65,19 +65,21 @@ export function StrengthLine({ recipe }: StrengthLineProps) {
     count: display.drinksPluralValue,
   };
   const insufficient = estimate.state === "insufficient";
+  // Spec 0096 AC-11: no fixed amount renders like insufficient (muted, same place, no print).
+  const noEstimate = estimate.state === "noEstimate";
+  const muted = insufficient || noEstimate;
 
   return (
     <>
-      {/* AC-8: the insufficient line does not print; full and drinksOnly print as shown. */}
-      <div
-        className={`flex items-center gap-one ${insufficient || versionLines ? "print:hidden" : ""}`}
-      >
-        <Text variant="bodySmall" muted={insufficient}>
+      {/* AC-8: the insufficient and noEstimate lines do not print; full and drinksOnly print as shown. */}
+      <div className={`flex items-center gap-one ${muted || versionLines ? "print:hidden" : ""}`}>
+        <Text variant="bodySmall" muted={muted}>
           <span className="sr-only">{t("label")}: </span>
           {estimate.state === "full" && t("full", { ...figures, abv: display.abv ?? "" })}
           {estimate.state === "drinksOnly" &&
             `${t("drinksOnly", figures)} · ${t(info.noAbvReason === "blend" ? "blendNote" : "topUpNote")}`}
           {insufficient && t("insufficient")}
+          {noEstimate && t("noEstimate")}
         </Text>
         <button
           type="button"
@@ -106,8 +108,8 @@ export function StrengthLine({ recipe }: StrengthLineProps) {
           id={panelId}
           className="flex basis-full flex-col gap-one rounded-medium border border-border p-three print:hidden"
         >
-          {insufficient ? (
-            <Text variant="bodySmall">{t("insufficientInfo")}</Text>
+          {muted ? (
+            <Text variant="bodySmall">{t(noEstimate ? "noEstimateInfo" : "insufficientInfo")}</Text>
           ) : (
             <>
               <Text variant="bodySmall">{t("infoEstimate")}</Text>

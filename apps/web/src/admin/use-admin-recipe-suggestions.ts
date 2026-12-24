@@ -6,6 +6,7 @@ import {
   fetchAdminFlavorNames,
   fetchAdminGlassNames,
   fetchAdminTagNames,
+  fetchPairingFoods,
   searchIngredients,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
@@ -22,6 +23,8 @@ export const adminGlassNamesQueryKey = ["recipes", "admin-glass-names"] as const
 export const adminTagNamesQueryKey = ["tags", "admin-names"] as const;
 
 export const adminFlavorNamesQueryKey = ["tags", "admin-flavor-names"] as const;
+
+export const pairingFoodsQueryKey = ["pairing-foods"] as const;
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -74,6 +77,23 @@ export function useAdminFlavorNames() {
   return useQuery({
     queryKey: adminFlavorNamesQueryKey,
     queryFn: () => fetchAdminFlavorNames(supabase),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+/**
+ * The shared food list for the Food pairings picker (spec 0085 AC-9), in
+ * group order. A request error fails the query, so the picker stays disabled.
+ */
+export function usePairingFoods(enabled = true) {
+  return useQuery({
+    queryKey: pairingFoodsQueryKey,
+    queryFn: async () => {
+      const result = await fetchPairingFoods(supabase);
+      if (!result.ok) throw new Error("Couldn't load the food list.");
+      return result.value;
+    },
+    enabled,
     staleTime: 5 * 60 * 1000,
   });
 }

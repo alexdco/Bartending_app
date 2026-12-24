@@ -19,11 +19,14 @@ import { usePantry } from "./use-pantry";
 import { useAddPantryItem, useRemovePantryItem } from "./use-pantry-mutations";
 import { PantryShoppingSwitcher } from "./pantry-shopping-switcher";
 import { UnlockIngredientsSection } from "./unlock-ingredients-section";
+import { clearIfHidden, UnlockStatusLine, type UnlockStatus } from "./unlock-status-line";
+import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
 import { ShelfScan } from "./shelf-scan";
 import { MyGearSection } from "./my-gear-section";
 import { HomemadeSyrupTracker } from "./homemade-syrup-tracker";
 import { SyrupWarningBanner } from "./syrup-warning-banner";
 import { useSyrupWarningShown } from "./use-syrup-warning-shown";
+import { useOfflineLock } from "@/offline/use-is-offline";
 
 const DEBOUNCE_MS = 300;
 
@@ -32,8 +35,18 @@ export function PantryPageClient() {
   const tCommon = useTranslations("common");
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  // Spec 0070 AC-7: lives outside the section so it survives the last row leaving.
-  const [unlockedCount, setUnlockedCount] = useState<number | null>(null);
+  // Spec 0070 AC-7, spec 0093 AC-3: lives outside the section so it survives
+  // the last row leaving.
+  const [unlockStatus, setUnlockStatus] = useState<UnlockStatus | null>(null);
+  // Spec 0093 AC-3: a mode or filter change clears the line, so an alcoholic
+  // name never stays on screen in mocktails mode. Adjusted during render, the
+  // React pattern for resetting state when a value changes.
+  const { mocktailsOnly } = useMocktailsQuery();
+  const [statusMocktailsOnly, setStatusMocktailsOnly] = useState(mocktailsOnly);
+  if (statusMocktailsOnly !== mocktailsOnly) {
+    setStatusMocktailsOnly(mocktailsOnly);
+    setUnlockStatus(null);
+  }
   // Spec 0074 AC-6: announced after a shelf scan's Add lands.
   const [scanAddedCount, setScanAddedCount] = useState<number | null>(null);
   const tScan = useTranslations("pantry.scan");
@@ -48,6 +61,7 @@ export function PantryPageClient() {
   const addPantryItem = useAddPantryItem();
   const removePantryItem = useRemovePantryItem();
   const drinkIdeas = useDrinkIdeas();
+  const offline = useOfflineLock();
 
   const pantryIds = useMemo(
     () => new Set((pantry.data ?? []).map((item) => item.ingredientId)),
@@ -87,6 +101,7 @@ export function PantryPageClient() {
         <Input
           label={t("addIngredient")}
           placeholder={t("addIngredientPlaceholder")}
+          disabled={offline.locked}
           value={inputValue}
           onChange={(event) => setInputValue(event.target.value)}
         />
@@ -123,7 +138,8 @@ export function PantryPageClient() {
                     <Text variant="body">{ingredient.name}</Text>
                     <Button
                       variant="secondary"
-                      disabled={alreadyAdded}
+                      disabled={alreadyAdded || offline.locked}
+                      aria-label={offline.label}
                       onClick={() =>
                         addPantryItem.mutate(
                           { ingredientId: ingredient.id, name: ingredient.name },
@@ -203,6 +219,8 @@ export function PantryPageClient() {
                 <Button
                   variant="secondary"
                   className="shrink-0"
+                  disabled={offline.locked}
+                  aria-label={offline.label}
                   onClick={() => removePantryItem.mutate({ ingredientId: item.ingredientId })}
                 >
                   {tCommon("remove")}
@@ -215,14 +233,14 @@ export function PantryPageClient() {
 
       <MyGearSection />
 
-      <Text variant="bodySmall" role="status" className={unlockedCount === null ? "sr-only" : ""}>
-        {unlockedCount === null ? "" : t("unlockedDrinks", { count: unlockedCount })}
-      </Text>
+      <UnlockStatusLine status={unlockStatus} setStatus={setUnlockStatus} />
 
       <UnlockIngredientsSection
         hasPantryItems={hasPantryItems}
-        onUnlocked={setUnlockedCount}
-        onAction={() => setUnlockedCount(null)}
+        onUnlocked={(count) => setUnlockStatus({ kind: "unlocked", count })}
+        onHidden={(row) => setUnlockStatus({ kind: "hidden", ...row, undoError: false })}
+        onRestored={(ingredientId) => setUnlockStatus(clearIfHidden(ingredientId))}
+        onAction={() => setUnlockStatus(null)}
       />
 
       {hasPantryItems && (
@@ -260,7 +278,7 @@ export function PantryPageClient() {
                     baseName: match.baseName,
                     imageUrl: match.imageUrl,
                     alcoholicStatus: match.alcoholicStatus,
-                    missingTool: match.missingTool,
+                    missingTools: match.missingTools,
                     missingGlassFamily: match.missingGlassFamily,
                   }}
                   missingIngredientNames={match.missingIngredients.map(

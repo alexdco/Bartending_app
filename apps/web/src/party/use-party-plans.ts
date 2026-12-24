@@ -7,13 +7,16 @@ import {
   buildPartyListSentEvent,
   buildPartyPlanCreatedEvent,
   buildPartyPlanDrinkAddedEvent,
+  buildPartyPlanSharedEvent,
   createPartyPlan,
   deletePartyPlan,
   fetchPartyPlan,
   fetchPartyPlans,
   fetchRecipeDetail,
+  fetchSharedPartyPlan,
   removePartyPlanDrink,
   sendPartyList,
+  setPartyPlanSharing,
   updatePartyPlan,
   updatePartyPlanDrink,
   type Locale,
@@ -22,6 +25,7 @@ import {
   type PartyPlan,
   type PartyPlanDrinkPatch,
   type PartyPlanHeaderFields,
+  type PartyPlanSharingAction,
   type PartyPlanSummary,
   type RecipeDetail,
 } from "@bartendingapp/shared";
@@ -198,6 +202,8 @@ export function useDeletePartyPlan() {
 export interface AddDrinkVariables {
   planId: string;
   recipeId: string;
+  /** Spec 0097 AC-16: add as the mocktail version (recipe page with the switch on). */
+  asMocktail?: boolean;
 }
 
 /**
@@ -209,9 +215,9 @@ export function useAddPartyPlanDrink(source: PartyPlanDrinkAddedSource, scopePla
   const queryClient = useQueryClient();
   return useMutation({
     ...(scopePlanId !== undefined ? { scope: { id: scopePlanId } } : {}),
-    mutationFn: ({ planId, recipeId }: AddDrinkVariables) =>
-      addPartyPlanDrink(supabase, planId, recipeId),
-    onMutate: async ({ planId, recipeId }) => {
+    mutationFn: ({ planId, recipeId, asMocktail }: AddDrinkVariables) =>
+      addPartyPlanDrink(supabase, planId, recipeId, { asMocktail }),
+    onMutate: async ({ planId, recipeId, asMocktail }) => {
       const planKey = partyPlanQueryKey(planId);
       await queryClient.cancelQueries({ queryKey: planKey });
       await queryClient.cancelQueries({ queryKey: partyPlansQueryKey });
@@ -230,6 +236,7 @@ export function useAddPartyPlanDrink(source: PartyPlanDrinkAddedSource, scopePla
                   servingsOverride: null,
                   dilutionLevel: null,
                   customDilutionPercent: null,
+                  asMocktail: asMocktail === true,
                 },
               ],
             },
@@ -319,5 +326,53 @@ export function useSendPartyList(planId: string) {
       queryClient.invalidateQueries({ queryKey: shoppingListQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: unlockIngredientsQueryKeyPrefix });
     },
+  });
+}
+
+// Sharing (spec 0089) ------------------------------------------------------------------
+
+/**
+ * AC-1: turns the plan's read only link on, off, or resets it. Runs in the
+ * plan's write scope so it never races a header save. The returned token
+ * replaces the cached one (Value sourcing); disable sends no event.
+ */
+export function useSetPartyPlanSharing(planId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    scope: { id: planId },
+    mutationFn: async (action: PartyPlanSharingAction) => {
+      const result = await setPartyPlanSharing(supabase, planId, action);
+      if (!result.ok && result.error === "unknown") {
+        console.error("Party plan sharing change failed", result.cause);
+      }
+      return result;
+    },
+    onSuccess: (result, action) => {
+      if (!result.ok) return;
+      queryClient.setQueryData<PartyPlan | null>(partyPlanQueryKey(planId), (current) =>
+        current == null ? current : { ...current, shareToken: result.value },
+      );
+      if (action !== "disable") {
+        const event = buildPartyPlanSharedEvent({ action });
+        track(event.name, event.properties);
+      }
+    },
+  });
+}
+
+export function sharedPartyPlanQueryKey(token: string) {
+  return ["shared-party-plan", token] as const;
+}
+
+/**
+ * AC-2, AC-9: the shared plan with the viewer's own session, so the owner
+ * gets owned_plan_id. Data is null when the link is no longer live (AC-6).
+ */
+export function useSharedPartyPlan(token: string) {
+  const { session } = useSession();
+  return useQuery({
+    queryKey: sharedPartyPlanQueryKey(token),
+    queryFn: () => fetchSharedPartyPlan(supabase, token),
+    enabled: session !== null,
   });
 }

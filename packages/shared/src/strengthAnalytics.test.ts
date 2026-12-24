@@ -19,6 +19,13 @@ describe("buildStrengthInfoOpenedEvent (spec 0078 AC-12)", () => {
     ).toEqual({ recipe_id: recipeId, state: "insufficient", platform: "android" });
   });
 
+  it("maps the noEstimate state to no_estimate (spec 0096 AC-11)", () => {
+    expect(
+      buildStrengthInfoOpenedEvent({ recipeId, state: "noEstimate", platform: "web" })?.properties
+        .state,
+    ).toBe("no_estimate");
+  });
+
   it("sends nothing for the none state", () => {
     expect(buildStrengthInfoOpenedEvent({ recipeId, state: "none", platform: "web" })).toBeNull();
   });

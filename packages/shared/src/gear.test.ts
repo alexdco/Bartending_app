@@ -10,6 +10,7 @@ import {
   glassFamilyOf,
   isGearFilterOn,
   isGearSet,
+  missingToolsFromRow,
   ownsTool,
   requiredToolOf,
   toggleGearItem,
@@ -76,6 +77,49 @@ describe("tools", () => {
     expect(ownsTool("mixing_glass", ["shaker"])).toBe(true);
     expect(ownsTool("shaker", ["mixing_glass"])).toBe(false);
     expect(ownsTool("shaker", [])).toBe(false);
+  });
+
+  it("lists the five tools in My gear order (spec 0094 AC-5)", () => {
+    expect(GEAR_TOOLS).toEqual(["shaker", "mixing_glass", "blender", "strainer", "muddler"]);
+  });
+
+  it("owns a strainer or muddler only when null or listed; nothing substitutes (spec 0094 AC-5)", () => {
+    expect(ownsTool("strainer", null)).toBe(true);
+    expect(ownsTool("muddler", null)).toBe(true);
+    expect(ownsTool("strainer", ["strainer"])).toBe(true);
+    expect(ownsTool("muddler", ["muddler"])).toBe(true);
+    expect(ownsTool("strainer", ["shaker", "mixing_glass", "blender", "muddler"])).toBe(false);
+    expect(ownsTool("muddler", ["shaker", "mixing_glass", "blender", "strainer"])).toBe(false);
+    expect(ownsTool("mixing_glass", ["shaker", "strainer"])).toBe(true);
+  });
+
+  it("keeps allowed methods independent of the strainer and muddler (spec 0094 AC-5)", () => {
+    expect(allowedMethods(["strainer", "muddler"])).toEqual(["build", "layer"]);
+  });
+});
+
+describe("missingToolsFromRow (spec 0094 AC-7)", () => {
+  it("reads missing_tools in the function's order", () => {
+    expect(missingToolsFromRow({ missing_tools: ["shaker", "strainer", "muddler"] })).toEqual([
+      "shaker",
+      "strainer",
+      "muddler",
+    ]);
+  });
+
+  it("is null when nothing is missing or gear is off", () => {
+    expect(missingToolsFromRow({ missing_tools: null })).toBeNull();
+    expect(missingToolsFromRow({ missing_tools: [] })).toBeNull();
+    expect(missingToolsFromRow({})).toBeNull();
+  });
+
+  it("falls back to the old missing_tool column while it is still live", () => {
+    expect(missingToolsFromRow({ missing_tool: "blender" })).toEqual(["blender"]);
+    expect(missingToolsFromRow({ missing_tool: null })).toBeNull();
+  });
+
+  it("drops unknown keys", () => {
+    expect(missingToolsFromRow({ missing_tools: ["spoon", "muddler"] })).toEqual(["muddler"]);
   });
 
   it("lists allowed methods", () => {

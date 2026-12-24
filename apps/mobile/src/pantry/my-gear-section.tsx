@@ -67,7 +67,8 @@ interface GearGroupProps<T extends string> {
   readonly group: readonly T[] | null;
   readonly disabled: boolean;
   readonly labelOf: (item: T) => string;
-  readonly hintOf?: (item: T) => string;
+  /** undefined: no hint for that item. */
+  readonly hintOf?: (item: T) => string | undefined;
   readonly onChange: (next: readonly T[]) => void;
 }
 
@@ -154,6 +155,8 @@ export function MyGearSection() {
         group={tools}
         disabled={loading}
         labelOf={(tool) => t(`gear.tool.${tool}`)}
+        // Spec 0094 AC-5: a cobbler shaker's built in strainer counts.
+        hintOf={(tool) => (tool === "strainer" ? t("gear.strainerHint") : undefined)}
         onChange={(next) => update({ tools: next })}
       />
 

@@ -34,6 +34,7 @@ import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
 import { usePantry } from "@/pantry/use-pantry";
 import { PartyDrinkCard } from "./party-drink-card";
 import { PartyMergedList } from "./party-merged-list";
+import { PartyPlanSharing } from "./party-plan-sharing";
 import { PartyRecipeSearch } from "./party-recipe-search";
 import { useAutosaveField } from "./use-autosave-field";
 import {
@@ -53,7 +54,7 @@ const L = PARTY_PLAN_LIMITS;
 const sameTicks = (a: ReadonlyMap<string, boolean>, b: ReadonlyMap<string, boolean>) =>
   a.size === b.size && [...a].every(([id, ticked]) => b.get(id) === ticked);
 
-export function PartyPlanPageClient({ id }: { id: string }) {
+export function PartyPlanPageClient({ id, siteOrigin }: { id: string; siteOrigin: string }) {
   const t = useTranslations("party");
   const tCommon = useTranslations("common");
   const plan = usePartyPlan(id);
@@ -91,7 +92,7 @@ export function PartyPlanPageClient({ id }: { id: string }) {
   }
   return (
     <PageFrame>
-      <PlanSheetView plan={plan.data} />
+      <PlanSheetView plan={plan.data} siteOrigin={siteOrigin} />
     </PageFrame>
   );
 }
@@ -107,7 +108,7 @@ function PageFrame({ children }: { children: ReactNode }) {
   );
 }
 
-function PlanSheetView({ plan }: { plan: PartyPlan }) {
+function PlanSheetView({ plan, siteOrigin }: { plan: PartyPlan; siteOrigin: string }) {
   const t = useTranslations("party");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -121,7 +122,7 @@ function PlanSheetView({ plan }: { plan: PartyPlan }) {
   // since both go through the window beforeprint event.
   useEffect(() => {
     const onBeforePrint = () => {
-      const event = buildPartyPlanPrintedEvent();
+      const event = buildPartyPlanPrintedEvent({ source: "owner" });
       track(event.name, event.properties);
     };
     window.addEventListener("beforeprint", onBeforePrint);
@@ -219,6 +220,13 @@ function PlanSheetView({ plan }: { plan: PartyPlan }) {
         <Text variant="label" role="status">
           {plannedText}
         </Text>
+        {/* Spec 0089 AC-1: an older offline cached plan has no field and reads as off. */}
+        <PartyPlanSharing
+          planId={plan.id}
+          name={plan.name}
+          shareToken={plan.shareToken ?? null}
+          siteOrigin={siteOrigin}
+        />
       </div>
 
       <section className="flex flex-col gap-three">
@@ -236,7 +244,12 @@ function PlanSheetView({ plan }: { plan: PartyPlan }) {
         ) : (
           <div className="flex flex-col gap-three">
             {sheet.drinks.map((drink) => (
-              <PartyDrinkCard key={drink.recipeId} planId={plan.id} drink={drink} />
+              <PartyDrinkCard
+                key={drink.recipeId}
+                planId={plan.id}
+                drink={drink}
+                mocktailsOnly={mocktailsOnly}
+              />
             ))}
           </div>
         )}

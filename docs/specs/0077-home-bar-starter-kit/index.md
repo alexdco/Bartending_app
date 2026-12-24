@@ -163,5 +163,5 @@ Tracer Bullet: the first task runs the whole pipe (RPC, shared function, one web
 
 - [ ] Budget tier: needs per ingredient price data (for example a `$` to `$$$` tier seeded by a propose and review script); design separately if wanted.
 - [ ] Optional gear aware kit using spec 0075's `user_gear`.
-- [ ] Consider a public, server rendered "best starter bottles" page for search traffic, if analytics show interest.
+- [x] Consider a public, server rendered "best starter bottles" page for search traffic, if analytics show interest. Designed in [0095](../0095-public-starter-kit-page/index.md).
 - [ ] Classify the 8 null category ingredients (they count as alcoholic, so they can appear in the bar kit).

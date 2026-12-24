@@ -7,6 +7,7 @@
 // Spec: docs/specs/0065-ingredient-substitution-suggestions/index.md
 
 import { toAllergenList, type Allergen } from "./allergens";
+import { batchCount, batchCountPluralValue, batchCountText } from "./batch";
 import { isAlcoholicCategory } from "./ingredientCategory";
 import type { Locale } from "./locale";
 import { formatNumber } from "./numberFormat";
@@ -14,6 +15,7 @@ import { formatParts } from "./parts";
 import {
   CONVERTIBLE_UNITS,
   formatAmountOrRangeInUnit,
+  isGarnishUnit,
   type ConvertibleUnit,
   type RecognizedUnit,
 } from "./units";
@@ -101,23 +103,37 @@ function localizedNote(item: BarSubstituteItem, locale: Locale): string | null {
     : item.note;
 }
 
+/**
+ * The allergens a swap adds over the original, in the substitute's order
+ * (spec 0065 AC-7). A null original counts as none; a null substitute means
+ * its allergens are not reviewed, so nothing is listed and `unknown` is set
+ * ("check allergens"). Shared by Quick Build and the swap admin editor
+ * (spec 0087 AC-4).
+ */
+export function addedAllergens(
+  original: readonly Allergen[] | null,
+  substitute: readonly Allergen[] | null,
+): { readonly added: readonly Allergen[]; readonly unknown: boolean } {
+  const originalList = original ?? [];
+  return substitute === null
+    ? { added: [], unknown: true }
+    : { added: substitute.filter((allergen) => !originalList.includes(allergen)), unknown: false };
+}
+
 function toPicked(
   item: BarSubstituteItem,
   originalAllergens: readonly Allergen[] | null,
   recipeIngredientIds: readonly string[],
   locale: Locale,
 ): PickedSubstitute {
-  const original = originalAllergens ?? [];
+  const allergens = addedAllergens(originalAllergens, item.allergens);
   return {
     substituteIngredientId: item.substituteIngredientId,
     name: localizedName(item, locale),
     note: localizedNote(item, locale),
     ratio: item.ratio,
-    addedAllergens:
-      item.allergens === null
-        ? []
-        : item.allergens.filter((allergen) => !original.includes(allergen)),
-    allergensUnknown: item.allergens === null,
+    addedAllergens: allergens.added,
+    allergensUnknown: allergens.unknown,
     alreadyInDrink: recipeIngredientIds.includes(item.substituteIngredientId),
   };
 }
@@ -167,6 +183,11 @@ export function pickSubstitutes(input: PickSubstitutesInput): PickedSubstitutes 
 /** The phrase steps for a swap whose original amount can't be parsed (AC-4). */
 export const SUBSTITUTE_RATIO_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 1.25, 1.5, 2, 3, 4] as const;
 export type SubstituteRatioStep = (typeof SUBSTITUTE_RATIO_STEPS)[number];
+
+/** The ratio choices in the swap admin editor: the phrase steps plus 1 (spec 0087 AC-4). */
+export const SUBSTITUTE_RATIO_PRESETS = [
+  0.25, 0.33, 0.5, 0.67, 0.75, 1, 1.25, 1.5, 2, 3, 4,
+] as const;
 
 /** UI string key per ratio step, shared by both apps' message files. */
 export const SUBSTITUTE_RATIO_PHRASE_KEYS = {
@@ -261,8 +282,9 @@ function roundToHundredth(value: number): number {
  * The adjusted amount for a swap (AC-3, AC-4): the original amount times the
  * swap's ratio. oz/ml/cl show in the toggle unit (in parts mode, their own
  * unit when the line has no parts value); parts mode scales the line's parts
- * value; any other unit (dash, tsp, each) scales and keeps its unit; an
- * unparseable amount gives a ratio phrase, or nothing at ratio 1.
+ * value; a garnish (spec 0092 AC-9) rounds to a whole count, never below 1,
+ * as the batch does; any other unit (dash, tsp, each) scales and keeps its
+ * unit; an unparseable amount gives a ratio phrase, or nothing at ratio 1.
  */
 export function formatSubstituteAmount(input: FormatSubstituteAmountInput): SubstituteAmount {
   const { amountValue, amountMaxValue, amountUnit, ratio, mode, locale } = input;
@@ -285,6 +307,16 @@ export function formatSubstituteAmount(input: FormatSubstituteAmountInput): Subs
     if (text !== null) {
       return { kind: "amount", text, unit: target, count: high ?? low };
     }
+  }
+
+  if (isGarnishUnit(amountUnit)) {
+    const count = batchCount(low, high, amountUnit);
+    return {
+      kind: "amount",
+      text: batchCountText(count, locale),
+      unit: amountUnit,
+      count: batchCountPluralValue(count),
+    };
   }
 
   const lowRounded = roundToHundredth(low);

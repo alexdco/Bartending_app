@@ -25,9 +25,19 @@ export interface RecipeCardProps {
   missingIngredientNames?: string[];
   /** Runs when the card is opened, before navigation (e.g. an analytics event). */
   onOpen?: () => void;
+  /**
+   * Spec 0097 AC-6, AC-9: the card stands for the drink's mocktail version:
+   * a "Mocktail version" badge, and opening it passes `mocktail=1`.
+   */
+  mocktailVersion?: boolean;
 }
 
-export function RecipeCard({ recipe, missingIngredientNames, onOpen }: RecipeCardProps) {
+export function RecipeCard({
+  recipe,
+  missingIngredientNames,
+  onOpen,
+  mocktailVersion = false,
+}: RecipeCardProps) {
   const router = useRouter();
   const { t } = useTranslation();
   const theme = useTheme();
@@ -43,10 +53,17 @@ export function RecipeCard({ recipe, missingIngredientNames, onOpen }: RecipeCar
       <Pressable
         onPress={() => {
           onOpen?.();
-          router.push({ pathname: "/recipe/[id]", params: { id: recipe.id } });
+          router.push({
+            pathname: "/recipe/[id]",
+            params: mocktailVersion ? { id: recipe.id, mocktail: "1" } : { id: recipe.id },
+          });
         }}
         accessibilityRole="button"
-        accessibilityLabel={recipe.name}
+        // Spec 0097 AC-18: the label replaces the children for screen
+        // readers, so the badge text joins it.
+        accessibilityLabel={
+          mocktailVersion ? `${recipe.name}, ${t("mocktail.mocktailVersion")}` : recipe.name
+        }
         style={styles.pressable}
       >
         <Card style={styles.card}>
@@ -57,16 +74,35 @@ export function RecipeCard({ recipe, missingIngredientNames, onOpen }: RecipeCar
             {recipe.name}
           </Text>
           <Chip>{alcoholicStatusLabel(recipe.alcoholicStatus)}</Chip>
-          {recipe.missingTool && (
-            // Spec 0075 AC-6: a static text label (not a toggle), so it reads
-            // as a label and is never only color.
+          {mocktailVersion && (
+            // Spec 0097 AC-18: real text, read with the card by screen readers.
             <View
               style={[
                 styles.gearChip,
-                { borderColor: theme.border, backgroundColor: theme.surface },
+                { borderColor: theme.accent, backgroundColor: theme.surface },
               ]}
             >
-              <Text variant="label">{t(`gear.needs.${recipe.missingTool}`)}</Text>
+              <Text variant="label" style={{ color: theme.accent }}>
+                {t("mocktail.mocktailVersion")}
+              </Text>
+            </View>
+          )}
+          {recipe.missingTools && (
+            // Spec 0075 AC-6, spec 0094 AC-7: one static text label (not a
+            // toggle) per missing tool, in the function's order, so each
+            // reads as a label and is never only color.
+            <View style={styles.gearChips}>
+              {recipe.missingTools.map((tool) => (
+                <View
+                  key={tool}
+                  style={[
+                    styles.gearChip,
+                    { borderColor: theme.border, backgroundColor: theme.surface },
+                  ]}
+                >
+                  <Text variant="label">{t(`gear.needs.${tool}`)}</Text>
+                </View>
+              ))}
             </View>
           )}
           {recipe.missingGlassFamily && (
@@ -100,6 +136,11 @@ const styles = StyleSheet.create({
   },
   card: {
     gap: Spacing.two,
+  },
+  gearChips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: Spacing.one,
   },
   gearChip: {
     alignSelf: "flex-start",

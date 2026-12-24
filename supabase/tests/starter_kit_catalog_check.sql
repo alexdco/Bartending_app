@@ -2,11 +2,16 @@
 -- Paste into the Supabase SQL editor after applying
 -- 20261202120000_starter_kit_catalog.sql.
 --
--- Runs inside begin ... rollback. It fakes a session (the function refuses to
--- run without one), so nothing is written. Each query returns rows you read:
--- 1 and 2 should each show match = true, 3 should return no rows, 4 should
--- show the 28000 error was raised.
--- Spec: docs/specs/0077-home-bar-starter-kit/index.md
+-- Spec 0095 (public starter kit page) changed check 4: after
+-- 20261215120000_starter_kit_catalog_public_read.sql the function no longer
+-- needs a session, so check 4 calls it as anon with no JWT and expects the
+-- same payload as the session call.
+--
+-- Runs inside begin ... rollback. It fakes a session for checks 1 to 3, so
+-- nothing is written. Each query returns rows you read: 1, 2, and 4 should
+-- each show match = true, 3 should return no rows.
+-- Specs: docs/specs/0077-home-bar-starter-kit/index.md,
+-- docs/specs/0095-public-starter-kit-page/index.md
 
 begin;
 
@@ -59,15 +64,24 @@ from (
 group by mode, ing ->> 'name'
 having count(*) > 1;
 
--- 4. No session raises 28000.
+-- 4. Spec 0095 AC-12: with no session (anon role, no JWT) the catalog equals
+--    the session call, for both kits. The session payloads are captured first.
+create temp table session_catalog on commit drop as
+select false as mocktails_only, public.starter_kit_catalog('en', false) as payload
+union all
+select true, public.starter_kit_catalog('en', true);
+grant select on session_catalog to anon;
+
+reset role;
 select set_config('request.jwt.claims', '', true);
-do $$
-begin
-  perform public.starter_kit_catalog('en', false);
-  raise notice 'FAIL: no 28000 raised';
-exception when sqlstate '28000' then
-  raise notice 'PASS: no session raises 28000';
-end;
-$$;
+set local role anon;
+
+select 'no session equals session' as check_name, s.mocktails_only,
+       jsonb_array_length(s.payload -> 'recipes') as session_recipes,
+       jsonb_array_length(public.starter_kit_catalog('en', s.mocktails_only) -> 'recipes')
+         as anon_recipes,
+       public.starter_kit_catalog('en', s.mocktails_only) = s.payload as match
+from session_catalog s
+order by s.mocktails_only;
 
 rollback;

@@ -7,6 +7,8 @@
     "somethingWentWrong": "問題が発生しました",
     "cancel": "キャンセル",
     "remove": "削除",
+    "add": "追加",
+    "added": "追加済み",
     "close": "閉じる",
     "discardChanges": "変更を破棄しますか？",
     "keepEditing": "編集を続ける",
@@ -27,6 +29,10 @@
     "account": "アカウント",
     "signOut": "ログアウト",
     "language": "言語",
+    "theme": "テーマ",
+    "theme_system": "システム",
+    "theme_light": "ライト",
+    "theme_dark": "ダーク",
     "bartenderMode": "バーテンダーモード",
     "submitRecipe": "レシピを投稿",
     "myRecipes": "マイレシピ",
@@ -130,7 +136,8 @@
     "loadingBar": "バーのデータを読み込み中",
     "loadBarFailed": "このバーを読み込めませんでした",
     "checkConnection": "接続を確認して、もう一度お試しください。",
-    "amountError": "0より大きい数値を入力してください。"
+    "amountError": "0より大きい数値を入力してください。",
+    "is86d": "品切れ"
   },
   "ratings": {
     "none": "まだ評価がありません。最初に評価してみましょう。",
@@ -187,6 +194,9 @@
     "drinkStyle": "ドリンクのスタイル",
     "bartenderTip": "バーテンダーのコツ",
     "presentationTip": "盛り付けのコツ",
+    "foodPairings": {
+      "heading": "相性の良い料理"
+    },
     "allergens": "アレルゲン情報",
     "allergensNone": "記載の材料に、主なアレルゲンは含まれていません。",
     "allergensIncomplete": "このアレルゲン情報は不完全です。まだ確認していない材料があります。",
@@ -240,13 +250,20 @@
       "partSize": "1 パート = {{ml}} ml と想定",
       "noAbvTopUp": "材料の一部をお好みで注ぐため、度数は表示していません。",
       "noAbvBlend": "氷とブレンドすると加わる水の量が読めないため、度数は表示していません。",
-      "insufficientInfo": "推定値は、アルコールを含むすべての材料に分量と確認済みの度数がある場合にのみ表示されます。"
+      "insufficientInfo": "推定値は、アルコールを含むすべての材料に分量と確認済みの度数がある場合にのみ表示されます。",
+      "noEstimate": "度数の推定なし：分量が決まっていない材料があります",
+      "noEstimateInfo": "アルコールを含む材料のうち少なくとも1つに決まった分量がないため、推定できません。"
     }
   },
   "batch": {
     "dash_other": "{{value}} ダッシュ",
     "splash_other": "{{value}} スプラッシュ",
     "drop_other": "{{value}} 滴",
+    "slice_other": "{{value}} スライス",
+    "wedge_other": "{{value}} くし切り",
+    "twist_other": "{{value}} ツイスト",
+    "sprig_other": "{{value}} 枝",
+    "wheel_other": "{{value}} 輪切り",
     "approx": "(≈ {{amount}})",
     "methodHintStir": "ステアのドリンクの標準値",
     "methodHintShake": "シェイクのドリンクの標準値",
@@ -270,7 +287,8 @@
     "mocktailsEmpty": "検索に一致するモクテルはありません。",
     "sortForYou": "あなた向け",
     "forYouNote": "あなたの味の好み順 ·",
-    "forYouNoteEdit": "編集"
+    "forYouNoteEdit": "編集",
+    "mocktailVersionsChip": "モクテル版"
   },
   "mocktails": {
     "badge": "モクテルのみ",
@@ -498,6 +516,16 @@
     "unlockAddFailed": "買い物リストに追加できませんでした。もう一度お試しください。",
     "unlockOwnedFailed": "パントリーに追加できませんでした。もう一度お試しください。",
     "unlockedDrinks_other": "{{value}}杯のドリンクが作れるようになりました",
+    "unlockHide": "{{name}}を候補から非表示",
+    "unlockHidden": "{{name}}を非表示にしました",
+    "unlockUndo": "元に戻す",
+    "unlockHiddenToggle_zero": "非表示",
+    "unlockHiddenToggle_other": "非表示 ({{value}})",
+    "unlockShowAgain": "再表示",
+    "unlockAllHidden": "すべての候補を非表示にしました。",
+    "unlockHideFailed": "非表示にできませんでした。もう一度お試しください。",
+    "unlockRestoreFailed": "再表示できませんでした。もう一度お試しください。",
+    "unlockHiddenLoadError": "非表示にした材料を読み込めませんでした。接続を確認して、もう一度お試しください。",
     "scan": {
       "button": "棚をスキャン",
       "buttonLabel": "棚をスキャンして写真からボトルを追加",
@@ -536,7 +564,18 @@
       "keepReviewing": "確認を続ける"
     },
     "starterKitLink": "スターターキットを作る",
-    "emptyStarterKit": "何から始めればいいか迷ったら、スターターキットを見てみましょう"
+    "emptyStarterKit": "何から始めればいいか迷ったら、スターターキットを見てみましょう",
+    "title": "あなたのパントリー",
+    "addIngredient": "材料を追加",
+    "addIngredientPlaceholder": "ライム、ジン、シンプルシロップ...",
+    "searchingIngredients": "材料を検索中",
+    "noMatchingIngredients": "一致する材料がありません。",
+    "addFailed": "材料を追加できませんでした。接続を確認して、もう一度お試しください。",
+    "removeFailed": "材料を削除できませんでした。接続を確認して、もう一度お試しください。",
+    "loadError": "パントリーを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "loading": "パントリーを読み込み中",
+    "emptyTitle": "パントリーは空です",
+    "emptyDescription": "上で材料を検索して、パントリーに追加しましょう。"
   },
   "party": {
     "title": "パーティープラン",
@@ -616,7 +655,20 @@
     "customDilutionLabel": "加水率（%）",
     "customDilutionPlaceholder": "例：18",
     "dateHint": "形式: YYYY-MM-DD",
-    "dateError": "日付をYYYY-MM-DDの形式で入力するか、空欄のままにしてください。"
+    "dateError": "日付をYYYY-MM-DDの形式で入力するか、空欄のままにしてください。",
+    "shareLink": "共有リンク",
+    "share": "共有",
+    "resetLink": "リンクをリセット",
+    "confirmUnshare": "共有をオフにしますか？リンクを持つ人はアクセスできなくなります。",
+    "confirmReset": "リンクをリセットしますか？古いリンクは使えなくなります。",
+    "turnOff": "オフにする",
+    "sharingFailed": "共有設定を更新できませんでした。もう一度お試しください",
+    "signInToShare": "このプランを共有するにはサインインしてください",
+    "serveAsMocktail": "モクテルとして出す",
+    "mocktailLost": "このドリンクには完全なモクテル版がなくなりました",
+    "serveOriginal": "オリジナルを出す",
+    "addedAsOriginal": "オリジナルとして追加しました。このドリンクには完全なモクテル版がありません。",
+    "alreadyInPlanMocktail": "すでにこのプランにあります。カードでモクテルに切り替えてください。"
   },
   "saved": {
     "title": "保存済み",
@@ -673,12 +725,16 @@
     "tool": {
       "shaker": "シェイカー",
       "mixing_glass": "ミキシンググラス",
-      "blender": "ブレンダー"
+      "blender": "ブレンダー",
+      "strainer": "ストレーナー",
+      "muddler": "ペストル"
     },
     "needs": {
       "shaker": "シェイカーが必要",
       "mixing_glass": "ミキシンググラスが必要",
-      "blender": "ブレンダーが必要"
+      "blender": "ブレンダーが必要",
+      "strainer": "ストレーナーが必要",
+      "muddler": "ペストルが必要"
     },
     "saveFailed": "道具を保存できませんでした。接続を確認して、もう一度お試しください。",
     "onlyMyGear": "手持ちの道具で作れるドリンクだけ",
@@ -688,6 +744,7 @@
     "glassware": "グラス",
     "noneOfThese": "どれも持っていない",
     "unsetHint": "未設定：すべて持っているものとして扱います。",
+    "strainerHint": "シェイカーにストレーナーが付いている場合はチェックしてください",
     "family": {
       "stemmed": "脚付き",
       "tall": "トール",
@@ -884,7 +941,8 @@
       "grenadine": "グレナデン",
       "honey": "ハニーシロップ",
       "orgeat": "オルジェー",
-      "flavored": "フレーバーシロップ"
+      "flavored": "フレーバーシロップ",
+      "shrub": "シュラブ"
     },
     "addDate": "手作り？日付を追加",
     "addDateLabel": "{{name}}を作った日を追加",
@@ -892,9 +950,11 @@
     "editorTitle": "いつ作りましたか？",
     "madeOn": "作った日",
     "type": "種類",
+    "storageLink": "シロップの保存期間",
     "variant": {
       "standard": "1:1",
-      "rich": "リッチ 2:1"
+      "rich": "リッチ 2:1",
+      "richHoney": "リッチ 2:1 または 3:1"
     },
     "notHomemade": "手作りではない",
     "save": "保存",
@@ -971,5 +1031,11 @@
     "timerPill": "タイマー {{seconds}}秒",
     "timerPillPaused": "タイマー一時停止中、{{seconds}}秒",
     "timerPillLabel": "{{status}}、タイマーのステップへ移動"
+  },
+  "glossary": {
+    "close": "閉じる",
+    "readMore": "詳しく読む",
+    "inEnglish": "（英語）",
+    "termHint": "{{term}}の意味を表示します"
   }
 }

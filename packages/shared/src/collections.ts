@@ -10,7 +10,7 @@ import type { Database } from "./database.types";
 import { FAVORITES_PAGE_SIZE } from "./favorites";
 import { DEFAULT_LOCALE, type Locale } from "./locale";
 import type { RecipeSearchResult } from "./recipes";
-import { absoluteUrl, localizedPath } from "./seo";
+import { buildShareUrl, isShareToken } from "./shareLinks";
 
 type Client = SupabaseClient<Database>;
 
@@ -101,16 +101,9 @@ export function isCollectionId(value: string): boolean {
   return UUID_PATTERN.test(value);
 }
 
-const SHARE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/;
-
-/** AC-9: the same shape the database accepts; anything else is a 404 without a request. */
-export function isShareToken(value: string): boolean {
-  return SHARE_TOKEN_PATTERN.test(value);
-}
-
 /** AC-7: `{site origin}/{locale}/c/{token}`. */
 export function buildCollectionShareUrl(origin: string, locale: Locale, token: string): string {
-  return absoluteUrl(origin, localizedPath(locale, `/c/${token}`));
+  return buildShareUrl(origin, locale, "c", token);
 }
 
 interface ErrorLike {
