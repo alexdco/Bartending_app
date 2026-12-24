@@ -63,7 +63,7 @@ For each of the three screens, open it and change nothing. **AC-3**, **AC-4**
 ## Gating
 
 - [x] Mocktails only mode: open Submit a recipe → the mocktails unavailable notice shows in the modal; its back control closes it. **AC-11**
-- [ ] Signed in with Bartender Mode off, open `/bar-recipe-form` by link → you land on Home in one tab bar. **AC-11**
+- [x] Signed in with Bartender Mode off, open `/bar-recipe-form` by link → you land on Home in one tab bar. **AC-11**
 
 ## Strings
 
