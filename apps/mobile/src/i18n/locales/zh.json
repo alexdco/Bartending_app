@@ -8,7 +8,11 @@
     "cancel": "取消",
     "remove": "移除",
     "add": "添加",
-    "added": "已添加"
+    "added": "已添加",
+    "close": "关闭",
+    "discardChanges": "放弃你的更改？",
+    "keepEditing": "继续编辑",
+    "discard": "放弃"
   },
   "nav": {
     "home": "首页",
@@ -555,7 +559,9 @@
       "takePhoto": "拍照",
       "choosePhoto": "选择照片",
       "cameraDenied": "请在设置中允许访问相机以拍照。",
-      "done": "完成"
+      "done": "完成",
+      "discardResults": "放弃扫描结果？",
+      "keepReviewing": "继续查看"
     },
     "starterKitLink": "生成入门套装",
     "emptyStarterKit": "不知从何开始？看看入门套装",

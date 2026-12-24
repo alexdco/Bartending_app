@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import type { Database } from "./database.types";
+import { ensureAnonymousSession } from "./supabaseClient";
 import {
   AuthError,
   completeOAuthRedirect,
@@ -12,6 +13,8 @@ import {
   providerDisplayName,
   providerErrorReason,
   readOAuthRedirect,
+  signInWithPassword,
+  signOutToAnonymous,
   startOAuthLink,
   startOAuthSignIn,
 } from "./auth";
@@ -321,5 +324,66 @@ describe("completeOAuthRedirect", () => {
   it("fails when the provider identity is not on the session", async () => {
     const client = clientWith({ message: "expired" }, { id: "u1", identities: [] });
     await expect(completeOAuthRedirect(client, "google", "c")).rejects.toBeInstanceOf(AuthError);
+  });
+});
+
+describe("signInWithPassword", () => {
+  const clientWith = (error: { message: string; code?: string } | null) => {
+    const signOut = vi.fn(async () => ({ error: null }));
+    const signIn = vi.fn(async () => ({ data: {}, error }));
+    return {
+      signOut,
+      signIn,
+      client: asClient({ auth: { signOut, signInWithPassword: signIn } }),
+    };
+  };
+
+  // A sign out first fires SIGNED_OUT, and each app's root listener answers
+  // it by minting a new guest session that races the password sign in and
+  // replaces it, so the user stays signed out.
+  it("replaces the guest session without signing out first", async () => {
+    const { client, signOut, signIn } = clientWith(null);
+    await signInWithPassword(client, "a@b.co", "secret");
+    expect(signIn).toHaveBeenCalledWith({ email: "a@b.co", password: "secret" });
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
+  it("keeps the guest session when the password is wrong", async () => {
+    const { client, signOut } = clientWith({
+      message: "Invalid login credentials",
+      code: "invalid_credentials",
+    });
+    await expect(signInWithPassword(client, "a@b.co", "nope")).rejects.toMatchObject({
+      reason: "invalid_credentials",
+    });
+    expect(signOut).not.toHaveBeenCalled();
+  });
+});
+
+describe("signOutToAnonymous", () => {
+  it("mints one guest even though the SIGNED_OUT listener also bootstraps one", async () => {
+    let session: { user: { id: string } } | null = { user: { id: "member" } };
+    let minted = 0;
+    const auth = {
+      getSession: vi.fn(async () => ({ data: { session }, error: null })),
+      signInAnonymously: vi.fn(async () => {
+        await Promise.resolve();
+        minted += 1;
+        session = { user: { id: `guest-${minted}` } };
+        return { data: { session }, error: null };
+      }),
+      signOut: vi.fn(async () => {
+        session = null;
+        // Each app's root listener answers SIGNED_OUT with a guest bootstrap.
+        void ensureAnonymousSession(client);
+        return { error: null };
+      }),
+    };
+    const client = asClient({ auth });
+
+    await signOutToAnonymous(client);
+
+    expect(auth.signInAnonymously).toHaveBeenCalledTimes(1);
+    expect(session).toEqual({ user: { id: "guest-1" } });
   });
 });

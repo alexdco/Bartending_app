@@ -28,6 +28,7 @@ Consumed via the `@bartendingapp/shared` workspace package; no standalone dev se
 - No UI code here; this package has no framework (React/RN) dependency.
 - Exported types are the contract both apps build against; a breaking change here breaks both clients.
 - Server only modules that call Anthropic or need the service role key (translation, classification, Learn article and quiz generation) stay out of the `src/index.ts` barrel and are exposed as subpath exports in `package.json` (e.g. `@bartendingapp/shared/catalog-translation`), so they never reach a client bundle.
+- Guest sessions start only through `ensureAnonymousSession` (`src/supabaseClient.ts`), which shares one in flight sign in per client; a second direct `signInAnonymously()` call in app code mints an orphaned guest.
 - Every Claude call takes its model from `CLAUDE_HAIKU_MODEL`; never write a model ID literal. Change it together with the Edge Function hand copy (a vitest check fails if they drift). Haiku 5.5 thinks by default, and the catalog and content calls send `thinking: { type: "disabled" }` to keep their token caps.
 - Scripts run with `tsx` load the `src/index.ts` barrel as CommonJS, which hides its `export *` names at runtime (typecheck and vitest still pass). A script importing runtime values imports them from a subpath export (e.g. `@bartendingapp/shared/recipe-images`); type only imports from the barrel are fine.
 

@@ -8,7 +8,11 @@
     "cancel": "Annuler",
     "remove": "Retirer",
     "add": "Ajouter",
-    "added": "Ajouté"
+    "added": "Ajouté",
+    "close": "Fermer",
+    "discardChanges": "Abandonner vos modifications ?",
+    "keepEditing": "Continuer à modifier",
+    "discard": "Abandonner"
   },
   "nav": {
     "home": "Accueil",
@@ -575,7 +579,9 @@
       "takePhoto": "Prendre une photo",
       "choosePhoto": "Choisir une photo",
       "cameraDenied": "Autorisez l’accès à l’appareil photo dans les Réglages pour prendre une photo.",
-      "done": "Terminé"
+      "done": "Terminé",
+      "discardResults": "Abandonner les résultats du scan ?",
+      "keepReviewing": "Continuer la vérification"
     },
     "starterKitLink": "Composer un kit de départ",
     "emptyStarterKit": "Vous ne savez pas par où commencer ? Voir un kit de départ",

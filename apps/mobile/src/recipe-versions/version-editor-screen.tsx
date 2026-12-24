@@ -33,7 +33,7 @@ import {
   type VersionFieldError,
 } from "@bartendingapp/shared";
 
-import { BackButton } from "@/components/back-button";
+import { BackButton, goBackOrHome } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
@@ -481,7 +481,7 @@ function VersionForm({ context, existing, initial, origin, onReload }: VersionFo
         <Button onPress={onSave} disabled={save.isPending}>
           {save.isPending ? t("recipeVersion.saving") : t("recipeVersion.save")}
         </Button>
-        <Button variant="secondary" onPress={() => router.back()}>
+        <Button variant="secondary" onPress={goBackOrHome}>
           {t("recipeVersion.cancel")}
         </Button>
         {existing && (

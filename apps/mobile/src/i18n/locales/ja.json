@@ -8,7 +8,11 @@
     "cancel": "キャンセル",
     "remove": "削除",
     "add": "追加",
-    "added": "追加済み"
+    "added": "追加済み",
+    "close": "閉じる",
+    "discardChanges": "変更を破棄しますか？",
+    "keepEditing": "編集を続ける",
+    "discard": "破棄"
   },
   "nav": {
     "home": "ホーム",
@@ -555,7 +559,9 @@
       "takePhoto": "写真を撮る",
       "choosePhoto": "写真を選ぶ",
       "cameraDenied": "写真を撮るには、設定でカメラへのアクセスを許可してください。",
-      "done": "完了"
+      "done": "完了",
+      "discardResults": "スキャン結果を破棄しますか？",
+      "keepReviewing": "確認を続ける"
     },
     "starterKitLink": "スターターキットを作る",
     "emptyStarterKit": "何から始めればいいか迷ったら、スターターキットを見てみましょう",

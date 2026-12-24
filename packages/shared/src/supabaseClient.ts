@@ -22,7 +22,32 @@ export interface EnsureAnonymousSessionResult {
   userId: string;
 }
 
-export async function ensureAnonymousSession(
+// One in flight bootstrap per client. Sign out fires SIGNED_OUT, so each
+// app's root listener and signOutToAnonymous both ask for a guest at once;
+// both would see no session and each mint an anonymous user. Overlapping
+// callers share the first call instead. The entry clears once it settles, so a
+// later call (or a retry after a failure) checks the session afresh.
+const inFlightBootstraps = new WeakMap<
+  SupabaseClient<Database>,
+  Promise<EnsureAnonymousSessionResult>
+>();
+
+export function ensureAnonymousSession(
+  client: SupabaseClient<Database>,
+): Promise<EnsureAnonymousSessionResult> {
+  const pending = inFlightBootstraps.get(client);
+  if (pending) {
+    return pending;
+  }
+
+  const bootstrap = bootstrapAnonymousSession(client).finally(() => {
+    inFlightBootstraps.delete(client);
+  });
+  inFlightBootstraps.set(client, bootstrap);
+  return bootstrap;
+}
+
+async function bootstrapAnonymousSession(
   client: SupabaseClient<Database>,
 ): Promise<EnsureAnonymousSessionResult> {
   const { data: existing, error: getSessionError } = await client.auth.getSession();

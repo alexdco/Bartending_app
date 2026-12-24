@@ -6,7 +6,7 @@ import { ensureAnonymousSession, isMocktailsOnly } from "@bartendingapp/shared";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
-import { useColorScheme } from "react-native";
+import { Platform, useColorScheme } from "react-native";
 import { I18nextProvider } from "react-i18next";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
@@ -21,12 +21,20 @@ import { useBarRemovalEviction } from "@/service/use-bar-removal-eviction";
 import { useApplyThemePreference } from "@/appearance/use-apply-theme-preference";
 import { SearchSortProvider } from "@/recipes/search-sort-context";
 import { sweepGuidedResume } from "@/guided-mode/guided-resume-storage";
+import { MODAL_ROUTES } from "@/navigation/modal-routes";
 
 SplashScreen.preventAutoHideAsync();
 
 // A deep link straight onto a stack screen still gets the tabs (Home) beneath
 // it, so back lands on Home instead of exiting (spec 0102 AC-6).
 export const unstable_settings = { anchor: "(tabs)" };
+
+// Spec 0104 AC-1: the capture flows slide up as modals. iOS keeps its native
+// page sheet transition; Android gets an explicit slide up from the bottom.
+const MODAL_SCREEN_OPTIONS = {
+  presentation: "modal",
+  ...Platform.select({ android: { animation: "slide_from_bottom" } as const, default: {} }),
+} as const;
 
 const queryClient = new QueryClient();
 
@@ -143,7 +151,15 @@ export default function RootLayout() {
               {/* Both overlays sit outside the Stack so they draw above any
                   stack screen, including one opened by a cold start link (AC-11). */}
               <AnimatedSplashOverlay />
-              <Stack screenOptions={{ headerShown: false }} />
+              <Stack screenOptions={{ headerShown: false }}>
+                {/* Declared screens are ordered ahead of the rest, and a cold
+                    start with no initial state opens the first one, so the
+                    anchor has to lead or the app starts on a modal. */}
+                <Stack.Screen name={unstable_settings.anchor} />
+                {MODAL_ROUTES.map((name) => (
+                  <Stack.Screen key={name} name={name} options={MODAL_SCREEN_OPTIONS} />
+                ))}
+              </Stack>
               <AgeGateOverlay
                 state={ageGate.state}
                 onConfirm={ageGate.confirm}

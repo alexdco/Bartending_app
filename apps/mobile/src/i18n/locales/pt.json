@@ -8,7 +8,11 @@
     "cancel": "Cancelar",
     "remove": "Remover",
     "add": "Adicionar",
-    "added": "Adicionado"
+    "added": "Adicionado",
+    "close": "Fechar",
+    "discardChanges": "Descartar suas alterações?",
+    "keepEditing": "Continuar editando",
+    "discard": "Descartar"
   },
   "nav": {
     "home": "Início",
@@ -575,7 +579,9 @@
       "takePhoto": "Tirar uma foto",
       "choosePhoto": "Escolher uma foto",
       "cameraDenied": "Permita o acesso à câmera nos Ajustes para tirar uma foto.",
-      "done": "Concluído"
+      "done": "Concluído",
+      "discardResults": "Descartar os resultados da leitura?",
+      "keepReviewing": "Continuar revisando"
     },
     "starterKitLink": "Monte um kit inicial",
     "emptyStarterKit": "Não sabe por onde começar? Veja um kit inicial",

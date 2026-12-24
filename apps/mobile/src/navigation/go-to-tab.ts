@@ -38,9 +38,11 @@ export function goToTab(href: TabHref): void {
   }
 }
 
-// Only for a stack screen with nothing behind it (the back button's home
-// fallback): there canDismiss() is false, so goToTab would navigate and put
-// the tabs on top, while a dismissTo that finds no (tabs) replaces the screen.
+// Only for a stack screen: the back button's home fallback (nothing behind,
+// canDismiss() false, so goToTab would navigate and put the tabs on top, while
+// a dismissTo that finds no (tabs) replaces the screen), and the Bartender Mode
+// guard, which redirects during the first render, before canDismiss() is
+// current. dismissTo itself reads the live navigation state.
 export function dismissToTab(href: TabHref): void {
   router.dismissTo(href);
 }
