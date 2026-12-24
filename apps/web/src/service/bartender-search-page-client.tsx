@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { BartenderSearchResult, SearchResultTier } from "@bartendingapp/shared";
+import {
+  searchResultKey,
+  type BartenderSearchResult,
+  type SearchResultTier,
+} from "@bartendingapp/shared";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "@/i18n/navigation";
 import { BackButton } from "@/components/back-button";
@@ -13,6 +17,7 @@ import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { useCurrentBar } from "@/service/use-current-bar";
 import { useBartenderSearch } from "@/service/use-bartender-search";
+import { useSearch86Marks } from "@/service/use-search-86-marks";
 
 const DEBOUNCE_MS = 200;
 const TIER_PREVIEW_COUNT = 5;
@@ -27,7 +32,10 @@ const TIER_KEYS = {
   7: "tierByIngredients",
 } as const satisfies Record<SearchResultTier, string>;
 
-function ResultRow({ result }: { result: BartenderSearchResult }) {
+// uses86: the recipe uses an ingredient 86'd at the current bar (spec 0023
+// AC-10); the label matches the Service screen's menu list marker.
+function ResultRow({ result, uses86 }: { result: BartenderSearchResult; uses86: boolean }) {
+  const t = useTranslations("service");
   const router = useRouter();
 
   return (
@@ -42,7 +50,7 @@ function ResultRow({ result }: { result: BartenderSearchResult }) {
         )
       }
     >
-      {result.name}
+      {uses86 ? `${result.name}  ⚠ ${t("is86d")}` : result.name}
     </Button>
   );
 }
@@ -50,9 +58,11 @@ function ResultRow({ result }: { result: BartenderSearchResult }) {
 function TierSection({
   tier,
   results,
+  marked86,
 }: {
   tier: SearchResultTier;
   results: BartenderSearchResult[];
+  marked86: ReadonlySet<string>;
 }) {
   const t = useTranslations("service");
   const [expanded, setExpanded] = useState(false);
@@ -68,7 +78,11 @@ function TierSection({
       <Text variant="subheading">{t(TIER_KEYS[tier])}</Text>
       <div className="flex flex-col gap-one">
         {visible.map((result) => (
-          <ResultRow key={`${result.kind}-${result.id}`} result={result} />
+          <ResultRow
+            key={`${result.kind}-${result.id}`}
+            result={result}
+            uses86={marked86.has(searchResultKey(result))}
+          />
         ))}
       </div>
       {!expanded && results.length > TIER_PREVIEW_COUNT && (
@@ -108,6 +122,7 @@ export function BartenderSearchPageClient() {
 
   const barId = currentBar.currentBar?.id ?? null;
   const search = useBartenderSearch(debouncedQuery, barId);
+  const marked86 = useSearch86Marks(search.data, barId);
 
   const resultsByTier = new Map<SearchResultTier, BartenderSearchResult[]>();
   for (const result of search.data ?? []) {
@@ -146,7 +161,12 @@ export function BartenderSearchPageClient() {
       ) : (
         <div className="flex flex-col gap-four">
           {([1, 2, 3, 4, 5, 6, 7] as SearchResultTier[]).map((tier) => (
-            <TierSection key={tier} tier={tier} results={resultsByTier.get(tier) ?? []} />
+            <TierSection
+              key={tier}
+              tier={tier}
+              results={resultsByTier.get(tier) ?? []}
+              marked86={marked86}
+            />
           ))}
         </div>
       )}

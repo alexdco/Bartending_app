@@ -1,15 +1,15 @@
 import { useLocalSearchParams } from "expo-router";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Markdown from "react-native-markdown-display";
 import { isLearnCategory, isMocktailsHiddenLearnCategory } from "@bartendingapp/shared";
 
 import { BackButton } from "@/components/back-button";
 import { EmptyState } from "@/components/empty-state";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
-import { Spacing, TypeScale } from "@/constants/theme";
+import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { LearnArticleMarkdown } from "@/learn/learn-article-markdown";
 import { useLearnArticleDetail } from "@/learn/use-learn-articles";
 import { useMocktailsOnly } from "@/mocktails/mocktails-context";
 import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
@@ -73,16 +73,7 @@ function LearnArticleContent() {
       <ScrollView contentContainerStyle={styles.content}>
         <BackButton />
         <Text variant="display">{article.title}</Text>
-        <Markdown
-          style={{
-            body: { color: theme.text, fontSize: TypeScale.body.size },
-            heading2: { color: theme.text, fontWeight: "600" },
-            heading3: { color: theme.text, fontWeight: "600" },
-            link: { color: theme.accent },
-          }}
-        >
-          {article.bodyMarkdown}
-        </Markdown>
+        <LearnArticleMarkdown articleId={article.id} markdown={article.bodyMarkdown} />
       </ScrollView>
     </SafeAreaView>
   );

@@ -15,11 +15,14 @@ const values: AdminRecipeFormValues = {
   tags: [],
   flavorProfile: null,
   method: "build",
+  setMethod: true,
   fameScore: "",
   drinkStyle: null,
   drinkStyleNote: "",
   bartenderTip: "",
   presentationTip: "",
+  foodPairings: [null, null, null],
+  loadedFoodPairings: [],
 };
 
 describe("approveRecipeSubmission (spec 0075 AC-1)", () => {

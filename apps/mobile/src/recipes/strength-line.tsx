@@ -66,6 +66,9 @@ export function StrengthLine({ recipe }: StrengthLineProps) {
     count: display.drinksPluralValue,
   };
   const insufficient = estimate.state === "insufficient";
+  // Spec 0096 AC-11: no fixed amount renders like insufficient (muted, same place).
+  const noEstimate = estimate.state === "noEstimate";
+  const muted = insufficient || noEstimate;
   const text =
     estimate.state === "full"
       ? t("recipe.strength.full", { ...figures, abv: display.abv ?? "" })
@@ -75,7 +78,9 @@ export function StrengthLine({ recipe }: StrengthLineProps) {
               ? "recipe.strength.blendNote"
               : "recipe.strength.topUpNote",
           )}`
-        : t("recipe.strength.insufficient");
+        : noEstimate
+          ? t("recipe.strength.noEstimate")
+          : t("recipe.strength.insufficient");
   const dilution =
     info.dilution === "none"
       ? t("recipe.strength.dilutionNone")
@@ -91,7 +96,7 @@ export function StrengthLine({ recipe }: StrengthLineProps) {
       <View style={styles.line}>
         <Text
           variant="bodySmall"
-          muted={insufficient}
+          muted={muted}
           style={styles.lineText}
           accessibilityLabel={`${t("recipe.strength.label")}: ${text}`}
         >
@@ -123,8 +128,12 @@ export function StrengthLine({ recipe }: StrengthLineProps) {
       </View>
       {open && (
         <View style={[styles.panel, { borderColor: theme.border }]}>
-          {insufficient ? (
-            <Text variant="bodySmall">{t("recipe.strength.insufficientInfo")}</Text>
+          {muted ? (
+            <Text variant="bodySmall">
+              {t(
+                noEstimate ? "recipe.strength.noEstimateInfo" : "recipe.strength.insufficientInfo",
+              )}
+            </Text>
           ) : (
             <>
               <Text variant="bodySmall">{t("recipe.strength.infoEstimate")}</Text>

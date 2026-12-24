@@ -438,6 +438,7 @@ describe("source adapters", () => {
     naSwaps: [],
     abv: null,
     volumeRole: null,
+    noMeasureReviewed: false,
   });
   const recipe = {
     id: "r1",

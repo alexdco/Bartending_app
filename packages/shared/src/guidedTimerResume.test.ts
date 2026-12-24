@@ -400,6 +400,7 @@ describe("guidedSourceFromRecipe with a mocktail", () => {
     ],
     abv: null,
     volumeRole: null,
+    noMeasureReviewed: false,
   };
   const liqueur: RecipeIngredientDetail = {
     ...rum,

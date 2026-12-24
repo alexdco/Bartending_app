@@ -26,6 +26,7 @@ import { Text } from "@/components/text";
 import { useSession } from "@/auth/use-session";
 import { ShelfScanUnmatchedRow } from "./shelf-scan-unmatched-row";
 import { shrinkPhoto, useAddPantryItems, useScanShelf } from "./use-shelf-scan";
+import { useOfflineLock } from "@/offline/use-is-offline";
 
 const ACCEPT = [...COMMENT_PHOTO_ACCEPTED_TYPES, ".heic", ".heif"].join(",");
 
@@ -109,6 +110,7 @@ export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
   const [state, setState] = useState<ScanState>({ step: "closed" });
   const scan = useScanShelf();
   const addItems = useAddPantryItems();
+  const offline = useOfflineLock();
 
   const isBusy = BUSY_STEPS.has(state.step);
   const isOpen = state.step !== "closed";
@@ -224,8 +226,8 @@ export function ShelfScan({ pantryIds, pantryReady, onAdded }: ShelfScanProps) {
         type="button"
         variant="secondary"
         onClick={pick}
-        disabled={!pantryReady || isBusy}
-        aria-label={t("buttonLabel")}
+        disabled={!pantryReady || isBusy || offline.locked}
+        aria-label={offline.label ?? t("buttonLabel")}
         className="self-start"
       >
         {t("button")}

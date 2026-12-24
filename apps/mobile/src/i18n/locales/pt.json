@@ -6,7 +6,9 @@
     "retry": "Tentar de novo",
     "somethingWentWrong": "Algo deu errado",
     "cancel": "Cancelar",
-    "remove": "Remover"
+    "remove": "Remover",
+    "add": "Adicionar",
+    "added": "Adicionado"
   },
   "nav": {
     "home": "Início",
@@ -130,7 +132,8 @@
     "loadingBar": "Carregando dados do bar",
     "loadBarFailed": "Não conseguimos carregar este bar",
     "checkConnection": "Verifique sua conexão e tente de novo.",
-    "amountError": "Digite um número maior que 0."
+    "amountError": "Digite um número maior que 0.",
+    "is86d": "Em falta (86)"
   },
   "ratings": {
     "none": "Ainda não há avaliações. Seja o primeiro a avaliar.",
@@ -189,6 +192,9 @@
     "drinkStyle": "Estilo do drink",
     "bartenderTip": "Dica do bartender",
     "presentationTip": "Dica de apresentação",
+    "foodPairings": {
+      "heading": "Combina bem com"
+    },
     "allergens": "Informações sobre alérgenos",
     "allergensNone": "Nenhum dos alérgenos comuns está nos ingredientes da lista.",
     "allergensIncomplete": "Estas informações sobre alérgenos estão incompletas: alguns ingredientes ainda não foram revisados.",
@@ -244,7 +250,9 @@
       "partSize": "Considera 1 parte = {{ml}} ml",
       "noAbvTopUp": "O teor alcoólico fica de fora porque um ingrediente é servido a gosto.",
       "noAbvBlend": "O teor alcoólico fica de fora porque bater com gelo adiciona uma quantidade imprevisível de água.",
-      "insufficientInfo": "A estimativa só aparece quando todo ingrediente alcoólico tem uma quantidade medida e um teor revisado."
+      "insufficientInfo": "A estimativa só aparece quando todo ingrediente alcoólico tem uma quantidade medida e um teor revisado.",
+      "noEstimate": "Sem estimativa de teor alcoólico: um ingrediente não tem quantidade fixa",
+      "noEstimateInfo": "Pelo menos um ingrediente alcoólico não tem quantidade fixa, então não há base para estimar."
     }
   },
   "batch": {
@@ -254,6 +262,16 @@
     "splash_other": "{{value}} chorinhos",
     "drop_one": "{{value}} gota",
     "drop_other": "{{value}} gotas",
+    "slice_one": "{{value}} fatia",
+    "slice_other": "{{value}} fatias",
+    "wedge_one": "{{value}} gomo",
+    "wedge_other": "{{value}} gomos",
+    "twist_one": "{{value}} tira de casca",
+    "twist_other": "{{value}} tiras de casca",
+    "sprig_one": "{{value}} raminho",
+    "sprig_other": "{{value}} raminhos",
+    "wheel_one": "{{value}} rodela",
+    "wheel_other": "{{value}} rodelas",
     "approx": "(≈ {{amount}})",
     "methodHintStir": "Padrão para um drinque mexido",
     "methodHintShake": "Padrão para um drinque agitado",
@@ -277,7 +295,8 @@
     "mocktailsEmpty": "Nenhum mocktail corresponde à sua pesquisa.",
     "sortForYou": "Para você",
     "forYouNote": "Ordenado pelo seu perfil de gosto ·",
-    "forYouNoteEdit": "Editar"
+    "forYouNoteEdit": "Editar",
+    "mocktailVersionsChip": "Versões mocktail"
   },
   "mocktails": {
     "badge": "Só mocktails",
@@ -509,6 +528,17 @@
     "unlockOwnedFailed": "Não foi possível adicionar à sua despensa. Tente novamente.",
     "unlockedDrinks_one": "{{value}} drink desbloqueado",
     "unlockedDrinks_other": "{{value}} drinks desbloqueados",
+    "unlockHide": "Ocultar {{name}} das sugestões",
+    "unlockHidden": "Você ocultou {{name}}",
+    "unlockUndo": "Desfazer",
+    "unlockHiddenToggle_zero": "Ocultos",
+    "unlockHiddenToggle_one": "Ocultos ({{value}})",
+    "unlockHiddenToggle_other": "Ocultos ({{value}})",
+    "unlockShowAgain": "Mostrar de novo",
+    "unlockAllHidden": "Você ocultou todas as sugestões.",
+    "unlockHideFailed": "Não foi possível ocultar. Tente de novo.",
+    "unlockRestoreFailed": "Não foi possível mostrar de novo. Tente de novo.",
+    "unlockHiddenLoadError": "Não conseguimos carregar seus ingredientes ocultos. Verifique sua conexão e tente de novo.",
     "scan": {
       "button": "Escaneie sua prateleira",
       "buttonLabel": "Escaneie sua prateleira para adicionar garrafas a partir de uma foto",
@@ -548,7 +578,18 @@
       "done": "Concluído"
     },
     "starterKitLink": "Monte um kit inicial",
-    "emptyStarterKit": "Não sabe por onde começar? Veja um kit inicial"
+    "emptyStarterKit": "Não sabe por onde começar? Veja um kit inicial",
+    "title": "Sua despensa",
+    "addIngredient": "Adicionar um ingrediente",
+    "addIngredientPlaceholder": "Limão, gim, xarope simples...",
+    "searchingIngredients": "Buscando ingredientes",
+    "noMatchingIngredients": "Nenhum ingrediente encontrado.",
+    "addFailed": "Não foi possível adicionar esse ingrediente. Verifique sua conexão e tente de novo.",
+    "removeFailed": "Não foi possível remover esse ingrediente. Verifique sua conexão e tente de novo.",
+    "loadError": "Não conseguimos carregar sua despensa. Verifique sua conexão e tente de novo.",
+    "loading": "Carregando despensa",
+    "emptyTitle": "Sua despensa está vazia",
+    "emptyDescription": "Busque um ingrediente acima para adicioná-lo à sua despensa."
   },
   "party": {
     "title": "Planos de festa",
@@ -631,7 +672,20 @@
     "customDilutionLabel": "Porcentagem de diluição personalizada",
     "customDilutionPlaceholder": "ex.: 18",
     "dateHint": "Formato: AAAA-MM-DD",
-    "dateError": "Digite uma data no formato AAAA-MM-DD ou deixe em branco."
+    "dateError": "Digite uma data no formato AAAA-MM-DD ou deixe em branco.",
+    "shareLink": "Link de compartilhamento",
+    "share": "Compartilhar",
+    "resetLink": "Redefinir link",
+    "confirmUnshare": "Desativar o compartilhamento? Quem tiver o link perderá o acesso.",
+    "confirmReset": "Redefinir o link? O link antigo deixará de funcionar.",
+    "turnOff": "Desativar",
+    "sharingFailed": "Não foi possível atualizar o compartilhamento, tente novamente",
+    "signInToShare": "Entre para compartilhar este plano",
+    "serveAsMocktail": "Servir como mocktail",
+    "mocktailLost": "Esta bebida não tem mais uma versão mocktail completa",
+    "serveOriginal": "Servir a original",
+    "addedAsOriginal": "Adicionada como a original. Esta bebida não tem uma versão mocktail completa.",
+    "alreadyInPlanMocktail": "Já está neste plano. Mude para mocktail no cartão dela."
   },
   "saved": {
     "title": "Salvos",
@@ -690,12 +744,16 @@
     "tool": {
       "shaker": "Coqueteleira",
       "mixing_glass": "Copo misturador",
-      "blender": "Liquidificador"
+      "blender": "Liquidificador",
+      "strainer": "Coador",
+      "muddler": "Socador"
     },
     "needs": {
       "shaker": "Precisa de coqueteleira",
       "mixing_glass": "Precisa de copo misturador",
-      "blender": "Precisa de liquidificador"
+      "blender": "Precisa de liquidificador",
+      "strainer": "Precisa de coador",
+      "muddler": "Precisa de socador"
     },
     "saveFailed": "Não foi possível salvar seu equipamento. Verifique sua conexão e tente novamente.",
     "onlyMyGear": "Só drinks que consigo fazer com meu equipamento",
@@ -705,6 +763,7 @@
     "glassware": "Copos",
     "noneOfThese": "Não tenho nenhum destes",
     "unsetHint": "Não definido: supomos que você tem tudo.",
+    "strainerHint": "Marque se a sua coqueteleira tem coador embutido",
     "family": {
       "stemmed": "Com haste",
       "tall": "Alto",
@@ -914,7 +973,8 @@
       "grenadine": "Grenadine",
       "honey": "Xarope de mel",
       "orgeat": "Orgeat",
-      "flavored": "Xarope aromatizado"
+      "flavored": "Xarope aromatizado",
+      "shrub": "Shrub"
     },
     "addDate": "Feito em casa? Adicione a data",
     "addDateLabel": "Adicionar a data em que você fez: {{name}}",
@@ -922,9 +982,11 @@
     "editorTitle": "Quando você fez?",
     "madeOn": "Data de preparo",
     "type": "Tipo",
+    "storageLink": "Quanto tempo duram os xaropes",
     "variant": {
       "standard": "1:1",
-      "rich": "Concentrado 2:1"
+      "rich": "Concentrado 2:1",
+      "richHoney": "Concentrado 2:1 ou 3:1"
     },
     "notHomemade": "Não é caseiro",
     "save": "Salvar",
@@ -1004,5 +1066,11 @@
     "timerPill": "Timer {{seconds}} s",
     "timerPillPaused": "Timer pausado, {{seconds}} s",
     "timerPillLabel": "{{status}}, ir para o passo do timer"
+  },
+  "glossary": {
+    "close": "Fechar",
+    "readMore": "Ler mais",
+    "inEnglish": "(em inglês)",
+    "termHint": "Mostra o que significa {{term}}"
   }
 }

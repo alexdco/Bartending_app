@@ -6,7 +6,9 @@
     "retry": "다시 시도",
     "somethingWentWrong": "문제가 생겼어요",
     "cancel": "취소",
-    "remove": "삭제"
+    "remove": "삭제",
+    "add": "추가",
+    "added": "추가됨"
   },
   "nav": {
     "home": "홈",
@@ -130,7 +132,8 @@
     "loadingBar": "바 정보 불러오는 중",
     "loadBarFailed": "이 바를 불러오지 못했어요",
     "checkConnection": "인터넷 연결을 확인하고 다시 시도해 주세요.",
-    "amountError": "0보다 큰 숫자를 입력해 주세요."
+    "amountError": "0보다 큰 숫자를 입력해 주세요.",
+    "is86d": "품절"
   },
   "ratings": {
     "none": "아직 평가가 없어요. 첫 번째로 평가해 보세요.",
@@ -187,6 +190,9 @@
     "drinkStyle": "드링크 스타일",
     "bartenderTip": "바텐더 팁",
     "presentationTip": "서빙 팁",
+    "foodPairings": {
+      "heading": "잘 어울리는 음식"
+    },
     "allergens": "알레르기 정보",
     "allergensNone": "표시된 재료에는 주요 알레르기 유발 성분이 없어요.",
     "allergensIncomplete": "알레르기 정보가 완전하지 않아요. 아직 확인하지 않은 재료가 있어요.",
@@ -240,13 +246,20 @@
       "partSize": "1파트 = {{ml}}ml로 가정해요",
       "noAbvTopUp": "재료 하나를 취향껏 붓기 때문에 도수는 표시하지 않아요.",
       "noAbvBlend": "얼음과 함께 갈면 더해지는 물의 양을 예측할 수 없어서 도수는 표시하지 않아요.",
-      "insufficientInfo": "알코올이 든 모든 재료에 계량된 양과 확인된 도수가 있을 때만 추정치가 표시돼요."
+      "insufficientInfo": "알코올이 든 모든 재료에 계량된 양과 확인된 도수가 있을 때만 추정치가 표시돼요.",
+      "noEstimate": "도수 추정 없음: 정해진 양이 없는 재료가 있어요",
+      "noEstimateInfo": "알코올이 든 재료 중 하나 이상에 정해진 양이 없어서 추정할 근거가 없어요."
     }
   },
   "batch": {
     "dash_other": "{{value}} 대시",
     "splash_other": "{{value}} 스플래시",
     "drop_other": "{{value}} 방울",
+    "slice_other": "{{value}} 슬라이스",
+    "wedge_other": "{{value}} 웨지",
+    "twist_other": "{{value}} 트위스트",
+    "sprig_other": "{{value}} 줄기",
+    "wheel_other": "{{value}} 휠",
     "approx": "(≈ {{amount}})",
     "methodHintStir": "스터 음료의 기본값",
     "methodHintShake": "셰이크 음료의 기본값",
@@ -270,7 +283,8 @@
     "mocktailsEmpty": "검색과 일치하는 목테일이 없습니다.",
     "sortForYou": "추천",
     "forYouNote": "내 취향 프로필 순으로 정렬 ·",
-    "forYouNoteEdit": "수정"
+    "forYouNoteEdit": "수정",
+    "mocktailVersionsChip": "목테일 버전"
   },
   "mocktails": {
     "badge": "목테일 전용",
@@ -498,6 +512,16 @@
     "unlockAddFailed": "장보기 목록에 추가하지 못했어요. 다시 시도해 주세요.",
     "unlockOwnedFailed": "내 재료에 추가하지 못했어요. 다시 시도해 주세요.",
     "unlockedDrinks_other": "{{value}}잔을 새로 만들 수 있어요",
+    "unlockHide": "{{name}} 추천에서 숨기기",
+    "unlockHidden": "{{name}} 숨김",
+    "unlockUndo": "실행 취소",
+    "unlockHiddenToggle_zero": "숨긴 항목",
+    "unlockHiddenToggle_other": "숨긴 항목 ({{value}})",
+    "unlockShowAgain": "다시 표시",
+    "unlockAllHidden": "모든 추천을 숨겼어요.",
+    "unlockHideFailed": "숨기지 못했어요. 다시 시도해 주세요.",
+    "unlockRestoreFailed": "다시 표시하지 못했어요. 다시 시도해 주세요.",
+    "unlockHiddenLoadError": "숨긴 재료를 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
     "scan": {
       "button": "선반 스캔하기",
       "buttonLabel": "선반을 스캔해 사진으로 병 추가하기",
@@ -534,7 +558,18 @@
       "done": "완료"
     },
     "starterKitLink": "스타터 키트 만들기",
-    "emptyStarterKit": "어디서 시작할지 모르겠다면 스타터 키트를 보세요"
+    "emptyStarterKit": "어디서 시작할지 모르겠다면 스타터 키트를 보세요",
+    "title": "내 재료",
+    "addIngredient": "재료 추가",
+    "addIngredientPlaceholder": "라임, 진, 심플 시럽...",
+    "searchingIngredients": "재료 검색 중",
+    "noMatchingIngredients": "일치하는 재료가 없어요.",
+    "addFailed": "재료를 추가하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+    "removeFailed": "재료를 삭제하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+    "loadError": "내 재료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
+    "loading": "내 재료 불러오는 중",
+    "emptyTitle": "내 재료가 비어 있어요",
+    "emptyDescription": "위에서 재료를 검색해 내 재료에 추가해 보세요."
   },
   "party": {
     "title": "파티 플랜",
@@ -614,7 +649,20 @@
     "customDilutionLabel": "희석 비율(%) 직접 입력",
     "customDilutionPlaceholder": "예: 18",
     "dateHint": "형식: YYYY-MM-DD",
-    "dateError": "날짜를 YYYY-MM-DD 형식으로 입력하거나 비워 두세요."
+    "dateError": "날짜를 YYYY-MM-DD 형식으로 입력하거나 비워 두세요.",
+    "shareLink": "공유 링크",
+    "share": "공유",
+    "resetLink": "링크 재설정",
+    "confirmUnshare": "공유를 끌까요? 링크가 있는 사람은 더 이상 볼 수 없어요.",
+    "confirmReset": "링크를 재설정할까요? 이전 링크는 더 이상 작동하지 않아요.",
+    "turnOff": "끄기",
+    "sharingFailed": "공유 설정을 바꾸지 못했어요. 다시 시도해 주세요",
+    "signInToShare": "이 플랜을 공유하려면 로그인하세요",
+    "serveAsMocktail": "목테일로 제공",
+    "mocktailLost": "이 음료에는 더 이상 완전한 목테일 버전이 없습니다",
+    "serveOriginal": "원래 음료로 제공",
+    "addedAsOriginal": "원래 음료로 추가했습니다. 이 음료에는 완전한 목테일 버전이 없습니다.",
+    "alreadyInPlanMocktail": "이미 이 플랜에 있습니다. 카드에서 목테일로 바꾸세요."
   },
   "saved": {
     "title": "저장됨",
@@ -671,12 +719,16 @@
     "tool": {
       "shaker": "셰이커",
       "mixing_glass": "믹싱 글라스",
-      "blender": "블렌더"
+      "blender": "블렌더",
+      "strainer": "스트레이너",
+      "muddler": "머들러"
     },
     "needs": {
       "shaker": "셰이커 필요",
       "mixing_glass": "믹싱 글라스 필요",
-      "blender": "블렌더 필요"
+      "blender": "블렌더 필요",
+      "strainer": "스트레이너 필요",
+      "muddler": "머들러 필요"
     },
     "saveFailed": "도구를 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
     "onlyMyGear": "내 도구로 만들 수 있는 음료만",
@@ -686,6 +738,7 @@
     "glassware": "글라스",
     "noneOfThese": "이 중에 없어요",
     "unsetHint": "설정 안 됨: 모두 있다고 가정해요.",
+    "strainerHint": "셰이커에 스트레이너가 내장되어 있으면 체크하세요",
     "family": {
       "stemmed": "스템",
       "tall": "톨",
@@ -882,7 +935,8 @@
       "grenadine": "그레나딘",
       "honey": "허니 시럽",
       "orgeat": "오르자",
-      "flavored": "향 시럽"
+      "flavored": "향 시럽",
+      "shrub": "슈럽"
     },
     "addDate": "직접 만드셨나요? 날짜 추가",
     "addDateLabel": "{{name}} 만든 날짜 추가",
@@ -890,9 +944,11 @@
     "editorTitle": "언제 만드셨나요?",
     "madeOn": "만든 날짜",
     "type": "종류",
+    "storageLink": "시럽 보관 기간",
     "variant": {
       "standard": "1:1",
-      "rich": "진한 2:1"
+      "rich": "진한 2:1",
+      "richHoney": "진한 2:1 또는 3:1"
     },
     "notHomemade": "직접 만든 것 아님",
     "save": "저장",
@@ -969,5 +1025,11 @@
     "timerPill": "타이머 {{seconds}}초",
     "timerPillPaused": "타이머 일시정지, {{seconds}}초",
     "timerPillLabel": "{{status}}, 타이머 단계로 이동"
+  },
+  "glossary": {
+    "close": "닫기",
+    "readMore": "더 읽기",
+    "inEnglish": "(영어)",
+    "termHint": "{{term}}의 뜻을 보여 줍니다"
   }
 }

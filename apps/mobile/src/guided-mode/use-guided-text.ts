@@ -21,6 +21,11 @@ const COUNT_KEYS = {
   dash: "batch.dash",
   splash: "batch.splash",
   drop: "batch.drop",
+  slice: "batch.slice",
+  wedge: "batch.wedge",
+  twist: "batch.twist",
+  sprig: "batch.sprig",
+  wheel: "batch.wheel",
 } as const satisfies Record<Exclude<BatchCount["unit"], "each">, string>;
 
 /**

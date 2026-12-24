@@ -5,6 +5,7 @@ import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
 import type { OnlyMyGearSurface } from "@bartendingapp/shared";
 import { useGearEditor, useUserGear } from "./use-gear";
+import { useOfflineLock } from "@/offline/use-is-offline";
 
 /**
  * Spec 0075 AC-8: the "Only drinks I can make with my gear" chip on search
@@ -16,6 +17,7 @@ export function GearFilterChip({ surface }: { readonly surface: OnlyMyGearSurfac
   const t = useTranslations("gear");
   const { data: gear } = useUserGear();
   const editor = useGearEditor();
+  const offline = useOfflineLock();
 
   if (gear === undefined || gear.tools === null) return null;
 
@@ -24,6 +26,8 @@ export function GearFilterChip({ surface }: { readonly surface: OnlyMyGearSurfac
       <div className="flex flex-wrap gap-two">
         <Chip
           selected={gear.onlyMyGear}
+          disabled={offline.locked}
+          ariaLabel={offline.label}
           onSelectedChange={(selected) => editor.setOnlyMyGear(selected, surface)}
         >
           {t("onlyMyGear")}

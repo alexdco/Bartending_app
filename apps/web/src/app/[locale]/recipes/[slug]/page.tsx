@@ -33,6 +33,7 @@ import { RecipeDetailHeader } from "@/recipes/recipe-detail-header";
 import { RecipeMeasures } from "@/recipes/recipe-measures";
 import { RecipeNotesSections } from "@/recipes/recipe-notes-sections";
 import { AllergenSection } from "@/recipes/allergen-section";
+import { FoodPairingsSection } from "@/recipes/food-pairings-section";
 import { buildRecipeJsonLd } from "@/recipes/recipe-json-ld";
 import { RecommendationsSection } from "@/recipe-recommendations/recommendations-section";
 import { SimilarRecipesSection } from "@/recipe-recommendations/similar-recipes-section";
@@ -40,7 +41,10 @@ import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
 import { MocktailProvider } from "@/recipes/mocktail-provider";
 import { isMocktailQuery, MOCKTAIL_QUERY } from "@/recipes/mocktail-query";
 import { RecipeVersionProvider } from "@/recipe-versions/recipe-version-context";
+import { getGlossary } from "@/glossary/get-glossary";
+import { GlossaryText } from "@/glossary/glossary-text";
 import { parseVersionQuery, VERSION_QUERY } from "@/recipe-versions/version-query";
+import { SeedRecipeDetail } from "@/offline/seed-recipe-detail";
 
 interface RecipePageParams {
   slug: string;
@@ -200,7 +204,10 @@ export default async function RecipeDetailPage({
   const mocktail = kept.mocktail;
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("recipe");
-  const recipe = await resolveRecipe(slug, locale, kept);
+  // Spec 0084 AC-8: the glossary read starts with the recipe read. Most
+  // instructions are in the page locale; an English fallback reads en after.
+  const [recipe] = await Promise.all([resolveRecipe(slug, locale, kept), getGlossary(locale)]);
+  const glossaryTerms = await getGlossary(recipe.instructionsLocale);
 
   const canonicalSlugPath = buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName);
   if (slug !== canonicalSlugPath) {
@@ -216,6 +223,8 @@ export default async function RecipeDetailPage({
 
   return (
     <main className="flex flex-col gap-four p-six print:p-0">
+      {/* Spec 0086 AC-11: saved for offline from this render, no extra request. */}
+      <SeedRecipeDetail recipe={recipe} locale={locale} />
       {jsonLd ? (
         <script
           type="application/ld+json"
@@ -283,7 +292,12 @@ export default async function RecipeDetailPage({
                     {t("instructions")}
                   </Text>
                   <Text variant="body" className="whitespace-pre-line">
-                    {recipe.instructions}
+                    <GlossaryText
+                      text={recipe.instructions}
+                      terms={glossaryTerms}
+                      locale={recipe.instructionsLocale}
+                      surface="recipe"
+                    />
                   </Text>
                 </section>
               }
@@ -293,6 +307,9 @@ export default async function RecipeDetailPage({
             <RecipeJournalPanel recipeId={recipe.id} drinkName={recipe.name} />
 
             <RecipeNotesSections recipe={recipe} />
+
+            {/* Spec 0085: after the Presentation tip, before allergens, printed. */}
+            <FoodPairingsSection recipe={recipe} />
 
             <AllergenSection ingredients={recipe.ingredients} />
           </RecipeVersionProvider>

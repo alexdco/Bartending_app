@@ -4,11 +4,16 @@ import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Popover } from "radix-ui";
 import {
+  buildLearnArticleSlugPath,
+  buildSyrupStorageLinkOpenedEvent,
   MAX_BATCH_AGE_DAYS,
   shiftIsoDate,
+  SYRUP_STORAGE_ARTICLE,
   syrupFreshness,
+  syrupHasTypeChoice,
   validateMadeOn,
   type PantrySyrup,
+  type SyrupKind,
   type SyrupState,
   type SyrupVariant,
 } from "@bartendingapp/shared";
@@ -16,7 +21,10 @@ import { Button } from "@/components/button";
 import { Input } from "@/components/input";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Text } from "@/components/text";
+import { track } from "@/analytics/posthog-client";
+import { Link } from "@/i18n/navigation";
 import { useDeleteHomemadeBatch, useSetHomemadeBatch } from "./use-homemade-batch";
+import { useOfflineLock } from "@/offline/use-is-offline";
 
 /** State shown as text and an icon, never by color alone (spec 0082 AC-3). */
 export function SyrupStateIcon({ state }: { state: SyrupState }) {
@@ -80,7 +88,8 @@ export function HomemadeSyrupTracker({
   const setBatch = useSetHomemadeBatch();
   const deleteBatch = useDeleteHomemadeBatch();
   const { batch, kind } = syrup;
-  const pending = setBatch.isPending || deleteBatch.isPending;
+  const offline = useOfflineLock();
+  const pending = setBatch.isPending || deleteBatch.isPending || offline.locked;
 
   const save = (madeOn: string, variant: SyrupVariant) => {
     setOpen(false);
@@ -110,7 +119,10 @@ export function HomemadeSyrupTracker({
           <div className="flex flex-wrap items-center gap-x-two gap-y-half text-body-small">
             <Popover.Trigger
               disabled={pending}
-              aria-label={`${t("age", { days: freshness.ageDays })}. ${t("editLabel", { name })}`}
+              aria-label={
+                offline.label ??
+                `${t("age", { days: freshness.ageDays })}. ${t("editLabel", { name })}`
+              }
               className="rounded-small text-text underline decoration-dotted underline-offset-4 hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
             >
               {t("age", { days: freshness.ageDays })}
@@ -128,7 +140,7 @@ export function HomemadeSyrupTracker({
         ) : (
           <Popover.Trigger
             disabled={pending}
-            aria-label={t("addDateLabel", { name })}
+            aria-label={offline.label ?? t("addDateLabel", { name })}
             className="self-start rounded-small text-body-small text-text-muted underline underline-offset-4 hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
           >
             {t("addDate")}
@@ -168,6 +180,16 @@ export function HomemadeSyrupTracker({
     </div>
   );
 }
+
+/** The rich option's label key: honey reads "Rich 2:1 or 3:1" (spec 0098 AC-3). */
+const richVariantLabelKey = (kind: SyrupKind) =>
+  kind === "honey" ? "variant.richHoney" : "variant.rich";
+
+/** The storage article, by id, so a later title change still resolves (spec 0098 AC-8). */
+const SYRUP_STORAGE_HREF = `/learn/${SYRUP_STORAGE_ARTICLE.category}/${buildLearnArticleSlugPath(
+  SYRUP_STORAGE_ARTICLE.id,
+  SYRUP_STORAGE_ARTICLE.title,
+)}`;
 
 interface BatchEditorProps {
   kind: PantrySyrup["kind"];
@@ -215,8 +237,8 @@ function BatchEditor({
         onChange={(event) => setMadeOn(event.target.value)}
         error={valid ? undefined : t(`dateError.${validation}`)}
       />
-      {/* Spec 0082 AC-2: the type choice is for simple syrup only. */}
-      {kind === "simple" && (
+      {/* Spec 0098 AC-3: the type choice shows for every kind with a rich variant. */}
+      {syrupHasTypeChoice(kind) && (
         <div className="flex flex-col gap-one">
           <Text variant="label" as="span" aria-hidden>
             {t("type")}
@@ -227,11 +249,22 @@ function BatchEditor({
             onValueChange={setVariant}
             options={[
               { value: "standard", label: t("variant.standard") },
-              { value: "rich", label: t("variant.rich") },
+              { value: "rich", label: t(richVariantLabelKey(kind)) },
             ]}
           />
         </div>
       )}
+      {/* Spec 0098 AC-8, AC-11: where the windows come from. */}
+      <Link
+        href={SYRUP_STORAGE_HREF}
+        onClick={() => {
+          const event = buildSyrupStorageLinkOpenedEvent({ kind, platform: "web" });
+          track(event.name, event.properties);
+        }}
+        className="self-start rounded-small text-body-small text-text-muted underline underline-offset-4 hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      >
+        {t("storageLink")}
+      </Link>
       <div className="flex flex-wrap items-center gap-two">
         <Button type="submit" disabled={!valid}>
           {tCommon("save")}

@@ -6,7 +6,9 @@
     "retry": "Retry",
     "somethingWentWrong": "Something went wrong",
     "cancel": "Cancel",
-    "remove": "Remove"
+    "remove": "Remove",
+    "add": "Add",
+    "added": "Added"
   },
   "nav": {
     "home": "Home",
@@ -130,7 +132,8 @@
     "loadingBar": "Loading bar data",
     "loadBarFailed": "Couldn't load this bar",
     "checkConnection": "Check your connection and try again.",
-    "amountError": "Enter a number greater than 0."
+    "amountError": "Enter a number greater than 0.",
+    "is86d": "86'd"
   },
   "ratings": {
     "none": "No ratings yet. Be the first to rate it.",
@@ -189,6 +192,9 @@
     "drinkStyle": "Drink style",
     "bartenderTip": "Bartender tip",
     "presentationTip": "Presentation tip",
+    "foodPairings": {
+      "heading": "Pairs well with"
+    },
     "allergens": "Allergen information",
     "allergensNone": "None of the common allergens are in the listed ingredients.",
     "allergensIncomplete": "This allergen information is incomplete: some ingredients haven't been reviewed yet.",
@@ -244,7 +250,9 @@
       "partSize": "Assumes 1 part = {{ml}} ml",
       "noAbvTopUp": "The ABV is left out because a mixer is poured to taste.",
       "noAbvBlend": "The ABV is left out because blending with ice adds an unpredictable amount of water.",
-      "insufficientInfo": "The estimate shows only when every alcoholic ingredient has a measured amount and a reviewed strength."
+      "insufficientInfo": "The estimate shows only when every alcoholic ingredient has a measured amount and a reviewed strength.",
+      "noEstimate": "No strength estimate: an ingredient has no fixed amount",
+      "noEstimateInfo": "At least one alcoholic ingredient has no fixed amount, so there is nothing to estimate from."
     }
   },
   "batch": {
@@ -254,6 +262,16 @@
     "splash_other": "{{value}} splashes",
     "drop_one": "{{value}} drop",
     "drop_other": "{{value}} drops",
+    "slice_one": "{{value}} slice",
+    "slice_other": "{{value}} slices",
+    "wedge_one": "{{value}} wedge",
+    "wedge_other": "{{value}} wedges",
+    "twist_one": "{{value}} twist",
+    "twist_other": "{{value}} twists",
+    "sprig_one": "{{value}} sprig",
+    "sprig_other": "{{value}} sprigs",
+    "wheel_one": "{{value}} wheel",
+    "wheel_other": "{{value}} wheels",
     "approx": "(≈ {{amount}})",
     "methodHintStir": "Default for a stirred drink",
     "methodHintShake": "Default for a shaken drink",
@@ -277,7 +295,8 @@
     "mocktailsEmpty": "No mocktails match your search.",
     "sortForYou": "For you",
     "forYouNote": "Sorted by your taste profile ·",
-    "forYouNoteEdit": "Edit"
+    "forYouNoteEdit": "Edit",
+    "mocktailVersionsChip": "Mocktail versions"
   },
   "mocktails": {
     "badge": "Mocktails only",
@@ -509,6 +528,17 @@
     "unlockOwnedFailed": "Couldn't add that to your pantry. Try again.",
     "unlockedDrinks_one": "Unlocked {{value}} drink",
     "unlockedDrinks_other": "Unlocked {{value}} drinks",
+    "unlockHide": "Hide {{name}} from suggestions",
+    "unlockHidden": "{{name}} hidden",
+    "unlockUndo": "Undo",
+    "unlockHiddenToggle_zero": "Hidden",
+    "unlockHiddenToggle_one": "Hidden ({{value}})",
+    "unlockHiddenToggle_other": "Hidden ({{value}})",
+    "unlockShowAgain": "Show again",
+    "unlockAllHidden": "You've hidden every suggestion.",
+    "unlockHideFailed": "Couldn't hide that. Try again.",
+    "unlockRestoreFailed": "Couldn't bring that back. Try again.",
+    "unlockHiddenLoadError": "We couldn't load your hidden ingredients. Check your connection and try again.",
     "scan": {
       "button": "Scan your shelf",
       "buttonLabel": "Scan your shelf to add bottles from a photo",
@@ -548,7 +578,18 @@
       "done": "Done"
     },
     "starterKitLink": "Build a starter kit",
-    "emptyStarterKit": "Not sure where to start? See a starter kit"
+    "emptyStarterKit": "Not sure where to start? See a starter kit",
+    "title": "Your pantry",
+    "addIngredient": "Add an ingredient",
+    "addIngredientPlaceholder": "Lime, gin, simple syrup...",
+    "searchingIngredients": "Searching ingredients",
+    "noMatchingIngredients": "No matching ingredients.",
+    "addFailed": "Couldn't add that ingredient. Check your connection and try again.",
+    "removeFailed": "Couldn't remove that ingredient. Check your connection and try again.",
+    "loadError": "We couldn't load your pantry. Check your connection and try again.",
+    "loading": "Loading pantry",
+    "emptyTitle": "Your pantry is empty",
+    "emptyDescription": "Search for an ingredient above to add it to your pantry."
   },
   "party": {
     "title": "Party plans",
@@ -631,7 +672,20 @@
     "customDilutionLabel": "Custom dilution percent",
     "customDilutionPlaceholder": "e.g. 18",
     "dateHint": "Format: YYYY-MM-DD",
-    "dateError": "Enter a date as YYYY-MM-DD, or leave it empty."
+    "dateError": "Enter a date as YYYY-MM-DD, or leave it empty.",
+    "shareLink": "Share link",
+    "share": "Share",
+    "resetLink": "Reset link",
+    "confirmUnshare": "Turn off sharing? Anyone with the link will lose access.",
+    "confirmReset": "Reset link? The old link will stop working.",
+    "turnOff": "Turn off",
+    "sharingFailed": "Couldn't update sharing, try again",
+    "signInToShare": "Sign in to share this plan",
+    "serveAsMocktail": "Serve as mocktail",
+    "mocktailLost": "This drink no longer has a full mocktail version",
+    "serveOriginal": "Serve the original",
+    "addedAsOriginal": "Added as the original. This drink has no full mocktail version.",
+    "alreadyInPlanMocktail": "Already in this plan. Switch it to mocktail on its card."
   },
   "saved": {
     "title": "Saved",
@@ -690,12 +744,16 @@
     "tool": {
       "shaker": "Shaker",
       "mixing_glass": "Mixing glass",
-      "blender": "Blender"
+      "blender": "Blender",
+      "strainer": "Strainer",
+      "muddler": "Muddler"
     },
     "needs": {
       "shaker": "Needs a shaker",
       "mixing_glass": "Needs a mixing glass",
-      "blender": "Needs a blender"
+      "blender": "Needs a blender",
+      "strainer": "Needs a strainer",
+      "muddler": "Needs a muddler"
     },
     "saveFailed": "Couldn't save your gear. Check your connection and try again.",
     "onlyMyGear": "Only drinks I can make with my gear",
@@ -705,6 +763,7 @@
     "glassware": "Glassware",
     "noneOfThese": "I have none of these",
     "unsetHint": "Not set: we assume you have everything.",
+    "strainerHint": "Tick this if your shaker has a built in strainer",
     "family": {
       "stemmed": "Stemmed",
       "tall": "Tall",
@@ -914,7 +973,8 @@
       "grenadine": "Grenadine",
       "honey": "Honey syrup",
       "orgeat": "Orgeat",
-      "flavored": "Flavored syrup"
+      "flavored": "Flavored syrup",
+      "shrub": "Shrub"
     },
     "addDate": "Made it? Add date",
     "addDateLabel": "Add the date you made {{name}}",
@@ -922,9 +982,11 @@
     "editorTitle": "When did you make it?",
     "madeOn": "Date made",
     "type": "Type",
+    "storageLink": "How long syrups keep",
     "variant": {
       "standard": "1:1",
-      "rich": "Rich 2:1"
+      "rich": "Rich 2:1",
+      "richHoney": "Rich 2:1 or 3:1"
     },
     "notHomemade": "Not homemade",
     "save": "Save",
@@ -1004,5 +1066,11 @@
     "timerPill": "Timer {{seconds}} s",
     "timerPillPaused": "Timer paused, {{seconds}} s",
     "timerPillLabel": "{{status}}, go to the timer step"
+  },
+  "glossary": {
+    "close": "Close",
+    "readMore": "Read more",
+    "inEnglish": "(in English)",
+    "termHint": "Shows what {{term}} means"
   }
 }

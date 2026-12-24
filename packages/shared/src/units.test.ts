@@ -11,6 +11,7 @@ import {
   isCountedUnit,
   isVolumeUnit,
   parseMeasure,
+  parseMeasureWithRule,
   splitIngredientLine,
   splitIngredientLines,
   toBarFormUnit,
@@ -106,15 +107,7 @@ describe("parseMeasure (spec 0035 AC-1)", () => {
   });
 
   // Ranges now parse (spec 0054 AC-2); two different units still do not.
-  const unparsed = [
-    "1 lime",
-    "1 oz or 2 shots",
-    "1 oz / 30 ml",
-    "Juice of 1/2",
-    "top up with",
-    "",
-    null,
-  ];
+  const unparsed = ["1 lime", "1 oz or 2 shots", "Juice of 1/2", "top up with", "", null];
 
   it.each(unparsed)("leaves %s unparsed (AC-11)", (measure) => {
     expect(parseMeasure(measure)).toBeNull();
@@ -144,7 +137,7 @@ describe("parseMeasure counted units (spec 0054 AC-1)", () => {
     expect(parseMeasure(measure)).toEqual({ value, maxValue: null, unit });
   });
 
-  const unparsed = ["0", "2.", "1 (optional)", "1 whole", "2 Wheels", "1 lime", "2 dashy"];
+  const unparsed = ["0", "2.", "1 (optional)", "1 whole", "1 lime", "2 dashy"];
 
   it.each(unparsed)("leaves %s unparsed", (measure) => {
     expect(parseMeasure(measure)).toBeNull();
@@ -190,17 +183,65 @@ describe("parseMeasure ranges (spec 0054 AC-2)", () => {
     "3-2 oz",
     "2-2 oz",
     "1 oz or 2 shots",
-    "2-3 Wheels",
     "3-4 crushed",
     "4-5 whole green",
     "1 oz - 2",
     "2-ish oz",
     "1 to taste",
-    "1 oz / 30 ml",
   ];
 
   it.each(unparsed)("leaves %s unparsed", (measure) => {
     expect(parseMeasure(measure)).toBeNull();
+  });
+});
+
+describe("parseMeasure garnish units (spec 0092 AC-1)", () => {
+  const parses: readonly [string, number, number | null, string][] = [
+    ["1 slice", 1, null, "slice"],
+    ["1 Slice", 1, null, "slice"],
+    ["1/2 slice", 0.5, null, "slice"],
+    ["3 Slices", 3, null, "slice"],
+    ["1 wedge", 1, null, "wedge"],
+    ["2 Wedges", 2, null, "wedge"],
+    ["1 wedge.", 1, null, "wedge"],
+    ["1 twist of", 1, null, "twist"],
+    ["2 twists", 2, null, "twist"],
+    ["1 Sprig", 1, null, "sprig"],
+    ["4 Sprigs", 4, null, "sprig"],
+    ["1 Wheel", 1, null, "wheel"],
+    ["2 Wheels", 2, null, "wheel"],
+    ["2-3 Wheels", 2, 3, "wheel"],
+  ];
+
+  it.each(parses)("parses %s", (measure, value, maxValue, unit) => {
+    expect(parseMeasure(measure)).toEqual({ value, maxValue, unit });
+  });
+
+  const unparsed = [
+    "1 Large Sprig",
+    "1 wedge, to garnish",
+    "2 Fresh leaves",
+    "1 piece",
+    "1 cube",
+    "3 chunks",
+  ];
+
+  it.each(unparsed)("leaves %s unparsed", (measure) => {
+    expect(parseMeasure(measure)).toBeNull();
+  });
+
+  it("counts every garnish unit, after the four spec 0054 units", () => {
+    expect(COUNTED_UNITS).toEqual([
+      "dash",
+      "splash",
+      "drop",
+      "each",
+      "slice",
+      "wedge",
+      "twist",
+      "sprig",
+      "wheel",
+    ]);
   });
 });
 
@@ -353,5 +394,134 @@ describe("validateBarAmount (spec 0055 AC-6, AC-8)", () => {
 
   it.each(["0", "0,0", "-1", "1,5,0", "abc", "१,५", "1,"])("rejects %j", (raw) => {
     expect(validateBarAmount(raw)).toEqual({ ok: false });
+  });
+});
+
+describe("parseMeasure bracket rule (spec 0096 AC-2 rule 4)", () => {
+  it("takes the trailing bracket's volume when the main parse is null", () => {
+    expect(parseMeasure("1 bottle (330 ml)")).toEqual({ value: 330, maxValue: null, unit: "ml" });
+    expect(parseMeasure("1/3 (15 ml)")).toEqual({ value: 15, maxValue: null, unit: "ml" });
+    expect(parseMeasure("Top up (90 to 120 ml)")).toEqual({ value: 90, maxValue: 120, unit: "ml" });
+    expect(parseMeasure("1 bottle (12 fl oz)  ")).toEqual({
+      value: 12,
+      maxValue: null,
+      unit: "oz",
+    });
+  });
+
+  it("reads the bracket as the whole line's volume, not a per unit size", () => {
+    expect(parseMeasure("2 bottles (1500 ml)")).toEqual({
+      value: 1500,
+      maxValue: null,
+      unit: "ml",
+    });
+  });
+
+  it("never overrides a non null main parse", () => {
+    expect(parseMeasure("1 oz (to taste)")).toEqual({ value: 1, maxValue: null, unit: "oz" });
+    expect(parseMeasure("1 slice (5 ml)")).toEqual({ value: 1, maxValue: null, unit: "slice" });
+  });
+
+  it("gives null for text after the bracket, trailing words inside, or two brackets", () => {
+    expect(parseMeasure("2 (1.5 oz) jiggers")).toBeNull();
+    expect(parseMeasure("1 large lemon (2 oz juice)")).toBeNull();
+    expect(parseMeasure("1 (330 ml) (12 oz)")).toBeNull();
+  });
+
+  it("gives null when the bracket holds no volume unit", () => {
+    expect(parseMeasure("1 (optional)")).toBeNull();
+    expect(parseMeasure("Top up (2 parts)")).toBeNull();
+    expect(parseMeasure("1 bottle (2 dashes)")).toBeNull();
+    expect(parseMeasure("1 bottle (2)")).toBeNull();
+    expect(parseMeasure("(Claret)")).toBeNull();
+  });
+});
+
+describe("parseMeasure fraction glyphs (spec 0096 AC-2 rule 1)", () => {
+  it.each([
+    ["⅙ oz", 1 / 6, "oz"],
+    ["⅚ oz", 5 / 6, "oz"],
+    ["1⅙ oz", 1 + 1 / 6, "oz"],
+    ["1 ⅚ cl", 1 + 5 / 6, "cl"],
+  ] as const)("parses %s", (measure, value, unit) => {
+    expect(parseMeasure(measure)).toEqual({ value, maxValue: null, unit });
+  });
+
+  it("leaves the existing glyphs unchanged", () => {
+    expect(parseMeasure("½ oz")).toEqual({ value: 0.5, maxValue: null, unit: "oz" });
+  });
+});
+
+describe("parseMeasure bare count words (spec 0096 AC-2 rule 2)", () => {
+  it.each([
+    ["Dash", "dash"],
+    ["dash", "dash"],
+    ["Dash, to garnish", "dash"],
+    ["Dash, on top", "dash"],
+    ["Dashes", "dash"],
+    ["Splash", "splash"],
+    ["splash of soda", "splash"],
+    ["DROPS", "drop"],
+    ["drop", "drop"],
+  ] as const)("reads %s as 1 of that unit", (measure, unit) => {
+    expect(parseMeasure(measure)).toEqual({ value: 1, maxValue: null, unit });
+  });
+
+  it("leaves a counted unit with a number unchanged", () => {
+    expect(parseMeasure("2 dashes")).toEqual({ value: 2, maxValue: null, unit: "dash" });
+  });
+
+  it.each(["Dashing", "Dash-y", "Splashy", "Garnish dash", "top up"])(
+    "leaves %s unparsed",
+    (measure) => {
+      expect(parseMeasure(measure)).toBeNull();
+    },
+  );
+});
+
+describe("parseMeasure dual volume (spec 0096 AC-2 rule 3)", () => {
+  it.each([
+    ["70ml/2fl oz", 70, "ml"],
+    ["1 oz / 30 ml", 1, "oz"],
+    ["1 oz/30ml", 1, "oz"],
+    ["2 cl / 3/4 oz", 2, "cl"],
+    ["1 1/2 oz / 45 ml Gin", 1.5, "oz"],
+    ["4 cl/1 1/3 oz", 4, "cl"],
+  ] as const)("reads %s as the first amount", (measure, value, unit) => {
+    expect(parseMeasure(measure)).toEqual({ value, maxValue: null, unit });
+  });
+
+  it("needs one metric side and one non metric side", () => {
+    expect(parseMeasure("1 oz/2 shots")).toBeNull();
+    expect(parseMeasure("1 oz / 2 shots")).toBeNull();
+    expect(parseMeasure("30 ml/3 cl")).toBeNull();
+  });
+
+  it("needs a volume amount on both sides", () => {
+    expect(parseMeasure("1 oz/2")).toBeNull();
+    expect(parseMeasure("1 oz / 2 dashes")).toBeNull();
+    expect(parseMeasure("2 dashes/1 ml")).toBeNull();
+    expect(parseMeasure("1 oz / 30 ml / 2 tbsp")).toBeNull();
+  });
+
+  it("leaves a bare fraction unaffected", () => {
+    expect(parseMeasure("1/2 oz")).toEqual({ value: 0.5, maxValue: null, unit: "oz" });
+  });
+});
+
+describe("parseMeasureWithRule (spec 0096 AC-3)", () => {
+  it.each([
+    ["⅙ oz", "fractionGlyph"],
+    ["Dash", "bareCount"],
+    ["70ml/2fl oz", "dualVolume"],
+    ["1 bottle (330 ml)", "bracket"],
+    ["1 1/2 oz", null],
+    ["leaf", null],
+  ] as const)("tags %s with %s", (measure, rule) => {
+    expect(parseMeasureWithRule(measure).rule).toBe(rule);
+  });
+
+  it("gives the same parse as parseMeasure", () => {
+    expect(parseMeasureWithRule("1 oz / 30 ml").parsed).toEqual(parseMeasure("1 oz / 30 ml"));
   });
 });

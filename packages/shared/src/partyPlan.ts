@@ -21,7 +21,8 @@ import {
 } from "./batch";
 import type { IngredientCategory } from "./ingredientCategory";
 import type { Locale } from "./locale";
-import type { RecipeDetail } from "./recipes";
+import { buildMocktailVersion, hasFullMocktailVersion } from "./mocktailVersion";
+import type { RecipeDetail, RecipeIngredientDetail } from "./recipes";
 import { COUNTED_UNITS, type CountedUnit } from "./units";
 
 /** Field ranges, mirrored by the party_plans and party_plan_drinks check constraints (AC-1, AC-5, AC-16). */
@@ -120,9 +121,19 @@ export function splitServings(total: number, count: number): number[] {
   return Array.from({ length: count }, (_, index) => share + (index < remainder ? 1 : 0));
 }
 
-/** How a drink card renders (State transitions: computed at read time). */
+/**
+ * How a drink card renders (State transitions: computed at read time).
+ * `mocktail_lost` (spec 0097 AC-14): served as a mocktail, but the drink no
+ * longer has a full mocktail version, so it is left out of the totals.
+ */
 export type PartyDrinkState =
-  "loading" | "ok" | "zero_servings" | "over_cap" | "unavailable" | "mocktail_hidden";
+  | "loading"
+  | "ok"
+  | "zero_servings"
+  | "over_cap"
+  | "unavailable"
+  | "mocktail_hidden"
+  | "mocktail_lost";
 
 export interface PartyPlanDrinkInput {
   recipeId: string;
@@ -132,6 +143,8 @@ export interface PartyPlanDrinkInput {
   customDilutionPercent: number | null;
   /** The loaded recipe detail; null when it can no longer be read (AC-13), undefined while loading. */
   detail: RecipeDetail | null | undefined;
+  /** Spec 0097 AC-11: serve as the mocktail version. Missing reads as false. */
+  asMocktail?: boolean;
 }
 
 export interface PlannedDrink {
@@ -146,6 +159,14 @@ export interface PlannedDrink {
   dilutionLevel: DilutionLevel;
   customDilutionPercent: number | null;
   detail: RecipeDetail | null;
+  /** Spec 0097 AC-11: the drink is served as its mocktail version. */
+  asMocktail: boolean;
+  /**
+   * Spec 0097 AC-13: the lines every planner reader uses: the mocktail
+   * version (rank 1 swaps) for a counting mocktail drink, else
+   * `detail.ingredients`. Null when the drink does not count.
+   */
+  lines: readonly RecipeIngredientDetail[] | null;
   /** Set only for "ok" drinks. */
   batch: BatchResult | null;
 }
@@ -168,12 +189,49 @@ export interface PlanSheetInput {
   locale: Locale;
 }
 
-function countsInSplit(drink: PartyPlanDrinkInput, mocktailsOnly: boolean): boolean {
-  return drink.detail != null && (!mocktailsOnly || drink.detail.mocktailSafe);
+/**
+ * The state of a drink that takes no share of the split, in the State
+ * transitions order; null when it counts. `mocktail_hidden` wins over
+ * `mocktail_lost` (spec 0097 AC-2).
+ */
+function nonCountingState(
+  drink: PartyPlanDrinkInput,
+  mocktailsOnly: boolean,
+): PartyDrinkState | null {
+  if (drink.detail === undefined) {
+    return "loading";
+  }
+  if (drink.detail === null) {
+    return "unavailable";
+  }
+  if (mocktailsOnly && !drink.detail.mocktailSafe) {
+    return "mocktail_hidden";
+  }
+  if (drink.asMocktail === true && !hasFullMocktailVersion(drink.detail)) {
+    return "mocktail_lost";
+  }
+  return null;
 }
 
-function partSizeFor(detail: RecipeDetail, unit: BatchUnit): PartSize | null {
-  if (!hasPartIngredient(detail.ingredients)) {
+function countsInSplit(drink: PartyPlanDrinkInput, mocktailsOnly: boolean): boolean {
+  return nonCountingState(drink, mocktailsOnly) === null;
+}
+
+/**
+ * Spec 0097 AC-13: the effective lines of a counting drink. A mocktail drink
+ * uses rank 1 swaps (no stored picks), so owner and co-host totals agree.
+ */
+function effectiveLines(
+  detail: RecipeDetail,
+  asMocktail: boolean,
+): readonly RecipeIngredientDetail[] {
+  return asMocktail
+    ? buildMocktailVersion({ ingredients: detail.ingredients, picks: {} }).lines
+    : detail.ingredients;
+}
+
+function partSizeFor(lines: readonly RecipeIngredientDetail[], unit: BatchUnit): PartSize | null {
+  if (!hasPartIngredient(lines)) {
     return null;
   }
   const partUnit = partSizeUnitFor(unit);
@@ -197,26 +255,35 @@ export function planDrinkBatches(input: PlanSheetInput): PlanSheet {
       const dilutionLevel = drink.dilutionLevel ?? defaultDilutionFor(detail?.method ?? null);
       const customDilutionPercent =
         dilutionLevel === "custom" ? (drink.customDilutionPercent ?? 0) : null;
+      const asMocktail = drink.asMocktail === true;
       const base = {
         recipeId: drink.recipeId,
         servingsOverride: drink.servingsOverride,
         dilutionLevel,
         customDilutionPercent,
         detail,
+        asMocktail,
       };
 
-      if (!countsInSplit(drink, mocktailsOnly) || detail === null) {
-        const state: PartyDrinkState =
-          drink.detail === undefined
-            ? "loading"
-            : drink.detail === null
-              ? "unavailable"
-              : "mocktail_hidden";
+      const skipped = nonCountingState(drink, mocktailsOnly);
+      if (skipped !== null || detail === null) {
         return {
           index: acc.index,
-          list: [...acc.list, { ...base, state, servings: null, evenShare: null, batch: null }],
+          list: [
+            ...acc.list,
+            {
+              ...base,
+              state: skipped ?? "unavailable",
+              servings: null,
+              evenShare: null,
+              lines: null,
+              batch: null,
+            },
+          ],
         };
       }
+
+      const lines = effectiveLines(detail, asMocktail);
 
       const evenShare = shares[acc.index] ?? 0;
       const servings = drink.servingsOverride ?? evenShare;
@@ -224,20 +291,20 @@ export function planDrinkBatches(input: PlanSheetInput): PlanSheet {
         servings <= 0 ? "zero_servings" : servings > MAX_SERVINGS ? "over_cap" : "ok";
       const batch =
         state === "ok"
-          ? computeBatch(detail.ingredients, {
+          ? computeBatch(lines, {
               servings,
               scope: "everything",
               unit,
               dilutionLevel,
               customDilutionPercent,
-              partSize: partSizeFor(detail, unit),
+              partSize: partSizeFor(lines, unit),
               locale,
             })
           : null;
 
       return {
         index: acc.index + 1,
-        list: [...acc.list, { ...base, state, servings, evenShare, batch }],
+        list: [...acc.list, { ...base, state, servings, evenShare, lines, batch }],
       };
     },
     { index: 0, list: [] },
@@ -290,11 +357,17 @@ interface MergeAccumulator {
  */
 export function mergePartyList(drinks: readonly PlannedDrink[]): MergedLine[] {
   const merged = drinks.reduce<ReadonlyMap<string, MergeAccumulator>>((acc, drink) => {
-    if (drink.state !== "ok" || drink.batch === null || drink.detail === null) {
+    if (
+      drink.state !== "ok" ||
+      drink.batch === null ||
+      drink.detail === null ||
+      drink.lines === null
+    ) {
       return acc;
     }
     const detail = drink.detail;
-    const ingredientById = new Map(detail.ingredients.map((i) => [i.ingredientId, i]));
+    // Spec 0097 AC-13: the effective lines, so a mocktail drink merges its swaps.
+    const ingredientById = new Map(drink.lines.map((i) => [i.ingredientId, i]));
 
     return drink.batch.lines.reduce<ReadonlyMap<string, MergeAccumulator>>((inner, line) => {
       const ingredient = ingredientById.get(line.ingredientId);

@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
@@ -16,6 +17,7 @@ import {
   setIngredientSyrupKind,
   shiftIsoDate,
   syrupFreshness,
+  syrupHasTypeChoice,
   syrupKindAdminErrorFromPostgres,
   syrupStateCounts,
   syrupVariantsFor,
@@ -23,21 +25,32 @@ import {
   validateMadeOn,
   withSyrupBatch,
   type PantrySyrup,
+  type SyrupKind,
 } from "./homemadeSyrup";
 
-const MIGRATION = fileURLToPath(
-  new URL(
-    "../../../supabase/migrations/20261204170000_homemade_syrup_tracker.sql",
-    import.meta.url,
-  ),
-);
+const MIGRATIONS_DIR = fileURLToPath(new URL("../../../supabase/migrations/", import.meta.url));
+
+/** The newest migration that defines ingredients_syrup_kind_check (spec 0098 AC-4). */
+function newestKindMigration(): string {
+  const sqlOf = (name: string) => readFileSync(join(MIGRATIONS_DIR, name), "utf8");
+  const file = readdirSync(MIGRATIONS_DIR)
+    .filter((name) => name.endsWith(".sql"))
+    .sort()
+    .reverse()
+    .find((name) => /constraint ingredients_syrup_kind_check\s/.test(sqlOf(name)));
+  if (!file) throw new Error("No migration defines ingredients_syrup_kind_check");
+  return sqlOf(file);
+}
+
+/** The kinds that offer a rich type: the twin of the trigger rule (spec 0098 AC-4). */
+const RICH_KINDS = ["simple", "honey"];
 
 const TODAY = "2026-12-04";
 const daysAgo = (days: number) => shiftIsoDate(TODAY, -days);
 
 describe("SYRUP_KINDS", () => {
   it("matches the SQL syrup_kind check list exactly", () => {
-    const sql = readFileSync(MIGRATION, "utf8");
+    const sql = newestKindMigration();
     const match = /check \(syrup_kind in \(([^)]*)\)\)/.exec(sql);
     const sqlKinds = [...(match?.[1] ?? "").matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
     expect(sqlKinds).toEqual([...SYRUP_KIND_LIST]);
@@ -51,12 +64,23 @@ describe("SYRUP_KINDS", () => {
     expect(syrupWindowDays("honey", "standard")).toBe(14);
     expect(syrupWindowDays("orgeat", "standard")).toBe(14);
     expect(syrupWindowDays("flavored", "standard")).toBe(7);
+    // Spec 0098 AC-9: sourced in its rationale.md, "Window sources".
+    expect(syrupWindowDays("honey", "rich")).toBe(28);
+    expect(syrupWindowDays("shrub", "standard")).toBe(28);
   });
 
-  it("offers rich only on simple", () => {
-    expect(syrupVariantsFor("simple")).toEqual(["standard", "rich"]);
-    for (const kind of SYRUP_KIND_LIST.filter((k) => k !== "simple")) {
-      expect(syrupVariantsFor(kind)).toEqual(["standard"]);
+  it("pins the rich kinds to the trigger's rule", () => {
+    const match = /new\.variant = 'rich' and v_kind not in \(([^)]*)\)/.exec(newestKindMigration());
+    const triggerKinds = [...(match?.[1] ?? "").matchAll(/'([a-z]+)'/g)].map((m) => m[1]);
+    expect(triggerKinds).toEqual(RICH_KINDS);
+    expect(SYRUP_KIND_LIST.filter((kind) => "rich" in SYRUP_KINDS[kind])).toEqual(RICH_KINDS);
+  });
+
+  it("offers rich, and the Type choice, only on simple and honey", () => {
+    for (const kind of SYRUP_KIND_LIST) {
+      const rich = RICH_KINDS.includes(kind);
+      expect(syrupVariantsFor(kind)).toEqual(rich ? ["standard", "rich"] : ["standard"]);
+      expect(syrupHasTypeChoice(kind)).toBe(rich);
     }
   });
 
@@ -96,8 +120,23 @@ describe("dates", () => {
 });
 
 describe("syrupFreshness", () => {
-  const stateAt = (age: number, kind: "grenadine" | "simple", variant: "standard" | "rich") =>
+  const stateAt = (age: number, kind: SyrupKind, variant: "standard" | "rich") =>
     syrupFreshness(daysAgo(age), kind, variant, TODAY).state;
+
+  it("hits the shrub and rich honey boundaries (spec 0098 AC-2)", () => {
+    for (const [kind, variant] of [
+      ["shrub", "standard"],
+      ["honey", "rich"],
+    ] as const) {
+      expect([21, 22, 27, 28].map((age) => stateAt(age, kind, variant))).toEqual([
+        "fresh",
+        "use_soon",
+        "use_soon",
+        "past",
+      ]);
+    }
+    expect(stateAt(14, "honey", "standard")).toBe("past");
+  });
 
   it("hits the grenadine boundaries", () => {
     expect([4, 5, 6, 7].map((age) => stateAt(age, "grenadine", "standard"))).toEqual([
@@ -144,8 +183,17 @@ describe("pantrySyrupFromRow", () => {
   it("is null for a null or unknown kind (AC-18)", () => {
     expect(pantrySyrupFromRow({ syrup_kind: null, made_on: null, variant: null })).toBeNull();
     expect(
-      pantrySyrupFromRow({ syrup_kind: "shrub", made_on: TODAY, variant: "standard" }),
+      pantrySyrupFromRow({ syrup_kind: "cordial", made_on: TODAY, variant: "standard" }),
     ).toBeNull();
+  });
+
+  it("tracks shrub and keeps a rich honey batch (spec 0098)", () => {
+    expect(
+      pantrySyrupFromRow({ syrup_kind: "shrub", made_on: TODAY, variant: "standard" }),
+    ).toEqual({ kind: "shrub", batch: { madeOn: TODAY, variant: "standard" } });
+    expect(
+      pantrySyrupFromRow({ syrup_kind: "honey", made_on: TODAY, variant: "rich" })?.batch,
+    ).toEqual({ madeOn: TODAY, variant: "rich" });
   });
 
   it("has a null batch when there is no date", () => {
