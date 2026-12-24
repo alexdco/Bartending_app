@@ -26,6 +26,7 @@ export const ANALYTICS_EVENT_NAMES = {
   unlockIngredientRestored: "unlock_ingredient_restored",
   recipeShared: "recipe_shared",
   recipePrinted: "recipe_printed",
+  recipeLinkOpened: "recipe_link_opened",
   partyPlanCreated: "party_plan_created",
   partyPlanDrinkAdded: "party_plan_drink_added",
   partyListSent: "party_list_sent",
@@ -297,6 +298,20 @@ export function buildRecipePrintedEvent({
   recipe_id,
 }: RecipePrintedProperties): AnalyticsEvent<RecipePrintedProperties> {
   return { name: ANALYTICS_EVENT_NAMES.recipePrinted, properties: { recipe_id } };
+}
+
+// Spec 0105 AC-11: a shared recipe link opened the mobile app. The link's
+// recipe id and the platform; nothing personal.
+export interface RecipeLinkOpenedProperties {
+  recipe_id: string;
+  platform: "ios" | "android";
+}
+
+export function buildRecipeLinkOpenedEvent({
+  recipe_id,
+  platform,
+}: RecipeLinkOpenedProperties): AnalyticsEvent<RecipeLinkOpenedProperties> {
+  return { name: ANALYTICS_EVENT_NAMES.recipeLinkOpened, properties: { recipe_id, platform } };
 }
 
 // Spec 0072 AC-18: party plan events never carry a plan name or any free
