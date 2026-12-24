@@ -137,6 +137,10 @@ export default function RootLayout() {
                   stack screen, including one opened by a cold start link (AC-11). */}
               <AnimatedSplashOverlay />
               <Stack screenOptions={{ headerShown: false }}>
+                {/* Declared screens are ordered ahead of the rest, and a cold
+                    start with no initial state opens the first one, so the
+                    anchor has to lead or the app starts on a modal. */}
+                <Stack.Screen name={unstable_settings.anchor} />
                 {MODAL_ROUTES.map((name) => (
                   <Stack.Screen key={name} name={name} options={MODAL_SCREEN_OPTIONS} />
                 ))}

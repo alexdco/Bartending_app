@@ -39,4 +39,15 @@ describe("MODAL_ROUTES", () => {
       .map((file) => file.slice(SRC.length).split("\\").join("/"));
     expect(setters).toEqual(["app/_layout.tsx"]);
   });
+
+  // Declared screens are ordered ahead of the rest, and a cold start with no
+  // initial state opens the first one: without the anchor leading, the app
+  // started on the shelf scan modal instead of Home.
+  it("declares the anchor screen before the modal screens", () => {
+    const layout = readFileSync(join(SRC, "app", "_layout.tsx"), "utf8");
+    const screens = [...layout.matchAll(/<Stack\.Screen\b[^>]*\bname=\{([^}]+)\}/g)].map(
+      (match) => match[1],
+    );
+    expect(screens[0]).toBe("unstable_settings.anchor");
+  });
 });
