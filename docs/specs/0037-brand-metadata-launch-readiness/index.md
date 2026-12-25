@@ -244,7 +244,17 @@ Manual steps no build task can do. Each one is something you may run when you're
 - [ ] App Store Connect availability: under Pricing and Availability, untick China mainland. That storefront needs an ICP filing and a generative-AI service filing for AI drink ideas, and we have neither (decided 2026-12-24, from the spec 0057 `ja` and `zh` review). The `zh` listing still serves Simplified Chinese readers elsewhere, and Google Play isn't available on the mainland.
 - [ ] App Store privacy labels and Play Data safety: fill from the current privacy policy (anonymous and signed in identifiers, email for accounts, PostHog usage analytics with search text, comment text and photos, crash data through Sentry).
 - [ ] Support URL and privacy policy URL in both store listings (the privacy page on the production domain).
-- [ ] EAS build and submit configuration is not part of this feature; it is needed before the first store build.
+- [ ] EAS build and submit, before the first store build. The repo side is done (`apps/mobile/eas.json`, the `build:*` and `update:*` scripts, the env check); these account steps are left, in order, from [spec 0040](../0040-eas-build-submit-setup/index.md):
+  - [ ] Create the Expo organization `cocktailist` (fallback `cocktailist-app`), then run `eas init` in `apps/mobile` and commit the `owner` and `projectId` it writes into `app.json`.
+  - [ ] Create the four public values (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST`) with `eas env:create`, visibility `plaintext`, in the development, preview, and production environments. Then `eas env:pull --environment development` writes `apps/mobile/.env.local`.
+  - [ ] Run `eas update:configure` and commit the update URL it writes into `app.json`.
+  - [ ] Android with no store account: `pnpm --filter mobile build:preview:android`, install the APK on a phone, and check the age gate and a recipe search. Then run the production Android build twice and confirm the `versionCode` goes up; keep the first `.aab` for the Play upload.
+  - [ ] Enroll in the Apple Developer Program ($99 a year, can take a day or more, so start it first) and register a Google Play Console account ($25 once).
+  - [ ] App Store Connect: create the app record (bundle id `com.cocktailist.app`, name `Cocktailist`, fallback `Cocktailist: Cocktail Recipes`, primary language English), then put its numeric Apple ID in `ascAppId` in `eas.json`.
+  - [ ] Play Console: create the app (package `com.cocktailist.app`, Play App Signing left on), then upload the first production `.aab` by hand to the internal track. Google requires one manual upload before API submits work.
+  - [ ] Store keys in EAS with `eas credentials`: a Google Cloud service account invited in Play Console with only the release to testing tracks permission for this app (allow a few hours before the first submit), and an App Store Connect API key with the App Manager role. Keep any downloaded key file outside the repo.
+  - [ ] iOS builds: register your phone with `eas device:create`, then run `build:dev:sim`, the iOS preview, and production. The first one asks for an Apple login once while EAS creates the signing certificate and profiles.
+  - [ ] Run `pnpm --filter mobile build:prod` and confirm both platforms land in TestFlight and Play internal with no 2FA prompt. Then download the Android keystore backup once with `eas credentials` into your password manager, since losing the upload key means a Play support reset.
 
 ## Consequences
 
