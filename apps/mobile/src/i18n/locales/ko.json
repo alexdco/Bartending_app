@@ -985,6 +985,12 @@
       "removeFailed": "삭제하지 못했어요. 다시 시도해 주세요."
     }
   },
+  "glossary": {
+    "close": "닫기",
+    "readMore": "더 읽기",
+    "inEnglish": "(영어)",
+    "termHint": "{{term}}의 뜻을 보여 줍니다"
+  },
   "guidedMode": {
     "pageTitle": "단계별로 만들기",
     "makeItButton": "단계별로 만들기",
@@ -1031,11 +1037,5 @@
     "timerPill": "타이머 {{seconds}}초",
     "timerPillPaused": "타이머 일시정지, {{seconds}}초",
     "timerPillLabel": "{{status}}, 타이머 단계로 이동"
-  },
-  "glossary": {
-    "close": "닫기",
-    "readMore": "더 읽기",
-    "inEnglish": "(영어)",
-    "termHint": "{{term}}의 뜻을 보여 줍니다"
   }
 }

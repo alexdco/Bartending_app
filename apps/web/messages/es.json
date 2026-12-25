@@ -2012,6 +2012,23 @@
     "versionMetaTitle": "Versión guardada",
     "editMetaTitle": "Editar mi versión"
   },
+  "glossary": {
+    "close": "Cerrar",
+    "readMore": "Leer más",
+    "inEnglish": "(en inglés)",
+    "termHint": "Muestra qué significa {term}"
+  },
+  "offline": {
+    "title": "Sin conexión",
+    "heading": "Estás sin conexión",
+    "intro": "Aún puedes abrir lo que este navegador guardó: tus favoritos, tu despensa y las recetas que has visto.",
+    "savedLinks": "Guardado en este dispositivo",
+    "notAvailableTitle": "No disponible sin conexión",
+    "notAvailableBody": "Esta receta no está guardada en este dispositivo. Ábrela una vez con conexión para tenerla después.",
+    "seeSaved": "Ver todo lo guardado",
+    "banner": "Sin conexión. Mostrando copias guardadas.",
+    "unavailable": "No disponible sin conexión"
+  },
   "guidedMode": {
     "pageTitle": "Prepáralo paso a paso",
     "submissionPageTitle": "Prepara tu receta paso a paso",
@@ -2059,22 +2076,5 @@
     "timerPill": "Temporizador {seconds} s",
     "timerPillPaused": "Temporizador en pausa, {seconds} s",
     "timerPillLabel": "{status}, ir al paso del temporizador"
-  },
-  "glossary": {
-    "close": "Cerrar",
-    "readMore": "Leer más",
-    "inEnglish": "(en inglés)",
-    "termHint": "Muestra qué significa {term}"
-  },
-  "offline": {
-    "title": "Sin conexión",
-    "heading": "Estás sin conexión",
-    "intro": "Aún puedes abrir lo que este navegador guardó: tus favoritos, tu despensa y las recetas que has visto.",
-    "savedLinks": "Guardado en este dispositivo",
-    "notAvailableTitle": "No disponible sin conexión",
-    "notAvailableBody": "Esta receta no está guardada en este dispositivo. Ábrela una vez con conexión para tenerla después.",
-    "seeSaved": "Ver todo lo guardado",
-    "banner": "Sin conexión. Mostrando copias guardadas.",
-    "unavailable": "No disponible sin conexión"
   }
 }

@@ -2012,6 +2012,23 @@
     "versionMetaTitle": "Saved version",
     "editMetaTitle": "Edit my version"
   },
+  "glossary": {
+    "close": "Close",
+    "readMore": "Read more",
+    "inEnglish": "(in English)",
+    "termHint": "Shows what {term} means"
+  },
+  "offline": {
+    "title": "Offline",
+    "heading": "You're offline",
+    "intro": "You can still open what this browser saved: your favorites, your pantry, and recipes you've viewed.",
+    "savedLinks": "Saved on this device",
+    "notAvailableTitle": "Not available offline",
+    "notAvailableBody": "This recipe isn't saved on this device. Open it once while you're online to keep it for later.",
+    "seeSaved": "See everything saved",
+    "banner": "You're offline. Showing saved copies.",
+    "unavailable": "Unavailable offline"
+  },
   "guidedMode": {
     "pageTitle": "Make it step by step",
     "submissionPageTitle": "Make your recipe step by step",
@@ -2059,22 +2076,5 @@
     "timerPill": "Timer {seconds} s",
     "timerPillPaused": "Timer paused, {seconds} s",
     "timerPillLabel": "{status}, go to the timer step"
-  },
-  "glossary": {
-    "close": "Close",
-    "readMore": "Read more",
-    "inEnglish": "(in English)",
-    "termHint": "Shows what {term} means"
-  },
-  "offline": {
-    "title": "Offline",
-    "heading": "You're offline",
-    "intro": "You can still open what this browser saved: your favorites, your pantry, and recipes you've viewed.",
-    "savedLinks": "Saved on this device",
-    "notAvailableTitle": "Not available offline",
-    "notAvailableBody": "This recipe isn't saved on this device. Open it once while you're online to keep it for later.",
-    "seeSaved": "See everything saved",
-    "banner": "You're offline. Showing saved copies.",
-    "unavailable": "Unavailable offline"
   }
 }

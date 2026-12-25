@@ -2012,6 +2012,23 @@
     "versionMetaTitle": "Versão salva",
     "editMetaTitle": "Editar minha versão"
   },
+  "glossary": {
+    "close": "Fechar",
+    "readMore": "Ler mais",
+    "inEnglish": "(em inglês)",
+    "termHint": "Mostra o que significa {term}"
+  },
+  "offline": {
+    "title": "Offline",
+    "heading": "Você está offline",
+    "intro": "Você ainda pode abrir o que este navegador salvou: seus favoritos, sua despensa e as receitas que você viu.",
+    "savedLinks": "Salvo neste dispositivo",
+    "notAvailableTitle": "Indisponível offline",
+    "notAvailableBody": "Esta receita não está salva neste dispositivo. Abra-a uma vez com conexão para tê-la depois.",
+    "seeSaved": "Ver tudo o que foi salvo",
+    "banner": "Você está offline. Mostrando cópias salvas.",
+    "unavailable": "Indisponível offline"
+  },
   "guidedMode": {
     "pageTitle": "Prepare passo a passo",
     "submissionPageTitle": "Prepare sua receita passo a passo",
@@ -2059,22 +2076,5 @@
     "timerPill": "Timer {seconds} s",
     "timerPillPaused": "Timer pausado, {seconds} s",
     "timerPillLabel": "{status}, ir para o passo do timer"
-  },
-  "glossary": {
-    "close": "Fechar",
-    "readMore": "Ler mais",
-    "inEnglish": "(em inglês)",
-    "termHint": "Mostra o que significa {term}"
-  },
-  "offline": {
-    "title": "Offline",
-    "heading": "Você está offline",
-    "intro": "Você ainda pode abrir o que este navegador salvou: seus favoritos, sua despensa e as receitas que você viu.",
-    "savedLinks": "Salvo neste dispositivo",
-    "notAvailableTitle": "Indisponível offline",
-    "notAvailableBody": "Esta receita não está salva neste dispositivo. Abra-a uma vez com conexão para tê-la depois.",
-    "seeSaved": "Ver tudo o que foi salvo",
-    "banner": "Você está offline. Mostrando cópias salvas.",
-    "unavailable": "Indisponível offline"
   }
 }

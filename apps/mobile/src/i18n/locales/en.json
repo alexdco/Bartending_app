@@ -1026,6 +1026,12 @@
       "removeFailed": "Couldn't remove it. Try again."
     }
   },
+  "glossary": {
+    "close": "Close",
+    "readMore": "Read more",
+    "inEnglish": "(in English)",
+    "termHint": "Shows what {{term}} means"
+  },
   "guidedMode": {
     "pageTitle": "Make it step by step",
     "makeItButton": "Make it step by step",
@@ -1072,11 +1078,5 @@
     "timerPill": "Timer {{seconds}} s",
     "timerPillPaused": "Timer paused, {{seconds}} s",
     "timerPillLabel": "{{status}}, go to the timer step"
-  },
-  "glossary": {
-    "close": "Close",
-    "readMore": "Read more",
-    "inEnglish": "(in English)",
-    "termHint": "Shows what {{term}} means"
   }
 }

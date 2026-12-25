@@ -1026,6 +1026,12 @@
       "removeFailed": "Impossible de retirer. Réessayez."
     }
   },
+  "glossary": {
+    "close": "Fermer",
+    "readMore": "En savoir plus",
+    "inEnglish": "(en anglais)",
+    "termHint": "Affiche la signification de {{term}}"
+  },
   "guidedMode": {
     "pageTitle": "Préparez-le pas à pas",
     "makeItButton": "Préparer pas à pas",
@@ -1072,11 +1078,5 @@
     "timerPill": "Minuteur {{seconds}} s",
     "timerPillPaused": "Minuteur en pause, {{seconds}} s",
     "timerPillLabel": "{{status}}, aller à l'étape du minuteur"
-  },
-  "glossary": {
-    "close": "Fermer",
-    "readMore": "En savoir plus",
-    "inEnglish": "(en anglais)",
-    "termHint": "Affiche la signification de {{term}}"
   }
 }

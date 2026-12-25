@@ -169,6 +169,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 156 | Store keyword tuning | Slice 43 | planned |
 | 157 | Fuzzy search on translated names | Slice 43 | planned |
 | 158 | Mobile ingredient list strings to i18next | Slice 43 | planned |
+| 159 | Offline recipe reading on mobile | Slice 43 | planned |
 
 ## Foundations
 
@@ -1573,6 +1574,7 @@ Auto link terms in instructions (muddle, dry shake, double strain, express) to s
   - [x] Learn articles on both apps plus Read more with the mocktails only rule, satisfies AC-6, AC-7. Shared `withoutGlossaryArticle` (self link rule) and `glossaryReadMoreArticle` (published plus mocktails only rule); web `remarkGlossary` in `apps/web/src/glossary` rewrites paragraph and list item text into `glossary-term` elements, `LearnArticleBody` takes an optional `glossary` (the admin preview passes none), and `GlossaryGroup` keeps one popover open per article; mobile `markdownItGlossary` core rule plus `LearnArticleMarkdown` in `apps/mobile/src/learn` with the shared `GlossarySheet`; Read more on both popover and sheet. Typecheck, lint, tests (render test through react-markdown), and the web production build pass; the Learn page stays cached (60 second window). No published article mentions a seeded term yet and the tracer term has no article, so Learn links and Read more can only be seen once the content seed (task 4) lands. Mobile not yet run on a device; on screen reader close, focus goes to the term span when it has a native view and otherwise stays where the OS puts it
   - [x] Content: candidate scan, reviewed term list, Haiku drafts for 9 locales, reviewed seed and match report (stops for your review twice), satisfies AC-5, AC-13. Scripts `propose-glossary-candidates`, `draft-glossary-terms`, `apply-glossary-terms` with pure checks in `packages/shared/src/glossarySeed.ts` (tested); 27 of 51 candidates approved, drafted with Haiku 5.5, two fold collisions (fr `zeste`, hi `हिलाएं`) and wrong meaning CJK forms removed before review. Migration `20261206024249_technique_glossary_seed` applied and checked live 2026-12-05: 27 terms (23 linkable), 243 translations, 379 forms, tracer replaced, `fetch_glossary` returns 16 to 23 terms per locale with 7 Read more in `en`. Update `20261206025337_technique_glossary_update` (apply script `--update` mode) applied and checked live 2026-12-05: generic or wrong forms removed (es `barra`, `coctelera`, `probeta`; pt `prepare`; ru `составьте`; hi build and express), ko shake 15 to 104 and ko strain 15 to 122 recipes, hi shake 51 to 72, ja and ko express and zh twist renamed; 374 forms. Left thin on purpose: fr strain (translations say only "versez dans") and hi stir (its verb also translates shake in 64 recipes)
   - [x] Finish: analytics events, strings in every locale, accessibility, `glossary_check.sql`, satisfies AC-12, AC-14, AC-15. Built 2026-12-05: shared `buildGlossaryTermOpenedEvent` and `buildGlossaryReadMoreClickedEvent` (tested) plus a shared `GlossarySurface` type, sent from the web popover (click, Enter, Space) and both mobile surfaces (recipe and Learn); all four glossary strings already in all 9 web and mobile locale files; `supabase/tests/glossary_check.sql` written (RLS, refusals, data rules, composite FK, unique forms, `fetch_glossary` filtering and published rule, `instructions_locale`). Typecheck, lint, and tests pass. `glossary_check.sql` run live 2026-12-05: all 39 checks PASS. Still owed: the AC-15 spec update (the web term is a span with `role="button"`, not a `<button>`, so a multi word term can wrap)
+  - [x] Follow-up from narrowed AC-9 (2026-12-23): mobile comments in `use-glossary.ts` and `_layout.tsx` reworded to the narrowed AC-9; `shouldDehydrateQuery` now saves only a query holding data. Chosen over the spec's `status === "success"`, because with no `onlineManager` an offline refetch flips a query that still holds data to `error`, and the strict rule would drop saved Quick Build recipes (spec 0023 AC-6). Spec Follow-up line owes an `/architect` touch to match. Typecheck and lint pass
 - [ ] Verify it: `/check verify technique glossary links`
 - [ ] Test it: `/test technique glossary links`
 Spec [0084](../specs/0084-technique-glossary-links/index.md) · code in `supabase/migrations`, `packages/shared/src/glossary.ts`, `apps/web/src/glossary`, `apps/web/src/recipes`, `apps/web/src/learn`, `apps/mobile/src/recipes`, `apps/mobile/src/learn`
@@ -1998,6 +2000,11 @@ The mobile recipe ingredient list still has hardcoded English: the "Add to pantr
 - [ ] Build it: `/develop mobile ingredient list strings to i18next`
 - code in `apps/mobile/src/recipes/ingredient-list.tsx` and `apps/mobile/src/i18n/locales/`
 
+### 159. Offline recipe reading on mobile · needs a decision
+Keep recently opened recipes readable with no signal: persist the recipe detail query (`["recipes", "detail", id, locale]`) across restarts and show the saved recipe when a refetch fails. The mobile side of feature 110. Glossary terms then link offline with no extra work, within the persister's `maxAge` (from spec 0084, feature 108).
+**Done when:** a recipe opened once still opens and reads with no network after an app restart, within a lifetime the spec sets, with its glossary terms linked.
+- [ ] Design it (spec): `/architect offline recipe reading on mobile`
+
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
 - **Store keyword tuning**: revisit listing keywords with App Store and Play search analytics about a month after launch (feature 60) · from spec 0057
@@ -2032,6 +2039,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Guided mode from the standalone version view**: a "Make it" entry on `/saved/versions/[id]` for versions whose original is gone (feature 103) · from spec 0103
 - **Stored guided steps**: a reviewed `steps` column, if split steps prove poor for old one paragraph catalog rows (feature 103) · needs a decision · from spec 0103
 - **Shelf scan quality review**: a month after launch, check the unmatched share in `shelf_scan_completed`; a high share means missing catalog ingredients or prompt tuning (feature 100) · from spec 0074
+- **Recipe screen keeps loaded data on a failed refetch**: `apps/mobile/src/app/recipe/[id]/index.tsx` checks `error` before `recipe`, so going offline replaces a recipe already on screen with the error state; a `/debug` candidate (feature 108) · from spec 0084
 - **One discard pattern**: move the version editor's own `usePreventRemove` prompt onto `useCloseGuard` once it exists (feature 119) · from spec 0104
 - **House recipe form strings to i18next**: the mobile house recipe form still has hardcoded English beyond the strings feature 119 adds · from spec 0104
 - **Promote the app on shared web pages**: an iOS Smart App Banner or an Open in app button on the web recipe page, once the store listings exist and the App Store app id is known (feature 120) · needs a decision · from spec 0105

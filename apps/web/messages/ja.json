@@ -2012,6 +2012,23 @@
     "versionMetaTitle": "保存したバージョン",
     "editMetaTitle": "バージョンを編集"
   },
+  "glossary": {
+    "close": "閉じる",
+    "readMore": "詳しく読む",
+    "inEnglish": "（英語）",
+    "termHint": "{term}の意味を表示します"
+  },
+  "offline": {
+    "title": "オフライン",
+    "heading": "オフラインです",
+    "intro": "このブラウザに保存されたものは引き続き開けます：お気に入り、パントリー、閲覧したレシピ。",
+    "savedLinks": "この端末に保存済み",
+    "notAvailableTitle": "オフラインでは利用できません",
+    "notAvailableBody": "このレシピはこの端末に保存されていません。オンラインのときに一度開くと、後で使えるようになります。",
+    "seeSaved": "保存したものをすべて見る",
+    "banner": "オフラインです。保存済みのコピーを表示しています。",
+    "unavailable": "オフラインでは利用できません"
+  },
   "guidedMode": {
     "pageTitle": "ステップごとに作る",
     "submissionPageTitle": "自分のレシピをステップごとに作る",
@@ -2059,22 +2076,5 @@
     "timerPill": "タイマー {seconds}秒",
     "timerPillPaused": "タイマー一時停止中、{seconds}秒",
     "timerPillLabel": "{status}、タイマーのステップへ移動"
-  },
-  "glossary": {
-    "close": "閉じる",
-    "readMore": "詳しく読む",
-    "inEnglish": "（英語）",
-    "termHint": "{term}の意味を表示します"
-  },
-  "offline": {
-    "title": "オフライン",
-    "heading": "オフラインです",
-    "intro": "このブラウザに保存されたものは引き続き開けます：お気に入り、パントリー、閲覧したレシピ。",
-    "savedLinks": "この端末に保存済み",
-    "notAvailableTitle": "オフラインでは利用できません",
-    "notAvailableBody": "このレシピはこの端末に保存されていません。オンラインのときに一度開くと、後で使えるようになります。",
-    "seeSaved": "保存したものをすべて見る",
-    "banner": "オフラインです。保存済みのコピーを表示しています。",
-    "unavailable": "オフラインでは利用できません"
   }
 }

@@ -985,6 +985,12 @@
       "removeFailed": "无法移除，请重试。"
     }
   },
+  "glossary": {
+    "close": "关闭",
+    "readMore": "阅读更多",
+    "inEnglish": "（英文）",
+    "termHint": "显示“{{term}}”的含义"
+  },
   "guidedMode": {
     "pageTitle": "分步调制",
     "makeItButton": "分步调制",
@@ -1031,11 +1037,5 @@
     "timerPill": "计时 {{seconds}} 秒",
     "timerPillPaused": "计时已暂停，{{seconds}} 秒",
     "timerPillLabel": "{{status}}，前往计时步骤"
-  },
-  "glossary": {
-    "close": "关闭",
-    "readMore": "阅读更多",
-    "inEnglish": "（英文）",
-    "termHint": "显示“{{term}}”的含义"
   }
 }

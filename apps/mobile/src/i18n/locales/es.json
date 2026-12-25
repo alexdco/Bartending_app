@@ -1026,6 +1026,12 @@
       "removeFailed": "No se pudo quitar. Inténtalo de nuevo."
     }
   },
+  "glossary": {
+    "close": "Cerrar",
+    "readMore": "Leer más",
+    "inEnglish": "(en inglés)",
+    "termHint": "Muestra qué significa {{term}}"
+  },
   "guidedMode": {
     "pageTitle": "Prepáralo paso a paso",
     "makeItButton": "Prepáralo paso a paso",
@@ -1072,11 +1078,5 @@
     "timerPill": "Temporizador {{seconds}} s",
     "timerPillPaused": "Temporizador en pausa, {{seconds}} s",
     "timerPillLabel": "{{status}}, ir al paso del temporizador"
-  },
-  "glossary": {
-    "close": "Cerrar",
-    "readMore": "Leer más",
-    "inEnglish": "(en inglés)",
-    "termHint": "Muestra qué significa {{term}}"
   }
 }

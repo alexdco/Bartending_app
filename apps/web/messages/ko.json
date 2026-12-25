@@ -2012,6 +2012,23 @@
     "versionMetaTitle": "저장한 버전",
     "editMetaTitle": "내 버전 편집"
   },
+  "glossary": {
+    "close": "닫기",
+    "readMore": "더 읽기",
+    "inEnglish": "(영어)",
+    "termHint": "{term}의 뜻을 보여 줍니다"
+  },
+  "offline": {
+    "title": "오프라인",
+    "heading": "오프라인 상태입니다",
+    "intro": "이 브라우저에 저장된 항목은 계속 열 수 있습니다: 즐겨찾기, 내 재료, 본 레시피.",
+    "savedLinks": "이 기기에 저장됨",
+    "notAvailableTitle": "오프라인에서 사용할 수 없음",
+    "notAvailableBody": "이 레시피는 이 기기에 저장되어 있지 않습니다. 온라인일 때 한 번 열어 두면 나중에 볼 수 있습니다.",
+    "seeSaved": "저장된 항목 모두 보기",
+    "banner": "오프라인 상태입니다. 저장된 사본을 표시하고 있습니다.",
+    "unavailable": "오프라인에서는 사용할 수 없음"
+  },
   "guidedMode": {
     "pageTitle": "단계별로 만들기",
     "submissionPageTitle": "내 레시피 단계별로 만들기",
@@ -2059,22 +2076,5 @@
     "timerPill": "타이머 {seconds}초",
     "timerPillPaused": "타이머 일시정지, {seconds}초",
     "timerPillLabel": "{status}, 타이머 단계로 이동"
-  },
-  "glossary": {
-    "close": "닫기",
-    "readMore": "더 읽기",
-    "inEnglish": "(영어)",
-    "termHint": "{term}의 뜻을 보여 줍니다"
-  },
-  "offline": {
-    "title": "오프라인",
-    "heading": "오프라인 상태입니다",
-    "intro": "이 브라우저에 저장된 항목은 계속 열 수 있습니다: 즐겨찾기, 내 재료, 본 레시피.",
-    "savedLinks": "이 기기에 저장됨",
-    "notAvailableTitle": "오프라인에서 사용할 수 없음",
-    "notAvailableBody": "이 레시피는 이 기기에 저장되어 있지 않습니다. 온라인일 때 한 번 열어 두면 나중에 볼 수 있습니다.",
-    "seeSaved": "저장된 항목 모두 보기",
-    "banner": "오프라인 상태입니다. 저장된 사본을 표시하고 있습니다.",
-    "unavailable": "오프라인에서는 사용할 수 없음"
   }
 }

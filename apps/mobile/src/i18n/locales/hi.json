@@ -1026,6 +1026,12 @@
       "removeFailed": "हटाया नहीं जा सका। फिर से कोशिश करें।"
     }
   },
+  "glossary": {
+    "close": "बंद करें",
+    "readMore": "और पढ़ें",
+    "inEnglish": "(अंग्रेज़ी में)",
+    "termHint": "{{term}} का मतलब दिखाता है"
+  },
   "guidedMode": {
     "pageTitle": "क़दम दर क़दम बनाएं",
     "makeItButton": "क़दम दर क़दम बनाएं",
@@ -1072,11 +1078,5 @@
     "timerPill": "टाइमर {{seconds}} सेकंड",
     "timerPillPaused": "टाइमर रुका हुआ, {{seconds}} सेकंड",
     "timerPillLabel": "{{status}}, टाइमर वाले चरण पर जाएं"
-  },
-  "glossary": {
-    "close": "बंद करें",
-    "readMore": "और पढ़ें",
-    "inEnglish": "(अंग्रेज़ी में)",
-    "termHint": "{{term}} का मतलब दिखाता है"
   }
 }
