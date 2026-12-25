@@ -5,24 +5,26 @@ import type { StoreListing } from "./types";
 
 const ageLine = "Para adultos com a idade mínima para beber. Beba com moderação.";
 
-const description = `Faça drinks com o que você já tem. Conte ao Cocktailist o que tem no seu bar e ele mostra todos os coquetéis que você pode fazer agora, e também os que estão a uma garrafa de distância.
+const description = `O Cocktailist ajuda você a fazer drinks com o que já tem.
 
-SUA DESPENSA EM PRIMEIRO LUGAR
-Adicione suas garrafas, mixers e ingredientes frescos uma vez só. O Cocktailist compara tudo com cada receita, para você parar de procurar drinks que não dá para fazer hoje.
+Conte o que tem no seu bar e ele mostra os coquetéis que você pode fazer agora, e também os que estão a só um ou dois ingredientes de distância. Quando nada combinar, peça ideias de drinks com IA a partir da sua despensa: uma receita nova pensada para as garrafas que você tem.
 
-IDEIAS DE DRINKS COM IA A PARTIR DA SUA DESPENSA
-Nada no catálogo combina com o que você tem? Peça ideias de drinks e receba receitas originais feitas só com os ingredientes da sua prateleira.
-
-RECEITAS DE COQUETÉIS E MOCKTAILS
-Busque clássicos e drinks modernos por nome, destilado ou ingrediente. Cada receita traz medidas claras, modo de preparo, copo e guarnição. Salve seus favoritos e mande os ingredientes que faltam direto para a lista de compras.
-
-APRENDER E QUIZZES
-Artigos curtos sobre técnicas, destilados e o básico do bar, com quizzes para testar o que você aprendeu.
+O QUE VOCÊ PODE FAZER
+• Despensa: adicione seus destilados, mixers e guarnições uma vez só, e cada receita mostra o que você tem e o que falta.
+• Ideias de drinks: veja o que dá para fazer hoje e receba ideias de drinks com IA para o resto.
+• Buscar: encontre coquetéis e mocktails clássicos e modernos por nome ou ingrediente, com medidas e modo de preparo claros.
+• Favoritos e lista de compras: salve os drinks que você ama e mantenha uma lista do que comprar.
+• Drinks populares por região: veja o que as pessoas pedem pelo mundo.
+• Aprender e quizzes: guias curtos sobre destilados, vinho, cerveja e utensílios de bar, com quizzes para testar o que você sabe.
 
 PARA ANFITRIÕES E BARTENDERS
-Faça qualquer receita em quantidade para uma festa, com a diluição já calculada. O Modo bartender oferece busca rápida e uma lista de receitas compartilhada para o bar onde você trabalha.
+• Receitas em quantidade: ajuste uma receita para uma festa ou uma jarra, com a diluição já calculada.
+• Modo bartender: busca rápida e coquetéis fixados para os turnos mais movimentados, além de um cardápio compartilhado com a equipe do seu bar.
 
-Entrar na conta é opcional. Visitantes têm o app completo, e ao entrar sua despensa e seus favoritos ficam sincronizados entre aparelhos. O Cocktailist é gratuito, sem anúncios e sem compras no app.
+COMECE SEM CRIAR CONTA
+Abra o app e comece a preparar. Entre na conta quando quiser levar sua despensa e seus favoritos com você, ou compartilhar o cardápio do bar com a sua equipe.
+
+O Cocktailist é gratuito, sem compras no app e sem anúncios.
 
 ${ageLine}`;
 
@@ -30,7 +32,7 @@ export const pt: StoreListing = {
   locale: "pt",
   ageLine,
   releaseNotes:
-    "Boas-vindas ao Cocktailist. Conte o que tem no seu bar, veja o que dá para fazer agora e receba ideias de drinks com IA para o resto. Saúde!",
+    "Boas-vindas ao Cocktailist. Conte o que tem no seu bar, veja o que dá para fazer e receba ideias de drinks com IA para o resto. Obrigado por estar aqui desde o começo.",
   appStore: {
     locale: "pt-BR",
     name: "Cocktailist: Drinks e receitas",
@@ -50,13 +52,14 @@ export const pt: StoreListing = {
       "tequila",
     ],
     promotionalText:
-      "Conte ao Cocktailist o que tem no seu bar e veja o que dá para fazer agora. Faltou algo? Peça ideias de drinks com IA a partir da sua despensa.",
+      "Conte ao Cocktailist o que tem no seu bar e veja os drinks que dá para fazer hoje. Nada combina? Peça ideias de drinks com IA a partir da sua despensa.",
     description,
   },
   play: {
     locale: "pt-BR",
     title: "Cocktailist: Drinks e receitas",
-    shortDescription: "Faça drinks com o que você já tem e peça ideias de drinks com IA.",
+    shortDescription:
+      "Faça drinks com o que você tem e peça ideias de drinks com IA da sua despensa.",
     fullDescription: description,
   },
   screenshots: {
