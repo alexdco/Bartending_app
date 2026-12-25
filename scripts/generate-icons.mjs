@@ -20,9 +20,10 @@ export const SOURCES = {
 };
 
 // Mirrors colors.dark.bg in packages/shared/src/tokens.ts.
-export const CHARCOAL = "#121212";
-// Mirrors colors.dark.surfaceSelected: the top stop of the icon tile.
-export const TILE_TOP = "#262626";
+export const CHARCOAL = "#101612";
+// Mirrors colors.dark.surfaceElevated: the top stop of the icon tile. Not
+// surfaceSelected (#263B2D), where the glass falls under 3:1 (2.94:1).
+export const TILE_TOP = "#1E3025";
 
 // The detailed mark's named groups, bottom to top. `pnpm icons` fails if any
 // is missing; they become the `.icon` bundle's layers.

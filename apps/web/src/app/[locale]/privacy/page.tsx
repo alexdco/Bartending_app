@@ -5,7 +5,7 @@ import { BackButton } from "@/components/back-button";
 import { Text } from "@/components/text";
 import { Card } from "@/components/card";
 
-const EFFECTIVE_DATE = new Date("2026-09-07T00:00:00Z");
+const EFFECTIVE_DATE = new Date("2026-11-30T00:00:00Z");
 const CONTACT_EMAIL = "privacy@bartendingapp.example.com";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -54,7 +54,13 @@ export default async function PrivacyPage() {
           </li>
           <li>
             <Text variant="body" as="span">
-              <strong>{t("aiDataTitle")}</strong> {t("aiDataBody")} {t("aiIpHashBody")}
+              <strong>{t("aiDataTitle")}</strong> {t("aiDataBody")} {t("scanDataBody")}{" "}
+              {t("aiIpHashBody")}
+            </Text>
+          </li>
+          <li>
+            <Text variant="body" as="span">
+              <strong>{t("commentDataTitle")}</strong> {t("commentDataBody")}
             </Text>
           </li>
           <li>
@@ -75,6 +81,7 @@ export default async function PrivacyPage() {
         <Text variant="body">{t("deletingYourDataBody")}</Text>
       </Card>
 
+      {/* The store support URL lands here: /<locale>/privacy#contact (spec 0057, AC-10). */}
       <Card id="contact" className="flex flex-col gap-two scroll-mt-four">
         <Text variant="subheading">{t("contact")}</Text>
         <Text variant="body">

@@ -22,6 +22,7 @@ function ChevronDownIcon() {
 const views = [
   { href: "/pantry", key: "pantry" },
   { href: "/shopping-list", key: "shoppingList" },
+  { href: "/party", key: "partyPlans" },
 ] as const;
 
 export function PantryShoppingSwitcher() {
@@ -46,7 +47,7 @@ export function PantryShoppingSwitcher() {
         <DropdownMenu.Content
           align="start"
           sideOffset={4}
-          className="min-w-40 rounded-medium border border-border bg-surface py-two shadow-lg"
+          className="min-w-40 rounded-medium border border-border-subtle bg-surface-elevated py-two shadow-lg"
         >
           {views.map((view) => (
             <DropdownMenu.Item key={view.href} asChild>

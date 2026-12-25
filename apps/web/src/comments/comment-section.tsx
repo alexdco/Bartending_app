@@ -11,6 +11,7 @@ import {
   type EditCommentError,
   type EditCommentPhotoInput,
   type PostCommentError,
+  type ReportTarget,
 } from "@bartendingapp/shared";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/button";
@@ -18,11 +19,14 @@ import { EmptyState } from "@/components/empty-state";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { useSession } from "@/auth/use-session";
+import { useMocktailsOnly } from "@/age-gate/age-gate-store";
 import { useRecipeComments } from "./use-comments";
 import { usePostComment, useEditComment, useDeleteComment } from "./use-comment-mutations";
 import { CommentPhotoThumbnails } from "./comment-photo-thumbnails";
 import { PhotoDraftField } from "./photo-draft-field";
 import { usePhotoDrafts } from "./use-photo-drafts";
+import { ReportDialog } from "./report-dialog";
+import { useBlockUser } from "./use-blocks";
 
 export interface CommentSectionProps {
   recipeId: string;
@@ -35,6 +39,7 @@ export function CommentSection({ recipeId }: CommentSectionProps) {
   const { isLinked, isLoading: isSessionLoading } = useSession();
   const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage } =
     useRecipeComments(recipeId);
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
 
   const comments = useMemo(() => data?.pages.flatMap((page) => page.comments) ?? [], [data]);
 
@@ -61,7 +66,7 @@ export function CommentSection({ recipeId }: CommentSectionProps) {
           <ul className="flex flex-col gap-three">
             {comments.map((comment) => (
               <li key={comment.id}>
-                <CommentRow recipeId={recipeId} comment={comment} />
+                <CommentRow recipeId={recipeId} comment={comment} onReport={setReportTarget} />
               </li>
             ))}
           </ul>
@@ -77,6 +82,19 @@ export function CommentSection({ recipeId }: CommentSectionProps) {
           )}
         </>
       )}
+
+      <ReportDialog
+        key={
+          reportTarget
+            ? reportTarget.kind === "photo"
+              ? reportTarget.photoId
+              : reportTarget.commentId
+            : "closed"
+        }
+        recipeId={recipeId}
+        target={reportTarget}
+        onClose={() => setReportTarget(null)}
+      />
     </section>
   );
 }
@@ -159,9 +177,11 @@ function Composer({
   const photos = usePhotoDrafts();
   const postComment = usePostComment(recipeId);
 
+  // Spec 0063 AC-12: no composer and no sign in prompt in mocktails only
+  // mode. Both roots are server rendered, so they are marked for CSS.
   if (!isSessionLoading && !isLinked) {
     return (
-      <Text variant="bodySmall" muted>
+      <Text variant="bodySmall" muted data-mocktails="hide">
         {t.rich("signInToComment", {
           link: (chunks) => (
             <Link href="/account" className="underline">
@@ -210,6 +230,7 @@ function Composer({
         void submit();
       }}
       className="flex flex-col gap-two"
+      data-mocktails="hide"
     >
       <textarea
         value={body}
@@ -218,7 +239,7 @@ function Composer({
         placeholder={t("placeholder")}
         aria-label={t("comment")}
         rows={3}
-        className="rounded-small border border-border bg-surface px-three py-two text-body text-text placeholder:text-text-muted"
+        className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text placeholder:text-text-muted"
       />
       <PhotoDraftField photos={photos} disabled={isBusy} onRetryUpload={() => void submit()} />
       {formError && (
@@ -286,7 +307,7 @@ function CommentEditForm({
         maxLength={COMMENT_MAX_LENGTH + 200}
         aria-label={t("editComment")}
         rows={3}
-        className="rounded-small border border-border bg-surface px-three py-two text-body text-text"
+        className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text"
       />
       <PhotoDraftField photos={photos} disabled={isBusy} onRetryUpload={() => void save()} />
       {formError && (
@@ -306,7 +327,15 @@ function CommentEditForm({
   );
 }
 
-function CommentRow({ recipeId, comment }: { recipeId: string; comment: Comment }) {
+function CommentRow({
+  recipeId,
+  comment,
+  onReport,
+}: {
+  recipeId: string;
+  comment: Comment;
+  onReport: (target: ReportTarget) => void;
+}) {
   const t = useTranslations("comments");
   const tCommon = useTranslations("common");
   const format = useFormatter();
@@ -314,6 +343,7 @@ function CommentRow({ recipeId, comment }: { recipeId: string; comment: Comment 
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const deleteComment = useDeleteComment(recipeId);
   const { session } = useSession();
+  const mocktailsOnly = useMocktailsOnly();
 
   const isOwn = session?.user.id === comment.userId;
 
@@ -333,10 +363,27 @@ function CommentRow({ recipeId, comment }: { recipeId: string; comment: Comment 
           {comment.edited ? ` ${t("edited")}` : ""}
         </Text>
       </div>
+      {comment.moderationStatus === "flagged" && (
+        <Text variant="bodySmall" muted>
+          {t("underReview")}
+        </Text>
+      )}
       {comment.body && <Text variant="body">{comment.body}</Text>}
-      <CommentPhotoThumbnails photos={comment.photos} displayName={comment.displayName} />
+      <CommentPhotoThumbnails
+        photos={comment.photos}
+        displayName={comment.displayName}
+        onReportPhoto={
+          // Spec 0063 AC-12: no report control in mocktails only mode. The
+          // photo viewer opens only after hydration, so this check is enough.
+          isOwn || mocktailsOnly
+            ? undefined
+            : (photoId) => onReport({ kind: "photo", commentId: comment.id, photoId })
+        }
+      />
+      {!isOwn && <OtherAuthorActions comment={comment} onReport={onReport} />}
       {isOwn && (
-        <div className="flex gap-two self-end">
+        // Posting is off in mocktails only mode (spec 0063 AC-12).
+        <div className="flex gap-two self-end" data-mocktails="hide">
           {isConfirmingDelete ? (
             <>
               <Text variant="bodySmall" muted>
@@ -368,6 +415,67 @@ function CommentRow({ recipeId, comment }: { recipeId: string; comment: Comment 
             </>
           )}
         </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Report and Block on someone else's comment (spec 0062 AC-6, AC-14). Report
+ * opens the section's dialog (guests get its sign in prompt); Block needs a
+ * signed in account and a confirm step, and is silent for the blocked person.
+ */
+function OtherAuthorActions({
+  comment,
+  onReport,
+}: {
+  comment: Comment;
+  onReport: (target: ReportTarget) => void;
+}) {
+  const t = useTranslations("comments");
+  const tCommon = useTranslations("common");
+  const { isLinked } = useSession();
+  const [isConfirmingBlock, setIsConfirmingBlock] = useState(false);
+  const block = useBlockUser();
+  const failed = block.data?.error != null;
+
+  return (
+    // Spec 0063 AC-12: no report or block control in mocktails only mode.
+    // Server rendered (the session is unknown there), so marked for CSS.
+    <div className="flex flex-col items-end gap-one" data-mocktails="hide">
+      <div className="flex flex-wrap justify-end gap-two">
+        {isConfirmingBlock ? (
+          <>
+            <Text variant="bodySmall" muted>
+              {t("block.confirm")}
+            </Text>
+            <Button variant="secondary" onClick={() => setIsConfirmingBlock(false)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button disabled={block.isPending} onClick={() => block.mutate(comment.userId)}>
+              {t("block.confirmAction")}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => onReport({ kind: "comment", commentId: comment.id })}
+            >
+              {t("report.action")}
+            </Button>
+            {isLinked && (
+              <Button variant="secondary" onClick={() => setIsConfirmingBlock(true)}>
+                {t("block.action")}
+              </Button>
+            )}
+          </>
+        )}
+      </div>
+      {failed && (
+        <Text variant="bodySmall" className="text-danger" role="alert">
+          {t("block.failed")}
+        </Text>
       )}
     </div>
   );

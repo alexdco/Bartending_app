@@ -6,7 +6,7 @@
     <path d="M5.3 8.3H18.7C18.3 11 15.6 12.2 12 12.2C8.4 12.2 5.7 11 5.3 8.3Z" fill="#4CB86E"/>
   </g>
   <g id="rim">
-    <path d="M5.8 7.35H18.2" stroke="#121212" stroke-width="1" stroke-linecap="round"/>
+    <path d="M5.8 7.35H18.2" stroke="#101612" stroke-width="1" stroke-linecap="round"/>
   </g>
   <g id="garnish">
     <circle cx="17.6" cy="6.3" r="2.3" fill="#6DBE45"/>

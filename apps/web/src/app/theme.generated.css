@@ -3,17 +3,38 @@
    Regenerate: pnpm --filter web run generate-theme (runs automatically before dev/build) */
 
 :root {
-  --color-bg: #121212;
-  --color-surface: #1c1c1c;
-  --color-surface-selected: #262626;
-  --color-border: #6e6e6e;
-  --color-text: #f2f2f2;
-  --color-text-muted: #a3a3a3;
-  --color-accent: #1e763b;
+  --color-bg: #101612;
+  --color-surface: #18231c;
+  --color-surface-elevated: #1e3025;
+  --color-surface-control: #18231c;
+  --color-surface-selected: #263b2d;
+  --color-border: #647d6b;
+  --color-border-subtle: #34483a;
+  --color-border-hover: #78b990;
+  --color-text: #f4f1e9;
+  --color-text-muted: #a9b7ad;
+  --color-accent: #237b48;
+  --color-accent-hover: #1b663b;
   --color-accent-text: #ffffff;
-  --color-focus: #45d67a;
+  --color-accent-soft: #94b3a0;
+  --color-focus: #78b990;
   --color-danger: #f5716f;
   --color-danger-text: #2b0605;
+  --color-surface-nav: #18231c;
+  --color-surface-feature: #1e3025;
+  --color-surface-empty: #18231c;
+  --color-inverse-text: #f4f1e9;
+  --color-inverse-text-muted: #a9b7ad;
+  --color-inverse-accent: #94b3a0;
+  --color-inverse-control: #18231c;
+  --color-inverse-selected: #263b2d;
+  --color-inverse-border: #647d6b;
+  --color-inverse-border-subtle: #34483a;
+  --color-inverse-focus: #78b990;
+  --color-inverse-fill: #237b48;
+  --color-inverse-fill-hover: #1b663b;
+  --color-backdrop-glow: #1e3025;
+  --color-backdrop-mid: #18231c;
   --spacing-half: 2px;
   --spacing-one: 4px;
   --spacing-two: 8px;
@@ -45,60 +66,185 @@
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
-    --color-bg: #f7f7f5;
-    --color-surface: #ffffff;
-    --color-surface-selected: #e4f5e9;
-    --color-border: #8a8a85;
-    --color-text: #181818;
-    --color-text-muted: #5c5c57;
-    --color-accent: #1c7a43;
+    --color-bg: #f7f6ef;
+    --color-surface: #fcfbf6;
+    --color-surface-elevated: #e8f0e6;
+    --color-surface-control: #e6eee5;
+    --color-surface-selected: #d9e6d7;
+    --color-border: #64816c;
+    --color-border-subtle: #b9cdbb;
+    --color-border-hover: #175a36;
+    --color-text: #173c29;
+    --color-text-muted: #425a4b;
+    --color-accent: #175a36;
+    --color-accent-hover: #12472a;
     --color-accent-text: #ffffff;
-    --color-focus: #1c7a43;
+    --color-accent-soft: #175a36;
+    --color-focus: #175a36;
     --color-danger: #c4362b;
     --color-danger-text: #ffffff;
+    --color-surface-nav: #143d2a;
+    --color-surface-feature: #244b35;
+    --color-surface-empty: #315a40;
+    --color-inverse-text: #f4f1e9;
+    --color-inverse-text-muted: #c5dac8;
+    --color-inverse-accent: #b9d1be;
+    --color-inverse-control: #244b35;
+    --color-inverse-selected: #2b5a40;
+    --color-inverse-border: #8fb09a;
+    --color-inverse-border-subtle: #2e5a41;
+    --color-inverse-focus: #b9d1be;
+    --color-inverse-fill: #237b48;
+    --color-inverse-fill-hover: #1b663b;
+    --color-backdrop-glow: #d9e6d7;
+    --color-backdrop-mid: #f0f2e8;
   }
 }
 
 :root[data-theme="light"] {
-  --color-bg: #f7f7f5;
-  --color-surface: #ffffff;
-  --color-surface-selected: #e4f5e9;
-  --color-border: #8a8a85;
-  --color-text: #181818;
-  --color-text-muted: #5c5c57;
-  --color-accent: #1c7a43;
+  --color-bg: #f7f6ef;
+  --color-surface: #fcfbf6;
+  --color-surface-elevated: #e8f0e6;
+  --color-surface-control: #e6eee5;
+  --color-surface-selected: #d9e6d7;
+  --color-border: #64816c;
+  --color-border-subtle: #b9cdbb;
+  --color-border-hover: #175a36;
+  --color-text: #173c29;
+  --color-text-muted: #425a4b;
+  --color-accent: #175a36;
+  --color-accent-hover: #12472a;
   --color-accent-text: #ffffff;
-  --color-focus: #1c7a43;
+  --color-accent-soft: #175a36;
+  --color-focus: #175a36;
   --color-danger: #c4362b;
   --color-danger-text: #ffffff;
+  --color-surface-nav: #143d2a;
+  --color-surface-feature: #244b35;
+  --color-surface-empty: #315a40;
+  --color-inverse-text: #f4f1e9;
+  --color-inverse-text-muted: #c5dac8;
+  --color-inverse-accent: #b9d1be;
+  --color-inverse-control: #244b35;
+  --color-inverse-selected: #2b5a40;
+  --color-inverse-border: #8fb09a;
+  --color-inverse-border-subtle: #2e5a41;
+  --color-inverse-focus: #b9d1be;
+  --color-inverse-fill: #237b48;
+  --color-inverse-fill-hover: #1b663b;
+  --color-backdrop-glow: #d9e6d7;
+  --color-backdrop-mid: #f0f2e8;
 }
 
 :root[data-theme="dark"] {
-  --color-bg: #121212;
-  --color-surface: #1c1c1c;
-  --color-surface-selected: #262626;
-  --color-border: #6e6e6e;
-  --color-text: #f2f2f2;
-  --color-text-muted: #a3a3a3;
-  --color-accent: #1e763b;
+  --color-bg: #101612;
+  --color-surface: #18231c;
+  --color-surface-elevated: #1e3025;
+  --color-surface-control: #18231c;
+  --color-surface-selected: #263b2d;
+  --color-border: #647d6b;
+  --color-border-subtle: #34483a;
+  --color-border-hover: #78b990;
+  --color-text: #f4f1e9;
+  --color-text-muted: #a9b7ad;
+  --color-accent: #237b48;
+  --color-accent-hover: #1b663b;
   --color-accent-text: #ffffff;
-  --color-focus: #45d67a;
+  --color-accent-soft: #94b3a0;
+  --color-focus: #78b990;
   --color-danger: #f5716f;
   --color-danger-text: #2b0605;
+  --color-surface-nav: #18231c;
+  --color-surface-feature: #1e3025;
+  --color-surface-empty: #18231c;
+  --color-inverse-text: #f4f1e9;
+  --color-inverse-text-muted: #a9b7ad;
+  --color-inverse-accent: #94b3a0;
+  --color-inverse-control: #18231c;
+  --color-inverse-selected: #263b2d;
+  --color-inverse-border: #647d6b;
+  --color-inverse-border-subtle: #34483a;
+  --color-inverse-focus: #78b990;
+  --color-inverse-fill: #237b48;
+  --color-inverse-fill-hover: #1b663b;
+  --color-backdrop-glow: #1e3025;
+  --color-backdrop-mid: #18231c;
+}
+
+/* Spec 0071 AC-7: print is always dark text on white, whatever the screen
+   theme. Last, and as specific as the data-theme blocks, so it wins in print. */
+@media print {
+  :root,
+  :root[data-theme] {
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-elevated: #e8f0e6;
+    --color-surface-control: #e6eee5;
+    --color-surface-selected: #d9e6d7;
+    --color-border: #64816c;
+    --color-border-subtle: #b9cdbb;
+    --color-border-hover: #175a36;
+    --color-text: #173c29;
+    --color-text-muted: #425a4b;
+    --color-accent: #175a36;
+    --color-accent-hover: #12472a;
+    --color-accent-text: #ffffff;
+    --color-accent-soft: #175a36;
+    --color-focus: #175a36;
+    --color-danger: #c4362b;
+    --color-danger-text: #ffffff;
+    --color-surface-nav: #ffffff;
+    --color-surface-feature: #ffffff;
+    --color-surface-empty: #ffffff;
+    --color-inverse-text: #173c29;
+    --color-inverse-text-muted: #425a4b;
+    --color-inverse-accent: #175a36;
+    --color-inverse-control: #e6eee5;
+    --color-inverse-selected: #d9e6d7;
+    --color-inverse-border: #64816c;
+    --color-inverse-border-subtle: #b9cdbb;
+    --color-inverse-focus: #175a36;
+    --color-inverse-fill: #175a36;
+    --color-inverse-fill-hover: #12472a;
+    --color-backdrop-glow: #d9e6d7;
+    --color-backdrop-mid: #f0f2e8;
+    color-scheme: light;
+  }
 }
 
 @theme inline {
   --color-bg: var(--color-bg);
   --color-surface: var(--color-surface);
+  --color-surface-elevated: var(--color-surface-elevated);
+  --color-surface-control: var(--color-surface-control);
   --color-surface-selected: var(--color-surface-selected);
   --color-border: var(--color-border);
+  --color-border-subtle: var(--color-border-subtle);
+  --color-border-hover: var(--color-border-hover);
   --color-text: var(--color-text);
   --color-text-muted: var(--color-text-muted);
   --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
   --color-accent-text: var(--color-accent-text);
+  --color-accent-soft: var(--color-accent-soft);
   --color-focus: var(--color-focus);
   --color-danger: var(--color-danger);
   --color-danger-text: var(--color-danger-text);
+  --color-surface-nav: var(--color-surface-nav);
+  --color-surface-feature: var(--color-surface-feature);
+  --color-surface-empty: var(--color-surface-empty);
+  --color-inverse-text: var(--color-inverse-text);
+  --color-inverse-text-muted: var(--color-inverse-text-muted);
+  --color-inverse-accent: var(--color-inverse-accent);
+  --color-inverse-control: var(--color-inverse-control);
+  --color-inverse-selected: var(--color-inverse-selected);
+  --color-inverse-border: var(--color-inverse-border);
+  --color-inverse-border-subtle: var(--color-inverse-border-subtle);
+  --color-inverse-focus: var(--color-inverse-focus);
+  --color-inverse-fill: var(--color-inverse-fill);
+  --color-inverse-fill-hover: var(--color-inverse-fill-hover);
+  --color-backdrop-glow: var(--color-backdrop-glow);
+  --color-backdrop-mid: var(--color-backdrop-mid);
 
   --spacing-half: var(--spacing-half);
   --spacing-one: var(--spacing-one);

@@ -3,8 +3,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import {
   addShoppingListItem,
+  addShoppingListItems,
   buyShoppingListItem,
   fetchShoppingListItems,
+  plainShoppingListItem,
   removeShoppingListItem,
 } from "./shoppingList";
 
@@ -60,10 +62,54 @@ describe("fetchShoppingListItems", () => {
     });
 
     await expect(fetchShoppingListItems(client, "es")).resolves.toEqual([
-      { ingredientId: "i-2", name: "Gin" },
-      { ingredientId: "i-1", name: "Lime" },
+      plainShoppingListItem("i-2", "Gin"),
+      plainShoppingListItem("i-1", "Lime"),
     ]);
     expect(mocks.rpc).toHaveBeenCalledWith("fetch_shopping_list_items", { p_locale: "es" });
+  });
+
+  it("maps a party plan row's quantity and plan link (spec 0072 AC-11)", async () => {
+    const { client } = stubSupabase({
+      rpcResult: {
+        data: [
+          {
+            ingredient_id: "i-1",
+            name: "Gin",
+            amount_ml: "1600",
+            amount_unit: "oz",
+            bottle_ml: 750,
+            count: null,
+            count_unit: null,
+            party_plan_id: "p-1",
+            party_plan_name: "Summer",
+          },
+          {
+            ingredient_id: "i-2",
+            name: "Bitters",
+            amount_ml: null,
+            amount_unit: null,
+            bottle_ml: null,
+            count: 120,
+            count_unit: "dash",
+            party_plan_id: null,
+            party_plan_name: null,
+          },
+        ],
+        error: null,
+      },
+    });
+
+    await expect(fetchShoppingListItems(client)).resolves.toEqual([
+      {
+        ...plainShoppingListItem("i-1", "Gin"),
+        amountMl: 1600,
+        amountUnit: "oz",
+        bottleMl: 750,
+        partyPlanId: "p-1",
+        partyPlanName: "Summer",
+      },
+      { ...plainShoppingListItem("i-2", "Bitters"), count: 120, countUnit: "dash" },
+    ]);
   });
 
   it("defaults to the English locale", async () => {
@@ -118,6 +164,45 @@ describe("addShoppingListItem", () => {
     const { client } = stubSupabase({ writeResult: { data: null, error: new Error("fk") } });
 
     await expect(addShoppingListItem(client, "missing")).rejects.toThrow("fk");
+  });
+});
+
+describe("addShoppingListItems (spec 0077 AC-11)", () => {
+  it("sends one deduplicated multi row upsert for the session user", async () => {
+    const { client, mocks } = stubSupabase({ sessionUserId: "user-7" });
+
+    await addShoppingListItems(client, ["i-1", "i-2", "i-1"]);
+
+    expect(mocks.tableBuilder.upsert).toHaveBeenCalledTimes(1);
+    expect(mocks.tableBuilder.upsert).toHaveBeenCalledWith(
+      [
+        { user_id: "user-7", ingredient_id: "i-1" },
+        { user_id: "user-7", ingredient_id: "i-2" },
+      ],
+      { onConflict: "user_id,ingredient_id", ignoreDuplicates: true },
+    );
+  });
+
+  it("is a no op for an empty list", async () => {
+    const { client, mocks } = stubSupabase();
+
+    await addShoppingListItems(client, []);
+
+    expect(mocks.auth.getSession).not.toHaveBeenCalled();
+    expect(mocks.tableBuilder.upsert).not.toHaveBeenCalled();
+  });
+
+  it("throws without writing when there is no session", async () => {
+    const { client, mocks } = stubSupabase({ sessionUserId: null });
+
+    await expect(addShoppingListItems(client, ["i-1"])).rejects.toThrow("No active session");
+    expect(mocks.tableBuilder.upsert).not.toHaveBeenCalled();
+  });
+
+  it("throws the write error, so nothing is added", async () => {
+    const { client } = stubSupabase({ writeResult: { data: null, error: new Error("rls") } });
+
+    await expect(addShoppingListItems(client, ["i-1", "i-2"])).rejects.toThrow("rls");
   });
 });
 

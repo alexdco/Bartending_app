@@ -65,4 +65,15 @@ export const zh: StoreListing = {
     shortDescription: "用手头现有的酒调鸡尾酒，缺的部分交给 AI 调酒灵感。",
     fullDescription: description,
   },
+  screenshots: {
+    captions: [
+      "看看今晚能调什么",
+      "AI 根据原料柜给出调酒灵感",
+      "经典配方，步骤清晰",
+      "按名称或原料搜索",
+      "按派对人数换算配方",
+      "了解烈酒、葡萄酒和吧台工具",
+    ],
+    featureGraphicLine: "用现有的酒，调出今晚这一杯",
+  },
 };

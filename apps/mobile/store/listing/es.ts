@@ -59,4 +59,15 @@ export const es: StoreListing = {
     shortDescription: "Prepara cócteles con lo que ya tienes y pide ideas de tragos con IA.",
     fullDescription: description,
   },
+  screenshots: {
+    captions: [
+      "Mira qué puedes preparar esta noche",
+      "Ideas de tragos con IA",
+      "Recetas clásicas con pasos claros",
+      "Busca por nombre o ingrediente",
+      "Ajusta una receta para tu fiesta",
+      "Conoce destilados, vinos y utensilios",
+    ],
+    featureGraphicLine: "Tragos con lo que ya tienes",
+  },
 };

@@ -1,144 +1,216 @@
 import { describe, expect, it } from "vitest";
 
-import { BANNED_RANKING_WORDS } from "./banned";
+import { en } from "./en";
 import { STORE_LISTINGS } from "./index";
-import {
-  codePointLength,
-  containsBanned,
-  findListingIssues,
-  formatIssue,
-  normalizeWords,
-} from "./rules";
-import { STORE_LIMITS, type StoreListing } from "./types";
+import { STORE_LIMITS, findListingProblems, formatProblem, normalizeWords } from "./rules";
+import type { StoreListing } from "./types";
 
-// Exactly the six listing locales (spec 0057, AC-1).
 const EXPECTED_LOCALES = ["en", "es", "pt", "fr", "ja", "zh"];
 
-const issuesFor = (listing: StoreListing) =>
-  findListingIssues(listing, BANNED_RANKING_WORDS[listing.locale]).map(formatIssue);
-
-const english = STORE_LISTINGS.find((listing) => listing.locale === "en");
-if (english === undefined) throw new Error("the English listing is missing");
+const messages = (listing: StoreListing): readonly string[] =>
+  findListingProblems(listing).map(formatProblem);
 
 const withAppStore = (patch: Partial<StoreListing["appStore"]>): StoreListing => ({
-  ...english,
-  appStore: { ...english.appStore, ...patch },
+  ...en,
+  appStore: { ...en.appStore, ...patch },
+});
+
+const withDescriptions = (description: string): StoreListing => ({
+  ...en,
+  appStore: { ...en.appStore, description },
+  play: { ...en.play, fullDescription: description },
 });
 
 describe("store listings", () => {
-  it("covers exactly the expected locales, once each", () => {
+  it("has exactly the expected locales, once each", () => {
     expect(STORE_LISTINGS.map((listing) => listing.locale).sort()).toEqual(
       [...EXPECTED_LOCALES].sort(),
     );
   });
 
   it.each(STORE_LISTINGS.map((listing) => [listing.locale, listing] as const))(
-    "%s passes every listing rule",
-    (_, listing) => {
-      expect(issuesFor(listing)).toEqual([]);
+    "%s passes every store rule",
+    (_locale, listing) => {
+      expect(messages(listing)).toEqual([]);
     },
   );
 });
 
-describe("length limits", () => {
-  it("counts a CJK character as one", () => {
-    expect(codePointLength("鸡尾酒")).toBe(3);
+describe("findListingProblems", () => {
+  it("names the locale and field of a description one character over the limit", () => {
+    const tooLong = `${"a".repeat(STORE_LIMITS.description - en.ageLine.length)} ${en.ageLine}`;
+    expect(messages(withDescriptions(tooLong))).toEqual([
+      `en appStore.description is ${STORE_LIMITS.description + 1} characters, over the limit of ${STORE_LIMITS.description}`,
+      `en play.fullDescription is ${STORE_LIMITS.description + 1} characters, over the limit of ${STORE_LIMITS.description}`,
+    ]);
   });
 
-  it("names the locale and field when a description is one over 4000", () => {
-    const filler = "x".repeat(STORE_LIMITS.appStoreDescription - english.ageLine.length - 1);
-    const atLimit = withAppStore({ description: `${filler} ${english.ageLine}` });
-    expect(codePointLength(atLimit.appStore.description)).toBe(4000);
-    expect(issuesFor(atLimit)).toEqual([]);
-    const over = withAppStore({ description: `x${atLimit.appStore.description}` });
-    expect(issuesFor(over)).toContain(
-      "en appStore.description is 4001 characters, over the 4000 limit",
-    );
-  });
-
-  it("counts keyword commas toward the 100 limit", () => {
-    const keywords = ["abcdefghi", "jklmnopqr"].flatMap((word) => Array(5).fill(word));
-    const distinct = keywords.map((word, index) => `${word}${"abcdefghij"[index]}`);
-    // 10 keywords of 10 letters plus 9 commas is 109.
-    expect(issuesFor(withAppStore({ keywords: distinct }))).toContain(
-      "en appStore.keywords is 109 characters, over the 100 limit",
+  it("counts code points, so a CJK name is measured per character", () => {
+    const name = `Cocktailist：${"カ".repeat(19)}`;
+    expect([...name].length).toBe(31);
+    expect(messages(withAppStore({ name }))).toContain(
+      "en appStore.name is 31 characters, over the limit of 30",
     );
   });
 
   it("flags an empty field", () => {
-    expect(issuesFor(withAppStore({ subtitle: "  " }))).toContain("en appStore.subtitle is empty");
-  });
-});
-
-describe("brand prefix", () => {
-  it("requires the name to start with Cocktailist plus a phrase", () => {
-    expect(issuesFor(withAppStore({ name: "Cocktail Recipes" }))).toContain(
-      'en appStore.name must start with "Cocktailist" followed by a keyword phrase',
-    );
-    expect(issuesFor(withAppStore({ name: "Cocktailist" }))).toContain(
-      'en appStore.name must start with "Cocktailist" followed by a keyword phrase',
-    );
-  });
-});
-
-describe("keywords", () => {
-  it("normalizes accents, case, and French apostrophes", () => {
-    expect(normalizeWords("Recettes d'Été")).toEqual(["recettes", "d", "ete"]);
-  });
-
-  it("rejects a keyword that repeats a subtitle word", () => {
-    expect(issuesFor(withAppStore({ keywords: ["gin", "Drinks"] }))).toContain(
-      'en appStore.keywords "drinks" already appears in the name or subtitle',
+    expect(messages(withAppStore({ promotionalText: "  " }))).toContain(
+      "en appStore.promotionalText is empty",
     );
   });
 
-  it("rejects duplicates and commas", () => {
-    const issues = issuesFor(withAppStore({ keywords: ["gin", "Gin", "rum,vodka"] }));
-    expect(issues).toContain('en appStore.keywords "gin" appears more than once');
-    expect(issues).toContain(
-      'en appStore.keywords "rum,vodka" must be non empty, with no comma and no surrounding spaces',
+  it("measures keywords joined with commas", () => {
+    const keywords = ["a".repeat(50), "b".repeat(50)];
+    expect(messages(withAppStore({ keywords }))).toContain(
+      "en appStore.keywords is 101 characters, over the limit of 100",
     );
   });
 
-  it("uses substrings for ja and zh", () => {
-    const zh: StoreListing = {
-      ...english,
-      locale: "zh",
+  it("flags a name that does not start with the brand", () => {
+    expect(messages(withAppStore({ name: "Cocktail Recipes" }))).toContain(
+      'en appStore.name does not start with "Cocktailist"',
+    );
+  });
+
+  it("flags a description that does not end with the age line", () => {
+    expect(messages(withDescriptions("Make drinks from what you have."))).toEqual([
+      "en appStore.description does not end with the age line",
+      "en play.fullDescription does not end with the age line",
+    ]);
+  });
+
+  it("flags a keyword that repeats a subtitle word, after normalizing", () => {
+    expect(messages(withAppStore({ keywords: ["mixology", "Drinks"] }))).toContain(
+      'en appStore.keywords the word "drinks" is already in the name or subtitle',
+    );
+  });
+
+  it("flags a keyword word used twice", () => {
+    expect(messages(withAppStore({ keywords: ["gin", "sloe gin"] }))).toContain(
+      'en appStore.keywords repeats the word "gin"',
+    );
+  });
+
+  it("flags a keyword with spaces around it", () => {
+    expect(messages(withAppStore({ keywords: ["mixology", " gin"] }))).toContain(
+      'en appStore.keywords keyword " gin" is empty, has spaces around it, or contains a comma',
+    );
+  });
+
+  it.each([
+    ["#1", 'contains the banned ranking word "#1"'],
+    ["the best", 'contains the banned ranking word "best"'],
+    ["Number One", 'contains the banned ranking word "number one"'],
+  ])("flags the ranking phrase %s", (phrase, message) => {
+    expect(messages(withAppStore({ promotionalText: `Cocktails, ${phrase}.` }))).toContain(
+      `en appStore.promotionalText ${message}`,
+    );
+  });
+
+  it("matches ranking words as whole words, so stop is not top", () => {
+    expect(messages(withAppStore({ promotionalText: "Stop by the bar." }))).toEqual([]);
+  });
+
+  it("flags a digit and an emoji", () => {
+    expect(messages(withAppStore({ promotionalText: "Over 500 recipes 🍸" }))).toEqual([
+      "en appStore.promotionalText contains a number",
+      "en appStore.promotionalText contains an emoji",
+    ]);
+  });
+
+  it("compares CJK keywords as substrings of the name and subtitle", () => {
+    const ja: StoreListing = {
+      ...en,
+      locale: "ja",
       appStore: {
-        ...english.appStore,
-        name: "Cocktailist：鸡尾酒配方",
-        subtitle: "用家里现有的酒调饮品",
-        keywords: ["鸡尾酒", "调酒师"],
+        ...en.appStore,
+        name: "Cocktailist：カクテルレシピ",
+        subtitle: "家にあるもので作る",
+        keywords: ["カクテル", "ジン", "ジン"],
+      },
+      screenshots: {
+        captions: ["一", "二", "三", "四", "五", "六"],
+        featureGraphicLine: "家にあるもので作る",
       },
     };
-    const issues = findListingIssues(zh, []).map(formatIssue);
-    expect(issues).toContain(
-      'zh appStore.keywords "鸡尾酒" already appears in the name or subtitle',
-    );
-    expect(issues.some((issue) => issue.includes("调酒师"))).toBe(false);
+    expect(messages(ja)).toEqual([
+      'ja appStore.keywords repeats "ジン"',
+      'ja appStore.keywords "カクテル" is already in the name or subtitle',
+    ]);
   });
 });
 
-describe("content rules", () => {
-  it("requires both descriptions to end with the age line", () => {
-    expect(issuesFor(withAppStore({ description: "Make drinks." }))).toContain(
-      "en appStore.description must end with the age line",
+describe("screenshot captions (spec 0060, AC-1)", () => {
+  const withCaptions = (captions: readonly string[], locale = en.locale): StoreListing => ({
+    ...en,
+    locale,
+    screenshots: {
+      ...en.screenshots,
+      captions: captions as unknown as StoreListing["screenshots"]["captions"],
+    },
+  });
+  const replaceFirst = (caption: string): readonly string[] => [
+    caption,
+    ...en.screenshots.captions.slice(1),
+  ];
+
+  it("flags a seventh caption", () => {
+    expect(messages(withCaptions([...en.screenshots.captions, "One more shot"]))).toEqual([
+      "en screenshots.captions has 7 captions, expected 6",
+    ]);
+  });
+
+  it("flags an English caption one code point over the limit", () => {
+    const caption = "a".repeat(STORE_LIMITS.screenshotCaption.latin + 1);
+    expect(messages(withCaptions(replaceFirst(caption)))).toEqual([
+      "en screenshots.captions[0] is 41 characters, over the limit of 40",
+    ]);
+  });
+
+  it("uses the CJK limit for ja", () => {
+    const caption = "カ".repeat(STORE_LIMITS.screenshotCaption.cjk + 1);
+    expect(messages(withCaptions(replaceFirst(caption), "ja"))).toContain(
+      "ja screenshots.captions[0] is 19 characters, over the limit of 18",
     );
   });
 
-  it('rejects "#1", an emoji, and a digit', () => {
-    const issues = issuesFor(withAppStore({ promotionalText: "The #1 bar app 🍸" }));
-    expect(issues).toContain('en appStore.promotionalText contains the banned ranking word "#1"');
-    expect(issues).toContain("en appStore.promotionalText contains a number");
-    expect(issues).toContain("en appStore.promotionalText contains an emoji");
+  it("flags a caption with a digit and one with an emoji", () => {
+    expect(
+      messages(
+        withCaptions(["Over 500 recipes", "Cheers 🍸", ...en.screenshots.captions.slice(2)]),
+      ),
+    ).toEqual([
+      "en screenshots.captions[0] contains a number",
+      "en screenshots.captions[1] contains an emoji",
+    ]);
   });
 
-  it("matches Latin banned words as whole words only", () => {
-    expect(containsBanned("The best margarita", "best")).toBe(true);
-    expect(containsBanned("Bestow a stop", "best")).toBe(false);
-    expect(containsBanned("Stop here", "top")).toBe(false);
-    expect(containsBanned("Le meilleur cocktail", "meilleur")).toBe(true);
-    expect(containsBanned("Es el número uno", "número uno")).toBe(true);
-    expect(containsBanned("排名第一的应用", "第一")).toBe(true);
+  it("flags a banned ranking word in the feature graphic line", () => {
+    const listing: StoreListing = {
+      ...en,
+      screenshots: { ...en.screenshots, featureGraphicLine: "The best cocktail app" },
+    };
+    expect(messages(listing)).toEqual([
+      'en screenshots.featureGraphicLine contains the banned ranking word "best"',
+    ]);
+  });
+
+  it("flags a feature graphic line over the limit", () => {
+    const listing: StoreListing = {
+      ...en,
+      screenshots: {
+        ...en.screenshots,
+        featureGraphicLine: "a".repeat(STORE_LIMITS.featureGraphicLine.latin + 1),
+      },
+    };
+    expect(messages(listing)).toEqual([
+      "en screenshots.featureGraphicLine is 49 characters, over the limit of 48",
+    ]);
+  });
+});
+
+describe("normalizeWords", () => {
+  it("strips accents, lowercases, and splits French apostrophes", () => {
+    expect(normalizeWords("L'Apéritif, Crème")).toEqual(["l", "aperitif", "creme"]);
   });
 });

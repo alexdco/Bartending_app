@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { quantityParts, type Locale } from "@bartendingapp/shared";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/input";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
+import { Link } from "@/i18n/navigation";
+import { useQuantityText } from "@/party/use-quantity-text";
 import { useIngredientSearch } from "@/pantry/use-ingredient-search";
 import { PantryShoppingSwitcher } from "@/pantry/pantry-shopping-switcher";
 import { usePantry } from "@/pantry/use-pantry";
@@ -23,6 +26,8 @@ const DEBOUNCE_MS = 300;
 export function ShoppingListPageClient() {
   const t = useTranslations("shoppingList");
   const tCommon = useTranslations("common");
+  const locale = useLocale() as Locale;
+  const quantity = useQuantityText();
   const [inputValue, setInputValue] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
@@ -148,7 +153,23 @@ export function ShoppingListPageClient() {
                 key={item.ingredientId}
                 className="flex items-center justify-between gap-two rounded-medium border border-border bg-surface px-three py-two"
               >
-                <Text variant="body">{item.name}</Text>
+                {/* Spec 0072 AC-11: a row sent from a party plan shows its
+                    quantity and plan; a row with no quantity looks as before. */}
+                <div className="flex min-w-0 flex-col">
+                  <Text variant="body">{item.name}</Text>
+                  {quantityParts(item, locale).length > 0 && (
+                    <Text variant="bodySmall" muted>
+                      {quantity.parts(quantityParts(item, locale)).join(" · ")}
+                    </Text>
+                  )}
+                  {item.partyPlanId !== null && item.partyPlanName !== null && (
+                    <Link href={`/party/${item.partyPlanId}`} className="underline">
+                      <Text variant="bodySmall" as="span" muted>
+                        {t("forPlan", { name: item.partyPlanName })}
+                      </Text>
+                    </Link>
+                  )}
+                </div>
                 <div className="flex items-center gap-two">
                   <Button
                     variant="primary"

@@ -13,17 +13,33 @@ import {
   isRecipeImageBucketUrl,
   recipeImageUrl,
   splitMissingIngredients,
+  type RecipeGearLabels,
   type RecipeSearchResult,
 } from "@bartendingapp/shared";
 
 export interface RecipeCardProps {
-  recipe: RecipeSearchResult;
+  /** Gear labels (spec 0075) are present only on lists fetched with gear. */
+  recipe: RecipeSearchResult & Partial<RecipeGearLabels>;
   missingIngredientNames?: string[];
+  /** Runs when the card is opened, before navigation (e.g. an analytics event). */
+  onOpen?: () => void;
+  /**
+   * Spec 0097 AC-6, AC-9: the card stands for the drink's mocktail version:
+   * a "Mocktail version" badge, and the link opens it with `?mocktail=1`.
+   */
+  mocktailVersion?: boolean;
 }
 
-export function RecipeCard({ recipe, missingIngredientNames }: RecipeCardProps) {
+export function RecipeCard({
+  recipe,
+  missingIngredientNames,
+  onOpen,
+  mocktailVersion = false,
+}: RecipeCardProps) {
   const t = useTranslations("recipe");
+  const tMocktail = useTranslations("mocktail");
   const tStatus = useTranslations("alcoholicStatus");
+  const tGear = useTranslations("gear");
   const { data: favoriteIds } = useFavoriteRecipeIds();
   const { toggle, isPending } = useToggleFavorite();
   const isFavorited = favoriteIds?.includes(recipe.id) ?? false;
@@ -43,7 +59,7 @@ export function RecipeCard({ recipe, missingIngredientNames }: RecipeCardProps) 
   // hover variant only fires on hover capable pointers, and motion-safe skips
   // it under prefers-reduced-motion. Keyboard focus gets the same lift.
   return (
-    <Card className="relative flex flex-col gap-two transition-[transform,box-shadow] duration-200 ease-out motion-safe:hover:z-20 motion-safe:hover:scale-105 motion-safe:hover:shadow-xl motion-safe:focus-within:z-20 motion-safe:focus-within:scale-105 motion-safe:focus-within:shadow-xl">
+    <Card className="relative flex flex-col gap-two transition-[transform,box-shadow,border-color] duration-200 ease-out hover:border-border-hover focus-within:border-border-hover motion-safe:hover:z-20 motion-safe:hover:scale-105 motion-safe:hover:shadow-xl motion-safe:focus-within:z-20 motion-safe:focus-within:scale-105 motion-safe:focus-within:shadow-xl">
       <div className="relative aspect-square w-full overflow-hidden rounded-small">
         <Image
           src={cardImageUrl ?? "/recipe-placeholder.svg"}
@@ -64,13 +80,41 @@ export function RecipeCard({ recipe, missingIngredientNames }: RecipeCardProps) 
       />
       <Text variant="subheading" as="h3">
         <Link
-          href={`/recipes/${buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName)}`}
+          href={`/recipes/${buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName)}${mocktailVersion ? "?mocktail=1" : ""}`}
+          onClick={onOpen}
           className="after:absolute after:inset-0 after:rounded-large after:content-[''] focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
         >
           {recipe.name}
         </Link>
       </Text>
       <Chip>{tStatus(alcoholicStatusKey(recipe.alcoholicStatus))}</Chip>
+      {mocktailVersion && (
+        // Spec 0097 AC-18: real text, so screen readers read it with the card.
+        <span className="inline-flex w-fit items-center rounded-full border border-accent bg-surface px-three py-one text-label text-accent">
+          {tMocktail("mocktailVersion")}
+        </span>
+      )}
+      {recipe.missingTools && (
+        // Spec 0075 AC-6, spec 0094 AC-7: one static text chip (not a
+        // toggle) per missing tool, in the function's order, so each reads
+        // as a label and is never only color.
+        <div className="flex flex-wrap gap-one">
+          {recipe.missingTools.map((tool) => (
+            <span
+              key={tool}
+              className="inline-flex w-fit items-center rounded-full border border-border bg-surface px-three py-one text-label text-text"
+            >
+              {tGear(`needs.${tool}`)}
+            </span>
+          ))}
+        </div>
+      )}
+      {recipe.missingGlassFamily && (
+        // Spec 0075 AC-6: the quieter glass note; glass never hides a drink.
+        <Text variant="bodySmall" muted>
+          {tGear(`bestIn.${recipe.missingGlassFamily}`)}
+        </Text>
+      )}
       {missingIngredientNames && missingIngredientNames.length > 0 && (
         <Text variant="bodySmall" muted>
           {missingText(missingIngredientNames)}

@@ -63,4 +63,15 @@ export const ja: StoreListing = {
       "手持ちのお酒で作れるカクテルがすぐわかる。足りない分はAIのドリンクアイデアで。",
     fullDescription: description,
   },
+  screenshots: {
+    captions: [
+      "今夜作れるカクテルがわかる",
+      "AIがドリンクアイデアを提案",
+      "定番レシピを手順つきで",
+      "名前や材料で検索",
+      "パーティー用に分量を調整",
+      "お酒やバー道具を学ぶ",
+    ],
+    featureGraphicLine: "手持ちのお酒で作れる一杯",
+  },
 };

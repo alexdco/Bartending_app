@@ -47,6 +47,9 @@ function opaqueBox(data: Buffer, width: number, height: number, threshold = 8) {
   };
 }
 
+const hexChannels = (hex: string) =>
+  [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16));
+
 // WCAG relative luminance and contrast ratio.
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((start) => {
@@ -67,7 +70,7 @@ type Output = { path: string; size: number; opaque: boolean };
 describe("generated icons", () => {
   it("uses the dark token colors for the gradient tile", () => {
     expect(CHARCOAL.toLowerCase()).toBe(colors.dark.bg.toLowerCase());
-    expect(TILE_TOP.toLowerCase()).toBe(colors.dark.surfaceSelected.toLowerCase());
+    expect(TILE_TOP.toLowerCase()).toBe(colors.dark.surfaceElevated.toLowerCase());
   });
 
   it.each(OUTPUTS as Output[])("$path is $size px square", async ({ path, size, opaque }) => {
@@ -80,11 +83,12 @@ describe("generated icons", () => {
   it("writes an opaque gradient Android background, lighter at the top", async () => {
     const { data, info } = await rgba(BACKGROUND_OUTPUT.path);
     expect([info.width, info.height]).toEqual([BACKGROUND_OUTPUT.size, BACKGROUND_OUTPUT.size]);
-    const topRed = data[0];
-    const bottomRed = data[info.width * (info.height - 1) * 4];
+    const bottom = info.width * (info.height - 1) * 4;
+    const near = (pixel: number, hex: string) =>
+      hexChannels(hex).every((channel, i) => Math.abs(data[pixel + i] - channel) <= 2);
     expect(data[3]).toBe(255);
-    expect(Math.abs(topRed - 0x26)).toBeLessThanOrEqual(2);
-    expect(Math.abs(bottomRed - 0x12)).toBeLessThanOrEqual(2);
+    expect(near(0, TILE_TOP)).toBe(true);
+    expect(near(bottom, CHARCOAL)).toBe(true);
   });
 
   it("keeps the adaptive foreground inside Android's 66 of 108 safe zone", async () => {
@@ -191,8 +195,8 @@ describe("Icon Composer bundle", () => {
 
   it("fills with the tile gradient, top to bottom, as sRGB strings", () => {
     expect(iconJson.fill["linear-gradient"]).toEqual([
-      "srgb:0.14902,0.14902,0.14902,1.00000",
-      "srgb:0.07059,0.07059,0.07059,1.00000",
+      "srgb:0.11765,0.18824,0.14510,1.00000",
+      "srgb:0.06275,0.08627,0.07059,1.00000",
     ]);
     expect(srgbString("#FFFFFF")).toBe("srgb:1.00000,1.00000,1.00000,1.00000");
   });

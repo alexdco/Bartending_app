@@ -1,16 +1,13 @@
-// Ranking claims both stores reject or penalize. The listing test fails if
-// any listing field contains one. Entries written only in Latin letters match
-// whole words after normalizing (so "best" never hits "bestow"); any other
-// entry matches as a substring. Spec 0057, AC-4.
+// Ranking words neither store allows in listing copy (spec 0057, AC-4).
+// Latin script entries are matched as whole normalized words or word runs;
+// `ja` and `zh` entries are matched as substrings.
 import type { ListingLocale } from "./types";
 
-const SHARED = ["best", "top", "#1", "number one"] as const;
-
-export const BANNED_RANKING_WORDS: Readonly<Record<ListingLocale, readonly string[]>> = {
-  en: [...SHARED, "greatest", "leading"],
-  es: [...SHARED, "mejor", "mejores", "número uno", "líder"],
-  pt: [...SHARED, "melhor", "melhores", "número um", "líder"],
-  fr: [...SHARED, "meilleur", "meilleure", "meilleurs", "meilleures", "numéro un", "leader"],
-  ja: [...SHARED, "最高", "最強", "一番", "ナンバーワン", "No.1", "１位", "トップ"],
-  zh: [...SHARED, "最好", "最佳", "第一", "顶级", "头号", "排名"],
+export const BANNED_WORDS: Readonly<Record<ListingLocale, readonly string[]>> = {
+  en: ["best", "#1", "top", "number one", "No. 1", "leading", "greatest"],
+  es: ["mejor", "mejores", "#1", "top", "número uno", "líder"],
+  pt: ["melhor", "melhores", "#1", "top", "número um", "líder"],
+  fr: ["meilleur", "meilleure", "meilleurs", "meilleures", "#1", "top", "numéro un", "leader"],
+  ja: ["最高", "一番", "ナンバーワン", "No.1", "№1", "トップ", "第一位", "人気No"],
+  zh: ["最好", "最佳", "第一", "排名第一", "顶级", "头号", "No.1"],
 };

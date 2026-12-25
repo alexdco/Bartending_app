@@ -1,8 +1,11 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Modal, SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { Modal, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { houseRecipeHasSubstitute } from "@bartendingapp/shared";
 
+import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/input";
@@ -16,6 +19,7 @@ import { useBarServiceData } from "@/service/use-bar-service-data";
 import { useCreateBar, useToggleStock } from "@/service/use-bar-mutations";
 import { usePinnedRecipes } from "@/service/use-pinned-recipes";
 import { useBartenderModeGuardState } from "@/service/use-bartender-mode-guard";
+import { withMocktailsHidden } from "@/mocktails/with-mocktails-hidden";
 
 function BarSwitcher({
   bars,
@@ -118,6 +122,7 @@ function WorkingSoloPanel({ isLinked }: { isLinked: boolean }) {
 
 function CurrentMenuSection({ barId }: { barId: string }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const serviceData = useBarServiceData(barId);
   const toggleStock = useToggleStock(barId);
 
@@ -172,16 +177,21 @@ function CurrentMenuSection({ barId }: { barId: string }) {
             const eightySixedNames = (recipe?.ingredients ?? [])
               .filter((ingredient) => stock86Ids.has(ingredient.ingredientId))
               .map((ingredient) => ingredient.name);
+            // Spec 0065 AC-11: only items already showing the 86'd warning.
+            const swapAvailable =
+              recipe !== undefined &&
+              eightySixedNames.length > 0 &&
+              houseRecipeHasSubstitute(recipe, data);
 
             return (
               <Button
                 key={item.id}
                 variant="secondary"
-                onPress={() =>
-                  router.push(`/bartender-build/bar_recipe/${item.barRecipeId}` as never)
-                }
+                onPress={() => router.push(`/bartender-build/bar_recipe/${item.barRecipeId}`)}
               >
-                {`${item.name}${eightySixedNames.length > 0 ? "  ⚠" : ""}`}
+                {`${item.name}${eightySixedNames.length > 0 ? "  ⚠" : ""}${
+                  swapAvailable ? ` · ${t("substitutes.swapAvailable")}` : ""
+                }`}
               </Button>
             );
           })
@@ -218,7 +228,7 @@ function CurrentMenuSection({ barId }: { barId: string }) {
   );
 }
 
-export default function ServiceScreen() {
+function ServiceScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { isLinked } = useSession();
@@ -231,6 +241,7 @@ export default function ServiceScreen() {
   if (guard.isError) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+        <BackButton />
         <EmptyState
           title={t("common.somethingWentWrong")}
           description={t("service.loadFailed")}
@@ -252,12 +263,13 @@ export default function ServiceScreen() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <ScrollView contentContainerStyle={styles.content}>
+        <BackButton />
         <Text variant="display">Service</Text>
 
         <Input
           label="Search"
           placeholder="old f, marg, esp mart..."
-          onFocus={() => router.push("/bartender-search" as never)}
+          onFocus={() => router.push("/bartender-search")}
         />
 
         {currentBar.showSwitcher && (
@@ -283,9 +295,9 @@ export default function ServiceScreen() {
                 variant="secondary"
                 onPress={() =>
                   router.push(
-                    (pin.recipeId
+                    pin.recipeId
                       ? `/bartender-build/recipe/${pin.recipeId}`
-                      : `/bartender-build/bar_recipe/${pin.barRecipeId}`) as never,
+                      : `/bartender-build/bar_recipe/${pin.barRecipeId}`,
                   )
                 }
               >
@@ -365,3 +377,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.one,
   },
 });
+
+// Hidden in mocktails only mode (spec 0063 AC-10 to AC-12).
+export default withMocktailsHidden(ServiceScreen);

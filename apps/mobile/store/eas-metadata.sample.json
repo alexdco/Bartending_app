@@ -4,15 +4,15 @@
     "categories": ["FOOD_AND_DRINK", "LIFESTYLE"],
     "info": {
       "en-US": {
-        "title": "App name",
-        "subtitle": "Subtitle",
-        "keywords": ["keyword"],
-        "promoText": "Promotional text",
-        "description": "Description",
-        "releaseNotes": "What's New",
-        "supportUrl": "https://site.test/en/privacy#contact",
-        "privacyPolicyUrl": "https://site.test/en/privacy",
-        "marketingUrl": "https://site.test/en"
+        "title": "Cocktailist: Cocktail Recipes",
+        "subtitle": "Make drinks with what you have",
+        "keywords": ["mixology", "bartender"],
+        "promoText": "Promotional text.",
+        "description": "Description.",
+        "releaseNotes": "Release notes.",
+        "supportUrl": "https://cocktailist.app/en/privacy#contact",
+        "privacyPolicyUrl": "https://cocktailist.app/en/privacy",
+        "marketingUrl": "https://cocktailist.app/en"
       }
     }
   }

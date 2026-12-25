@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { BAR_FORM_UNITS, validateBarAmount, type BarFormUnit } from "@bartendingapp/shared";
 
-import { BackButton } from "@/components/back-button";
+import { goBackOrHome } from "@/components/back-button";
 import { Button } from "@/components/button";
+import { CloseButton } from "@/components/close-button";
 import { EmptyState } from "@/components/empty-state";
 import { Input } from "@/components/input";
 import { Text } from "@/components/text";
@@ -14,6 +16,8 @@ import { useIngredientSearch } from "@/pantry/use-ingredient-search";
 import { useCurrentBar } from "@/service/use-current-bar";
 import { useCreateBarRecipe } from "@/service/use-bar-mutations";
 import { useBartenderModeGuard } from "@/service/use-bartender-mode-guard";
+import { withMocktailsHidden } from "@/mocktails/with-mocktails-hidden";
+import { useCloseGuard } from "@/navigation/use-close-guard";
 
 const UNITS = BAR_FORM_UNITS;
 
@@ -74,7 +78,7 @@ function AddIngredientRow({ onAdd }: { onAdd: (ingredient: DraftIngredient) => v
 // spec 0023-bar-data-model.md's build plan step 6 note). An owner can still
 // achieve the same practical result by naming the house recipe after the
 // classic it's based on and entering its own ratios directly.
-export default function BarRecipeFormScreen() {
+function BarRecipeFormScreen() {
   const theme = useTheme();
   const currentBar = useCurrentBar();
   const barId = currentBar.currentBar?.id;
@@ -89,6 +93,21 @@ export default function BarRecipeFormScreen() {
   const [ingredients, setIngredients] = useState<DraftIngredient[]>([]);
   const bartenderModeAllowed = useBartenderModeGuard();
   const { t } = useTranslation();
+
+  // Spec 0104: above the early return so hook order never changes. Typed
+  // text or an added ingredient asks before closing (AC-5); a save in flight
+  // can't be closed (AC-7).
+  const closeGuard = useCloseGuard({
+    busy: createBarRecipe.isPending,
+    dirty:
+      [name, method, straining, glass, ice, garnish].some((value) => value.trim() !== "") ||
+      ingredients.length > 0,
+    prompt: {
+      title: t("common.discardChanges"),
+      keep: t("common.keepEditing"),
+      discard: t("common.discard"),
+    },
+  });
 
   if (!bartenderModeAllowed) {
     return null;
@@ -117,31 +136,37 @@ export default function BarRecipeFormScreen() {
       return;
     }
 
-    createBarRecipe.mutate({
-      barId,
-      name: name.trim(),
-      method: method.trim() || null,
-      straining: straining.trim() || null,
-      glass: glass.trim() || null,
-      ice: ice.trim() || null,
-      garnish: garnish.trim() || null,
-      ingredients: ingredients.map((ingredient, index) => {
-        const amount = amounts[index];
-        const value = amount.ok ? amount.value : null;
-        return {
-          ingredientId: ingredient.ingredientId,
-          amountValue: value,
-          amountUnit: value === null ? null : ingredient.amountUnit,
-          sortOrder: index,
-        };
-      }),
-    });
+    createBarRecipe.mutate(
+      {
+        barId,
+        name: name.trim(),
+        method: method.trim() || null,
+        straining: straining.trim() || null,
+        glass: glass.trim() || null,
+        ice: ice.trim() || null,
+        garnish: garnish.trim() || null,
+        ingredients: ingredients.map((ingredient, index) => {
+          const amount = amounts[index];
+          const value = amount.ok ? amount.value : null;
+          return {
+            ingredientId: ingredient.ingredientId,
+            amountValue: value,
+            amountUnit: value === null ? null : ingredient.amountUnit,
+            sortOrder: index,
+          };
+        }),
+      },
+      {
+        // Spec 0104 AC-9: back to Service, whose list already refreshes on save.
+        onSuccess: () => closeGuard.leave(goBackOrHome),
+      },
+    );
   };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <BackButton />
+        <CloseButton />
         <Text variant="display">Add house recipe</Text>
 
         {!isOwner ? (
@@ -265,3 +290,6 @@ const styles = StyleSheet.create({
     padding: Spacing.two,
   },
 });
+
+// Hidden in mocktails only mode (spec 0063 AC-10 to AC-12).
+export default withMocktailsHidden(BarRecipeFormScreen);

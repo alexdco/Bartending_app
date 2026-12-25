@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchPinnedRecipes, pinRecipe, reorderPins, unpinRecipe } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
+import { offlineGuarded, whenOnline } from "@/offline/offline-guard";
 
 export const pinnedRecipesQueryKey = ["pinned-recipes"] as const;
 
@@ -15,8 +16,9 @@ export function usePinRecipe() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    ...offlineGuarded,
     mutationFn: (target: { recipeId: string } | { barRecipeId: string }) =>
-      pinRecipe(supabase, target),
+      whenOnline(() => pinRecipe(supabase, target)),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: pinnedRecipesQueryKey });
     },
@@ -27,7 +29,8 @@ export function useUnpinRecipe() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (pinId: string) => unpinRecipe(supabase, pinId),
+    ...offlineGuarded,
+    mutationFn: (pinId: string) => whenOnline(() => unpinRecipe(supabase, pinId)),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: pinnedRecipesQueryKey });
     },

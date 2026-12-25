@@ -62,4 +62,15 @@ export const fr: StoreListing = {
       "Des cocktails avec ce que vous avez déjà, et des idées par IA pour le reste.",
     fullDescription: description,
   },
+  screenshots: {
+    captions: [
+      "Ce que vous pouvez préparer ce soir",
+      "Des idées de cocktails avec l’IA",
+      "Des classiques aux étapes claires",
+      "Cherchez par nom ou ingrédient",
+      "Adaptez une recette pour une fête",
+      "Spiritueux, vins et outils du bar",
+    ],
+    featureGraphicLine: "Mixez avec ce que vous avez",
+  },
 };

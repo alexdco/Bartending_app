@@ -76,6 +76,44 @@ describe("theme.generated.css color themes", () => {
       expect(themeBlock.get(variable), variable).toBe(`var(${variable})`);
     }
   });
+
+  // Spec 0071 AC-7: print is dark text on white whatever the screen theme.
+  it("prints the light theme on a white page, after and as specific as the data-theme blocks", () => {
+    const printAt = css.indexOf("@media print {");
+    expect(printAt).toBeGreaterThan(css.indexOf(':root[data-theme="dark"] {'));
+    expect(css.slice(printAt)).toMatch(/^@media print \{\s*:root,\s*:root\[data-theme\] \{/);
+    const print = declarationsOf(":root[data-theme]");
+    // The page and the dark panels (nav, footer, featured card, empty state)
+    // print white; whatever sits on a panel prints with the page's own token.
+    const white = new Set([
+      "--color-bg",
+      "--color-surface",
+      "--color-surface-nav",
+      "--color-surface-feature",
+      "--color-surface-empty",
+    ]);
+    const inversePartner: Record<string, keyof typeof colors.light> = {
+      "--color-inverse-text": "text",
+      "--color-inverse-text-muted": "textMuted",
+      "--color-inverse-accent": "accentSoft",
+      "--color-inverse-control": "surfaceControl",
+      "--color-inverse-selected": "surfaceSelected",
+      "--color-inverse-border": "border",
+      "--color-inverse-border-subtle": "borderSubtle",
+      "--color-inverse-focus": "focus",
+      "--color-inverse-fill": "accent",
+      "--color-inverse-fill-hover": "accentHover",
+    };
+    for (const [name, value] of expectedColorVars(colors.light)) {
+      const partner = inversePartner[name];
+      const expected = white.has(name)
+        ? "#ffffff"
+        : partner
+          ? colors.light[partner].toLowerCase()
+          : value;
+      expect(print.get(name), name).toBe(expected);
+    }
+  });
 });
 
 // covers: AC-1

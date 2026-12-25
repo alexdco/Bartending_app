@@ -17,6 +17,8 @@ import { SiteLogo } from "./site-logo";
 import { useSession } from "@/auth/use-session";
 import { useProfile, useUpdateLocale, useUpdateBartenderModeEnabled } from "@/auth/use-preferences";
 import { useSignOut } from "@/auth/use-auth-mutations";
+import { useMocktailsOnly } from "@/age-gate/age-gate-store";
+import { DrinkFilterToggle } from "@/mocktails/drink-filter-toggle";
 import { useTheme, type ThemePreference } from "@/theme/use-theme";
 
 function PersonIcon() {
@@ -112,7 +114,7 @@ function LanguageSubmenu() {
         <DropdownMenu.SubContent
           sideOffset={4}
           alignOffset={-4}
-          className="min-w-32 rounded-medium border border-border bg-surface py-two shadow-lg"
+          className="min-w-32 rounded-medium border border-border-subtle bg-surface-elevated py-two shadow-lg"
         >
           <DropdownMenu.RadioGroup
             value={activeLocale}
@@ -136,13 +138,109 @@ function LanguageSubmenu() {
   );
 }
 
+// Spec 0064 AC-21: signed in users only.
+const submissionLinks = [
+  { href: "/my-recipes/new", key: "submitRecipe" },
+  { href: "/my-recipes", key: "myRecipes" },
+] as const;
+
+// Theme lives in localStorage, so guests and signed in users share it.
+function ThemeSubmenu() {
+  const { preference, setTheme } = useTheme();
+  const t = useTranslations("nav");
+
+  return (
+    <DropdownMenu.Sub>
+      <DropdownMenu.SubTrigger className="flex cursor-pointer items-center justify-between px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected data-[state=open]:bg-surface-selected">
+        <Text variant="label" as="span">
+          {t("theme")}
+        </Text>
+        <Text variant="label" as="span" className="text-text-muted">
+          {t(themeLabelKey(preference))}
+        </Text>
+      </DropdownMenu.SubTrigger>
+      <DropdownMenu.Portal>
+        <DropdownMenu.SubContent
+          sideOffset={4}
+          alignOffset={-4}
+          className="min-w-32 rounded-medium border border-border-subtle bg-surface-elevated py-two shadow-lg"
+        >
+          <DropdownMenu.RadioGroup
+            value={preference}
+            onValueChange={(value) => setTheme(value as ThemePreference)}
+          >
+            {themeOptions.map((option) => (
+              <DropdownMenu.RadioItem
+                key={option.value}
+                value={option.value}
+                className="block cursor-pointer px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected data-[state=checked]:bg-surface-selected"
+              >
+                <Text variant="label" as="span">
+                  {t(option.key)}
+                </Text>
+              </DropdownMenu.RadioItem>
+            ))}
+          </DropdownMenu.RadioGroup>
+        </DropdownMenu.SubContent>
+      </DropdownMenu.Portal>
+    </DropdownMenu.Sub>
+  );
+}
+
+function DrawerThemeSection() {
+  const { preference, setTheme } = useTheme();
+  const [expanded, setExpanded] = useState(false);
+  const t = useTranslations("nav");
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setExpanded((current) => !current)}
+        aria-expanded={expanded}
+        className="flex w-full items-center justify-between rounded-medium px-three py-two hover:bg-surface-selected"
+      >
+        <Text variant="label" as="span">
+          {t("theme")}
+        </Text>
+        <Text variant="label" as="span" className="text-text-muted">
+          {t(themeLabelKey(preference))}
+        </Text>
+      </button>
+      {expanded ? (
+        <div className="flex flex-col gap-one pl-three">
+          {themeOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setTheme(option.value)}
+              className={
+                option.value === preference
+                  ? "block rounded-medium bg-surface-selected px-three py-two text-left"
+                  : "block rounded-medium px-three py-two text-left hover:bg-surface-selected"
+              }
+            >
+              <Text variant="label" as="span">
+                {t(option.key)}
+              </Text>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function NavBadge() {
   const { session, isLinked, isLoading } = useSession();
   const { data: profile } = useProfile();
   const signOut = useSignOut();
-  const { preference, setTheme } = useTheme();
   const updateBartenderModeEnabled = useUpdateBartenderModeEnabled();
   const t = useTranslations("nav");
+  // Spec 0063 AC-11, AC-12: no sign in, account, or Bartender Mode entry in
+  // mocktails only mode. This menu renders only after hydration (it waits for
+  // the session), so leaving the items out is enough.
+  const mocktailsOnly = useMocktailsOnly();
 
   if (isLoading) {
     return null;
@@ -165,29 +263,46 @@ function NavBadge() {
           <DropdownMenu.Content
             align="end"
             sideOffset={8}
-            className="min-w-40 rounded-medium border border-border bg-surface py-two shadow-lg"
+            className="min-w-40 rounded-medium border border-border-subtle bg-surface-elevated py-two shadow-lg"
           >
+            {!mocktailsOnly && (
+              <>
+                <DropdownMenu.Item asChild>
+                  <Link
+                    href="/account"
+                    className="block px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
+                  >
+                    <Text variant="label" as="span">
+                      {t("signIn")}
+                    </Text>
+                  </Link>
+                </DropdownMenu.Item>
+                <DropdownMenu.Separator className="my-two h-px bg-border" />
+              </>
+            )}
             <DropdownMenu.Item asChild>
               <Link
-                href="/account"
+                href="/saved"
                 className="block px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
               >
                 <Text variant="label" as="span">
-                  {t("signIn")}
+                  {t("saved")}
+                </Text>
+              </Link>
+            </DropdownMenu.Item>
+            {/* Spec 0081 AC-6, AC-8: guests can take the quiz too. */}
+            <DropdownMenu.Item asChild>
+              <Link
+                href="/taste-profile"
+                className="block px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
+              >
+                <Text variant="label" as="span">
+                  {t("tasteProfile")}
                 </Text>
               </Link>
             </DropdownMenu.Item>
             <DropdownMenu.Separator className="my-two h-px bg-border" />
-            <DropdownMenu.Item asChild>
-              <Link
-                href="/favorites"
-                className="block px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
-              >
-                <Text variant="label" as="span">
-                  {t("favorites")}
-                </Text>
-              </Link>
-            </DropdownMenu.Item>
+            <ThemeSubmenu />
             <LanguageSubmenu />
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
@@ -215,78 +330,74 @@ function NavBadge() {
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="min-w-40 rounded-medium border border-border bg-surface py-two shadow-lg"
+          className="min-w-40 rounded-medium border border-border-subtle bg-surface-elevated py-two shadow-lg"
         >
+          {!mocktailsOnly && (
+            <DropdownMenu.Item asChild>
+              <Link
+                href="/account"
+                className="block px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
+              >
+                <Text variant="label" as="span">
+                  {t("account")}
+                </Text>
+              </Link>
+            </DropdownMenu.Item>
+          )}
           <DropdownMenu.Item asChild>
             <Link
-              href="/account"
+              href="/saved"
               className="block px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
             >
               <Text variant="label" as="span">
-                {t("account")}
+                {t("saved")}
               </Text>
             </Link>
           </DropdownMenu.Item>
+          {/* Spec 0081 AC-8. */}
           <DropdownMenu.Item asChild>
             <Link
-              href="/favorites"
+              href="/taste-profile"
               className="block px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
             >
               <Text variant="label" as="span">
-                {t("favorites")}
+                {t("tasteProfile")}
               </Text>
             </Link>
           </DropdownMenu.Item>
+          {/* Spec 0064 AC-21; hidden in mocktails only mode (AC-20). */}
+          {!mocktailsOnly &&
+            submissionLinks.map((link) => (
+              <DropdownMenu.Item key={link.href} asChild>
+                <Link
+                  href={link.href}
+                  className="block px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
+                >
+                  <Text variant="label" as="span">
+                    {t(link.key)}
+                  </Text>
+                </Link>
+              </DropdownMenu.Item>
+            ))}
           <DropdownMenu.Separator className="my-two h-px bg-border" />
-          <DropdownMenu.Sub>
-            <DropdownMenu.SubTrigger className="flex cursor-pointer items-center justify-between px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected data-[state=open]:bg-surface-selected">
+          <ThemeSubmenu />
+          <LanguageSubmenu />
+          {!mocktailsOnly && (
+            <DropdownMenu.Item
+              className="flex cursor-pointer items-center justify-between px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
+              onSelect={(event) => {
+                event.preventDefault();
+                updateBartenderModeEnabled.mutate(!(profile?.bartenderModeEnabled ?? true));
+              }}
+            >
               <Text variant="label" as="span">
-                {t("theme")}
+                {t("bartenderMode")}
               </Text>
               <Text variant="label" as="span" className="text-text-muted">
-                {t(themeLabelKey(preference))}
+                {(profile?.bartenderModeEnabled ?? true) ? t("on") : t("off")}
               </Text>
-            </DropdownMenu.SubTrigger>
-            <DropdownMenu.Portal>
-              <DropdownMenu.SubContent
-                sideOffset={4}
-                alignOffset={-4}
-                className="min-w-32 rounded-medium border border-border bg-surface py-two shadow-lg"
-              >
-                <DropdownMenu.RadioGroup
-                  value={preference}
-                  onValueChange={(value) => setTheme(value as ThemePreference)}
-                >
-                  {themeOptions.map((option) => (
-                    <DropdownMenu.RadioItem
-                      key={option.value}
-                      value={option.value}
-                      className="block cursor-pointer px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected data-[state=checked]:bg-surface-selected"
-                    >
-                      <Text variant="label" as="span">
-                        {t(option.key)}
-                      </Text>
-                    </DropdownMenu.RadioItem>
-                  ))}
-                </DropdownMenu.RadioGroup>
-              </DropdownMenu.SubContent>
-            </DropdownMenu.Portal>
-          </DropdownMenu.Sub>
-          <LanguageSubmenu />
-          <DropdownMenu.Item
-            className="flex cursor-pointer items-center justify-between px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
-            onSelect={(event) => {
-              event.preventDefault();
-              updateBartenderModeEnabled.mutate(!(profile?.bartenderModeEnabled ?? true));
-            }}
-          >
-            <Text variant="label" as="span">
-              {t("bartenderMode")}
-            </Text>
-            <Text variant="label" as="span" className="text-text-muted">
-              {(profile?.bartenderModeEnabled ?? true) ? t("on") : t("off")}
-            </Text>
-          </DropdownMenu.Item>
+            </DropdownMenu.Item>
+          )}
           <DropdownMenu.Separator className="my-two h-px bg-border" />
           <DropdownMenu.Item
             className="block cursor-pointer px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus hover:bg-surface-selected"
@@ -315,6 +426,7 @@ const navLinks = [
 const pantrySubLinks = [
   { href: "/pantry", key: "pantry" },
   { href: "/shopping-list", key: "shoppingList" },
+  { href: "/party", key: "partyPlans" },
 ] as const;
 
 const learnSubLinks = [
@@ -322,8 +434,17 @@ const learnSubLinks = [
   { href: "/quizzes", key: "quizzes" },
 ] as const;
 
-function visibleNavLinks(bartenderModeEnabled: boolean) {
-  return navLinks.filter((link) => !("requiresBartenderMode" in link) || bartenderModeEnabled);
+// Spec 0063 AC-11: Service is a bar feature, hidden in mocktails only mode.
+function visibleNavLinks(bartenderModeEnabled: boolean, mocktailsOnly: boolean) {
+  return navLinks.filter(
+    (link) => !("requiresBartenderMode" in link) || (bartenderModeEnabled && !mocktailsOnly),
+  );
+}
+
+// Spec 0063 AC-10: quizzes are hidden in mocktails only mode. Both Learn
+// menus render their sub links only after hydration, so filtering is enough.
+function visibleLearnSubLinks(mocktailsOnly: boolean) {
+  return learnSubLinks.filter((link) => !mocktailsOnly || link.key !== "quizzes");
 }
 
 function NavPantryDropdown({ isActive }: { isActive: boolean }) {
@@ -360,7 +481,7 @@ function NavPantryDropdown({ isActive }: { isActive: boolean }) {
             className={
               isActive
                 ? "flex items-center gap-one rounded-medium bg-accent px-three py-one text-accent-text outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                : "flex items-center gap-one rounded-medium px-three py-one outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                : "flex items-center gap-one rounded-medium px-three py-one transition-colors hover:bg-surface-selected outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             }
           >
             <Text variant="label" as="span" className={isActive ? "text-accent-text" : undefined}>
@@ -375,7 +496,7 @@ function NavPantryDropdown({ isActive }: { isActive: boolean }) {
             sideOffset={4}
             onMouseEnter={openNow}
             onMouseLeave={closeSoon}
-            className="min-w-40 rounded-medium border border-border bg-surface py-two shadow-lg"
+            className="min-w-40 rounded-medium border border-border-subtle bg-surface-elevated py-two shadow-lg"
           >
             {pantrySubLinks.map((link) => {
               const linkIsActive = pathname.startsWith(link.href);
@@ -407,6 +528,7 @@ function NavPantryDropdown({ isActive }: { isActive: boolean }) {
 function NavLearnDropdown({ isActive }: { isActive: boolean }) {
   const pathname = usePathname();
   const t = useTranslations("nav");
+  const subLinks = visibleLearnSubLinks(useMocktailsOnly());
   const [open, setOpen] = useState(false);
   const closeTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -438,7 +560,7 @@ function NavLearnDropdown({ isActive }: { isActive: boolean }) {
             className={
               isActive
                 ? "flex items-center gap-one rounded-medium bg-accent px-three py-one text-accent-text outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                : "flex items-center gap-one rounded-medium px-three py-one outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                : "flex items-center gap-one rounded-medium px-three py-one transition-colors hover:bg-surface-selected outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
             }
           >
             <Text variant="label" as="span" className={isActive ? "text-accent-text" : undefined}>
@@ -453,9 +575,9 @@ function NavLearnDropdown({ isActive }: { isActive: boolean }) {
             sideOffset={4}
             onMouseEnter={openNow}
             onMouseLeave={closeSoon}
-            className="min-w-40 rounded-medium border border-border bg-surface py-two shadow-lg"
+            className="min-w-40 rounded-medium border border-border-subtle bg-surface-elevated py-two shadow-lg"
           >
-            {learnSubLinks.map((link) => {
+            {subLinks.map((link) => {
               const linkIsActive = pathname.startsWith(link.href);
 
               return (
@@ -535,7 +657,7 @@ function DrawerLanguageSection() {
 function DrawerPantrySection({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
   const t = useTranslations("nav");
-  const isActive = pathname.startsWith("/pantry") || pathname.startsWith("/shopping-list");
+  const isActive = pantrySubLinks.some((link) => pathname.startsWith(link.href));
   const [expanded, setExpanded] = useState(isActive);
 
   return (
@@ -588,6 +710,7 @@ function DrawerLearnSection({ onNavigate }: { onNavigate: () => void }) {
   const t = useTranslations("nav");
   const isActive = pathname.startsWith("/learn") || pathname.startsWith("/quizzes");
   const [expanded, setExpanded] = useState(isActive);
+  const subLinks = visibleLearnSubLinks(useMocktailsOnly());
 
   return (
     <div>
@@ -608,7 +731,7 @@ function DrawerLearnSection({ onNavigate }: { onNavigate: () => void }) {
       </button>
       {expanded ? (
         <div className="flex flex-col gap-one pl-three">
-          {learnSubLinks.map((link) => {
+          {subLinks.map((link) => {
             const linkIsActive = pathname.startsWith(link.href);
 
             return (
@@ -638,10 +761,10 @@ function DrawerAccountSection({ onNavigate }: { onNavigate: () => void }) {
   const { session, isLinked, isLoading } = useSession();
   const { data: profile } = useProfile();
   const signOut = useSignOut();
-  const { preference, setTheme } = useTheme();
   const updateBartenderModeEnabled = useUpdateBartenderModeEnabled();
-  const [themeExpanded, setThemeExpanded] = useState(false);
   const t = useTranslations("nav");
+  // Spec 0063 AC-11, AC-12: the drawer opens only after hydration.
+  const mocktailsOnly = useMocktailsOnly();
 
   if (isLoading) {
     return null;
@@ -650,24 +773,37 @@ function DrawerAccountSection({ onNavigate }: { onNavigate: () => void }) {
   if (!isLinked) {
     return (
       <div className="flex flex-col gap-two">
+        {!mocktailsOnly && (
+          <Link
+            href="/account"
+            onClick={onNavigate}
+            className="block rounded-medium px-three py-two hover:bg-surface-selected"
+          >
+            <Text variant="label" as="span">
+              {t("signIn")}
+            </Text>
+          </Link>
+        )}
         <Link
-          href="/account"
+          href="/saved"
           onClick={onNavigate}
           className="block rounded-medium px-three py-two hover:bg-surface-selected"
         >
           <Text variant="label" as="span">
-            {t("signIn")}
+            {t("saved")}
           </Text>
         </Link>
+        {/* Spec 0081 AC-8. */}
         <Link
-          href="/favorites"
+          href="/taste-profile"
           onClick={onNavigate}
           className="block rounded-medium px-three py-two hover:bg-surface-selected"
         >
           <Text variant="label" as="span">
-            {t("favorites")}
+            {t("tasteProfile")}
           </Text>
         </Link>
+        <DrawerThemeSection />
       </div>
     );
   }
@@ -686,71 +822,66 @@ function DrawerAccountSection({ onNavigate }: { onNavigate: () => void }) {
           </Text>
         </span>
       </div>
+      {!mocktailsOnly && (
+        <Link
+          href="/account"
+          onClick={onNavigate}
+          className="block rounded-medium px-three py-two hover:bg-surface-selected"
+        >
+          <Text variant="label" as="span">
+            {t("account")}
+          </Text>
+        </Link>
+      )}
       <Link
-        href="/account"
+        href="/saved"
         onClick={onNavigate}
         className="block rounded-medium px-three py-two hover:bg-surface-selected"
       >
         <Text variant="label" as="span">
-          {t("account")}
+          {t("saved")}
         </Text>
       </Link>
+      {/* Spec 0081 AC-8. */}
       <Link
-        href="/favorites"
+        href="/taste-profile"
         onClick={onNavigate}
         className="block rounded-medium px-three py-two hover:bg-surface-selected"
       >
         <Text variant="label" as="span">
-          {t("favorites")}
+          {t("tasteProfile")}
         </Text>
       </Link>
-      <div>
+      {!mocktailsOnly &&
+        submissionLinks.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            onClick={onNavigate}
+            className="block rounded-medium px-three py-two hover:bg-surface-selected"
+          >
+            <Text variant="label" as="span">
+              {t(link.key)}
+            </Text>
+          </Link>
+        ))}
+      <DrawerThemeSection />
+      {!mocktailsOnly && (
         <button
           type="button"
-          onClick={() => setThemeExpanded((expanded) => !expanded)}
-          aria-expanded={themeExpanded}
+          onClick={() =>
+            updateBartenderModeEnabled.mutate(!(profile?.bartenderModeEnabled ?? true))
+          }
           className="flex w-full items-center justify-between rounded-medium px-three py-two hover:bg-surface-selected"
         >
           <Text variant="label" as="span">
-            {t("theme")}
+            {t("bartenderMode")}
           </Text>
           <Text variant="label" as="span" className="text-text-muted">
-            {t(themeLabelKey(preference))}
+            {(profile?.bartenderModeEnabled ?? true) ? t("on") : t("off")}
           </Text>
         </button>
-        {themeExpanded ? (
-          <div className="flex flex-col gap-one pl-three">
-            {themeOptions.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setTheme(option.value)}
-                className={
-                  option.value === preference
-                    ? "block rounded-medium bg-surface-selected px-three py-two text-left"
-                    : "block rounded-medium px-three py-two text-left hover:bg-surface-selected"
-                }
-              >
-                <Text variant="label" as="span">
-                  {t(option.key)}
-                </Text>
-              </button>
-            ))}
-          </div>
-        ) : null}
-      </div>
-      <button
-        type="button"
-        onClick={() => updateBartenderModeEnabled.mutate(!(profile?.bartenderModeEnabled ?? true))}
-        className="flex w-full items-center justify-between rounded-medium px-three py-two hover:bg-surface-selected"
-      >
-        <Text variant="label" as="span">
-          {t("bartenderMode")}
-        </Text>
-        <Text variant="label" as="span" className="text-text-muted">
-          {(profile?.bartenderModeEnabled ?? true) ? t("on") : t("off")}
-        </Text>
-      </button>
+      )}
       <button
         type="button"
         onClick={() => signOut.mutate()}
@@ -774,7 +905,7 @@ function MobileNavDrawer({
   const pathname = usePathname();
   const t = useTranslations("nav");
   const { data: profile } = useProfile();
-  const links = visibleNavLinks(profile?.bartenderModeEnabled ?? true);
+  const links = visibleNavLinks(profile?.bartenderModeEnabled ?? true, useMocktailsOnly());
 
   useEffect(() => {
     onOpenChange(false);
@@ -804,7 +935,7 @@ function MobileNavDrawer({
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="drawer-overlay fixed inset-0 z-50 bg-black/50" />
-        <Dialog.Content className="drawer-content fixed inset-y-0 right-0 z-50 flex w-[min(320px,85vw)] flex-col overflow-y-auto rounded-l-large border-l border-border bg-surface p-four">
+        <Dialog.Content className="drawer-content fixed inset-y-0 right-0 z-50 flex w-[min(320px,85vw)] flex-col overflow-y-auto rounded-l-large border-l border-border-subtle bg-surface-elevated p-four">
           <VisuallyHidden.Root asChild>
             <Dialog.Title>{t("navigation")}</Dialog.Title>
           </VisuallyHidden.Root>
@@ -843,6 +974,9 @@ function MobileNavDrawer({
             })}
           </div>
           <div className="my-three h-px bg-border" />
+          <div className="flex px-three">
+            <DrinkFilterToggle />
+          </div>
           <DrawerLanguageSection />
           <div className="my-three h-px bg-border" />
           <DrawerAccountSection onNavigate={() => onOpenChange(false)} />
@@ -852,23 +986,46 @@ function MobileNavDrawer({
   );
 }
 
+// Spec 0063 AC-15: plain text, not a control. Server rendered and marked as a
+// notice, so globals.css shows it only in mocktails only mode, before paint.
+function MocktailsBadge() {
+  const t = useTranslations("mocktails");
+  return (
+    <span
+      data-mocktails="notice"
+      className="inline-flex items-center rounded-full border border-border bg-surface-selected px-three py-one text-label text-text"
+    >
+      {t("badge")}
+    </span>
+  );
+}
+
 export function SiteNav() {
   const pathname = usePathname();
   const t = useTranslations("nav");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { data: profile } = useProfile();
-  const links = visibleNavLinks(profile?.bartenderModeEnabled ?? true);
+  const links = visibleNavLinks(profile?.bartenderModeEnabled ?? true, useMocktailsOnly());
 
   return (
-    <nav className="flex items-center justify-between border-b border-border px-six py-three">
+    <nav className="flex items-center justify-between surface-inverse border-b border-border-subtle bg-surface-nav px-six py-three">
       <div className="flex items-center gap-five">
         <SiteLogo />
+        <MocktailsBadge />
+        <div className="hidden md:flex">
+          <DrinkFilterToggle />
+        </div>
         <div className="hidden md:flex items-center gap-four">
           {links.map(({ href, key }) => {
             const isActive = href === "/" ? pathname === "/" : pathname.startsWith(href);
 
             if (key === "pantry") {
-              return <NavPantryDropdown key={href} isActive={isActive} />;
+              return (
+                <NavPantryDropdown
+                  key={href}
+                  isActive={pantrySubLinks.some((link) => pathname.startsWith(link.href))}
+                />
+              );
             }
 
             if (key === "learn") {
@@ -884,10 +1041,13 @@ export function SiteNav() {
               <Link
                 key={href}
                 href={href}
+                // Spec 0063 AC-11, AC-14: this link is server rendered before
+                // the mode is known, so CSS hides it before paint as well.
+                data-mocktails={key === "service" ? "hide" : undefined}
                 className={
                   isActive
                     ? "rounded-medium bg-accent px-three py-one text-accent-text"
-                    : "rounded-medium px-three py-one"
+                    : "rounded-medium px-three py-one transition-colors hover:bg-surface-selected"
                 }
               >
                 <Text

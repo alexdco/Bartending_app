@@ -1,30 +1,43 @@
 import { useEffect } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, SafeAreaView, StyleSheet, View } from "react-native";
-import { useTranslation } from "react-i18next";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Spinner } from "@/components/spinner";
-import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { parseVersionQuery } from "@bartendingapp/shared";
 import { CommentSection } from "@/comments/comment-section";
 import { FlavorProfileSection } from "@/recipes/flavor-profile-section";
 import { RecipeDetailHeader } from "@/recipes/recipe-detail-header";
-import { RecipeMeasures } from "@/recipes/recipe-measures";
+import { RecipeInstructions, RecipeMeasures } from "@/recipes/recipe-measures";
 import { RecipeNotesSections } from "@/recipes/recipe-notes-sections";
+import { RecipeJournalPanel } from "@/recipe-journal/recipe-journal-panel";
 import { AllergenSection } from "@/recipes/allergen-section";
+import { FoodPairingsSection } from "@/recipes/food-pairings-section";
+import { isMocktailParam, MocktailProvider } from "@/recipes/mocktail-provider";
 import { useRecipeDetail } from "@/recipes/use-recipe-detail";
 import { useRecipeRedirect } from "@/recipes/use-recipe-redirect";
 import { RecommendationsSection } from "@/recipe-recommendations/recommendations-section";
+import { SimilarRecipesSection } from "@/recipe-recommendations/similar-recipes-section";
+import { useMocktailsOnly } from "@/mocktails/mocktails-context";
+import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
+import { AddToParty } from "@/party/add-to-party";
+import { RecipeVersionProvider } from "@/recipe-versions/recipe-version-context";
 
 export default function RecipeDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, mocktail, version } = useLocalSearchParams<{
+    id: string;
+    mocktail?: string | string[];
+    version?: string | string[];
+  }>();
+  const keepMocktail = isMocktailParam(mocktail);
   const theme = useTheme();
-  const { t } = useTranslation();
   const router = useRouter();
+  const mocktailsOnly = useMocktailsOnly();
   const { data: recipe, error, isPending, refetch } = useRecipeDetail(id);
   // A hidden duplicate opens its kept recipe instead (spec 0036, AC-2). One
   // hop: the target is live, so its own lookup never redirects again.
@@ -33,9 +46,19 @@ export default function RecipeDetailScreen() {
 
   useEffect(() => {
     if (redirectTarget) {
-      router.replace({ pathname: "/recipe/[id]", params: { id: redirectTarget } });
+      // Spec 0076 AC-2, spec 0083 AC-6: the redirect keeps `mocktail=1` and
+      // `version`, and nothing else.
+      const keepVersion = parseVersionQuery(version);
+      router.replace({
+        pathname: "/recipe/[id]",
+        params: {
+          id: redirectTarget,
+          ...(keepMocktail ? { mocktail: "1" } : {}),
+          ...(keepVersion ? { version: keepVersion } : {}),
+        },
+      });
     }
-  }, [redirectTarget, router]);
+  }, [redirectTarget, router, keepMocktail, version]);
 
   if (isPending || (recipe === null && (redirect.isPending || redirectTarget))) {
     return (
@@ -74,36 +97,65 @@ export default function RecipeDetailScreen() {
     );
   }
 
+  // Until here only the loading state has rendered, so a recipe that is not
+  // mocktail safe never shows any of its content in the mode (spec 0063 AC-6).
+  if (mocktailsOnly && !recipe.mocktailSafe) {
+    return <MocktailsUnavailable />;
+  }
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <BackButton />
-        <RecipeDetailHeader recipe={recipe} />
+      {/* Spec 0076: keyed by recipe id, so the mocktail state and picks never carry over to another recipe. */}
+      <MocktailProvider
+        key={recipe.id}
+        recipeId={recipe.id}
+        mocktailSafe={recipe.mocktailSafe}
+        ingredients={recipe.ingredients}
+      >
+        {/* Spec 0083: inside the mocktail state, so a selected version can turn it off. */}
+        <RecipeVersionProvider recipeId={recipe.id} ingredients={recipe.ingredients}>
+          <ScrollView contentContainerStyle={styles.content}>
+            <BackButton />
+            <RecipeDetailHeader recipe={recipe} />
 
-        <FlavorProfileSection flavors={recipe.flavorProfile} />
+            {/* Spec 0072 AC-4. */}
+            <AddToParty recipeId={recipe.id} />
 
-        <RecipeMeasures
-          key={recipe.id}
-          recipeId={recipe.id}
-          method={recipe.method}
-          ingredients={recipe.ingredients}
-        />
+            <FlavorProfileSection flavors={recipe.flavorProfile} />
 
-        <View style={styles.section}>
-          <Text variant="heading" accessibilityRole="header">
-            {t("recipe.instructions")}
-          </Text>
-          <Text variant="body">{recipe.instructions}</Text>
-        </View>
+            <RecipeMeasures
+              key={recipe.id}
+              recipeId={recipe.id}
+              recipeName={recipe.name}
+              method={recipe.method}
+              ingredients={recipe.ingredients}
+              guidedRecipe={recipe}
+            />
 
-        <RecipeNotesSections recipe={recipe} />
+            <RecipeInstructions
+              instructions={recipe.instructions}
+              instructionsLocale={recipe.instructionsLocale}
+            />
 
-        <AllergenSection ingredients={recipe.ingredients} />
+            {/* Spec 0079: private notes and made it log. */}
+            <RecipeJournalPanel recipeId={recipe.id} drinkName={recipe.name} />
 
-        <RecommendationsSection recipeId={recipe.id} />
+            <RecipeNotesSections recipe={recipe} />
 
-        <CommentSection recipeId={recipe.id} />
-      </ScrollView>
+            {/* Spec 0085: after the Presentation tip, before allergens. */}
+            <FoodPairingsSection recipe={recipe} />
+
+            <AllergenSection ingredients={recipe.ingredients} />
+
+            {/* Spec 0081 AC-17: similar drinks, directly above "You may also like". */}
+            <SimilarRecipesSection recipeId={recipe.id} />
+
+            <RecommendationsSection recipeId={recipe.id} />
+
+            <CommentSection recipeId={recipe.id} />
+          </ScrollView>
+        </RecipeVersionProvider>
+      </MocktailProvider>
     </SafeAreaView>
   );
 }

@@ -27,7 +27,7 @@ export function NoteField({ id, label, value, onChange, error }: NoteFieldProps)
         rows={2}
         aria-describedby={counterId}
         aria-invalid={error ? true : undefined}
-        className={`rounded-small border bg-surface px-three py-two text-body text-text ${
+        className={`rounded-small border bg-surface-control px-three py-two text-body text-text ${
           error ? "border-danger" : "border-border"
         }`}
       />

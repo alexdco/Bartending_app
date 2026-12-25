@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackButton } from "@/components/back-button";
 import { Card } from "@/components/card";
@@ -9,8 +10,9 @@ import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useQuizzes } from "@/quizzes/use-quizzes";
+import { withMocktailsHidden } from "@/mocktails/with-mocktails-hidden";
 
-export default function QuizzesScreen() {
+function QuizzesScreen() {
   const theme = useTheme();
   const router = useRouter();
   const quizzesQuery = useQuizzes();
@@ -46,7 +48,7 @@ export default function QuizzesScreen() {
             {quizzes.map((quiz) => (
               <TouchableOpacity
                 key={quiz.id}
-                onPress={() => router.push(`/quizzes/${quiz.id}` as never)}
+                onPress={() => router.push(`/quizzes/${quiz.id}`)}
                 accessibilityRole="button"
                 accessibilityLabel={quiz.title}
                 style={styles.row}
@@ -89,3 +91,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.four,
   },
 });
+
+// Hidden in mocktails only mode (spec 0063 AC-10 to AC-12).
+export default withMocktailsHidden(QuizzesScreen);

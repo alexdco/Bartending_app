@@ -4,7 +4,11 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import {
   fetchAdminIngredients,
   setIngredientAllergens,
+  setIngredientStrength,
+  setIngredientSyrupKind,
   type AllergenSelection,
+  type IngredientStrengthValue,
+  type SyrupKind,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 
@@ -31,6 +35,39 @@ export function useSetIngredientAllergens(ingredientId: string) {
       setIngredientAllergens(supabase, ingredientId, selection),
     onSuccess: (result) => {
       if (!result.error) {
+        queryClient.invalidateQueries({ queryKey: ADMIN_INGREDIENTS_KEY, refetchType: "none" });
+      }
+    },
+  });
+}
+
+/**
+ * Saves one row's Strength field (spec 0078 AC-11). Like the allergen save,
+ * the list is marked stale without a refetch; the next page or filter change
+ * reads the row again, so a changed category shows its new field then.
+ */
+export function useSetIngredientStrength(ingredientId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (value: IngredientStrengthValue) =>
+      setIngredientStrength(supabase, ingredientId, value),
+    onSuccess: (result) => {
+      if (result.ok) {
+        queryClient.invalidateQueries({ queryKey: ADMIN_INGREDIENTS_KEY, refetchType: "none" });
+      }
+    },
+  });
+}
+
+/** Spec 0082 AC-12: the Syrup kind select; is_admin is checked in the RPC. */
+export function useSetIngredientSyrupKind(ingredientId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (kind: SyrupKind | null) => setIngredientSyrupKind(supabase, ingredientId, kind),
+    onSuccess: (result) => {
+      if (result.ok) {
         queryClient.invalidateQueries({ queryKey: ADMIN_INGREDIENTS_KEY, refetchType: "none" });
       }
     },

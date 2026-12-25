@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import {
+  plainShoppingListItem,
   addShoppingListItem,
   buyShoppingListItem,
   removeShoppingListItem,
@@ -11,6 +12,8 @@ import {
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 import { pantryQueryKeyPrefix } from "@/pantry/use-pantry";
+import { unlockIngredientsQueryKeyPrefix } from "@/pantry/use-unlock-ingredients";
+import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
 import { shoppingListQueryKey, shoppingListQueryKeyPrefix } from "./use-shopping-list";
 
 interface MutationContext {
@@ -20,7 +23,7 @@ interface MutationContext {
 export function useAddShoppingListItem() {
   const queryClient = useQueryClient();
   const locale = useLocale() as Locale;
-  const queryKey = shoppingListQueryKey(locale);
+  const queryKey = shoppingListQueryKey(locale, useMocktailsQuery().mocktailsOnly);
 
   return useMutation({
     mutationFn: ({ ingredientId }: { ingredientId: string; name: string }) =>
@@ -34,7 +37,7 @@ export function useAddShoppingListItem() {
         if (items.some((item) => item.ingredientId === ingredientId)) {
           return items;
         }
-        return [...items, { ingredientId, name }];
+        return [...items, plainShoppingListItem(ingredientId, name)];
       });
 
       return { previousItems };
@@ -46,6 +49,8 @@ export function useAddShoppingListItem() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: shoppingListQueryKeyPrefix });
+      // Spec 0070 AC-9: the ranking shows the on list flag and pantry state.
+      queryClient.invalidateQueries({ queryKey: unlockIngredientsQueryKeyPrefix });
     },
   });
 }
@@ -53,7 +58,7 @@ export function useAddShoppingListItem() {
 export function useRemoveShoppingListItem() {
   const queryClient = useQueryClient();
   const locale = useLocale() as Locale;
-  const queryKey = shoppingListQueryKey(locale);
+  const queryKey = shoppingListQueryKey(locale, useMocktailsQuery().mocktailsOnly);
 
   return useMutation({
     mutationFn: ({ ingredientId }: { ingredientId: string }) =>
@@ -75,6 +80,8 @@ export function useRemoveShoppingListItem() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: shoppingListQueryKeyPrefix });
+      // Spec 0070 AC-9: the ranking shows the on list flag and pantry state.
+      queryClient.invalidateQueries({ queryKey: unlockIngredientsQueryKeyPrefix });
     },
   });
 }
@@ -82,7 +89,7 @@ export function useRemoveShoppingListItem() {
 export function useBuyShoppingListItem() {
   const queryClient = useQueryClient();
   const locale = useLocale() as Locale;
-  const queryKey = shoppingListQueryKey(locale);
+  const queryKey = shoppingListQueryKey(locale, useMocktailsQuery().mocktailsOnly);
 
   return useMutation({
     mutationFn: ({ ingredientId }: { ingredientId: string }) =>
@@ -104,6 +111,8 @@ export function useBuyShoppingListItem() {
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: shoppingListQueryKeyPrefix });
+      // Spec 0070 AC-9: the ranking shows the on list flag and pantry state.
+      queryClient.invalidateQueries({ queryKey: unlockIngredientsQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: pantryQueryKeyPrefix });
     },
   });

@@ -114,7 +114,7 @@ export function PhotoDraftField({ photos, disabled = false, onRetryUpload }: Pho
                       disabled={disabled}
                       onChange={(event) => photos.setAltText(draft.key, event.target.value)}
                       placeholder={t("altTextPlaceholder")}
-                      className="rounded-small border border-border bg-surface px-three py-one text-body-small text-text placeholder:text-text-muted"
+                      className="rounded-small border border-border bg-surface-control px-three py-one text-body-small text-text placeholder:text-text-muted"
                     />
                   </label>
                   {message && (

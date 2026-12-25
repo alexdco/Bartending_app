@@ -6,69 +6,81 @@ import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
 import {
   CONVERTIBLE_UNITS,
-  formatAmountOrRangeInUnit,
+  lineAmountText,
   hasVolumeIngredient,
-  localizeDecimalText,
+  mocktailLineKey,
   unitLabel,
   type ConvertibleUnit,
   type Locale,
+  type MocktailLine,
+  type MocktailVersion,
   type RecipeIngredientDetail,
+  type VersionLineMark,
 } from "@bartendingapp/shared";
 import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem } from "@/pantry/use-pantry-mutations";
+import { useOfflineLock } from "@/offline/use-is-offline";
 import { useShoppingList } from "@/shopping-list/use-shopping-list";
 import { useAddShoppingListItem } from "@/shopping-list/use-shopping-list-mutations";
+import { MocktailLineDetails, selectedRatio, useSwapAmountText } from "./mocktail-line-details";
 
 export interface IngredientListProps {
-  ingredients: RecipeIngredientDetail[];
+  ingredients: readonly RecipeIngredientDetail[];
+  /** The mocktail version while the switch is on (spec 0076); null shows the original. */
+  mocktail: MocktailVersion | null;
+  onPick: (lineKey: string, substituteIngredientId: string) => void;
   /** The single serving toggle unit, held by the recipe page so the batch panel can follow it (spec 0035 AC-6). */
   unit: ConvertibleUnit;
   onUnitChange: (unit: ConvertibleUnit) => void;
+  /**
+   * Spec 0083 AC-6: a recipe version is shown; one mark per line, in order.
+   * Version lines get no pantry or shopping list buttons (AC-7).
+   */
+  versionMarks?: readonly VersionLineMark[];
 }
 
-function localizedMeasure(ingredient: RecipeIngredientDetail, locale: Locale): string | null {
-  return ingredient.measure === null ? null : localizeDecimalText(ingredient.measure, locale);
+interface Row {
+  readonly line: RecipeIngredientDetail;
+  readonly mocktail: MocktailLine | null;
 }
 
-function displayAmount(
-  ingredient: RecipeIngredientDetail,
-  unit: ConvertibleUnit,
-  locale: Locale,
-): string | null {
-  // oz selected and the source is already oz: show the original measure text
-  // verbatim (preserves "1 1/2" exactly), never re-derived (spec 0021 AC-2),
-  // with only its decimal separator localized (spec 0055 AC-4).
-  if (unit === "oz" && ingredient.amountUnit === "oz") {
-    return localizedMeasure(ingredient, locale);
-  }
-  // Null for an unparsed or part line, which then shows its measure text (spec 0035 AC-4).
-  const amount = formatAmountOrRangeInUnit(
-    ingredient.amountValue,
-    ingredient.amountMaxValue,
-    ingredient.amountUnit,
-    unit,
-    locale,
-  );
-  return amount === null ? null : `${amount} ${unitLabel(unit, locale)}`;
-}
-
-export function IngredientList({ ingredients, unit, onUnitChange }: IngredientListProps) {
+export function IngredientList({
+  ingredients,
+  mocktail,
+  onPick,
+  unit,
+  onUnitChange,
+  versionMarks,
+}: IngredientListProps) {
   const t = useTranslations("recipe");
+  const tVersion = useTranslations("recipeVersion");
+  const isVersion = versionMarks !== undefined;
+  const tMocktail = useTranslations("mocktail");
   const locale = useLocale() as Locale;
+  const swapAmountText = useSwapAmountText(unit);
   const pantry = usePantry();
   const addPantryItem = useAddPantryItem();
+  const offline = useOfflineLock();
   const pantryIds = new Set((pantry.data ?? []).map((item) => item.ingredientId));
   const shoppingList = useShoppingList();
   const addShoppingListItem = useAddShoppingListItem();
   const shoppingListIds = new Set((shoppingList.data ?? []).map((item) => item.ingredientId));
 
+  // Spec 0076: while the switch is on, every row is a mocktail line, so the
+  // name, amount, and pantry and shopping list actions follow the selected
+  // swap (AC-3, AC-10).
+  const rows: readonly Row[] = mocktail
+    ? mocktail.lines.map((line) => ({ line, mocktail: line }))
+    : ingredients.map((line) => ({ line, mocktail: null }));
+
   // A recipe written only in parts has nothing to convert, so no toggle (spec 0035 AC-4).
-  const hasConvertible = hasVolumeIngredient(ingredients);
+  const hasConvertible = hasVolumeIngredient(rows.map((row) => row.line));
 
   return (
     <div className="flex flex-col gap-two">
       {hasConvertible && (
-        <div className="flex gap-one" role="group" aria-label={t("unit")}>
+        // Spec 0071 AC-7: the unit toggle never prints; the measures it chose do.
+        <div className="flex gap-one print:hidden" role="group" aria-label={t("unit")}>
           {CONVERTIBLE_UNITS.map((candidate) => (
             <Chip
               key={candidate}
@@ -81,32 +93,73 @@ export function IngredientList({ ingredients, unit, onUnitChange }: IngredientLi
         </div>
       )}
       <ul className="flex flex-col gap-one">
-        {ingredients.map((ingredient) => {
+        {rows.map(({ line: ingredient, mocktail: mocktailLine }, index) => {
+          const mark = versionMarks?.[index];
           const inPantry = pantryIds.has(ingredient.ingredientId);
           const onShoppingList = shoppingListIds.has(ingredient.ingredientId);
-          // Falls back to the already coalesced (possibly translated) measure
-          // text for any unparseable or part line, unaffected by the toggle.
-          const amount =
-            displayAmount(ingredient, unit, locale) ?? localizedMeasure(ingredient, locale);
+          const swapped = mocktailLine?.kind === "swapped" ? mocktailLine : null;
+          // A swapped line shows its adjusted amount (spec 0076 AC-3, AC-4).
+          const amount = swapped
+            ? swapAmountText({ ...swapped, ratio: selectedRatio(swapped) })
+            : lineAmountText(ingredient, unit, locale);
+          const visibleLine = (
+            <>
+              {amount ? `${amount} ` : ""}
+              {ingredient.name}
+            </>
+          );
           return (
             // `wrap-break-word` keeps each flex child at least one word wide, so a
             // Korean name never splits mid word at 360 px (spec 0051, AC-11).
-            // Chinese wraps the buttons under the name when both do not fit,
-            // with the labels kept whole by globals.css (spec 0052, AC-11).
+            // On a narrow screen the buttons wrap under the name, left aligned,
+            // instead of squeezing their labels into broken words; Chinese labels
+            // are also kept whole by globals.css (spec 0052, AC-11).
+            // Keyed by line, never by ingredient: two lines can swap to the
+            // same ingredient (spec 0076 AC-9).
             <li
-              key={ingredient.ingredientId}
-              className="flex items-center justify-between gap-two wrap-break-word [:root:lang(zh-Hans)_&]:flex-wrap"
+              key={mocktailLineKey(ingredient)}
+              className="flex flex-wrap items-center justify-between gap-two wrap-break-word"
             >
-              <Text variant="body">
-                {amount ? `${amount} ` : ""}
-                {ingredient.name}
-              </Text>
+              <div className="flex min-w-0 flex-col gap-half">
+                {swapped?.original ? (
+                  <Text variant="body">
+                    {/* AC-16: read as "{swap}, replaces {original}, {amount}". */}
+                    <span aria-hidden="true">{visibleLine}</span>
+                    <span className="sr-only">
+                      {amount
+                        ? tMocktail("swappedLineLabel", {
+                            swap: ingredient.name,
+                            original: swapped.original.name,
+                            amount,
+                          })
+                        : tMocktail("swappedLineLabelNoAmount", {
+                            swap: ingredient.name,
+                            original: swapped.original.name,
+                          })}
+                    </span>
+                  </Text>
+                ) : (
+                  <Text variant="body">
+                    {visibleLine}
+                    {/* Spec 0083 AC-6, AC-23: the mark is text, not color alone. */}
+                    {mark === "changed" || mark === "added" ? (
+                      <span className="ml-two text-label text-text-muted">
+                        {mark === "changed" ? tVersion("markChanged") : tVersion("markAdded")}
+                      </span>
+                    ) : null}
+                  </Text>
+                )}
+                {mocktailLine && (
+                  <MocktailLineDetails line={mocktailLine} unit={unit} onPick={onPick} />
+                )}
+              </div>
               {/* A staple (Ice, Water) is always on hand: no pantry or shopping list actions (spec 0036, AC-10). */}
-              {!ingredient.isStaple && (
-                <div className="flex items-center gap-two [:root:lang(zh-Hans)_&]:ml-auto">
+              {!ingredient.isStaple && !isVersion && (
+                <div className="flex flex-wrap items-center gap-two whitespace-nowrap print:hidden">
                   <Button
                     variant={inPantry ? "secondary" : "primary"}
-                    disabled={inPantry}
+                    disabled={inPantry || offline.locked}
+                    aria-label={offline.label}
                     onClick={() =>
                       addPantryItem.mutate({
                         ingredientId: ingredient.ingredientId,
@@ -119,7 +172,8 @@ export function IngredientList({ ingredients, unit, onUnitChange }: IngredientLi
                   {!inPantry && (
                     <Button
                       variant="secondary"
-                      disabled={onShoppingList}
+                      disabled={onShoppingList || offline.locked}
+                      aria-label={offline.label}
                       onClick={() =>
                         addShoppingListItem.mutate({
                           ingredientId: ingredient.ingredientId,
@@ -136,12 +190,12 @@ export function IngredientList({ ingredients, unit, onUnitChange }: IngredientLi
           );
         })}
         {addPantryItem.isError && (
-          <Text variant="bodySmall" className="text-danger" role="alert">
+          <Text variant="bodySmall" className="text-danger print:hidden" role="alert">
             {t("addPantryFailed")}
           </Text>
         )}
         {addShoppingListItem.isError && (
-          <Text variant="bodySmall" className="text-danger" role="alert">
+          <Text variant="bodySmall" className="text-danger print:hidden" role="alert">
             {t("addShoppingListFailed")}
           </Text>
         )}

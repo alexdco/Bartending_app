@@ -25,7 +25,7 @@ export function ConsentBanner() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-four border-t border-border bg-surface px-six py-four">
+    <div className="fixed inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-four border-t border-border bg-surface px-six py-four print:hidden">
       <Text variant="bodySmall">
         {t.rich("message", {
           link: (chunks) => (

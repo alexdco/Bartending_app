@@ -980,3 +980,177 @@ describe("locale aware part size and dilution inputs (spec 0055 AC-6, AC-7)", ()
     expect(partSizeInputForUnit("0,75", "oz", "ml", "fr")).toBe("22");
   });
 });
+
+describe("wine and beer lines (spec 0066 AC-6)", () => {
+  const champagne = ingredient({
+    ingredientId: "champagne",
+    name: "Champagne",
+    measure: "2 oz",
+    amountValue: 2,
+    amountUnit: "oz",
+    category: "wine_beer",
+  });
+  const lime = ingredient({ ingredientId: "lime", name: "Lime", category: "citrus" });
+
+  it("counts champagne as alcohol in the Alcohol only scope", () => {
+    const result = computeBatch([champagne, lime], {
+      servings: 10,
+      scope: "alcohol_only",
+      unit: "oz",
+      dilutionLevel: "none",
+      locale: "en",
+    });
+    expect(result.lines[0]).toMatchObject({ state: "normal", displayAmount: "20 oz" });
+    expect(result.lines[1].state).toBe("excluded");
+    expect(result.totalDisplayAmount).toBe("20 oz");
+  });
+
+  it("keeps champagne under Except citrus", () => {
+    const result = computeBatch([champagne, lime], {
+      servings: 10,
+      scope: "except_citrus",
+      unit: "oz",
+      dilutionLevel: "none",
+      locale: "en",
+    });
+    expect(result.lines.map((l) => l.state)).toEqual(["normal", "excluded"]);
+  });
+
+  it("scales a plain beer count with servings: 1 Corona for 10 gives 10", () => {
+    const corona = ingredient({
+      ingredientId: "corona",
+      name: "Corona",
+      measure: "1",
+      amountValue: 1,
+      amountUnit: "each",
+      category: "wine_beer",
+    });
+    const baileys = ingredient({
+      ingredientId: "baileys",
+      measure: "1/3",
+      amountValue: 1 / 3,
+      amountUnit: "each",
+      category: "liqueur",
+    });
+    const result = computeBatch([corona, baileys], {
+      servings: 10,
+      scope: "alcohol_only",
+      unit: "oz",
+      dilutionLevel: "none",
+      locale: "en",
+    });
+    expect(result.lines[0]).toMatchObject({
+      state: "counted",
+      count: { value: 10, maxValue: null, unit: "each" },
+    });
+    expect(result.lines[1]).toMatchObject({ state: "unscaled", measure: "1/3", count: null });
+    expect(isBatchableIngredient(corona)).toBe(true);
+    expect(isBatchableIngredient(baileys)).toBe(false);
+  });
+});
+
+describe("computeBatch garnish counts (spec 0092)", () => {
+  const gin = ingredient({ ingredientId: "gin", amountValue: 2, amountUnit: "oz" });
+  const wedge = ingredient({
+    ingredientId: "lime",
+    name: "Lime",
+    measure: "1 wedge",
+    amountValue: 1,
+    amountUnit: "wedge",
+    category: "citrus",
+  });
+  const options = {
+    servings: 25,
+    scope: "everything",
+    unit: "oz",
+    dilutionLevel: "20",
+    locale: "en",
+  } as const;
+
+  it("scales 1 wedge × 25 to 25 wedges, counted, outside the total and dilution base (AC-3)", () => {
+    const result = computeBatch([gin, wedge], options);
+    expect(result.lines[1]).toMatchObject({
+      state: "counted",
+      count: { value: 25, maxValue: null, unit: "wedge" },
+      displayAmount: null,
+      approxAmount: null,
+      amountMl: null,
+    });
+    expect(result.waterLine?.amountMl).toBeCloseTo(50 * 29.5735 * 0.2, 6);
+    expect(result.totalDisplayAmount).toBe(formatBatchAmount(50 * 29.5735 * 1.2, "oz", "en"));
+  });
+
+  it("rounds 1/2 slice to whole counts, ties up, never below 1 (AC-3)", () => {
+    const slice = ingredient({ amountValue: 0.5, amountUnit: "slice", category: "citrus" });
+    expect(computeBatch([slice], options).lines[0].count).toEqual({
+      value: 13,
+      maxValue: null,
+      unit: "slice",
+    });
+    expect(computeBatch([slice], { ...options, servings: 1 }).lines[0].count).toEqual({
+      value: 1,
+      maxValue: null,
+      unit: "slice",
+    });
+  });
+
+  it("scales a garnish on a spirit line, since the shooter share rule is only for each (AC-3)", () => {
+    const twist = ingredient({ amountValue: 1, amountUnit: "twist", category: "spirit" });
+    expect(computeBatch([twist], options).lines[0]).toMatchObject({
+      state: "counted",
+      count: { value: 25, maxValue: null, unit: "twist" },
+    });
+    expect(isBatchableIngredient(twist)).toBe(true);
+  });
+
+  it("scales a range at both ends and shows one count when they round alike (AC-4)", () => {
+    const wheels = ingredient({
+      amountValue: 2,
+      amountMaxValue: 3,
+      amountUnit: "wheel",
+      category: "citrus",
+    });
+    const count = computeBatch([wheels], options).lines[0].count;
+    expect(count).toEqual({ value: 50, maxValue: 75, unit: "wheel" });
+    expect(count && batchCountText(count, "en")).toBe("50–75");
+    expect(count && batchCountPluralValue(count)).toBe(75);
+    expect(batchCount(1.2, 1.4, "wheel")).toEqual({ value: 1, maxValue: null, unit: "wheel" });
+  });
+
+  it("follows the scope presets like other counted lines (AC-5)", () => {
+    const sprig = ingredient({
+      ingredientId: "mint",
+      amountValue: 1,
+      amountUnit: "sprig",
+      category: null,
+    });
+    expect(computeBatch([gin, wedge], { ...options, scope: "except_citrus" }).lines[1].state).toBe(
+      "excluded",
+    );
+    expect(
+      computeBatch([gin, sprig], { ...options, scope: "alcohol_only" }).lines[1],
+    ).toMatchObject({
+      state: "uncategorized",
+      count: { value: 25, maxValue: null, unit: "sprig" },
+    });
+    expect(
+      computeBatch([gin, wedge], {
+        ...options,
+        scope: "custom",
+        customSelectedIds: new Set(["gin"]),
+      }).lines[1].state,
+    ).toBe("excluded");
+  });
+
+  it("shows no batch control for a recipe of only garnish and plain counts (AC-6)", () => {
+    const lime = ingredient({
+      ingredientId: "lime-whole",
+      amountValue: 1,
+      amountUnit: "each",
+      category: "citrus",
+    });
+    expect(hasScalableIngredient([wedge, lime])).toBe(false);
+    expect(hasScalableIngredient([wedge, gin])).toBe(true);
+    expect(hasVolumeIngredient([wedge])).toBe(false);
+  });
+});

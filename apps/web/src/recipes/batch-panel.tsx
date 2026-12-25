@@ -1,19 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
 import { Input } from "@/components/input";
 import { Text } from "@/components/text";
+import { BatchResultLines } from "./batch-result-lines";
 import {
   BATCH_SCOPES,
   BATCH_UNITS,
   DEFAULT_PART_SIZE,
   DILUTION_LEVELS,
   PART_SIZE_RANGE,
-  batchCountPluralValue,
-  batchCountText,
   batchUnitLabel,
   computeBatch,
   formatNumber,
@@ -24,14 +23,12 @@ import {
   hasPartIngredient,
   hasScalableIngredient,
   isBatchableIngredient,
-  localizeDecimalText,
+  mocktailLineKey,
   partSizeInputForUnit,
   partSizeUnitFor,
   validateCustomDilutionPercent,
   validatePartSize,
   validateServings,
-  type BatchCount,
-  type BatchLine,
   type BatchScope,
   type BatchUnit,
   type DilutionHintMethod,
@@ -46,10 +43,17 @@ export interface BatchPanelProps {
   recipeId: string;
   /** Picks the starting dilution and its hint (spec 0054 AC-10). */
   method: RecipeMethod | null;
-  ingredients: RecipeIngredientDetail[];
+  /** The recipe lines, or the mocktail lines while that switch is on (spec 0076 AC-10). */
+  ingredients: readonly RecipeIngredientDetail[];
   /** Follows the single serving toggle until the bartender picks one (spec 0035 AC-6). */
   unit: BatchUnit;
   onUnitChange: (unit: BatchUnit) => void;
+  /**
+   * The servings text, when the page holds it so guided mode can read it at
+   * tap time (spec 0103 AC-1). Left out, the panel keeps its own.
+   */
+  servingsInput?: string;
+  onServingsInputChange?: (value: string) => void;
 }
 
 const SCOPE_KEYS = {
@@ -59,12 +63,6 @@ const SCOPE_KEYS = {
   custom: "scopeCustom",
 } as const satisfies Record<BatchScope, string>;
 
-const COUNT_KEYS = {
-  dash: "countDash",
-  splash: "countSplash",
-  drop: "countDrop",
-} as const satisfies Record<Exclude<BatchCount["unit"], "each">, string>;
-
 const METHOD_HINT_KEYS = {
   stir: "methodHintStir",
   shake: "methodHintShake",
@@ -72,34 +70,18 @@ const METHOD_HINT_KEYS = {
   blend: "methodHintBlend",
 } as const satisfies Record<DilutionHintMethod, string>;
 
-export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }: BatchPanelProps) {
+export function BatchPanel({
+  recipeId,
+  method,
+  ingredients,
+  unit,
+  onUnitChange,
+  servingsInput: heldServingsInput,
+  onServingsInputChange,
+}: BatchPanelProps) {
   const t = useTranslations("batch");
   const locale = useLocale() as Locale;
-
-  // A count reads with its plural word; a plain count ("each") is the number
-  // alone. A dash or splash adds its "≈" volume once it reaches 1/4 oz
-  // (spec 0054 AC-4).
-  // A range shows both ends with the word once, chosen by the high end
-  // ("2–3 dashes", spec 0054 AC-5).
-  const countText = (count: BatchCount) =>
-    count.unit === "each"
-      ? batchCountText(count, locale)
-      : t(COUNT_KEYS[count.unit], {
-          count: batchCountPluralValue(count),
-          value: batchCountText(count, locale),
-        });
-
-  const lineAmount = (line: BatchLine) => {
-    // Stored measure text, with only its decimal separator localized (spec 0055 AC-4).
-    if (line.state === "unscaled") {
-      return line.measure === null ? null : localizeDecimalText(line.measure, locale);
-    }
-    if (line.count === null) return line.displayAmount;
-    const count = countText(line.count);
-    return line.approxAmount === null
-      ? count
-      : `${count} ${t("approx", { amount: line.approxAmount })}`;
-  };
+  const titleId = useId();
 
   const dilutionLabel = (level: DilutionLevel) => {
     if (level === "none") return t("dilutionNone");
@@ -107,7 +89,9 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
     return t("percent", { value: Number(level) });
   };
 
-  const [servingsInput, setServingsInput] = useState("");
+  const [ownServingsInput, setOwnServingsInput] = useState("");
+  const servingsInput = heldServingsInput ?? ownServingsInput;
+  const setServingsInput = onServingsInputChange ?? setOwnServingsInput;
   const [scope, setScope] = useState<BatchScope>("everything");
   // The level starts at the method's default and resets only when a
   // different recipe opens; a refetch of the same recipe keeps the pick
@@ -121,7 +105,7 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
   const hintMethod = dilutionHintMethod(syncedDilution);
   const [customDilutionInput, setCustomDilutionInput] = useState("");
   const [customSelectedIds, setCustomSelectedIds] = useState<Set<string>>(
-    () => new Set(ingredients.map((i) => i.ingredientId)),
+    () => new Set(ingredients.map(mocktailLineKey)),
   );
 
   // The part size input's unit family follows the batch unit; when the
@@ -174,9 +158,12 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
     if (!canCompute || servings === null) {
       return null;
     }
+    // Lines are identified by line, never by ingredient: two mocktail lines
+    // can swap to the same ingredient (spec 0076 AC-9), so the line key is
+    // the batch id, the custom selection key, and the React key.
     return computeBatch(
       ingredients.map((i) => ({
-        ingredientId: i.ingredientId,
+        ingredientId: mocktailLineKey(i),
         name: i.name,
         measure: i.measure,
         amountValue: i.amountValue,
@@ -216,7 +203,7 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
   function handleScopeChange(next: BatchScope) {
     setScope(next);
     if (next === "custom") {
-      setCustomSelectedIds(new Set(ingredients.map((i) => i.ingredientId)));
+      setCustomSelectedIds(new Set(ingredients.map(mocktailLineKey)));
     }
   }
 
@@ -233,156 +220,119 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
   }
 
   return (
-    <Card className="flex flex-col gap-three">
-      <Text variant="heading" as="h2">
+    // Spec 0071 AC-7: the printed card keeps a computed batch (the servings
+    // choice on screen) but never the controls; with no batch, nothing prints.
+    // Spec 0101: a named region, so screen readers and the smoke tests find
+    // the panel by its heading.
+    <Card
+      role="region"
+      aria-labelledby={titleId}
+      className={`flex flex-col gap-three ${result ? "" : "print:hidden"}`}
+    >
+      <Text variant="heading" as="h2" id={titleId}>
         {t("title")}
       </Text>
 
-      <Input
-        label={t("servings")}
-        inputMode="numeric"
-        value={servingsInput}
-        onChange={(e) => setServingsInput(e.target.value)}
-        error={servingsError}
-        placeholder={t("servingsPlaceholder")}
-      />
-
-      <div className="flex flex-col gap-one">
-        <Text variant="label">{t("scope")}</Text>
-        <div className="flex flex-wrap gap-one" role="group" aria-label={t("scope")}>
-          {BATCH_SCOPES.map((candidate) => (
-            <Chip
-              key={candidate}
-              selected={scope === candidate}
-              onSelectedChange={() => handleScopeChange(candidate)}
-            >
-              {t(SCOPE_KEYS[candidate])}
-            </Chip>
-          ))}
-        </div>
-      </div>
-
-      {scope === "custom" && (
-        <div className="flex flex-col gap-one">
-          <Text variant="label">{t("include")}</Text>
-          <ul className="flex flex-col gap-one">
-            {ingredients.filter(isBatchableIngredient).map((ingredient) => (
-              <li key={ingredient.ingredientId}>
-                <Chip
-                  selected={customSelectedIds.has(ingredient.ingredientId)}
-                  onSelectedChange={() => toggleCustomIngredient(ingredient.ingredientId)}
-                >
-                  {ingredient.name}
-                </Chip>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div className="flex flex-col gap-one">
-        <Text variant="label">{t("unit")}</Text>
-        <div className="flex flex-wrap gap-one" role="group" aria-label={t("unit")}>
-          {BATCH_UNITS.map((candidate) => (
-            <Chip
-              key={candidate}
-              selected={unit === candidate}
-              onSelectedChange={() => onUnitChange(candidate)}
-            >
-              {batchUnitLabel(candidate, locale)}
-            </Chip>
-          ))}
-        </div>
-      </div>
-
-      {hasParts && (
+      <div className="contents print:hidden">
         <Input
-          label={t("partSize", { unit: partSize.unit })}
-          inputMode="decimal"
-          value={partSize.input}
-          onChange={(e) => setPartSize({ input: e.target.value, unit: partSize.unit })}
-          error={partSizeError}
+          label={t("servings")}
+          inputMode="numeric"
+          value={servingsInput}
+          onChange={(e) => setServingsInput(e.target.value)}
+          error={servingsError}
+          placeholder={t("servingsPlaceholder")}
         />
-      )}
 
-      <div className="flex flex-col gap-one">
-        <Text variant="label">{t("dilution")}</Text>
-        <div className="flex flex-wrap gap-one" role="group" aria-label={t("dilution")}>
-          {DILUTION_LEVELS.map((candidate) => (
-            <Chip
-              key={candidate}
-              selected={dilutionLevel === candidate}
-              onSelectedChange={() => setDilution(pickDilution(syncedDilution, candidate))}
-            >
-              {dilutionLabel(candidate)}
-            </Chip>
-          ))}
+        <div className="flex flex-col gap-one">
+          <Text variant="label">{t("scope")}</Text>
+          <div className="flex flex-wrap gap-one" role="group" aria-label={t("scope")}>
+            {BATCH_SCOPES.map((candidate) => (
+              <Chip
+                key={candidate}
+                selected={scope === candidate}
+                onSelectedChange={() => handleScopeChange(candidate)}
+              >
+                {t(SCOPE_KEYS[candidate])}
+              </Chip>
+            ))}
+          </div>
         </div>
-        {hintMethod !== null && (
-          <Text variant="bodySmall" muted>
-            {t(METHOD_HINT_KEYS[hintMethod])}
-          </Text>
+
+        {scope === "custom" && (
+          <div className="flex flex-col gap-one">
+            <Text variant="label">{t("include")}</Text>
+            <ul className="flex flex-col gap-one">
+              {ingredients.filter(isBatchableIngredient).map((ingredient) => (
+                <li key={mocktailLineKey(ingredient)}>
+                  <Chip
+                    selected={customSelectedIds.has(mocktailLineKey(ingredient))}
+                    onSelectedChange={() => toggleCustomIngredient(mocktailLineKey(ingredient))}
+                  >
+                    {ingredient.name}
+                  </Chip>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
-        {dilutionLevel === "custom" && (
+
+        <div className="flex flex-col gap-one">
+          <Text variant="label">{t("unit")}</Text>
+          <div className="flex flex-wrap gap-one" role="group" aria-label={t("unit")}>
+            {BATCH_UNITS.map((candidate) => (
+              <Chip
+                key={candidate}
+                selected={unit === candidate}
+                onSelectedChange={() => onUnitChange(candidate)}
+              >
+                {batchUnitLabel(candidate, locale)}
+              </Chip>
+            ))}
+          </div>
+        </div>
+
+        {hasParts && (
           <Input
-            label={t("customDilutionLabel")}
+            label={t("partSize", { unit: partSize.unit })}
             inputMode="decimal"
-            value={customDilutionInput}
-            onChange={(e) => setCustomDilutionInput(e.target.value)}
-            error={customDilutionError}
-            placeholder={t("customDilutionPlaceholder")}
+            value={partSize.input}
+            onChange={(e) => setPartSize({ input: e.target.value, unit: partSize.unit })}
+            error={partSizeError}
           />
         )}
-      </div>
 
-      {result && (
-        <div className="flex flex-col gap-two border-t border-border pt-three">
-          <ul className="flex flex-col gap-one">
-            {result.lines.map((line) => {
-              if (line.state === "excluded") {
-                return null;
-              }
-              return (
-                <li key={line.ingredientId} className="flex items-center justify-between gap-two">
-                  <Text variant="body">{line.name}</Text>
-                  <Text variant="body">
-                    {lineAmount(line)}
-                    {line.state === "unscaled" && (
-                      <Text variant="bodySmall" as="span" muted className="ml-one">
-                        {t("notScaled")}
-                      </Text>
-                    )}
-                    {line.state === "uncategorized" && (
-                      <Text variant="bodySmall" as="span" muted className="ml-one">
-                        {t("uncategorized")}
-                      </Text>
-                    )}
-                  </Text>
-                </li>
-              );
-            })}
-            {result.waterLine && (
-              <li className="flex items-center justify-between gap-two">
-                <Text variant="body">{t("water")}</Text>
-                <Text variant="body">{result.waterLine.displayAmount}</Text>
-              </li>
-            )}
-          </ul>
-
-          {result.nothingToDiluteNote && (
+        <div className="flex flex-col gap-one">
+          <Text variant="label">{t("dilution")}</Text>
+          <div className="flex flex-wrap gap-one" role="group" aria-label={t("dilution")}>
+            {DILUTION_LEVELS.map((candidate) => (
+              <Chip
+                key={candidate}
+                selected={dilutionLevel === candidate}
+                onSelectedChange={() => setDilution(pickDilution(syncedDilution, candidate))}
+              >
+                {dilutionLabel(candidate)}
+              </Chip>
+            ))}
+          </div>
+          {hintMethod !== null && (
             <Text variant="bodySmall" muted>
-              {t("nothingToDiluteNote")}
+              {t(METHOD_HINT_KEYS[hintMethod])}
             </Text>
           )}
-
-          {result.totalDisplayAmount !== null && (
-            <div className="flex items-center justify-between gap-two border-t border-border pt-two">
-              <Text variant="label">{t("total")}</Text>
-              <Text variant="label">{result.totalDisplayAmount}</Text>
-            </div>
+          {dilutionLevel === "custom" && (
+            <Input
+              label={t("customDilutionLabel")}
+              inputMode="decimal"
+              value={customDilutionInput}
+              onChange={(e) => setCustomDilutionInput(e.target.value)}
+              error={customDilutionError}
+              placeholder={t("customDilutionPlaceholder")}
+            />
           )}
         </div>
-      )}
+      </div>
+
+      {result && <BatchResultLines result={result} />}
     </Card>
   );
 }

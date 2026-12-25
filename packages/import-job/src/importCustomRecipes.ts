@@ -3,13 +3,13 @@ import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import type { Database, Json } from "@bartendingapp/shared";
-import { canonicalGlass, canonicalIngredientName } from "@bartendingapp/shared/catalog-names";
-import { parseMeasure } from "@bartendingapp/shared/units";
 import { translateCatalog } from "@bartendingapp/shared/catalog-translation";
 import { classifyIngredients } from "@bartendingapp/shared/ingredient-classification";
 import { parseCustomRecipes } from "./customRecipesSchema";
-import { formatFreshnessReport, parseImportReport } from "./freshnessReport";
-import { sourceHash } from "./sourceHash";
+import { parseCatalogOverrides } from "./catalogOverridesSchema";
+import { FAME_TAIL_LIMIT, scoreUnscoredRecipes } from "@bartendingapp/shared/fame-scoring";
+import { formatFameReport, formatFreshnessReport, parseImportReport } from "./freshnessReport";
+import { toCustomRecipePayload } from "./customRecipePayload";
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -20,6 +20,7 @@ function requireEnv(name: string): string {
 }
 
 const CUSTOM_RECIPES_PATH = fileURLToPath(new URL("./customRecipes.json", import.meta.url));
+const OVERRIDES_PATH = fileURLToPath(new URL("./catalogOverrides.json", import.meta.url));
 
 async function main(): Promise<void> {
   const supabaseUrl = requireEnv("SUPABASE_URL");
@@ -31,35 +32,10 @@ async function main(): Promise<void> {
 
   const raw: unknown = JSON.parse(readFileSync(CUSTOM_RECIPES_PATH, "utf-8"));
   const recipes = parseCustomRecipes(raw);
+  // Spec 0066 AC-8: read up front so a bad file fails before any write.
+  const overrides = parseCatalogOverrides(JSON.parse(readFileSync(OVERRIDES_PATH, "utf-8")));
 
-  const payload = recipes.map((recipe) => {
-    const fields = {
-      sourceId: `custom:${recipe.slug}`,
-      name: recipe.name,
-      instructions: recipe.instructions,
-      imageUrl: recipe.imageUrl,
-      imageOrigin: recipe.imageUrl ? "external_hotlink" : null,
-      // Same casing as the catalog import and admin saves (spec 0036), so the
-      // shared ingredient rows never flip names between imports.
-      glass: canonicalGlass(recipe.glass),
-      alcoholicStatus: recipe.alcoholicStatus,
-      ingredients: recipe.ingredients.map((ingredient, index) => {
-        const parsed = parseMeasure(ingredient.measure);
-        return {
-          ingredientName: canonicalIngredientName(ingredient.ingredientName),
-          measure: ingredient.measure,
-          sortOrder: index + 1,
-          amountValue: parsed?.value ?? null,
-          amountMaxValue: parsed?.maxValue ?? null,
-          amountUnit: parsed?.unit ?? null,
-        };
-      }),
-      tags: recipe.tags.map((tagName) => ({ tagName })),
-    };
-    // Spec 0056 AC-5: the custom import always writes instructions, so they
-    // are hashed; custom recipes have no IBA.
-    return { ...fields, sourceHash: sourceHash(fields) };
-  });
+  const payload = recipes.map(toCustomRecipePayload);
 
   const { data: rawReport, error } = await supabase.rpc("import_custom_recipes", {
     recipes: payload as unknown as Json,
@@ -81,7 +57,9 @@ async function main(): Promise<void> {
 
   const anthropicApiKey = process.env.ANTHROPIC_API_KEY;
   if (!anthropicApiKey) {
-    console.warn("ANTHROPIC_API_KEY not set; skipping catalog translation step.");
+    console.warn(
+      "ANTHROPIC_API_KEY not set; skipping catalog translation, ingredient classification, and fame scoring.",
+    );
     return;
   }
 
@@ -101,13 +79,20 @@ async function main(): Promise<void> {
   // Same non fatal handling as the translation step above (spec 0022, AC-9):
   // a failure here must never block or roll back the custom recipe import.
   try {
-    await classifyIngredients(supabase, anthropic);
+    await classifyIngredients(supabase, anthropic, {
+      categoryOverrides: overrides.ingredientCategories ?? {},
+    });
   } catch (classificationError) {
     console.error(
       "Ingredient classification step failed; will retry on the next import run:",
       classificationError,
     );
   }
+
+  // Spec 0056 AC-9: same fame tail as the TheCocktailDB import; never throws.
+  formatFameReport(
+    await scoreUnscoredRecipes(supabase, anthropic, { limit: FAME_TAIL_LIMIT }),
+  ).forEach((line) => console.log(line));
 }
 
 main().catch((error: unknown) => {

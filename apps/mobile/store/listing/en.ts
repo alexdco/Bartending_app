@@ -1,63 +1,76 @@
-// English store listing (App Store en-US, Play en-US). Also the fallback
-// listing for Korean, Hindi, and Russian store visitors. Spec 0057.
+// English store listing (App Store en-US, Play en-US). The primary listing:
+// Korean, Hindi, and Russian store visitors see this one too.
+// Feature names follow apps/web/messages/en.json. Spec 0057.
 import type { StoreListing } from "./types";
 
-const ageLine = "For adults of legal drinking age. Please drink responsibly.";
+const AGE_LINE = "For adults of legal drinking age. Please drink responsibly.";
 
-const description = `Make drinks from what you already have. Tell Cocktailist what is in your bar, and it shows you every cocktail you can make right now, plus the ones you are one bottle away from.
+const DESCRIPTION = `Cocktailist helps you make drinks from what you already have.
 
-YOUR PANTRY, FIRST
-Add your bottles, mixers, and fresh ingredients once. Cocktailist matches them against every recipe, so you stop scrolling through drinks you cannot make tonight.
+Tell it what is in your bar, and it shows the cocktails you can make right now, plus the ones you are only an ingredient or two away from. When nothing fits, ask for AI drink ideas from your pantry: a new recipe built around the bottles you own.
 
-AI DRINK IDEAS FROM YOUR PANTRY
-Nothing in the catalog fits what you have? Ask for drink ideas and get original recipes built only from the ingredients on your shelf.
-
-COCKTAIL AND MOCKTAIL RECIPES
-Search classics and modern drinks by name, spirit, or ingredient. Every recipe has clear measures, steps, glassware, and garnish. Save favorites, and send missing ingredients straight to your shopping list.
-
-LEARN AND QUIZZES
-Short articles on techniques, spirits, and bar basics, with quizzes to check what you picked up.
+WHAT YOU CAN DO
+• Pantry: add your spirits, mixers, and garnishes once, and every recipe shows what you have and what you are missing.
+• Drink ideas: see what you can make tonight, and get AI drink ideas for the rest.
+• Search: find classic and modern cocktails and mocktails by name or ingredient, with clear measures and steps.
+• Favorites and shopping list: save the drinks you love and keep a list of what to buy next.
+• Popular drinks by region: see what people order around the world.
+• Learn and quizzes: short guides to spirits, wine, beer, and bar tools, with quizzes to test what you know.
 
 FOR HOSTS AND BARTENDERS
-The batch calculator scales any recipe for a party, with dilution worked out for you. Bartender Mode gives you fast search and a shared recipe list for the bar you work at.
+• Batch calculator: scale a recipe for a party or a pitcher, with dilution worked out for you.
+• Bartender Mode: fast search and pinned cocktails for a busy shift, plus a shared menu for your bar team.
 
-Sign in is optional. Guests get the whole app, and signing in keeps your pantry and favorites in sync across devices. Cocktailist is free, with no ads and no in app purchases.
+NO ACCOUNT NEEDED TO START
+Open the app and start mixing. Sign in when you want your pantry and favorites to follow you, or to share a bar menu with your team.
 
-${ageLine}`;
+Cocktailist is free, with no in app purchases and no ads.
+
+${AGE_LINE}`;
 
 export const en: StoreListing = {
   locale: "en",
-  ageLine,
+  ageLine: AGE_LINE,
   releaseNotes:
-    "Welcome to Cocktailist. Tell it what is in your bar, see what you can make right now, and get AI drink ideas for the rest. Cheers!",
+    "Welcome to Cocktailist. Tell it what is in your bar, see what you can make, and get AI drink ideas for the rest. Thanks for being here from the start.",
   appStore: {
     locale: "en-US",
     name: "Cocktailist: Cocktail Recipes",
-    subtitle: "Make drinks from what you have",
+    subtitle: "Make drinks with what you have",
     keywords: [
-      "mocktail",
       "mixology",
       "bartender",
-      "liquor",
+      "pantry",
       "ingredient",
-      "gin",
-      "vodka",
-      "rum",
-      "tequila",
-      "whiskey",
       "margarita",
       "mojito",
       "martini",
+      "gin",
+      "vodka",
+      "rum",
+      "whiskey",
+      "tequila",
+      "bar",
     ],
     promotionalText:
-      "Tell Cocktailist what is in your bar and see what you can make right now. Missing something? Get AI drink ideas from your pantry.",
-    description,
+      "Tell Cocktailist what is in your bar and see the drinks you can make tonight. Nothing fits? Get AI drink ideas from your pantry.",
+    description: DESCRIPTION,
   },
   play: {
     locale: "en-US",
     title: "Cocktailist: Cocktail Recipes",
-    shortDescription:
-      "Make cocktails from what you already have, with AI drink ideas for the rest.",
-    fullDescription: description,
+    shortDescription: "Make drinks with what you have, and get AI drink ideas from your pantry.",
+    fullDescription: DESCRIPTION,
+  },
+  screenshots: {
+    captions: [
+      "See what you can make tonight",
+      "Get AI drink ideas from your pantry",
+      "Classic recipes with clear steps",
+      "Search by name or ingredient",
+      "Scale a recipe for a party",
+      "Learn spirits, wine, and bar tools",
+    ],
+    featureGraphicLine: "Make drinks with what you have",
   },
 };

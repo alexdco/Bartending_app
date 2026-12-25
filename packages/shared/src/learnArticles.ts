@@ -7,30 +7,43 @@ export const LEARN_CATEGORIES = ["tools", "spirits", "wine", "beer", "other"] as
 
 export type LearnCategory = (typeof LEARN_CATEGORIES)[number];
 
+/**
+ * Learn categories hidden in mocktails only mode (spec 0063 AC-9): their grid
+ * tiles, article lists, and routes. `tools` and `other` stay visible.
+ */
+export const MOCKTAILS_HIDDEN_LEARN_CATEGORIES: readonly LearnCategory[] = [
+  "spirits",
+  "wine",
+  "beer",
+];
+
+export function isMocktailsHiddenLearnCategory(category: string): boolean {
+  return (MOCKTAILS_HIDDEN_LEARN_CATEGORIES as readonly string[]).includes(category);
+}
+
 export function isLearnCategory(value: string | null | undefined): value is LearnCategory {
   return LEARN_CATEGORIES.includes(value as LearnCategory);
 }
 
 // Spec 0033 (AC-5, AC-9): the bounds the learn_articles.summary check
-// constraints enforce, shared by the generator and its tests.
+// constraints enforce, used by the admin article form (spec 0069).
 export const SUMMARY_MIN_CHARS = 70;
 export const SUMMARY_MAX_CHARS = 160;
 
 const SUMMARY_MARKDOWN = /\*\*|__|^#|`|\]\(/;
 
-// Returns why a summary would be rejected, or null when it is valid. Length
-// counts code points to match Postgres char_length.
-export function validateLearnSummary(summary: string): string | null {
-  const length = [...summary].length;
-  if (length < SUMMARY_MIN_CHARS || length > SUMMARY_MAX_CHARS) {
-    return `summary is ${length} characters, must be ${SUMMARY_MIN_CHARS} to ${SUMMARY_MAX_CHARS}`;
-  }
-  if (summary !== summary.trim()) {
-    return "summary has leading or trailing whitespace";
-  }
-  if (SUMMARY_MARKDOWN.test(summary)) {
-    return "summary contains markdown";
-  }
+export type LearnSummaryIssue = "length" | "whitespace" | "markdown";
+
+/** Code points, to match Postgres char_length. */
+export const charLength = (value: string): number => [...value].length;
+
+// Which summary rule fails first, or null when the summary is valid. The DB
+// checks enforce length and trimming; the markdown rule is app only.
+export function learnSummaryIssue(summary: string): LearnSummaryIssue | null {
+  const length = charLength(summary);
+  if (length < SUMMARY_MIN_CHARS || length > SUMMARY_MAX_CHARS) return "length";
+  if (summary !== summary.trim()) return "whitespace";
+  if (SUMMARY_MARKDOWN.test(summary)) return "markdown";
   return null;
 }
 
@@ -107,17 +120,19 @@ export async function listPublishedLearnArticlesForSitemap(
 
 // Returns null on no match (unknown id, wrong category, or not published),
 // so the caller renders a not found state rather than distinguishing the
-// reason (AC-4, AC-5).
+// reason (AC-4, AC-5). Without a category it finds the article by id alone
+// and returns its real category, so web can redirect an old category URL
+// (spec 0069 AC-7). Mobile still passes its route category.
 export async function fetchArticleDetail(
   client: SupabaseClient<Database>,
   id: string,
-  category: LearnCategory,
+  category?: LearnCategory,
 ): Promise<LearnArticleDetail | null> {
-  const { data, error } = await client
+  const base = client
     .from("learn_articles")
     .select("id, title, category, summary, body_markdown, published_at")
-    .eq("id", id)
-    .eq("category", category)
+    .eq("id", id);
+  const { data, error } = await (category ? base.eq("category", category) : base)
     .eq("status", "published")
     .maybeSingle();
 

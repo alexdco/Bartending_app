@@ -5,8 +5,9 @@
 // the web/mobile client bundles; import it via
 // "@bartendingapp/shared/quiz-generation" instead.
 //
-// Mirrors learnArticleGeneration.ts's single Haiku call shape (one call
-// produces the whole quiz), with no hash gating and no dedupe: every run
+// One Haiku call produces the whole quiz (the shape of the retired Learn
+// article generator; articles are now drafted by the draft-learn-article
+// Edge Function, spec 0069), with no hash gating and no dedupe: every run
 // inserts one new draft quiz plus its questions (AC-10), there is no
 // existing row to compare against or overwrite.
 //
@@ -15,6 +16,7 @@
 // explanation. Haiku picks the source by its number in a numbered pool (not a
 // uuid, which LLMs garble), and resolveQuestionSources maps that number back
 // to the pool item's id before anything is inserted.
+import { CLAUDE_HAIKU_MODEL } from "./claudeModel";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -32,8 +34,6 @@ import {
 
 const MIN_QUESTIONS = 5;
 const MAX_QUESTIONS = 8;
-
-export const QUIZ_MODEL = "claude-haiku-4-5-20251001";
 
 // One article or recipe a question can link to (spec 0042). The same array
 // feeds the prompt's numbered list and the number to id mapping, so the
@@ -190,7 +190,9 @@ async function generateQuestions(
   kind: QuizSourceKind,
 ): Promise<QuizQuestionDraft[]> {
   const message = await anthropic.messages.parse({
-    model: QUIZ_MODEL,
+    model: CLAUDE_HAIKU_MODEL,
+    // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+    thinking: { type: "disabled" },
     max_tokens: 4096,
     messages: [{ role: "user", content: prompt }],
     output_config: {

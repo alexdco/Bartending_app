@@ -10,7 +10,15 @@ function recipeCategory(alcoholicStatus: string): string {
   return "Drink";
 }
 
-export function buildRecipeJsonLd(recipe: RecipeDetail, canonicalUrl: string) {
+/**
+ * `basedOnUrl` is the canonical URL of the original a community recipe riffs
+ * on, given only while that original is visible (spec 0083 AC-17).
+ */
+export function buildRecipeJsonLd(
+  recipe: RecipeDetail,
+  canonicalUrl: string,
+  basedOnUrl: string | null = null,
+) {
   if (!recipe.imageUrl) {
     return null;
   }
@@ -26,5 +34,10 @@ export function buildRecipeJsonLd(recipe: RecipeDetail, canonicalUrl: string) {
     ),
     recipeInstructions: recipe.instructions,
     recipeCategory: recipeCategory(recipe.alcoholicStatus),
+    // Spec 0064 AC-16: only a community recipe with a named author.
+    ...(recipe.credit?.kind === "named"
+      ? { author: { "@type": "Person", name: recipe.credit.name } }
+      : {}),
+    ...(basedOnUrl ? { isBasedOn: basedOnUrl } : {}),
   };
 }

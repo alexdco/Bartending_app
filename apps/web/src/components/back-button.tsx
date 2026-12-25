@@ -22,14 +22,20 @@ function ArrowLeftIcon() {
 export interface BackButtonProps {
   /** The page's logical parent, used when no in app page is behind this one (spec 0038 AC-8). */
   fallbackHref?: string;
+  /** Return false to stay on the page (e.g. the admin unsaved changes guard). */
+  onBeforeBack?: () => boolean;
 }
 
-export function BackButton({ fallbackHref = DEFAULT_BACK_FALLBACK }: BackButtonProps) {
+export function BackButton({
+  fallbackHref = DEFAULT_BACK_FALLBACK,
+  onBeforeBack,
+}: BackButtonProps) {
   const router = useRouter();
   const t = useTranslations("common");
   const getDepth = useNavigationDepth();
 
   const goBack = () => {
+    if (onBeforeBack && !onBeforeBack()) return;
     const action = chooseBack(getDepth(), fallbackHref);
     if (action.kind === "back") {
       router.back();

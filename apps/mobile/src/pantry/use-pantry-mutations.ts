@@ -10,6 +10,8 @@ import { supabase } from "@/lib/supabase";
 import { track } from "@/analytics/posthog-client";
 import { drinkIdeasQueryKeyPrefix } from "@/drink-ideas/use-drink-ideas";
 import { pantryQueryKey, pantryQueryKeyPrefix } from "./use-pantry";
+import { unlockIngredientsQueryKeyPrefix } from "./use-unlock-ingredients";
+import { useMocktailsQuery } from "@/mocktails/mocktails-context";
 
 const recommendationsQueryKeyPrefix = ["recommendations"] as const;
 
@@ -20,7 +22,7 @@ interface MutationContext {
 export function useAddPantryItem() {
   const queryClient = useQueryClient();
   const locale = useActiveLocale();
-  const queryKey = pantryQueryKey(locale);
+  const queryKey = pantryQueryKey(locale, useMocktailsQuery().mocktailsOnly);
 
   return useMutation({
     mutationFn: ({ ingredientId }: { ingredientId: string; name: string }) =>
@@ -34,7 +36,7 @@ export function useAddPantryItem() {
         if (items.some((item) => item.ingredientId === ingredientId)) {
           return items;
         }
-        return [...items, { ingredientId, name }];
+        return [...items, { ingredientId, name, syrup: null }];
       });
 
       return { previousItems };
@@ -52,6 +54,7 @@ export function useAddPantryItem() {
       queryClient.invalidateQueries({ queryKey: pantryQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: drinkIdeasQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: recommendationsQueryKeyPrefix });
+      queryClient.invalidateQueries({ queryKey: unlockIngredientsQueryKeyPrefix });
     },
   });
 }
@@ -59,7 +62,7 @@ export function useAddPantryItem() {
 export function useRemovePantryItem() {
   const queryClient = useQueryClient();
   const locale = useActiveLocale();
-  const queryKey = pantryQueryKey(locale);
+  const queryKey = pantryQueryKey(locale, useMocktailsQuery().mocktailsOnly);
 
   return useMutation({
     mutationFn: ({ ingredientId }: { ingredientId: string }) =>
@@ -83,6 +86,7 @@ export function useRemovePantryItem() {
       queryClient.invalidateQueries({ queryKey: pantryQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: drinkIdeasQueryKeyPrefix });
       queryClient.invalidateQueries({ queryKey: recommendationsQueryKeyPrefix });
+      queryClient.invalidateQueries({ queryKey: unlockIngredientsQueryKeyPrefix });
     },
   });
 }

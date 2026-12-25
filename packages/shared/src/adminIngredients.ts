@@ -1,6 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import { ALLERGENS, toAllergenList, type Allergen } from "./allergens";
+import { isAlcoholicCategory } from "./ingredientCategory";
+import { toAbv, toVolumeRole, type VolumeRole } from "./recipes";
+import { isSyrupKind, type SyrupKind } from "./homemadeSyrup";
 
 // Admin ingredient allergen editor (spec 0043 AC-11).
 
@@ -11,6 +14,14 @@ export interface AdminIngredient {
   name: string;
   /** Null = not reviewed yet, empty = reviewed, none. */
   allergens: readonly Allergen[] | null;
+  /** Spec 0078 AC-11: decides which Strength input the row shows. */
+  category: string | null;
+  /** Read only for alcoholic categories; null = not set. */
+  abv: number | null;
+  /** Read only for the other categories; null = not set. */
+  volumeRole: VolumeRole | null;
+  /** Spec 0082 AC-12: the homemade syrup kind; null = not trackable. */
+  syrupKind: SyrupKind | null;
 }
 
 export interface FetchAdminIngredientsParams {
@@ -47,7 +58,7 @@ export async function fetchAdminIngredients(
 ): Promise<FetchAdminIngredientsResult> {
   let dbQuery = client
     .from("ingredients")
-    .select("id, name, allergens", { count: "exact" })
+    .select("id, name, allergens, category, abv, volume_role, syrup_kind", { count: "exact" })
     .order("name")
     .order("id")
     .range(page * pageSize, page * pageSize + pageSize - 1);
@@ -73,6 +84,10 @@ export async function fetchAdminIngredients(
       id: row.id,
       name: row.name,
       allergens: toAllergenList(row.allergens),
+      category: row.category,
+      abv: toAbv(row.abv),
+      volumeRole: toVolumeRole(row.volume_role),
+      syrupKind: isSyrupKind(row.syrup_kind) ? row.syrup_kind : null,
     })),
     total: count ?? 0,
   };
@@ -134,4 +149,67 @@ export async function setIngredientAllergens(
   }
 
   return { data: true, error: null };
+}
+
+// Admin Strength field (spec 0078 AC-11): ABV for alcoholic categories, a
+// volume role for the others, disabled until the ingredient has a category.
+
+export type StrengthFieldKind = "abv" | "volumeRole" | "unclassified";
+
+/** Which Strength input a row shows, from its live category. */
+export function strengthFieldKind(category: string | null): StrengthFieldKind {
+  if (category === null) return "unclassified";
+  return isAlcoholicCategory(category) ? "abv" : "volumeRole";
+}
+
+export type ParsedAbvInput =
+  { readonly ok: true; readonly abv: number | null } | { readonly ok: false };
+
+/**
+ * The ABV text box: empty clears the value (null); otherwise a number from 0
+ * to 100 with at most one decimal. A comma decimal separator is accepted.
+ */
+export function parseAbvInput(text: string): ParsedAbvInput {
+  const trimmed = text.trim().replace(",", ".");
+  if (trimmed === "") return { ok: true, abv: null };
+  if (!/^\d{1,3}(\.\d)?$/.test(trimmed)) return { ok: false };
+  const abv = Number(trimmed);
+  return abv >= 0 && abv <= 100 ? { ok: true, abv } : { ok: false };
+}
+
+export type IngredientStrengthValue =
+  { readonly abv: number | null } | { readonly volumeRole: VolumeRole };
+
+export type SetIngredientStrengthResult =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reason: "forbidden" | "invalid" | "not_found" | "network" };
+
+/** Maps the RPC's error codes (42501, 22023, P0002); anything else reads as network. */
+export function strengthErrorReason(
+  code: string | undefined,
+): Exclude<SetIngredientStrengthResult, { ok: true }>["reason"] {
+  switch (code) {
+    case "42501":
+      return "forbidden";
+    case "22023":
+      return "invalid";
+    case "P0002":
+      return "not_found";
+    default:
+      return "network";
+  }
+}
+
+/** Thin wrapper over admin_set_ingredient_strength (is_admin checked in the RPC). */
+export async function setIngredientStrength(
+  client: SupabaseClient<Database>,
+  ingredientId: string,
+  value: IngredientStrengthValue,
+): Promise<SetIngredientStrengthResult> {
+  const args =
+    "abv" in value
+      ? { p_id: ingredientId, ...(value.abv === null ? {} : { p_abv: value.abv }) }
+      : { p_id: ingredientId, p_volume_role: value.volumeRole };
+  const { error } = await client.rpc("admin_set_ingredient_strength", args);
+  return error ? { ok: false, reason: strengthErrorReason(error.code) } : { ok: true };
 }

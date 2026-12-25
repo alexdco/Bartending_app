@@ -1,6 +1,9 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 import { summarizeRecipeAllergens, type AllergenIngredient } from "@bartendingapp/shared";
 import { Text } from "@/components/text";
+import { useMocktail } from "./mocktail-context";
 
 export interface AllergenSectionProps {
   /** In recipe order, names already localized by the RPC. */
@@ -10,11 +13,13 @@ export interface AllergenSectionProps {
 /**
  * Allergen Information (spec 0043, AC-6). Always shown: each allergen with
  * the ingredients it comes from, a "none" line only when every ingredient is
- * reviewed, an incomplete line otherwise, and the disclaimer.
+ * reviewed, an incomplete line otherwise, and the disclaimer. With "Make it
+ * a mocktail" on, computed from the mocktail lines (spec 0076 AC-8).
  */
-export async function AllergenSection({ ingredients }: AllergenSectionProps) {
-  const t = await getTranslations("recipe");
-  const summary = summarizeRecipeAllergens(ingredients);
+export function AllergenSection({ ingredients }: AllergenSectionProps) {
+  const t = useTranslations("recipe");
+  const mocktailVersion = useMocktail()?.version ?? null;
+  const summary = summarizeRecipeAllergens(mocktailVersion ? mocktailVersion.lines : ingredients);
 
   return (
     <section className="flex flex-col gap-two">

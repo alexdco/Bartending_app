@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  buildSubstituteBanner,
+  buildSubstitutesShownEvent,
   computeParts,
   formatAmountInUnit,
   formatParts,
@@ -11,10 +13,12 @@ import {
   quickBuildMethodText,
   type Locale,
 } from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Spinner } from "@/components/spinner";
+import { useScreenWakeLock } from "@/components/use-screen-wake-lock";
 import { Text } from "@/components/text";
 import { useQuickBuildRecipe, type QuickBuildKind } from "@/service/use-quick-build-recipe";
 import {
@@ -24,6 +28,10 @@ import {
 } from "@/service/quick-build-unit-storage";
 import { recordBartenderRecentlyViewed } from "@/service/bartender-recently-viewed-storage";
 import { usePinnedRecipes, usePinRecipe, useUnpinRecipe } from "@/service/use-pinned-recipes";
+import { useOfflineLock } from "@/offline/use-is-offline";
+import { useCurrentBar } from "@/service/use-current-bar";
+import { useBarServiceData } from "@/service/use-bar-service-data";
+import { SubstituteBanner } from "@/service/substitute-banner";
 
 const UNITS: QuickBuildUnit[] = ["oz", "ml", "parts"];
 
@@ -66,67 +74,16 @@ function usePinForRecipe(kind: QuickBuildKind, id: string) {
   };
 }
 
-// Web equivalent of expo-keep-awake using the browser Screen Wake Lock API,
-// per this spec's Cross child contract: requested on the same user gesture
-// that turns the toggle on, released on unmount/toggle-off/tab hidden, and
-// re-acquired on visibilitychange while still "on" (the API auto-releases
-// when the tab is hidden). Renders disabled with a note where unsupported.
+// Spec 0023 AC-3: keep awake is off each time this screen opens and only on
+// behind its toggle; the shared hook holds, retakes, and releases the lock.
 function useWakeLock() {
   const [isOn, setIsOn] = useState(false);
-  const sentinelRef = useRef<WakeLockSentinel | null>(null);
-  const isSupported = typeof navigator !== "undefined" && "wakeLock" in navigator;
-
-  const release = () => {
-    sentinelRef.current?.release().catch(() => {});
-    sentinelRef.current = null;
-  };
-
-  const acquire = async () => {
-    try {
-      sentinelRef.current = await navigator.wakeLock.request("screen");
-    } catch {
-      // Permission or transient failure; leave the toggle in its requested
-      // state, the visibilitychange re-acquire will try again later.
-    }
-  };
-
+  const { isSupported } = useScreenWakeLock(isOn);
   const toggle = () => {
-    if (!isSupported) {
-      return;
-    }
-    if (isOn) {
-      release();
-      setIsOn(false);
-    } else {
-      void acquire();
-      setIsOn(true);
+    if (isSupported) {
+      setIsOn((current) => !current);
     }
   };
-
-  useEffect(() => {
-    if (!isSupported) {
-      return;
-    }
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible" && isOn && !sentinelRef.current) {
-        void acquire();
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
-  }, [isOn, isSupported]);
-
-  // Deactivated unconditionally on unmount, including back navigation, so
-  // keep-awake never leaks to another screen (spec's key invariant). Resets
-  // to off each time this screen opens, per AC-3.
-  useEffect(() => {
-    return () => {
-      release();
-    };
-  }, []);
-
   return { isOn, isSupported, toggle };
 }
 
@@ -143,8 +100,56 @@ export function QuickBuildPageClient({ kind, id }: QuickBuildPageClientProps) {
   const [unit, setUnit] = useState<QuickBuildUnit | null>(null);
   const wakeLock = useWakeLock();
   const pin = usePinForRecipe(kind, id);
+  const offline = useOfflineLock();
 
   const recipe = useQuickBuildRecipe(kind, id);
+
+  // Spec 0065 AC-1: the current bar's service data (already persisted for
+  // offline use) feeds the 86'd banner. It never gates the recipe: the
+  // banner just stays away while this is loading, failed, or has no bar.
+  const { currentBar } = useCurrentBar();
+  const serviceData = useBarServiceData(currentBar?.id ?? null);
+
+  const substituteBlocks = useMemo(() => {
+    const detail = recipe.data;
+    const snapshot = serviceData.data;
+    if (!detail || !snapshot) {
+      return [];
+    }
+    // AC-6: a catalog recipe is alcohol free only when 'non_alcoholic'; a
+    // house recipe uses the RPC's alcohol_free.
+    const alcoholFree =
+      detail.kind === "recipe"
+        ? detail.alcoholicStatus === "non_alcoholic"
+        : (snapshot.houseRecipes.find((house) => house.id === detail.id)?.alcoholFree ?? false);
+    return buildSubstituteBanner({
+      ingredients: detail.ingredients,
+      serviceData: snapshot,
+      alcoholFree,
+      locale,
+    });
+  }, [recipe.data, serviceData.data, locale]);
+
+  // AC-12: one substitutes_shown per recipe, ingredient, and outcome for this
+  // mount; unit toggles, refetches, and locale changes never resend it.
+  const sentSubstituteEvents = useRef(new Set<string>());
+  useEffect(() => {
+    substituteBlocks.forEach((block) => {
+      const key = `${id}:${block.ingredientId}:${block.picked.outcome}`;
+      if (sentSubstituteEvents.current.has(key)) {
+        return;
+      }
+      sentSubstituteEvents.current.add(key);
+      const event = buildSubstitutesShownEvent({
+        ingredient_id: block.ingredientId,
+        shown_count: block.picked.items.length,
+        outcome: block.picked.outcome,
+        recipe_kind: kind === "recipe" ? "catalog" : "house",
+        platform: "web",
+      });
+      track(event.name, event.properties);
+    });
+  }, [substituteBlocks, id, kind]);
 
   useEffect(() => {
     getStoredQuickBuildUnit().then(setUnit);
@@ -252,6 +257,15 @@ export function QuickBuildPageClient({ kind, id }: QuickBuildPageClientProps) {
         </div>
       </div>
 
+      <SubstituteBanner
+        blocks={substituteBlocks}
+        ingredients={data.ingredients}
+        partsLines={partsLines}
+        unit={unit}
+        locale={locale}
+        versionRecipe={data.kind === "recipe" ? { id: data.id, name: data.name } : null}
+      />
+
       <Text variant="display" className="font-bold">
         {data.name.toUpperCase()}
       </Text>
@@ -301,7 +315,8 @@ export function QuickBuildPageClient({ kind, id }: QuickBuildPageClientProps) {
       <div className="flex flex-col gap-two">
         <Button
           variant={pin.isPinned ? "primary" : "secondary"}
-          disabled={pin.isPending}
+          disabled={pin.isPending || offline.locked}
+          aria-label={offline.label}
           onClick={pin.toggle}
         >
           {pin.isPinned ? t("pinned") : t("pinThis")}

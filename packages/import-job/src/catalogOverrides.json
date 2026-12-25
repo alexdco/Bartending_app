@@ -465,5 +465,36 @@
     "soda": "Soda Water",
     "simple syrup": "Sugar Syrup"
   },
-  "staples": ["Ice", "Water"]
+  "staples": ["Ice", "Water"],
+  "ingredientCategories": {
+    "orgeat (¾ cup)": "other",
+    "non alcoholic gin": "other",
+    "non alcoholic whiskey": "other",
+    "non alcoholic white rum": "other",
+    "non alcoholic dark rum": "other",
+    "non alcoholic tequila": "other",
+    "non alcoholic bitter aperitif": "other",
+    "non alcoholic sweet vermouth": "other",
+    "non alcoholic dry vermouth": "other",
+    "non alcoholic orange liqueur": "other",
+    "non alcoholic sparkling wine": "other",
+    "non alcoholic beer": "other",
+    "non alcoholic aromatic bitters": "other",
+    "champagne": "wine_beer",
+    "prosecco": "wine_beer",
+    "sparkling wine (suggested amount to top)": "wine_beer",
+    "guinness stout": "wine_beer",
+    "white wine": "wine_beer",
+    "red wine": "wine_beer",
+    "wine": "wine_beer",
+    "rose": "wine_beer",
+    "beer": "wine_beer",
+    "lager": "wine_beer",
+    "corona": "wine_beer",
+    "cider": "wine_beer",
+    "apple cider, warmed": "wine_beer",
+    "apple cider": "other",
+    "hard lemonade": "wine_beer",
+    "zima": "wine_beer"
+  }
 }

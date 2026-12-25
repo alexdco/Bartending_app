@@ -2,8 +2,10 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  fetchDisplayNameState,
   fetchPreferences,
   fetchProfile,
+  type DisplayNameState,
   updatePreferences,
   updateDisplayName,
   updateLocale,
@@ -33,12 +35,47 @@ export function useProfile({ retry }: { retry?: number } = {}) {
   });
 }
 
+export const displayNameStateQueryKey = ["display-name-state"] as const;
+
+/** How often the account page checks a pending name (spec 0068 AC-11). */
+export const DISPLAY_NAME_POLL_INTERVAL_MS = 5_000;
+
+/**
+ * The caller's approved name and candidate (spec 0068 AC-11). While `poll`
+ * is on and the candidate is pending it refetches every 5 seconds; the page
+ * turns `poll` off after its 2 minute window.
+ */
+export function useDisplayNameState({ poll }: { poll: boolean }) {
+  return useQuery({
+    queryKey: displayNameStateQueryKey,
+    queryFn: async (): Promise<DisplayNameState> => {
+      const result = await fetchDisplayNameState(supabase);
+      if (result.error) throw new Error(result.error.message);
+      return result.data;
+    },
+    refetchInterval: (query) =>
+      poll && query.state.data?.status === "pending" ? DISPLAY_NAME_POLL_INTERVAL_MS : false,
+  });
+}
+
 export function useUpdateDisplayName() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: (rawValue: string) => updateDisplayName(supabase, rawValue),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: profileQueryKey }),
+    onSuccess: (result) => {
+      if (result.data) {
+        const { displayName, pendingDisplayName } = result.data;
+        queryClient.setQueryData<DisplayNameState>(displayNameStateQueryKey, (old) => ({
+          displayName,
+          pendingDisplayName,
+          status: pendingDisplayName === null ? null : "pending",
+          nextRenameAt: old?.nextRenameAt ?? null,
+        }));
+      }
+      void queryClient.invalidateQueries({ queryKey: displayNameStateQueryKey });
+      return queryClient.invalidateQueries({ queryKey: profileQueryKey });
+    },
   });
 }
 

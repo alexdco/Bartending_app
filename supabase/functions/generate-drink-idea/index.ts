@@ -1,6 +1,12 @@
 // generate-drink-idea: turns a caller's pantry into a novel, AI generated drink idea.
 // Spec: docs/specs/0007-ai-generated-pantry-drink-ideas.md
 // Limits: docs/specs/0034-ai-quota-abuse-hardening/index.md
+// Names and garnish: docs/specs/0059-drink-idea-names-garnish.md
+// Mocktails only mode: docs/specs/0063-mocktails-only-mode/index.md
+// Gear (tools and glasses): docs/specs/0075-filter-glassware-tools/index.md
+// Taste profile: docs/specs/0081-taste-based-discovery/index.md
+// Strainer and muddler: docs/specs/0094-strainer-muddler-gear/index.md
+// Name variety: docs/specs/0099-ai-drink-idea-name-variety/index.md
 //
 // - Never accepts a pantry ingredient list from the caller; always resolves the
 //   caller's own pantry server side via auth.uid() (0007 AC-8).
@@ -10,8 +16,19 @@
 //   checked and claimed in one database transaction before the Claude call, so
 //   concurrent requests cannot push any counter past its limit (0034 AC-1 to AC-4).
 // - A generation that still fails after its retry gives its slots back (0034 AC-4b).
-// - One automatic retry on timeout, schema/pantry mismatch, or a 5xx from
-//   Anthropic; never on a 4xx (0007 AC-7).
+// - One automatic retry on timeout, no output, a pantry, name, or tool
+//   mismatch, or a 5xx from Anthropic; never on a 4xx (0007 AC-7, 0059 AC-4,
+//   0075 AC-10).
+// - The caller's own gear (read with their JWT, so RLS scopes it) limits the
+//   idea's method to their tools, and rules out a strainer or muddler they
+//   lack; `method`, `needs_strainer`, and `needs_muddler` are checked, never
+//   returned (0075 AC-10, 0094 AC-8).
+// - The caller's own taste profile (read with their JWT) adds one prompt line for
+//   its +2 and -2 tastes; none, or a failed read, leaves the prompt unchanged (0081 AC-14).
+// - The garnish's in_pantry is decided here, never by the model (0059 AC-1).
+// - Each request picks one random naming style, used by both attempts, that
+//   shapes the name only; it is logged but never stored or returned (0099).
+import { CLAUDE_HAIKU_MODEL } from "../_shared/claude-model.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@0.124.0";
 import { zodOutputFormat } from "npm:@anthropic-ai/sdk@0.124.0/helpers/zod";
@@ -19,13 +36,35 @@ import { zodOutputFormat } from "npm:@anthropic-ai/sdk@0.124.0/helpers/zod";
 import { z } from "npm:zod@3.25.76/v4";
 import * as Sentry from "npm:@sentry/deno@10";
 import { clientIpFromHeaders, hashIpBucket, ipBucket } from "../_shared/ip-bucket.ts";
+import {
+  ANON_DAILY_QUOTA,
+  ANON_GLOBAL_DAILY_CAP,
+  ANON_IP_DAILY_QUOTA,
+  GLOBAL_DAILY_CAP,
+  LINKED_DAILY_QUOTA,
+  startOfNextUtcDay,
+} from "../_shared/ai-quota.ts";
+import { tastePromptLine } from "../_shared/taste-prompt.ts";
+import {
+  checkIdea,
+  IDEA_METHODS,
+  ideaGearFromRow,
+  ideaPromptGearRule,
+  ideaPromptMocktailsRule,
+  ideaPromptOpening,
+  parseMocktailsOnly,
+  stapleNamesOutsidePantry,
+  toolMismatchHint,
+  UNSET_IDEA_GEAR,
+  visibleIngredientNames,
+  type CheckedDrinkIdea,
+  type IdeaCheckFailure,
+  type IdeaGear,
+  type NamedIngredientRow,
+} from "./idea-checks.ts";
+import { nameStylePromptLine, pickNameStyle, type NameStyle } from "./name-style.ts";
 
 const MIN_PANTRY_INGREDIENTS = 2;
-const ANON_DAILY_QUOTA = 5;
-const LINKED_DAILY_QUOTA = 10;
-const ANON_IP_DAILY_QUOTA = 20;
-const GLOBAL_DAILY_CAP = 2000;
-const ANON_GLOBAL_DAILY_CAP = 1600;
 const ANTHROPIC_TIMEOUT_MS = 15_000;
 
 const sentryDsn = Deno.env.get("SENTRY_DSN");
@@ -274,10 +313,11 @@ const CHINESE_INSTRUCTION =
   "Write natural Simplified Chinese as used in mainland China, with no Traditional characters, addressing the reader as \u00AB\u4F60\u00BB, never \u00AB\u60A8\u00BB. " +
   "Lime is \u00AB\u9752\u67E0\u00BB and lemon is \u00AB\u67E0\u6AAC\u00BB. " +
   "Use the established mainland Chinese cocktail name where one exists, otherwise keep the name in English, with no middle dot; keep brand names in English. " +
-  // Added after the AC-20 review of ten live ideas (2026-11-13). The tool and
-  // syrup words are step wording, as in the Hindi and Korean sentences, so no
-  // tool turns into an ingredient and fails the pantry check (0007 AC-8).
-  "The name may mention only ingredients the recipe uses: never write \u00AB\u82CF\u6253\u00BB or another mixer the recipe does not use, and never borrow an established cocktail name such as \u00AB\u83AB\u5409\u6258\u00BB or \u00AB\u9A6C\u5929\u5C3C\u00BB unless the recipe is that cocktail. Write generic ingredient names in Chinese (Lime Vodka is \u00AB\u9752\u67E0\u4F0F\u7279\u52A0\u00BB); only brand names stay in English. " +
+  // Added after the AC-20 review of ten live ideas (2026-11-13). The mixer and
+  // borrowed name rule now lives in the shared prompt (spec 0059 AC-6). The tool
+  // and syrup words are step wording, as in the Hindi and Korean sentences, so
+  // no tool turns into an ingredient and fails the pantry check (0007 AC-8).
+  "Write generic ingredient names in Chinese (Lime Vodka is \u00AB\u9752\u67E0\u4F0F\u7279\u52A0\u00BB); only brand names stay in English. " +
   "When a step names these, write simple syrup \u00AB\u7CD6\u6D46\u00BB, lime juice \u00AB\u9752\u67E0\u6C41\u00BB, shaker \u00AB\u6447\u9152\u58F6\u00BB, strainer \u00AB\u6EE4\u51B0\u5668\u00BB, and bar spoon \u00AB\u5427\u52FA\u00BB; strain is \u00AB\u6EE4\u5165\u00BB, never \u00AB\u5012\u5165\u00BB, chilled is \u00AB\u51B0\u9547\u00BB, and serve is \u00AB\u4EAB\u7528\u00BB or \u00AB\u5949\u4E0A\u00BB. Write steps as short commands with no pronoun (\u52A0\u5165\u51B0\u5757\uFF0C\u6447\u5300); never \u00AB\u4EAB\u7528\u4F60\u7684\u2026\u00BB. " +
   "Write amounts with ml, cl, L, or \u00AB\u76CE\u53F8\u00BB, never oz or \u00AB\u6BEB\u5347\u00BB, with a space between the number and the unit (30 ml). " +
   "Use half width digits, full width punctuation (\u00AB\uFF0C\u00BB \u00AB\u3002\u00BB \u00AB\uFF1F\u00BB \u00AB\uFF01\u00BB), \u00AB\u201C \u201D\u00BB for quotes, and one space between Chinese and Latin letters or digits. End every step with \u00AB\u3002\u00BB. ";
@@ -372,8 +412,12 @@ const LOCALE_NAME_TYPOGRAPHY: Partial<Record<Locale, (text: string) => string>> 
   zh: normalizeChineseName,
 };
 
-/** The locale's typography on the text its reader sees; source_name stays as matched. */
-function typesetIdea(idea: DrinkIdea, locale: Locale): DrinkIdea {
+/**
+ * The locale's typography on the text its reader sees; source names and
+ * in_pantry stay as checked (spec 0059: the garnish name is typeset like an
+ * ingredient name).
+ */
+function typesetIdea(idea: CheckedDrinkIdea, locale: Locale): CheckedDrinkIdea {
   const typeset = LOCALE_TYPOGRAPHY[locale];
   if (typeset === undefined) {
     return idea;
@@ -386,6 +430,8 @@ function typesetIdea(idea: DrinkIdea, locale: Locale): DrinkIdea {
       name: typesetName(ingredient.name),
       amount: typeset(ingredient.amount),
     })),
+    garnish:
+      idea.garnish === null ? null : { ...idea.garnish, name: typesetName(idea.garnish.name) },
     steps: idea.steps.map(typeset),
   };
 }
@@ -396,16 +442,51 @@ function parseLocale(value: unknown): Locale {
     : DEFAULT_LOCALE;
 }
 
+const STEPS_DESCRIPTION =
+  "Preparation steps only, ending once the drink is in the glass. Never a garnish step, in any language: " +
+  "never garnish, decorate, top, or finish the drink with anything, and never express, twist, or place " +
+  "anything on or in the finished drink, since the garnish is shown separately.";
+
+// Spec 0094 AC-8: the classifier's AC-2 definitions, so an idea and a catalog
+// recipe need a strainer or muddler for the same reasons.
+const NEEDS_STRAINER_DESCRIPTION =
+  "True when the drink is strained out of a shaker or mixing glass, including a fine or " +
+  "double strain. False when it is dumped into the glass, poured unstrained, served with " +
+  "the shaking ice, built in the glass, blended, or layered.";
+const NEEDS_MUDDLER_DESCRIPTION =
+  "True when the steps muddle, crush, or mash fruit, herbs, sugar, or spice. False for " +
+  "clapping or slapping herbs, gently pressing a garnish, or stirring sugar until it dissolves.";
+
+// Field order is deliberate: structured output is written in schema order, so
+// the model picks the ingredients, declares what the name will mention, and
+// only then writes the name (spec 0059). The method and the strainer and
+// muddler needs come right before the steps, so the steps follow what the
+// model committed to (spec 0075 AC-10, spec 0094 AC-8).
 const DrinkIdeaSchema = z.object({
-  name: z.string().max(60),
   ingredients: z
     .array(z.object({ name: z.string(), source_name: z.string(), amount: z.string() }))
     .min(1)
     .max(8),
-  steps: z.array(z.string()).min(1).max(10),
+  name_source_names: z.array(z.string()).max(4),
+  name: z.string().max(60),
+  garnish: z.object({ name: z.string(), source_name: z.string() }).nullable(),
+  method: z.enum(IDEA_METHODS),
+  // Spec 0094 AC-8: checked against the user's tools, never returned to clients.
+  needs_strainer: z.boolean().describe(NEEDS_STRAINER_DESCRIPTION),
+  needs_muddler: z.boolean().describe(NEEDS_MUDDLER_DESCRIPTION),
+  // The prompt line alone left a garnish step in most ideas (16 of 20 live); the
+  // schema description travels with the field and holds it (spec 0059 AC-5).
+  // "In any language" and "decorate" came from the AC-9 rerun, where pt and ja
+  // still finished with a translated garnish verb (2 of 27).
+  steps: z.array(z.string()).min(1).max(10).describe(STEPS_DESCRIPTION),
 });
 
-type DrinkIdea = z.infer<typeof DrinkIdeaSchema>;
+/** Why one attempt produced no idea (spec 0059 AC-7). */
+type GenerationFailure = "no_output" | IdeaCheckFailure;
+
+type GenerationResult =
+  | { readonly ok: true; readonly idea: CheckedDrinkIdea }
+  | { readonly ok: false; readonly reason: GenerationFailure; readonly offending?: string };
 
 function jsonResponse(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), {
@@ -414,46 +495,17 @@ function jsonResponse(body: unknown, status: number): Response {
   });
 }
 
-function startOfNextUtcDay(): string {
-  const now = new Date();
-  const next = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1));
-  return next.toISOString();
-}
-
-function normalizeIngredientName(name: string): string {
-  return name.trim().toLowerCase().replace(/\s+/g, " ");
-}
-
 /**
- * Staples (Ice, Water) are always on hand, so the pantry never holds them
- * (spec 0036 AC-10). Drop any the pantry somehow lists, so no name is offered twice.
+ * The retry's extra sentence after a name_mismatch, so the retry does not
+ * repeat the same name (spec 0059 AC-4), or after a tool_mismatch, naming the
+ * allowed methods (spec 0075 AC-10). Empty for any other outcome.
  */
-function stapleNamesOutsidePantry(
-  stapleNames: readonly string[],
-  pantryNames: readonly string[],
-): readonly string[] {
-  const pantrySet = new Set(pantryNames.map(normalizeIngredientName));
-  return stapleNames.filter((name) => !pantrySet.has(normalizeIngredientName(name)));
-}
-
-/**
- * Every ingredient must come from the pantry or the staples, and at least one
- * from the pantry: an idea of only Ice and Water is no idea (spec 0036 AC-11).
- */
-function usesOnlyAvailableIngredients(
-  idea: DrinkIdea,
-  pantryNames: readonly string[],
-  stapleNames: readonly string[],
-): boolean {
-  const pantrySet = new Set(pantryNames.map(normalizeIngredientName));
-  const stapleSet = new Set(stapleNames.map(normalizeIngredientName));
-  const sourceNames = idea.ingredients.map((ingredient) =>
-    normalizeIngredientName(ingredient.source_name),
-  );
-  return (
-    sourceNames.every((name) => pantrySet.has(name) || stapleSet.has(name)) &&
-    sourceNames.some((name) => pantrySet.has(name))
-  );
+function retryHintFor(result: GenerationResult, gear: IdeaGear): string {
+  if (result.ok) return "";
+  if (result.reason === "tool_mismatch") return toolMismatchHint(gear.tools);
+  return result.reason === "name_mismatch" && result.offending !== undefined
+    ? `Your last name mentioned ${result.offending.slice(0, 60)}, which the recipe does not use. `
+    : "";
 }
 
 async function generateWithClaude(
@@ -461,12 +513,18 @@ async function generateWithClaude(
   pantryNames: readonly string[],
   stapleNames: readonly string[],
   locale: Locale,
-): Promise<DrinkIdea | null> {
+  retryHint: string,
+  mocktailsOnly: boolean,
+  gear: IdeaGear,
+  tasteLine: string,
+  nameStyle: NameStyle,
+): Promise<GenerationResult> {
   const languageInstruction =
     locale === DEFAULT_LOCALE
       ? ""
-      : `Write the name, ingredient names, and steps natively in ${LOCALE_NAMES[locale]}, ` +
+      : `Write the name, ingredient names, garnish name, and steps natively in ${LOCALE_NAMES[locale]}, ` +
         `as a native speaker would phrase them, not a literal translation. ` +
+        `Keep "source_name", "name_source_names", and the garnish "source_name" in English. ` +
         (LOCALE_INSTRUCTIONS[locale] ?? "");
 
   // Staples are named as their own list so the model knows it may use them
@@ -476,48 +534,79 @@ async function generateWithClaude(
       ? ""
       : `These are always on hand too, so you may also use them: ${stapleNames.join(", ")}.\n`;
 
-  const message = await anthropic.messages.parse(
-    {
-      model: "claude-haiku-4-5-20251001",
-      max_tokens: 1024,
-      messages: [
-        {
-          role: "user",
-          content:
-            `Invent one original cocktail or mocktail recipe using only these ingredients ` +
-            `(you do not have to use all of them): ${pantryNames.join(", ")}.\n` +
-            `${stapleInstruction}` +
-            `${languageInstruction}` +
-            `Give it a short, appealing name, a rough amount for each ingredient used, ` +
-            `and numbered preparation steps. Do not use any ingredient not in these lists. ` +
-            `For each ingredient, also return "source_name": the exact English ingredient ` +
-            `name from the lists above (unchanged, for matching), alongside "name": the ` +
-            `ingredient name written in the language requested above (or the same as ` +
-            `source_name if no other language was requested).`,
+  const gearRule = ideaPromptGearRule(gear);
+
+  // The shared rules every locale receives (spec 0059 AC-5).
+  const content =
+    ideaPromptOpening(mocktailsOnly) +
+    `(you do not have to use all of them): ${pantryNames.join(", ")}.\n` +
+    `${stapleInstruction}` +
+    `${languageInstruction}` +
+    `Give a rough amount for each ingredient used and numbered preparation steps. ` +
+    `Do not use any ingredient not in these lists. ` +
+    ideaPromptMocktailsRule(mocktailsOnly) +
+    `For each ingredient, also return "source_name": the exact English ingredient ` +
+    `name from the lists above (unchanged, for matching), alongside "name": the ` +
+    `ingredient name written in the language requested above (or the same as ` +
+    `source_name if no other language was requested).\n` +
+    `Name: give it a short, appealing, original name. Mood and flavor words are welcome, ` +
+    `but every ingredient, mixer, or spirit the name mentions must be one the recipe uses, ` +
+    `and "name_source_names" must list the exact English source_name of each one ` +
+    `(an empty list when the name mentions none). Never use an established cocktail name ` +
+    `(such as Margarita, Mojito, Martini, Daiquiri, or Gin and Tonic), not even with words added.\n` +
+    // Spec 0099 AC-4: one naming style per request, shaping the name only.
+    `${nameStylePromptLine(nameStyle)}\n` +
+    `Garnish: "garnish" is a small decoration only: a peel, twist, wheel, wedge, sprig, ` +
+    `leaf, cherry, olive, or grated spice, never a liquid. Its "name" is written in the ` +
+    `requested language; its "source_name" is the exact English name from the lists above ` +
+    `when it comes from them, otherwise the plain English ingredient (Lime, not Lime Wheel). ` +
+    `Use null when no garnish suits the drink. Do not list the garnish in the ingredients ` +
+    `unless it is also part of the drink itself.\n` +
+    `Steps: never mention the garnish at all, since it is shown separately, and never name ` +
+    `any ingredient outside the lists above.` +
+    // Spec 0075 AC-10: empty when both gear groups are unset, so the prompt is unchanged.
+    (gearRule === "" ? "" : `\n${gearRule.trimEnd()}`) +
+    // Spec 0081 AC-14: empty with no profile or no +2/-2 value, so the prompt is unchanged.
+    (tasteLine === "" ? "" : `\n${tasteLine}`) +
+    (retryHint === "" ? "" : `\n${retryHint}`);
+
+  let message;
+  try {
+    message = await anthropic.messages.parse(
+      {
+        model: CLAUDE_HAIKU_MODEL,
+        // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+        thinking: { type: "disabled" },
+        max_tokens: 1536,
+        messages: [{ role: "user", content }],
+        output_config: {
+          format: zodOutputFormat(DrinkIdeaSchema),
         },
-      ],
-      output_config: {
-        format: zodOutputFormat(DrinkIdeaSchema),
       },
-    },
-    { timeout: ANTHROPIC_TIMEOUT_MS },
-  );
+      { timeout: ANTHROPIC_TIMEOUT_MS },
+    );
+  } catch (error) {
+    // Anthropic errors (timeouts, 4xx, 5xx) go to the caller's retry rule; an
+    // SDK parse error that throws counts as no output (spec 0059 AC-7).
+    if (error instanceof Anthropic.APIError) throw error;
+    console.warn("AI idea: structured output did not parse", error);
+    return { ok: false, reason: "no_output" };
+  }
 
   const idea = message.parsed_output;
   if (!idea) {
-    return null;
+    return { ok: false, reason: "no_output" };
   }
 
-  return usesOnlyAvailableIngredients(idea, pantryNames, stapleNames)
-    ? typesetIdea(idea, locale)
-    : null;
+  const checked = checkIdea(idea, pantryNames, stapleNames, gear.tools);
+  return checked.ok ? { ok: true, idea: typesetIdea(checked.idea, locale) } : checked;
 }
 
 function isRetryableError(error: unknown): boolean {
   if (error instanceof Anthropic.APIError) {
     return error.status === undefined || error.status >= 500;
   }
-  return true; // timeout, network error, or a schema/pantry mismatch (represented as thrown by caller)
+  return true; // timeout or network error
 }
 
 Deno.serve(async (req) => {
@@ -528,9 +617,12 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization") ?? "";
 
   let locale: Locale = DEFAULT_LOCALE;
+  // Spec 0063 AC-8: never logged or stored; only shapes this one idea.
+  let mocktailsOnly = false;
   try {
     const body = await req.json();
     locale = parseLocale(body?.locale);
+    mocktailsOnly = parseMocktailsOnly(body);
   } catch {
     // No body, or not JSON; default to English (matches the request's
     // pre step 8 shape, which never sent a body).
@@ -551,16 +643,36 @@ Deno.serve(async (req) => {
 
   const { data: pantryRows, error: pantryError } = await supabase
     .from("pantry_items")
-    .select("ingredients ( name )");
+    .select("ingredient_id, ingredients ( name )");
 
   if (pantryError) {
     reportError(pantryError, { userId: user.id, stage: "pantry_read" });
     return jsonResponse({ error: "failed to read pantry" }, 502);
   }
 
-  const pantryNames = (pantryRows ?? [])
-    .map((row) => (row.ingredients as { name: string } | null)?.name)
-    .filter((name): name is string => Boolean(name));
+  // Spec 0063 AC-8: in mocktails only mode, only mocktail visible ingredients
+  // reach the prompt and the pantry check. A separate read, since a view
+  // carries no foreign keys for PostgREST embedding. Fails closed: if it
+  // can't be read, no idea is generated.
+  let visibleIds: ReadonlySet<string> | null = null;
+  if (mocktailsOnly) {
+    const { data: visibleRows, error: visibleError } = await supabase
+      .from("mocktail_visible_ingredients")
+      .select("id");
+    if (visibleError) {
+      reportError(visibleError, { userId: user.id, stage: "visible_ingredients_read" });
+      return jsonResponse({ error: "failed to read pantry" }, 502);
+    }
+    visibleIds = new Set((visibleRows ?? []).map((row) => row.id as string));
+  }
+
+  const pantryNames = visibleIngredientNames(
+    (pantryRows ?? []).flatMap((row): NamedIngredientRow[] => {
+      const name = (row.ingredients as { name: string } | null)?.name;
+      return name ? [{ id: row.ingredient_id as string, name }] : [];
+    }),
+    visibleIds,
+  );
 
   if (pantryNames.length < MIN_PANTRY_INGREDIENTS) {
     return jsonResponse({ error: "pantry too small to generate from" }, 422);
@@ -570,7 +682,7 @@ Deno.serve(async (req) => {
   // is still made from the pantry alone, as before feature 55.
   const { data: stapleRows, error: stapleError } = await supabase
     .from("ingredients")
-    .select("name")
+    .select("id, name")
     .eq("is_staple", true);
 
   if (stapleError) {
@@ -582,9 +694,50 @@ Deno.serve(async (req) => {
   }
 
   const stapleNames = stapleNamesOutsidePantry(
-    (stapleRows ?? []).map((row) => row.name as string).filter(Boolean),
+    visibleIngredientNames(
+      (stapleRows ?? [])
+        .filter((row) => Boolean(row.name))
+        .map((row) => ({ id: row.id as string, name: row.name as string })),
+      visibleIds,
+    ),
     pantryNames,
   );
+
+  // Spec 0075 AC-10: the caller's own gear row, read with their JWT so RLS
+  // scopes it. Gear only narrows the idea, so a failed read is reported and
+  // treated as unset (the pre gear prompt) instead of blocking the idea.
+  const { data: gearRow, error: gearError } = await supabase
+    .from("user_gear")
+    .select("tools, glass_families")
+    .maybeSingle();
+
+  if (gearError) {
+    reportWarning("AI idea: gear could not be read, generating as if gear is unset", {
+      userId: user.id,
+      stage: "gear_read",
+      error: gearError.message,
+    });
+  }
+
+  const gear = gearError ? UNSET_IDEA_GEAR : ideaGearFromRow(gearRow);
+
+  // Spec 0081 AC-14: the caller's own taste profile, read with their JWT so
+  // RLS scopes it. A failed read is reported and treated as no profile; it
+  // never fails the request.
+  const { data: tasteRow, error: tasteError } = await supabase
+    .from("user_taste_profile")
+    .select("sweet, sour, bitter, boozy, fruity, refreshing, creamy, spicy")
+    .maybeSingle();
+
+  if (tasteError) {
+    reportWarning("AI idea: taste profile could not be read, generating as if there is none", {
+      userId: user.id,
+      stage: "taste_read",
+      error: tasteError.message,
+    });
+  }
+
+  const tasteLine = tastePromptLine(tasteError ? null : tasteRow, mocktailsOnly);
 
   const serviceRoleClient = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -668,22 +821,51 @@ Deno.serve(async (req) => {
 
   const anthropic = new Anthropic({ apiKey: Deno.env.get("ANTHROPIC_API_KEY") });
 
-  let idea: DrinkIdea | null = null;
+  let idea: CheckedDrinkIdea | null = null;
   let lastError: unknown = null;
+  // One entry per attempt: a GenerationFailure, or "api_error" for a throw.
+  let reasons: readonly string[] = [];
+  let retryHint = "";
+  // Spec 0099 AC-4, AC-5: one style per request, the same on the retry.
+  const nameStyle = pickNameStyle(Math.random);
+  console.info("AI idea: name style", nameStyle.id);
 
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      idea = await generateWithClaude(anthropic, pantryNames, stapleNames, locale);
-      if (idea) break;
-      lastError = new Error("generation did not match the expected shape");
+      const result = await generateWithClaude(
+        anthropic,
+        pantryNames,
+        stapleNames,
+        locale,
+        retryHint,
+        mocktailsOnly,
+        gear,
+        tasteLine,
+        nameStyle,
+      );
+      if (result.ok) {
+        idea = result.idea;
+        break;
+      }
+      reasons = [...reasons, result.reason];
+      lastError = new Error(result.reason);
+      retryHint = retryHintFor(result, gear);
     } catch (error) {
+      reasons = [...reasons, "api_error"];
       lastError = error;
+      retryHint = "";
       if (!isRetryableError(error)) break;
     }
   }
 
   if (!idea) {
-    reportError(lastError, { userId: user.id, stage: "claude_generate" });
+    reportError(lastError, {
+      userId: user.id,
+      stage: "claude_generate",
+      reason: reasons[reasons.length - 1],
+      reasons,
+      nameStyle: nameStyle.id,
+    });
 
     // Give back every slot this request claimed, on the reserved day, so an
     // Anthropic outage cannot use up the day's caps. A failed release is only

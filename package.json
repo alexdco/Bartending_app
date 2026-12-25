@@ -9,6 +9,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:e2e": "pnpm --filter web test:e2e",
     "web": "turbo run dev --filter=web",
     "mobile": "turbo run start --filter=mobile",
     "prepare": "husky",
@@ -16,7 +17,11 @@
     "icons": "node scripts/generate-icons.mjs"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
     "husky": "^9.1.7",
+    "jsdom": "^31.0.1",
     "lint-staged": "^15.5.0",
     "prettier": "^3.9.6",
     "sharp": "0.35.4",
@@ -33,6 +38,6 @@
   },
   "packageManager": "pnpm@12.3.4",
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }

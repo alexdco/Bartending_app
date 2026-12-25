@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import {
   buildLearnArticleSlugPath,
   buildRecipeSlugPath,
+  fetchSeasonalCollections,
   LEARN_CATEGORIES,
   listAllRecipesForSitemap,
   listPopularRegions,
@@ -37,10 +38,12 @@ function localizedEntries(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [recipes, regions, articles] = await Promise.all([
+  const [recipes, regions, articles, seasonalCollections] = await Promise.all([
     listAllRecipesForSitemap(supabasePublic),
     listPopularRegions(supabasePublic),
     listPublishedLearnArticlesForSitemap(supabasePublic),
+    // Spec 0080 AC-11, AC-18: only enabled collections with 8 or more drinks.
+    fetchSeasonalCollections(supabasePublic),
   ]);
 
   const homeEntries = localizedEntries(() => "/");
@@ -71,5 +74,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
   ];
 
-  return [...homeEntries, ...recipeEntries, ...regionEntries, ...learnEntries];
+  const seasonalEntries = [
+    ...localizedEntries(() => "/seasonal"),
+    ...seasonalCollections.flatMap((collection) =>
+      localizedEntries(() => `/seasonal/${collection.slug}`),
+    ),
+  ];
+
+  // Spec 0095 AC-8: the public best starter bottles page, no lastModified.
+  const starterBottlesEntries = localizedEntries(() => "/best-starter-bottles");
+
+  return [
+    ...homeEntries,
+    ...recipeEntries,
+    ...regionEntries,
+    ...learnEntries,
+    ...seasonalEntries,
+    ...starterBottlesEntries,
+  ];
 }

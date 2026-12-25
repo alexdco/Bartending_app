@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useRouter } from "expo-router";
 
 import { Spacing } from "@/constants/theme";
 import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
+import { SaveToCollection } from "@/collections/save-to-collection";
 import { FavoriteToggle } from "@/favorites/favorite-toggle";
 import { useAddFavorite, useRemoveFavorite } from "@/favorites/use-favorite-mutations";
 import { RecipeRating } from "@/ratings/recipe-rating";
@@ -12,6 +14,8 @@ import { THECOCKTAILDB_CREDIT_URL, type RecipeDetail } from "@bartendingapp/shar
 import { ExternalLink } from "@/components/external-link";
 import { alcoholicStatusLabel } from "./format";
 import { RecipeImage } from "./recipe-image";
+import { RecipeShareButton } from "./recipe-share-button";
+import { StrengthLine } from "./strength-line";
 
 export interface RecipeDetailHeaderProps {
   recipe: RecipeDetail;
@@ -22,6 +26,8 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
   const addFavorite = useAddFavorite();
   const removeFavorite = useRemoveFavorite();
   const [isFavorited, setIsFavorited] = useState(recipe.isFavorited);
+  const router = useRouter();
+  const basedOn = recipe.basedOn;
 
   const handleToggle = () => {
     const nextIsFavorited = !isFavorited;
@@ -36,6 +42,9 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
       <View style={styles.imageWrapper}>
         <RecipeImage uri={recipe.imageUrl} style={styles.image} accessibilityLabel={recipe.name} />
         <View style={styles.toggleOverlay}>
+          <RecipeShareButton recipe={recipe} />
+          {/* Spec 0073 AC-4: beside the favorite heart and Share. */}
+          <SaveToCollection recipeId={recipe.id} recipeName={recipe.name} />
           <FavoriteToggle
             recipeName={recipe.name}
             isFavorited={isFavorited}
@@ -48,8 +57,31 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
       <View style={styles.chips}>
         <Chip>{alcoholicStatusLabel(recipe.alcoholicStatus)}</Chip>
         {recipe.glass && <Chip>{recipe.glass}</Chip>}
+        {/* Spec 0078 AC-1: the strength estimate follows the status and glass chips.
+            Keyed by recipe so its info panel closes when the recipe changes (AC-6). */}
+        <StrengthLine key={recipe.id} recipe={recipe} />
       </View>
       <RecipeRating recipeId={recipe.id} />
+      {/* Spec 0064 AC-16: the name is plain text, read live from the author's profile. */}
+      {recipe.credit && (
+        <Text variant="bodySmall" muted>
+          {recipe.credit.kind === "named"
+            ? t("recipe.submittedBy", { name: recipe.credit.name })
+            : t("recipe.submittedByCommunity")}
+        </Text>
+      )}
+      {/* Spec 0083 AC-17: present only while the original is visible to this reader. */}
+      {basedOn && (
+        <Text
+          variant="bodySmall"
+          muted
+          accessibilityRole="link"
+          style={styles.credit}
+          onPress={() => router.push({ pathname: "/recipe/[id]", params: { id: basedOn.id } })}
+        >
+          {t("recipe.riffOn", { recipe: basedOn.name })}
+        </Text>
+      )}
       {recipe.isCocktailDbRecipe && (
         <ExternalLink href={THECOCKTAILDB_CREDIT_URL} accessibilityRole="link">
           <Text variant="bodySmall" muted style={styles.credit}>
@@ -77,6 +109,8 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: Spacing.two,
     right: Spacing.two,
+    flexDirection: "row",
+    gap: Spacing.two,
   },
   credit: {
     textDecorationLine: "underline",
@@ -84,6 +118,7 @@ const styles = StyleSheet.create({
   chips: {
     flexDirection: "row",
     flexWrap: "wrap",
+    alignItems: "center",
     gap: Spacing.two,
   },
 });

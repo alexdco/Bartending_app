@@ -5,6 +5,7 @@ import { summarizeRecipeAllergens, type AllergenIngredient } from "@bartendingap
 
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
+import { useMocktail } from "./mocktail-context";
 
 export interface AllergenSectionProps {
   /** In recipe order, names already localized by the RPC. */
@@ -14,11 +15,16 @@ export interface AllergenSectionProps {
 /**
  * Allergen Information (spec 0043, AC-6). Always shown: each allergen with
  * the ingredients it comes from, a "none" line only when every ingredient is
- * reviewed, an incomplete line otherwise, and the disclaimer.
+ * reviewed, an incomplete line otherwise, and the disclaimer. With "Make it
+ * a mocktail" on, computed from the mocktail lines (spec 0076 AC-8).
  */
 export function AllergenSection({ ingredients }: AllergenSectionProps) {
   const { t } = useTranslation();
-  const summary = useMemo(() => summarizeRecipeAllergens(ingredients), [ingredients]);
+  const mocktailLines = useMocktail()?.version?.lines ?? null;
+  const summary = useMemo(
+    () => summarizeRecipeAllergens(mocktailLines ?? ingredients),
+    [mocktailLines, ingredients],
+  );
 
   return (
     <View style={styles.section}>

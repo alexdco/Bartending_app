@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useOfflineLock } from "@/offline/use-is-offline";
 
 export interface FavoriteToggleProps {
   /** Names the control: "Favorite {name}" (spec 0038 AC-10). */
@@ -19,14 +20,16 @@ export function FavoriteToggle({
   className = "",
 }: FavoriteToggleProps) {
   const t = useTranslations("favorites");
+  // Spec 0086 AC-10: every heart is disabled offline, on every page.
+  const offline = useOfflineLock();
 
   return (
     <button
       type="button"
       aria-pressed={isFavorited}
       // Fixed name; the on/off state lives only in aria-pressed (spec 0038 AC-10).
-      aria-label={t("toggleLabel", { name: recipeName })}
-      disabled={disabled}
+      aria-label={offline.label ?? t("toggleLabel", { name: recipeName })}
+      disabled={disabled || offline.locked}
       onClick={(event) => {
         event.preventDefault();
         event.stopPropagation();

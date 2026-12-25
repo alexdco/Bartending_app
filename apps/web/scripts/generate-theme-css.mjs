@@ -31,6 +31,33 @@ function kebab(name) {
   return name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 }
 
+// Every color token becomes a Tailwind color utility (bg-surface-elevated, ...).
+const colorThemeVars = Object.keys(colors.dark)
+  .map(kebab)
+  .map((name) => `  --color-${name}: var(--color-${name});`)
+  .join("\n");
+
+// Print is light on white, so the dark panels (nav, footer, featured cards,
+// empty state) print as white with the page's own text and boundaries.
+const printColors = {
+  ...colors.light,
+  bg: "#ffffff",
+  surface: "#ffffff",
+  surfaceNav: "#ffffff",
+  surfaceFeature: "#ffffff",
+  surfaceEmpty: "#ffffff",
+  inverseText: colors.light.text,
+  inverseTextMuted: colors.light.textMuted,
+  inverseAccent: colors.light.accentSoft,
+  inverseControl: colors.light.surfaceControl,
+  inverseSelected: colors.light.surfaceSelected,
+  inverseBorder: colors.light.border,
+  inverseBorderSubtle: colors.light.borderSubtle,
+  inverseFocus: colors.light.focus,
+  inverseFill: colors.light.accent,
+  inverseFillHover: colors.light.accentHover,
+};
+
 const spacingVars = Object.entries(spacing)
   .map(([name, value]) => `  --spacing-${kebab(name)}: ${value}px;`)
   .join("\n");
@@ -92,18 +119,18 @@ ${colorVars(colors.light)}
 ${colorVars(colors.dark)}
 }
 
+/* Spec 0071 AC-7: print is always dark text on white, whatever the screen
+   theme. Last, and as specific as the data-theme blocks, so it wins in print. */
+@media print {
+  :root,
+  :root[data-theme] {
+${colorVars(printColors, "    ")}
+    color-scheme: light;
+  }
+}
+
 @theme inline {
-  --color-bg: var(--color-bg);
-  --color-surface: var(--color-surface);
-  --color-surface-selected: var(--color-surface-selected);
-  --color-border: var(--color-border);
-  --color-text: var(--color-text);
-  --color-text-muted: var(--color-text-muted);
-  --color-accent: var(--color-accent);
-  --color-accent-text: var(--color-accent-text);
-  --color-focus: var(--color-focus);
-  --color-danger: var(--color-danger);
-  --color-danger-text: var(--color-danger-text);
+${colorThemeVars}
 
   --spacing-half: var(--spacing-half);
   --spacing-one: var(--spacing-one);

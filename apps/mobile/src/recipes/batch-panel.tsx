@@ -6,8 +6,8 @@ import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
 import { Input } from "@/components/input";
 import { Text } from "@/components/text";
+import { BatchResultLines } from "@/recipes/batch-result-lines";
 import { Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
 import {
   BATCH_SCOPES,
   BATCH_UNITS,
@@ -15,8 +15,6 @@ import {
   DILUTION_LEVELS,
   PART_SIZE_RANGE,
   batchUnitLabel,
-  batchCountPluralValue,
-  batchCountText,
   computeBatch,
   formatNumber,
   dilutionHintMethod,
@@ -26,15 +24,13 @@ import {
   hasPartIngredient,
   hasScalableIngredient,
   isBatchableIngredient,
-  localizeDecimalText,
   isSupportedLocale,
+  mocktailLineKey,
   partSizeInputForUnit,
   partSizeUnitFor,
   validateCustomDilutionPercent,
   validatePartSize,
   validateServings,
-  type BatchCount,
-  type BatchLine,
   type BatchScope,
   type BatchUnit,
   type DilutionHintMethod,
@@ -48,10 +44,17 @@ export interface BatchPanelProps {
   recipeId: string;
   /** Picks the starting dilution and its hint (spec 0054 AC-10). */
   method: RecipeMethod | null;
-  ingredients: RecipeIngredientDetail[];
+  /** The recipe lines, or the mocktail lines while that switch is on (spec 0076 AC-10). */
+  ingredients: readonly RecipeIngredientDetail[];
   /** Follows the single serving toggle until the bartender picks one (spec 0035 AC-6). */
   unit: BatchUnit;
   onUnitChange: (unit: BatchUnit) => void;
+  /**
+   * The servings text, when the screen holds it so guided mode can read it at
+   * tap time (spec 0103 AC-1). Left out, the panel keeps its own.
+   */
+  servingsInput?: string;
+  onServingsInputChange?: (value: string) => void;
 }
 
 const SCOPE_LABELS: Record<BatchScope, string> = {
@@ -76,36 +79,21 @@ const METHOD_HINT_KEYS = {
   blend: "batch.methodHintBlend",
 } as const satisfies Record<DilutionHintMethod, string>;
 
-export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }: BatchPanelProps) {
-  const theme = useTheme();
+export function BatchPanel({
+  recipeId,
+  method,
+  ingredients,
+  unit,
+  onUnitChange,
+  servingsInput: heldServingsInput,
+  onServingsInputChange,
+}: BatchPanelProps) {
   const { t, i18n } = useTranslation();
   const locale = isSupportedLocale(i18n.language) ? i18n.language : "en";
 
-  // A count reads with its plural word (i18next picks the suffix by count);
-  // a plain count ("each") is the number alone. A dash or splash adds its
-  // "≈" volume once it reaches 1/4 oz (spec 0054 AC-4). A range shows both
-  // ends with the word once, chosen by the high end ("2–3 dashes", AC-5).
-  const countText = (count: BatchCount) =>
-    count.unit === "each"
-      ? batchCountText(count, locale)
-      : t(`batch.${count.unit}`, {
-          count: batchCountPluralValue(count),
-          value: batchCountText(count, locale),
-        });
-
-  const lineAmount = (line: BatchLine) => {
-    // Stored measure text, with only its decimal separator localized (spec 0055 AC-4).
-    if (line.state === "unscaled") {
-      return line.measure === null ? null : localizeDecimalText(line.measure, locale);
-    }
-    if (line.count === null) return line.displayAmount;
-    const count = countText(line.count);
-    return line.approxAmount === null
-      ? count
-      : `${count} ${t("batch.approx", { amount: line.approxAmount })}`;
-  };
-
-  const [servingsInput, setServingsInput] = useState("");
+  const [ownServingsInput, setOwnServingsInput] = useState("");
+  const servingsInput = heldServingsInput ?? ownServingsInput;
+  const setServingsInput = onServingsInputChange ?? setOwnServingsInput;
   const [scope, setScope] = useState<BatchScope>("everything");
   // The level starts at the method's default and resets only when a
   // different recipe opens; a refetch of the same recipe keeps the pick
@@ -119,7 +107,7 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
   const hintMethod = dilutionHintMethod(syncedDilution);
   const [customDilutionInput, setCustomDilutionInput] = useState("");
   const [customSelectedIds, setCustomSelectedIds] = useState<Set<string>>(
-    () => new Set(ingredients.map((i) => i.ingredientId)),
+    () => new Set(ingredients.map(mocktailLineKey)),
   );
 
   // The part size input's unit family follows the batch unit; when the
@@ -173,9 +161,12 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
     if (!canCompute || servings === null) {
       return null;
     }
+    // Lines are identified by line, never by ingredient: two mocktail lines
+    // can swap to the same ingredient (spec 0076 AC-9), so the line key is
+    // the batch id, the custom selection key, and the React key.
     return computeBatch(
       ingredients.map((i) => ({
-        ingredientId: i.ingredientId,
+        ingredientId: mocktailLineKey(i),
         name: i.name,
         measure: i.measure,
         amountValue: i.amountValue,
@@ -215,7 +206,7 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
   function handleScopeChange(next: BatchScope) {
     setScope(next);
     if (next === "custom") {
-      setCustomSelectedIds(new Set(ingredients.map((i) => i.ingredientId)));
+      setCustomSelectedIds(new Set(ingredients.map(mocktailLineKey)));
     }
   }
 
@@ -264,9 +255,9 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
           <Text variant="label">Include</Text>
           {ingredients.filter(isBatchableIngredient).map((ingredient) => (
             <Chip
-              key={ingredient.ingredientId}
-              selected={customSelectedIds.has(ingredient.ingredientId)}
-              onSelectedChange={() => toggleCustomIngredient(ingredient.ingredientId)}
+              key={mocktailLineKey(ingredient)}
+              selected={customSelectedIds.has(mocktailLineKey(ingredient))}
+              onSelectedChange={() => toggleCustomIngredient(mocktailLineKey(ingredient))}
             >
               {ingredient.name}
             </Chip>
@@ -329,52 +320,7 @@ export function BatchPanel({ recipeId, method, ingredients, unit, onUnitChange }
         )}
       </View>
 
-      {result && (
-        <View style={[styles.results, { borderTopColor: theme.border }]}>
-          {result.lines.map((line) => {
-            if (line.state === "excluded") {
-              return null;
-            }
-            return (
-              <View key={line.ingredientId} style={styles.row}>
-                <Text variant="body">{line.name}</Text>
-                <View style={styles.amountColumn}>
-                  <Text variant="body">{lineAmount(line)}</Text>
-                  {line.state === "unscaled" && (
-                    <Text variant="bodySmall" muted>
-                      not scaled, adjust manually
-                    </Text>
-                  )}
-                  {line.state === "uncategorized" && (
-                    <Text variant="bodySmall" muted>
-                      uncategorized
-                    </Text>
-                  )}
-                </View>
-              </View>
-            );
-          })}
-          {result.waterLine && (
-            <View style={styles.row}>
-              <Text variant="body">Water</Text>
-              <Text variant="body">{result.waterLine.displayAmount}</Text>
-            </View>
-          )}
-
-          {result.nothingToDiluteNote && (
-            <Text variant="bodySmall" muted>
-              Nothing to dilute in this batch.
-            </Text>
-          )}
-
-          {result.totalDisplayAmount !== null && (
-            <View style={[styles.row, styles.totalRow, { borderTopColor: theme.border }]}>
-              <Text variant="label">Total</Text>
-              <Text variant="label">{result.totalDisplayAmount}</Text>
-            </View>
-          )}
-        </View>
-      )}
+      {result && <BatchResultLines result={result} />}
     </Card>
   );
 }
@@ -390,22 +336,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     gap: Spacing.one,
-  },
-  results: {
-    gap: Spacing.two,
-    borderTopWidth: 1,
-    paddingTop: Spacing.three,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  amountColumn: {
-    alignItems: "flex-end",
-  },
-  totalRow: {
-    borderTopWidth: 1,
-    paddingTop: Spacing.two,
   },
 });

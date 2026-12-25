@@ -8,7 +8,10 @@
       "developmentClient": true,
       "distribution": "internal",
       "channel": "development",
-      "environment": "development"
+      "environment": "development",
+      "env": {
+        "EXPO_PUBLIC_SITE_URL": "https://cocktailist-five.vercel.app"
+      }
     },
     "development-simulator": {
       "extends": "development",
@@ -21,7 +24,23 @@
       "channel": "preview",
       "environment": "preview",
       "env": {
-        "EXPO_PUBLIC_SHOW_ALL_LOCALES": "true"
+        "EXPO_PUBLIC_SHOW_ALL_LOCALES": "true",
+        "EXPO_PUBLIC_SITE_URL": "https://cocktailist-five.vercel.app"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "screenshots": {
+      "distribution": "internal",
+      "channel": "screenshots",
+      "environment": "production",
+      "env": {
+        "EXPO_PUBLIC_DISABLE_ANALYTICS": "true",
+        "EXPO_PUBLIC_SITE_URL": "https://cocktailist-five.vercel.app"
+      },
+      "ios": {
+        "simulator": true
       },
       "android": {
         "buildType": "apk"
@@ -34,6 +53,9 @@
       "channel": "production",
       "environment": "production",
       "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SITE_URL": "https://cocktailist-five.vercel.app"
+      },
       "android": {
         "buildType": "app-bundle"
       },

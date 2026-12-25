@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { SafeAreaView, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
 import { AuthError, completePasswordReset } from "@bartendingapp/shared";
 
+import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { PasswordInput } from "@/components/password-input";
@@ -11,8 +13,9 @@ import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { supabase } from "@/lib/supabase";
+import { withMocktailsHidden } from "@/mocktails/with-mocktails-hidden";
 
-export default function ResetPasswordScreen() {
+function ResetPasswordScreen() {
   const theme = useTheme();
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -23,6 +26,9 @@ export default function ResetPasswordScreen() {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+      <View style={styles.topBar}>
+        <BackButton />
+      </View>
       <View style={styles.centered}>
         <Card style={styles.card}>
           <Text variant="heading">Set a new password</Text>
@@ -53,6 +59,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  topBar: {
+    paddingHorizontal: Spacing.three,
+    paddingTop: Spacing.two,
+  },
   centered: {
     flex: 1,
     alignItems: "center",
@@ -64,3 +74,6 @@ const styles = StyleSheet.create({
     width: "100%",
   },
 });
+
+// Hidden in mocktails only mode (spec 0063 AC-10 to AC-12).
+export default withMocktailsHidden(ResetPasswordScreen);

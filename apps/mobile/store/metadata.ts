@@ -1,8 +1,8 @@
-// Pure builders behind `store:metadata`: the URL guard, the EAS Metadata file
-// for the App Store, and the paste ready Play copy. No I/O here; the script in
-// `scripts/store-metadata.ts` reads the env and writes the files.
+// Pure builders behind `store:metadata`: the site URL guard, the EAS Metadata
+// file (App Store), and the paste ready Play copy. No I/O here; the script in
+// scripts/store-metadata.ts reads the env and writes the files.
 // Spec: docs/specs/0057-store-listing-app-icon/index.md (AC-5)
-import type { StoreListing } from "./listing/types";
+import type { AppStoreLocale, StoreListing } from "./listing/types";
 
 export type SiteUrlResult =
   { readonly ok: true; readonly origin: string } | { readonly ok: false; readonly reason: string };
@@ -11,47 +11,32 @@ const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/;
 
 /**
  * Accepts only a real production origin: https, not localhost, not an IP
- * address, not a Vercel preview host, and not a placeholder `example` host.
- * Returns the origin with no trailing slash.
+ * literal, not a Vercel preview host, and nothing containing "example".
  */
-export const guardSiteUrl = (raw: string | undefined): SiteUrlResult => {
+export const checkSiteUrl = (raw: string | undefined): SiteUrlResult => {
   const value = (raw ?? "").trim();
   if (value.length === 0) return { ok: false, reason: "NEXT_PUBLIC_SITE_URL is not set" };
 
-  const parsed = (() => {
-    try {
-      return new URL(value);
-    } catch {
-      return null;
-    }
-  })();
-  if (parsed === null) return { ok: false, reason: `"${value}" is not a valid URL` };
+  const parsed = URL.canParse(value) ? new URL(value) : null;
+  if (parsed === null) return { ok: false, reason: `"${value}" is not a URL` };
   if (parsed.protocol !== "https:") return { ok: false, reason: `"${value}" is not https` };
 
   const host = parsed.hostname.toLowerCase();
-  if (host === "localhost" || host.endsWith(".localhost")) {
-    return { ok: false, reason: `"${value}" points at localhost` };
-  }
-  if (IPV4.test(host) || host.startsWith("[") || host.includes(":")) {
+  if (host === "localhost") return { ok: false, reason: `"${value}" points at localhost` };
+  if (IPV4.test(host) || host.startsWith("[")) {
     return { ok: false, reason: `"${value}" is an IP address` };
   }
-  if (host === "vercel.app" || host.endsWith(".vercel.app")) {
+  if (host.endsWith(".vercel.app")) {
     return { ok: false, reason: `"${value}" is a Vercel preview host` };
   }
-  if (host.includes("example")) {
-    return { ok: false, reason: `"${value}" is a placeholder example host` };
-  }
+  if (host.includes("example")) return { ok: false, reason: `"${value}" is a placeholder host` };
 
-  return { ok: true, origin: parsed.origin.replace(/\/+$/, "") };
+  return { ok: true, origin: parsed.origin.replace(/\/$/, "") };
 };
-
-export interface BuildOptions {
-  readonly withReleaseNotes: boolean;
-}
 
 export const STORE_CATEGORIES = ["FOOD_AND_DRINK", "LIFESTYLE"] as const;
 
-export interface AppleInfo {
+export interface AppStoreInfo {
   readonly title: string;
   readonly subtitle: string;
   readonly keywords: readonly string[];
@@ -63,31 +48,35 @@ export interface AppleInfo {
   readonly marketingUrl: string;
 }
 
+/** The EAS Metadata `store.config.json` shape (configVersion 0). */
 export interface StoreConfig {
   readonly configVersion: 0;
   readonly apple: {
     readonly categories: readonly string[];
-    readonly info: Readonly<Record<string, AppleInfo>>;
+    readonly info: Readonly<Partial<Record<AppStoreLocale, AppStoreInfo>>>;
   };
 }
 
-export const siteUrls = (origin: string, locale: string) => ({
-  marketingUrl: `${origin}/${locale}`,
-  privacyPolicyUrl: `${origin}/${locale}/privacy`,
-  supportUrl: `${origin}/${locale}/privacy#contact`,
-});
+export interface BuildOptions {
+  readonly withReleaseNotes: boolean;
+}
 
-const appleInfo = (listing: StoreListing, origin: string, options: BuildOptions): AppleInfo => ({
+const appStoreInfo = (
+  listing: StoreListing,
+  origin: string,
+  { withReleaseNotes }: BuildOptions,
+): AppStoreInfo => ({
   title: listing.appStore.name,
   subtitle: listing.appStore.subtitle,
-  keywords: [...listing.appStore.keywords],
+  keywords: listing.appStore.keywords,
   promoText: listing.appStore.promotionalText,
   description: listing.appStore.description,
-  ...(options.withReleaseNotes ? { releaseNotes: listing.releaseNotes } : {}),
-  ...siteUrls(origin, listing.locale),
+  ...(withReleaseNotes ? { releaseNotes: listing.releaseNotes } : {}),
+  supportUrl: `${origin}/${listing.locale}/privacy#contact`,
+  privacyPolicyUrl: `${origin}/${listing.locale}/privacy`,
+  marketingUrl: `${origin}/${listing.locale}`,
 });
 
-/** The EAS Metadata `store.config.json` content (configVersion 0). */
 export const buildStoreConfig = (
   listings: readonly StoreListing[],
   origin: string,
@@ -95,45 +84,43 @@ export const buildStoreConfig = (
 ): StoreConfig => ({
   configVersion: 0,
   apple: {
-    categories: [...STORE_CATEGORIES],
+    categories: STORE_CATEGORIES,
     info: Object.fromEntries(
-      listings.map((listing) => [listing.appStore.locale, appleInfo(listing, origin, options)]),
+      listings.map((listing) => [listing.appStore.locale, appStoreInfo(listing, origin, options)]),
     ),
   },
 });
 
-/** Play Console copy, one section per locale, ready to paste field by field. */
-export const buildPlayCopy = (listings: readonly StoreListing[]): string => {
-  const sections = listings.map(({ play }) =>
-    [
-      `## ${play.locale}`,
-      "",
-      "### App name",
-      "",
-      play.title,
-      "",
-      "### Short description",
-      "",
-      play.shortDescription,
-      "",
-      "### Full description",
-      "",
-      play.fullDescription,
-      "",
-    ].join("\n"),
-  );
-  const notes = listings
-    .map(({ play, releaseNotes }) => `<${play.locale}>\n${releaseNotes}\n</${play.locale}>`)
-    .join("\n");
-  return [
+const playSection = (listing: StoreListing): string =>
+  [
+    `## ${listing.play.locale}`,
+    "",
+    "### Title",
+    "",
+    listing.play.title,
+    "",
+    "### Short description",
+    "",
+    listing.play.shortDescription,
+    "",
+    "### Full description",
+    "",
+    listing.play.fullDescription,
+    "",
+    "### Release notes",
+    "",
+    `<${listing.play.locale}>`,
+    listing.releaseNotes,
+    `</${listing.play.locale}>`,
+  ].join("\n");
+
+/** Paste ready Play Console copy, one section per Play locale. */
+export const buildPlayMarkdown = (listings: readonly StoreListing[]): string =>
+  [
     "# Google Play listing copy",
     "",
-    "Generated by `pnpm --filter mobile store:metadata` from `apps/mobile/store/listing/`. Do not edit here; edit the locale module and run the script again.",
+    "Generated by `pnpm --filter mobile store:metadata` from `store/listing/`. Edit the modules, not this file.",
     "",
-    ...sections,
-    "## Release notes (all locales, paste as one block)",
-    "",
-    notes,
+    listings.map(playSection).join("\n\n"),
     "",
   ].join("\n");
-};

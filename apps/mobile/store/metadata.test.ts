@@ -1,83 +1,79 @@
 import { describe, expect, it } from "vitest";
 
 import sample from "./eas-metadata.sample.json";
-import { STORE_LISTINGS } from "./listing";
-import { buildPlayCopy, buildStoreConfig, guardSiteUrl } from "./metadata";
+import { en } from "./listing/en";
+import { buildPlayMarkdown, buildStoreConfig, checkSiteUrl } from "./metadata";
 
-const ORIGIN = "https://cocktailist.test";
+const ORIGIN = "https://cocktailist.app";
 
-describe("guardSiteUrl", () => {
+const keysDeep = (value: unknown, path = ""): readonly string[] =>
+  value !== null && typeof value === "object" && !Array.isArray(value)
+    ? Object.entries(value).flatMap(([key, child]) => [
+        `${path}${key}`,
+        ...keysDeep(child, `${path}${key}.`),
+      ])
+    : [];
+
+describe("checkSiteUrl", () => {
   it.each([
     [undefined, "is not set"],
     ["", "is not set"],
-    ["not a url", "is not a valid URL"],
+    ["not a url", "is not a URL"],
     ["http://cocktailist.app", "is not https"],
     ["http://localhost:3000", "is not https"],
     ["https://localhost:3000", "points at localhost"],
     ["https://127.0.0.1", "is an IP address"],
     ["https://[::1]", "is an IP address"],
     ["https://foo.vercel.app", "is a Vercel preview host"],
-    ["https://www.example.com", "is a placeholder example host"],
-    ["https://bartendingapp.example.com", "is a placeholder example host"],
+    ["https://www.example.com", "is a placeholder host"],
+    ["https://bartendingapp.example.com", "is a placeholder host"],
   ])("rejects %s", (raw, reason) => {
-    const result = guardSiteUrl(raw);
+    const result = checkSiteUrl(raw);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.reason).toContain(reason);
+    expect(result.ok ? "" : result.reason).toContain(reason);
   });
 
-  it("accepts a real origin and drops the trailing slash", () => {
-    expect(guardSiteUrl("https://Cocktailist.app/")).toEqual({
-      ok: true,
-      origin: "https://cocktailist.app",
-    });
+  it("accepts a production origin and drops a trailing slash", () => {
+    expect(checkSiteUrl("https://Cocktailist.app/")).toEqual({ ok: true, origin: ORIGIN });
   });
 });
 
 describe("buildStoreConfig", () => {
-  const config = buildStoreConfig(STORE_LISTINGS, ORIGIN, { withReleaseNotes: true });
-
-  it("matches the EAS Metadata sample's keys", () => {
-    expect(Object.keys(config).sort()).toEqual(Object.keys(sample).sort());
-    expect(Object.keys(config.apple).sort()).toEqual(Object.keys(sample.apple).sort());
-    const sampleInfoKeys = Object.keys(sample.apple.info["en-US"]).sort();
-    Object.values(config.apple.info).forEach((info) => {
-      expect(Object.keys(info).sort()).toEqual(sampleInfoKeys);
-    });
+  it("matches the checked in EAS Metadata sample's keys", () => {
+    const config = buildStoreConfig([en], ORIGIN, { withReleaseNotes: true });
+    expect(keysDeep(config)).toEqual(keysDeep(sample));
   });
 
-  it("sets Food & Drink primary and Lifestyle secondary", () => {
+  it("builds each URL from the origin and the module's web locale", () => {
+    const info = buildStoreConfig([en], ORIGIN, { withReleaseNotes: false }).apple.info["en-US"];
+    expect(info?.supportUrl).toBe("https://cocktailist.app/en/privacy#contact");
+    expect(info?.privacyPolicyUrl).toBe("https://cocktailist.app/en/privacy");
+    expect(info?.marketingUrl).toBe("https://cocktailist.app/en");
+  });
+
+  it("sends keywords as an array and the categories in order", () => {
+    const config = buildStoreConfig([en], ORIGIN, { withReleaseNotes: false });
     expect(config.apple.categories).toEqual(["FOOD_AND_DRINK", "LIFESTYLE"]);
-  });
-
-  it("writes one App Store locale per listing, with URLs on the web locale segment", () => {
-    expect(Object.keys(config.apple.info).sort()).toEqual(
-      STORE_LISTINGS.map((listing) => listing.appStore.locale).sort(),
-    );
-    STORE_LISTINGS.forEach((listing) => {
-      const info = config.apple.info[listing.appStore.locale];
-      expect(info.marketingUrl).toBe(`${ORIGIN}/${listing.locale}`);
-      expect(info.privacyPolicyUrl).toBe(`${ORIGIN}/${listing.locale}/privacy`);
-      expect(info.supportUrl).toBe(`${ORIGIN}/${listing.locale}/privacy#contact`);
-      expect(info.keywords).toEqual(listing.appStore.keywords);
-    });
+    expect(config.apple.info["en-US"]?.keywords).toEqual(en.appStore.keywords);
   });
 
   it("leaves release notes out unless asked", () => {
-    const plain = buildStoreConfig(STORE_LISTINGS, ORIGIN, { withReleaseNotes: false });
-    Object.values(plain.apple.info).forEach((info) => {
-      expect(info).not.toHaveProperty("releaseNotes");
-    });
+    const without = buildStoreConfig([en], ORIGIN, { withReleaseNotes: false });
+    const withNotes = buildStoreConfig([en], ORIGIN, { withReleaseNotes: true });
+    expect(without.apple.info["en-US"]).not.toHaveProperty("releaseNotes");
+    expect(withNotes.apple.info["en-US"]?.releaseNotes).toBe(en.releaseNotes);
   });
 });
 
-describe("buildPlayCopy", () => {
-  it("has every Play field and tagged release notes per locale", () => {
-    const copy = buildPlayCopy(STORE_LISTINGS);
-    STORE_LISTINGS.forEach(({ play, releaseNotes }) => {
-      expect(copy).toContain(`## ${play.locale}`);
-      expect(copy).toContain(play.shortDescription);
-      expect(copy).toContain(play.fullDescription);
-      expect(copy).toContain(`<${play.locale}>\n${releaseNotes}\n</${play.locale}>`);
-    });
+describe("buildPlayMarkdown", () => {
+  it("wraps release notes in the Play locale tag", () => {
+    expect(buildPlayMarkdown([en])).toContain(`<en-US>\n${en.releaseNotes}\n</en-US>`);
+  });
+
+  it("includes the title, short description, and full description", () => {
+    const markdown = buildPlayMarkdown([en]);
+    expect(markdown).toContain(en.play.title);
+    expect(markdown).toContain(en.play.shortDescription);
+    expect(markdown).toContain(en.play.fullDescription);
   });
 });

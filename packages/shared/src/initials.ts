@@ -41,29 +41,38 @@ export function getInitials(
   return "?";
 }
 
-const MIN_DISPLAY_NAME_LENGTH = 1;
-const MAX_DISPLAY_NAME_LENGTH = 50;
-
-export type DisplayNameValidationError = "too_short" | "too_long";
+/** Spec 0068 AC-8, mirrored from apply_display_name on the server. */
+export const DISPLAY_NAME_MAX_LENGTH = 50;
 
 /**
- * Trims the raw input and validates its length. A trimmed-to-empty value is valid
- * (it means "clear the name"); only a non-empty value outside 1-50 chars is rejected.
+ * Control (C0, DEL, C1), zero width, and bidi override or isolate
+ * characters. The same class the server rejects with invalid_display_name.
+ */
+const REJECTED_DISPLAY_NAME_CHARACTERS = /[\u0000-\u001F\u007F-\u009F​-‏‪-‮⁠-⁤⁦-⁩﻿]/u;
+
+export type DisplayNameValidationError = "too_long" | "invalid_characters";
+
+/**
+ * Trims, NFC normalizes (as the server does), and validates the raw input.
+ * A trimmed-to-empty value is valid: it means "clear the name". Otherwise the
+ * name must be at most 50 characters (counted as code points, like Postgres
+ * char_length) with no control, zero width, or bidi override characters.
+ * Every script is allowed.
  */
 export function validateDisplayName(
   rawValue: string,
 ): { trimmed: string; error: null } | { trimmed: string; error: DisplayNameValidationError } {
-  const trimmed = rawValue.trim();
+  const trimmed = rawValue.trim().normalize("NFC");
 
   if (trimmed.length === 0) {
     return { trimmed, error: null };
   }
 
-  if (trimmed.length < MIN_DISPLAY_NAME_LENGTH) {
-    return { trimmed, error: "too_short" };
+  if (REJECTED_DISPLAY_NAME_CHARACTERS.test(trimmed)) {
+    return { trimmed, error: "invalid_characters" };
   }
 
-  if (trimmed.length > MAX_DISPLAY_NAME_LENGTH) {
+  if (Array.from(trimmed).length > DISPLAY_NAME_MAX_LENGTH) {
     return { trimmed, error: "too_long" };
   }
 

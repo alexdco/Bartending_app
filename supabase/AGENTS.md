@@ -9,7 +9,12 @@ The backend: Postgres schema, row level security, Postgres functions, scheduled 
 | File | Owns |
 |---|---|
 | `migrations/` | Every schema change, named `<YYYYMMDDHHMMSS>_<snake_case_name>.sql` |
+| `rollbacks/` | A hand applied undo per migration, `<same timestamp>_<name>_down.sql` |
+| `tests/` | Hand run `*_check.sql` scripts pasted into the dashboard SQL editor: `begin`, a DO block that raises its PASS/FAIL report as an exception, `rollback`, so nothing they seed persists |
 | `functions/generate-drink-idea/` | Quota checked Claude Haiku call for AI drink ideas (spec 0007) |
+| `functions/scan-shelf/` | Snap your bottles: reads a shelf photo with Claude Haiku and returns catalog matches; signed in only, one shared AI quota slot per scan, photo never stored or logged (spec 0074) |
+| `functions/_shared/ai-quota.ts` | AI quota constants and `startOfNextUtcDay()` shared by `generate-drink-idea` and `scan-shelf` so the daily budget can't drift (spec 0074) |
+| `functions/_shared/claude-model.ts` | `CLAUDE_HAIKU_MODEL`, the default model for every Claude calling function; a hand copy of `packages/shared/src/claudeModel.ts`, kept equal by `claude-model.test.ts` |
 | `functions/delete-account/` | Server side account deletion with the service role key (spec 0008) |
 | `functions/cleanup-anonymous-accounts/` | Weekly idle anonymous account sweep, triggered by pg_cron (spec 0017) |
 | `functions/cleanup-orphan-comment-photos/` | Daily sweep of `comment-photos` storage files no comment points to, triggered by pg_cron (spec 0032) |
@@ -37,6 +42,6 @@ After any migration, regenerate `packages/shared/src/database.types.ts` so both 
 
 ## Agent skills
 
-- [supabase-postgres-best-practices](../.agents/skills/supabase-postgres-best-practices/): `supabase/agent-skills`, Postgres/Supabase schema, RLS, migrations, and query conventions
+- [supabase-postgres-best-practices](../.claude/skills/supabase-postgres-best-practices/): `supabase/agent-skills`, Postgres/Supabase schema, RLS, migrations, and query conventions
 
 _Drafted by /sync from the introducing change, worth a quick human pass._

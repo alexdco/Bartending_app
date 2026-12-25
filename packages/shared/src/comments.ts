@@ -5,10 +5,13 @@ import {
   mapCommentRpcError,
   normalizeCommentPhotoAltText,
   removeCommentPhotoFiles,
+  withSignedCommentPhotoUrls,
   type CommentPhoto,
   type CommentRpcError,
   type NewCommentPhoto,
 } from "./commentPhotos";
+import { fetchDisplayNames } from "./displayNames";
+import { parseModerationStatus, type ModerationStatus } from "./moderation";
 
 export const COMMENT_MIN_LENGTH = 1;
 export const COMMENT_MAX_LENGTH = 1000;
@@ -25,6 +28,8 @@ export interface Comment {
   createdAt: string;
   updatedAt: string;
   edited: boolean;
+  /** Spec 0062: anything but `approved` reaches only the author and the admin. */
+  moderationStatus: ModerationStatus;
 }
 
 export type CommentBodyValidationError = "empty" | "too_long";
@@ -59,6 +64,7 @@ interface CommentPhotoRow {
   width: number;
   height: number;
   alt_text: string | null;
+  moderation_status: string;
 }
 
 interface CommentRow {
@@ -68,11 +74,14 @@ interface CommentRow {
   body: string | null;
   created_at: string;
   updated_at: string;
+  moderation_status: string;
   comment_photos: CommentPhotoRow[];
 }
 
+// moderation_status only: flag_reason and flag_categories have no client
+// select grant (spec 0062 invariant 2a).
 const COMMENT_SELECT =
-  "id, user_id, recipe_id, body, created_at, updated_at, comment_photos(id, storage_path, position, width, height, alt_text)";
+  "id, user_id, recipe_id, body, created_at, updated_at, moderation_status, comment_photos(id, storage_path, position, width, height, alt_text, moderation_status)";
 
 function mapPhotoRow(row: CommentPhotoRow): CommentPhoto {
   return {
@@ -82,6 +91,9 @@ function mapPhotoRow(row: CommentPhotoRow): CommentPhoto {
     width: row.width,
     height: row.height,
     altText: row.alt_text,
+    moderationStatus: parseModerationStatus(row.moderation_status),
+    // Filled by withSignedCommentPhotoUrls (spec 0067).
+    signedUrl: null,
   };
 }
 
@@ -96,6 +108,7 @@ function mapRow(row: CommentRow, displayName: string | null): Comment {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     edited: row.updated_at > row.created_at,
+    moderationStatus: parseModerationStatus(row.moderation_status),
   };
 }
 
@@ -136,6 +149,7 @@ function parsePhotoJson(value: Json): CommentPhotoRow | null {
     width,
     height,
     alt_text: asString(value.alt_text),
+    moderation_status: asString(value.moderation_status) ?? "approved",
   };
 }
 
@@ -171,6 +185,7 @@ function parseCommentJson(value: Json): { row: CommentRow; removedPaths: string[
       body: asString(value.body),
       created_at: createdAt,
       updated_at: updatedAt,
+      moderation_status: asString(value.moderation_status) ?? "approved",
       comment_photos: photos.filter((photo): photo is CommentPhotoRow => photo !== null),
     },
     removedPaths: removedJson.filter((path): path is string => typeof path === "string"),
@@ -178,38 +193,12 @@ function parseCommentJson(value: Json): { row: CommentRow; removedPaths: string[
 }
 
 /**
- * user_display_names is a view, not a table comments has a foreign key to,
- * so PostgREST cannot auto-embed it in the comments select; fetched as a
- * second query and merged client side instead.
+ * A Comment from the jsonb shape comment_with_photos_json builds (also used
+ * by the admin review queue), or null when the shape is wrong.
  */
-async function fetchDisplayNames(
-  client: SupabaseClient<Database>,
-  userIds: string[],
-): Promise<Map<string, string | null>> {
-  const uniqueUserIds = [...new Set(userIds)];
-
-  if (uniqueUserIds.length === 0) {
-    return new Map();
-  }
-
-  const { data, error } = await client
-    .from("user_display_names")
-    .select("user_id, display_name")
-    .in("user_id", uniqueUserIds);
-
-  if (error) {
-    throw error;
-  }
-
-  const byUserId = new Map<string, string | null>();
-
-  for (const row of data ?? []) {
-    if (row.user_id) {
-      byUserId.set(row.user_id, row.display_name);
-    }
-  }
-
-  return byUserId;
+export function parseCommentFromJson(value: Json, displayName: string | null): Comment | null {
+  const parsed = parseCommentJson(value);
+  return parsed ? mapRow(parsed.row, displayName) : null;
 }
 
 export interface FetchRecipeCommentsParams {
@@ -269,10 +258,13 @@ export async function fetchRecipeComments(
     page.map((row) => row.user_id),
   );
 
-  return {
-    comments: page.map((row) => mapRow(row, displayNames.get(row.user_id) ?? null)),
-    hasMore,
-  };
+  // One sign request for the whole page (spec 0067 AC-5).
+  const comments = await withSignedCommentPhotoUrls(
+    client,
+    page.map((row) => mapRow(row, displayNames.get(row.user_id) ?? null)),
+  );
+
+  return { comments, hasMore };
 }
 
 function toPhotoInput(photo: NewCommentPhoto): Json {
@@ -539,7 +531,7 @@ export interface FetchAllCommentsResult {
 /**
  * Admin scoped equivalent of fetchRecipeComments: every comment across every
  * recipe, newest first, same keyset pagination shape. Joins recipes(name)
- * directly (a real foreign key PostgREST can embed, unlike user_display_names),
+ * directly (a real foreign key PostgREST can embed),
  * and embeds photos for the admin thumbnails (spec 0032 AC-11).
  */
 export async function fetchAllComments(

@@ -14,6 +14,8 @@ import {
   AGE_CONFIRMED_KEY,
   AGE_DENIED_KEY,
   AGE_GATE_VERSION,
+  AGE_MOCKTAILS_KEY,
+  DRINK_FILTER_KEY,
   BRAND_NAME,
   colors,
   isLaunchedLocale,
@@ -33,6 +35,7 @@ import { SiteNav } from "@/components/site-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { MAIN_CONTENT_ID } from "@/components/main-content";
 import { SkipLink } from "@/components/skip-link";
+import { OfflineBanner } from "@/offline/offline-banner";
 import { Providers } from "./providers";
 
 const fraunces = Fraunces({
@@ -144,21 +147,44 @@ const themeInitScript = `
 `;
 
 // Decides the age gate before paint (spec 0037, AC-9): sets html[data-age]
-// to exempt, ok, denied, or ask, which globals.css reads to show the gate.
+// to exempt, ok, mocktails, denied, or ask, which globals.css reads to show
+// the gate or, for mocktails (spec 0063 AC-14), to hide marked content.
+// Confirmed wins over mocktails; an exempt route in the mode reads mocktails
+// so the nav keeps its hidden entries.
 // Falls back to ask when storage throws (AC-16).
 const ageGateInitScript = `
 (function () {
   var state = "ask";
   try {
-    if (new RegExp(${JSON.stringify(AGE_GATE_EXEMPT_PATTERN.source)}).test(location.pathname)) {
-      state = "exempt";
-    } else if (localStorage.getItem("${AGE_CONFIRMED_KEY}") === "${AGE_GATE_VERSION}") {
+    var exempt = new RegExp(${JSON.stringify(AGE_GATE_EXEMPT_PATTERN.source)}).test(location.pathname);
+    // Set first, so storage that throws still leaves exempt routes ungated.
+    if (exempt) state = "exempt";
+    var confirmed = localStorage.getItem(${JSON.stringify(AGE_CONFIRMED_KEY)}) === ${JSON.stringify(AGE_GATE_VERSION)};
+    var mocktails = !confirmed && sessionStorage.getItem(${JSON.stringify(AGE_MOCKTAILS_KEY)}) === "1";
+    if (exempt) {
+      state = mocktails ? "mocktails" : "exempt";
+    } else if (confirmed) {
       state = "ok";
+    } else if (mocktails) {
+      state = "mocktails";
     } else if (sessionStorage.getItem("${AGE_DENIED_KEY}") === "1") {
       state = "denied";
     }
   } catch (e) {}
   document.documentElement.setAttribute("data-age", state);
+})();
+`;
+
+// Mirrors the adult "Mocktails only" toggle onto html[data-drinks] before
+// paint, so globals.css hides server rendered full lists marked
+// data-drink-list="full" with no flash. Falls back to "all" when storage throws.
+const drinkFilterInitScript = `
+(function () {
+  var filter = "all";
+  try {
+    if (localStorage.getItem(${JSON.stringify(DRINK_FILTER_KEY)}) === "mocktails") filter = "mocktails";
+  } catch (e) {}
+  document.documentElement.setAttribute("data-drinks", filter);
 })();
 `;
 
@@ -183,6 +209,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: ageGateInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: drinkFilterInitScript }} />
         {scriptFontStylesheet && (
           // A static, self hosted font stylesheet linked for its locale only,
           // so no other locale downloads its CJK @font-face rules (spec 0050
@@ -195,14 +222,21 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <NextIntlClientProvider messages={messages}>
           <Providers>
             <SkipLink />
-            <SiteNav />
+            {/* Spec 0086 AC-9: above the nav, on every page. */}
+            <OfflineBanner />
+            {/* Spec 0071 AC-7: the site chrome never prints. */}
+            <div className="contents print:hidden">
+              <SiteNav />
+            </div>
             {/* Skip link target (spec 0038 AC-12). Pages render their own <main>,
                 so this is a plain wrapper; it is focused only programmatically,
                 never by Tab, so its outline is suppressed. */}
             <div id={MAIN_CONTENT_ID} tabIndex={-1} className="flex flex-1 flex-col outline-none">
               {children}
             </div>
-            <SiteFooter />
+            <div className="contents print:hidden">
+              <SiteFooter />
+            </div>
           </Providers>
         </NextIntlClientProvider>
       </body>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ScrollView, SafeAreaView, StyleSheet, Switch, View } from "react-native";
+import { ScrollView, StyleSheet, Switch, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -13,9 +14,12 @@ import { PasswordInput } from "@/components/password-input";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
+import { SegmentedControl } from "@/components/segmented-control";
 import { useTheme } from "@/hooks/use-theme";
+import { THEME_OPTIONS } from "@/appearance/theme-preference";
 import {
   AuthError,
+  DEFAULT_THEME,
   PRIVACY_POLICY_URL,
   getInitials,
   avatarSize,
@@ -27,7 +31,9 @@ import {
   useProfile,
   useUpdateBartenderModeEnabled,
   useUpdateDisplayName,
+  usePreferences,
   useUpdateLocale,
+  useUpdatePreference,
 } from "@/auth/use-preferences";
 import {
   useChangeEmail,
@@ -38,6 +44,8 @@ import {
   useSignUp,
 } from "@/auth/use-auth-mutations";
 import { changeLocale, selectableLocales, useActiveLocale } from "@/i18n";
+import { BlockedPeopleCard } from "@/comments/blocked-people-card";
+import { withMocktailsHidden } from "@/mocktails/with-mocktails-hidden";
 
 function useAuthErrorMessage() {
   const { t } = useTranslation();
@@ -81,6 +89,7 @@ function LanguageCard() {
         {selectableLocales.map((value) => (
           <Button
             key={value}
+            testID={`language-option-${value}`}
             variant={value === activeLocale ? "primary" : "secondary"}
             onPress={() => switchLocale(value)}
           >
@@ -132,6 +141,7 @@ function GuestAuthForm({
       </Text>
       <Input
         label={t("account.email")}
+        testID="account-email"
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
@@ -140,6 +150,7 @@ function GuestAuthForm({
       />
       <PasswordInput
         label={t("account.password")}
+        testID="account-password"
         autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
         value={password}
         onChangeText={setPassword}
@@ -158,6 +169,7 @@ function GuestAuthForm({
         </Text>
       )}
       <Button
+        testID={mode === "sign-in" ? "account-sign-in" : undefined}
         disabled={active.isPending}
         onPress={() =>
           mode === "sign-up"
@@ -217,11 +229,10 @@ function DisplayNameCard({ email, prefillName }: { email: string; prefillName: s
       </View>
       {updateDisplayName.data?.error && (
         <Text variant="bodySmall" style={{ color: theme.danger }}>
-          {updateDisplayName.data.error.reason === "too_long"
+          {updateDisplayName.data.error.reason === "invalid_display_name" &&
+          updateDisplayName.data.error.detail === "too_long"
             ? t("account.nameTooLong")
-            : updateDisplayName.data.error.reason === "too_short"
-              ? t("account.nameTooShort")
-              : t("account.nameSaveFailed")}
+            : t("account.nameSaveFailed")}
         </Text>
       )}
       <Button
@@ -231,6 +242,30 @@ function DisplayNameCard({ email, prefillName }: { email: string; prefillName: s
       >
         {updateDisplayName.isPending ? t("account.saving") : t("account.saveName")}
       </Button>
+    </Card>
+  );
+}
+
+// Guests and signed in users alike: the choice lives on the session's
+// user_preferences row, and use-apply-theme-preference applies it app wide.
+function ThemeCard() {
+  const { t } = useTranslation();
+  const { data: theme } = usePreferences();
+  const updatePreference = useUpdatePreference();
+  const options = THEME_OPTIONS.map((value) => ({
+    value,
+    label: t(`menu.theme_${value}`),
+  }));
+
+  return (
+    <Card style={styles.card}>
+      <Text variant="heading">{t("menu.theme")}</Text>
+      <SegmentedControl
+        label={t("menu.theme")}
+        options={options}
+        value={theme ?? DEFAULT_THEME}
+        onValueChange={(next) => updatePreference.mutate(next)}
+      />
     </Card>
   );
 }
@@ -277,6 +312,8 @@ function LinkedAccountPanel({ email, prefillName }: { email: string; prefillName
       <BartenderModeCard />
 
       <DisplayNameCard email={email} prefillName={prefillName} />
+
+      <BlockedPeopleCard />
 
       <Card style={styles.card}>
         <Text variant="heading">{t("account.changeEmail")}</Text>
@@ -354,7 +391,7 @@ function LinkedAccountPanel({ email, prefillName }: { email: string; prefillName
   );
 }
 
-export default function AccountScreen() {
+function AccountScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { t } = useTranslation();
@@ -368,12 +405,30 @@ export default function AccountScreen() {
         <Text variant="display">{t("account.heading")}</Text>
 
         <Card style={styles.card}>
-          <Button variant="secondary" onPress={() => router.push("/favorites")}>
-            {t("account.viewFavorites")}
+          {/* Spec 0073 AC-1: Saved replaces the favorites button; Favorites is pinned inside it. */}
+          <Button variant="secondary" onPress={() => router.push("/saved")}>
+            {t("saved.title")}
           </Button>
+          {/* Spec 0081 AC-8: guests and signed in users alike. */}
+          <Button variant="secondary" onPress={() => router.push("/taste-profile")}>
+            {t("menu.tasteProfile")}
+          </Button>
+          {/* Spec 0064 AC-21: signed in users only (this screen is hidden in mocktails only mode). */}
+          {isLinked && (
+            <>
+              <Button variant="secondary" onPress={() => router.push("/my-recipes/new")}>
+                {t("menu.submitRecipe")}
+              </Button>
+              <Button variant="secondary" onPress={() => router.push("/my-recipes")}>
+                {t("menu.myRecipes")}
+              </Button>
+            </>
+          )}
         </Card>
 
         <LanguageCard />
+
+        <ThemeCard />
 
         {expired && (
           <EmptyState
@@ -451,3 +506,6 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.six,
   },
 });
+
+// Hidden in mocktails only mode (spec 0063 AC-10 to AC-12).
+export default withMocktailsHidden(AccountScreen);

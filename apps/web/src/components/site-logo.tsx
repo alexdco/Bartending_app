@@ -14,7 +14,7 @@ export function SiteLogo() {
         viewBox="0 0 24 24"
         fill="none"
         aria-hidden="true"
-        className="text-accent"
+        className="text-accent-soft"
       >
         <path
           d="M4 5H20C20 9.4 16.6 12.2 12.7 12.5V18H16A1 1 0 0 1 16 20H8A1 1 0 0 1 8 18H11.3V12.5C7.4 12.2 4 9.4 4 5Z"

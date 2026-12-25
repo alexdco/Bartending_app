@@ -59,4 +59,15 @@ export const pt: StoreListing = {
     shortDescription: "Faça drinks com o que você já tem e peça ideias de drinks com IA.",
     fullDescription: description,
   },
+  screenshots: {
+    captions: [
+      "Veja o que dá para fazer hoje",
+      "Ideias de drinks com IA",
+      "Receitas clássicas, passo a passo",
+      "Busque por nome ou ingrediente",
+      "Ajuste uma receita para a festa",
+      "Conheça destilados, vinhos e utensílios",
+    ],
+    featureGraphicLine: "Faça drinks com o que você tem",
+  },
 };

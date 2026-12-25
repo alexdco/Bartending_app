@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
+import type { ModerationStatus } from "./moderation";
 
 /**
  * Comment photos (spec 0032). Platform neutral: the web canvas pipeline and
@@ -35,6 +36,14 @@ export interface CommentPhoto {
   width: number;
   height: number;
   altText: string | null;
+  /** Spec 0062: anything but `approved` reaches only the author and the admin. */
+  moderationStatus: ModerationStatus;
+  /**
+   * Spec 0067: a short lived signed address, or null when the viewer may not
+   * sign it (denied or missing, which Storage reports the same way) or the
+   * sign call failed.
+   */
+  signedUrl: string | null;
 }
 
 /** A processed, uploaded photo not yet attached to a comment. */
@@ -107,6 +116,108 @@ export function normalizeCommentPhotoAltText(raw: string | null | undefined): st
 
 export function getCommentPhotoUrl(client: SupabaseClient<Database>, storagePath: string): string {
   return client.storage.from(COMMENT_PHOTOS_BUCKET).getPublicUrl(storagePath).data.publicUrl;
+}
+
+/** Spec 0067: signed comment photo addresses live one hour. */
+export const COMMENT_PHOTO_SIGNED_URL_TTL_SECONDS = 3600;
+
+/**
+ * Spec 0067: comment queries go stale under the signed address lifetime, so a
+ * cached page is refetched (and signed again) before its addresses expire.
+ */
+export const COMMENT_QUERY_STALE_TIME_MS = 50 * 60 * 1000;
+
+/**
+ * Signs a batch of comment photo paths in one request (spec 0067 AC-5).
+ * Storage signs only what the caller's select policy allows
+ * (can_view_comment_photo_object); a denied or missing path maps to null and
+ * the rest of the batch still signs (AC-3). If the whole call fails, every
+ * path maps to null and the error is logged. Never throws.
+ */
+export async function signCommentPhotoUrls(
+  client: SupabaseClient<Database>,
+  paths: readonly string[],
+): Promise<ReadonlyMap<string, string | null>> {
+  const unique = [...new Set(paths)];
+  const allNull = (): ReadonlyMap<string, string | null> =>
+    new Map(unique.map((path) => [path, null]));
+
+  if (unique.length === 0) {
+    return new Map();
+  }
+
+  try {
+    const { data, error } = await client.storage
+      .from(COMMENT_PHOTOS_BUCKET)
+      .createSignedUrls(unique, COMMENT_PHOTO_SIGNED_URL_TTL_SECONDS);
+
+    if (error || !data) {
+      console.error("comment photo sign failed", error);
+      return allNull();
+    }
+
+    const signed = new Map(
+      data
+        .filter((item) => item.path !== null && item.error === null && item.signedUrl)
+        .map((item) => [item.path as string, item.signedUrl]),
+    );
+
+    return new Map(unique.map((path) => [path, signed.get(path) ?? null]));
+  } catch (error) {
+    console.error("comment photo sign failed", error);
+    return allNull();
+  }
+}
+
+export type SignCommentPhotoUrlResult =
+  { data: string; error: null } | { data: null; error: { message: string } };
+
+/** Signs one path, e.g. a fresh upload in the edit draft field (spec 0067). */
+export async function signCommentPhotoUrl(
+  client: SupabaseClient<Database>,
+  path: string,
+): Promise<SignCommentPhotoUrlResult> {
+  try {
+    const { data, error } = await client.storage
+      .from(COMMENT_PHOTOS_BUCKET)
+      .createSignedUrl(path, COMMENT_PHOTO_SIGNED_URL_TTL_SECONDS);
+
+    if (error || !data?.signedUrl) {
+      return { data: null, error: { message: error?.message ?? "No signed URL returned" } };
+    }
+
+    return { data: data.signedUrl, error: null };
+  } catch (error) {
+    return {
+      data: null,
+      error: { message: error instanceof Error ? error.message : String(error) },
+    };
+  }
+}
+
+/**
+ * Sets `signedUrl` on every photo of every comment with one sign request for
+ * the whole list (spec 0067 AC-5). Never throws: a failed call leaves every
+ * `signedUrl` null.
+ */
+export async function withSignedCommentPhotoUrls<
+  T extends { readonly photos: readonly CommentPhoto[] },
+>(client: SupabaseClient<Database>, comments: readonly T[]): Promise<T[]> {
+  const paths = comments.flatMap((comment) => comment.photos.map((photo) => photo.storagePath));
+
+  if (paths.length === 0) {
+    return [...comments];
+  }
+
+  const signed = await signCommentPhotoUrls(client, paths);
+
+  return comments.map((comment) => ({
+    ...comment,
+    photos: comment.photos.map((photo) => ({
+      ...photo,
+      signedUrl: signed.get(photo.storagePath) ?? null,
+    })),
+  }));
 }
 
 /**
