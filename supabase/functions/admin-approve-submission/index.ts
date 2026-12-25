@@ -3,6 +3,8 @@
 // Spec: docs/specs/0064-user-submitted-recipes/index.md
 // Flavor entries carry an optional taste axis since spec 0081 AC-20
 // (docs/specs/0081-taste-based-discovery/index.md).
+// Extra tools (strainer, muddler) since spec 0094 AC-4
+// (docs/specs/0094-strainer-muddler-gear/index.md).
 //
 // - Runs entirely as the caller: their own JWT resolves who they are, and
 //   admin_approve_recipe_submission checks is_admin again inside the database,
@@ -127,6 +129,12 @@ type ApproveRecipe = {
   /** A string, or { name, axis } (spec 0081 AC-20); the axis value is validated by SQL. */
   flavor_profile: FlavorEntry[] | null;
   method: string | null;
+  /**
+   * Spec 0094 AC-4: the ticked extra tools ([] is neither), always set as an
+   * admin pick. Absent from an older web build: the extra tools are then left
+   * as they are (null, so the next classifier run fills them).
+   */
+  extra_tools?: string[];
   fame_score: number | null;
   bartender_tip: string | null;
 };
@@ -173,6 +181,9 @@ function parseBody(raw: unknown): ApproveBody | null {
     (recipe.flavor_profile === null ||
       (Array.isArray(recipe.flavor_profile) && recipe.flavor_profile.every(isFlavorEntry))) &&
     optionalString(recipe.method) &&
+    (recipe.extra_tools === undefined ||
+      (Array.isArray(recipe.extra_tools) &&
+        recipe.extra_tools.every((tool) => typeof tool === "string"))) &&
     (recipe.fame_score === null || typeof recipe.fame_score === "number") &&
     optionalString(recipe.bartender_tip);
   return ok ? (raw as unknown as ApproveBody) : null;
@@ -287,6 +298,9 @@ Deno.serve(async (req) => {
       p_flavor_profile: recipe.flavor_profile,
       p_set_method: true,
       p_method: recipe.method,
+      // The database checks the values ('extra tools must be strainer or muddler' → 422).
+      p_set_extra_tools: recipe.extra_tools !== undefined,
+      p_extra_tools: recipe.extra_tools ?? null,
       p_set_fame_score: true,
       p_fame_score: recipe.fame_score,
       p_bartender_tip: recipe.bartender_tip,

@@ -3086,6 +3086,7 @@ export type Database = {
           p_alcoholic_status: string;
           p_bartender_tip?: string;
           p_expected_updated_at: string;
+          p_extra_tools?: string[];
           p_fame_score?: number;
           p_flavor_profile?: Json;
           p_glass: string;
@@ -3096,6 +3097,7 @@ export type Database = {
           p_name: string;
           p_recipe_id: string;
           p_region: string;
+          p_set_extra_tools?: boolean;
           p_set_fame_score?: boolean;
           p_set_method?: boolean;
           p_submission_id: string;
@@ -3327,6 +3329,7 @@ export type Database = {
       admin_upsert_recipe: {
         Args: {
           p_alcoholic_status: string;
+          p_extra_tools?: string[];
           p_fame_score?: number;
           p_flavor_profile?: Json;
           p_glass: string;
@@ -3336,6 +3339,7 @@ export type Database = {
           p_name: string;
           p_recipe_id: string;
           p_region: string;
+          p_set_extra_tools?: boolean;
           p_set_fame_score?: boolean;
           p_set_method?: boolean;
           p_tags: Json;
