@@ -241,6 +241,7 @@ Manual steps no build task can do. Each one is something you may run when you're
 - [ ] In Supabase Auth URL configuration for `BartendingAppWeb`, add `cocktailist://auth/callback` to the redirect allow list. Keep `mobile://auth/callback` until no installed dev client uses the old scheme.
 - [ ] App Store Connect age rating: answer the alcohol, tobacco, or drug use or references question as frequent, and the rest as none; confirm the resulting rating is the alcohol tier the questionnaire assigns at the time.
 - [ ] Google Play content rating (IARC): declare alcohol references; record the resulting ratings.
+- [ ] App Store Connect availability: under Pricing and Availability, untick China mainland. That storefront needs an ICP filing and a generative-AI service filing for AI drink ideas, and we have neither (decided 2026-12-24, from the spec 0057 `ja` and `zh` review). The `zh` listing still serves Simplified Chinese readers elsewhere, and Google Play isn't available on the mainland.
 - [ ] App Store privacy labels and Play Data safety: fill from the current privacy policy (anonymous and signed in identifiers, email for accounts, PostHog usage analytics with search text, comment text and photos, crash data through Sentry).
 - [ ] Support URL and privacy policy URL in both store listings (the privacy page on the production domain).
 - [ ] EAS build and submit configuration is not part of this feature; it is needed before the first store build.
