@@ -19,7 +19,8 @@
       ],
       "config": {
         "usesNonExemptEncryption": false
-      }
+      },
+      "icon": "./assets/app.icon"
     },
     "android": {
       "package": "com.cocktailist.app",

@@ -128,6 +128,21 @@ Introduced by spec 0018 (user profile and nav badge): a circular initials badge,
 | `avatarSize.web` | 32px |
 | `avatarSize.mobile` | 28px (44×44 minimum tap target) |
 
+### Brand art colors (icon only)
+
+Introduced by spec 0057 (store listing and app icon). These colors live only in `assets/brand/mark.svg` and `mark-small.svg` and the files `pnpm icons` renders from them. They are not UI tokens, so never use them in components. The icon glass is a lighter green than `color.accent` on purpose: it needs at least 3:1 contrast on the dark tile, which the icon test checks.
+
+| Use | Value |
+|---|---|
+| Glass (both marks) | `#2B8F4B` |
+| Liquid | `#4CB86E` |
+| Lime rind and segments | `#6DBE45` |
+| Lime flesh | `#D9F0B8` |
+| Rim line | `#101612` (dark `color.bg`), so it reads as a cut through the glass |
+| Tile gradient | `#1E3025` (dark `color.surfaceElevated`) at the top to `#101612` (dark `color.bg`) at the bottom. Not `color.surfaceSelected`: the glass is only 2.94:1 on it, against 3.41:1 on `surfaceElevated` and 4.48:1 on `bg` |
+
+The web header logo and the OG image draw the small mark's paths in `color.accent`, so the UI stays on its token.
+
 ## Component inventory
 
 Built in this feature (Build plan items 6 and 7), each on both web (`apps/web/src/components/`) and mobile (`apps/mobile/src/components/`), each consuming only the tokens above. Radix Primitives is used where it adds real accessible behavior beyond a native element (Chip's toggle semantics); a plain native `<button>` is already fully accessible on its own, so Button does not wrap a Radix primitive, per Radix's own guidance.

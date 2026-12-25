@@ -17,10 +17,10 @@ export function SiteLogo() {
         className="text-accent-soft"
       >
         <path
-          d="M4 4h16l-6.5 8.5V18h3a1 1 0 0 1 0 2H7.5a1 1 0 0 1 0-2h3v-5.5L4 4Z"
+          d="M4 5H20C20 9.4 16.6 12.2 12.7 12.5V18H16A1 1 0 0 1 16 20H8A1 1 0 0 1 8 18H11.3V12.5C7.4 12.2 4 9.4 4 5Z"
           fill="currentColor"
         />
-        <path d="M7.5 6h9" stroke="var(--color-bg)" strokeWidth="1.25" strokeLinecap="round" />
+        <path d="M6.5 6.4H17.5" stroke="var(--color-bg)" strokeWidth="1.25" strokeLinecap="round" />
       </svg>
       <Text variant="subheading" as="span" className="font-display tracking-tight">
         {BRAND_NAME}

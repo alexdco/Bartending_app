@@ -5,8 +5,7 @@ import { STORE_LISTINGS } from "./index";
 import { STORE_LIMITS, findListingProblems, formatProblem, normalizeWords } from "./rules";
 import type { StoreListing } from "./types";
 
-// Spec 0057 build task 3 widens this to ["en", "es", "pt", "fr", "ja", "zh"].
-const EXPECTED_LOCALES = ["en"];
+const EXPECTED_LOCALES = ["en", "es", "pt", "fr", "ja", "zh"];
 
 const messages = (listing: StoreListing): readonly string[] =>
   findListingProblems(listing).map(formatProblem);

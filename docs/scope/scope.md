@@ -980,8 +980,8 @@ Store title, subtitle, keywords, and description in English, Spanish, Brazilian 
 - [x] Design it (spec): `/architect store listing copy and app icon`
 - [ ] Build it: `/develop store listing copy and app icon`
   - [x] Copy thread in English: typed `StoreListing`, limits and rules test, `store:metadata` and `store:push` with the URL guard, `metadataPath`, privacy `#contact` anchor, satisfies AC-1, AC-2, AC-3, AC-4, AC-5, AC-10
-  - [ ] Icon thread: layered `mark.svg` and `mark-small.svg`, gradient tile, generated `app.icon` bundle, `ios.icon` and `ios.image`, regenerated outputs and tests, satisfies AC-7, AC-8, AC-9
-  - [ ] Five more locales: native `es`, `pt`, `fr`, `ja`, `zh` rewrites, second model review of `ja` and `zh`, satisfies AC-1, AC-2, AC-3, AC-4, AC-6
+  - [x] Icon thread: layered `mark.svg` and `mark-small.svg`, gradient tile, generated `app.icon` bundle, `ios.icon` and `ios.image`, regenerated outputs and tests, satisfies AC-7, AC-8, AC-9
+  - [x] Five more locales: native `es`, `pt`, `fr`, `ja`, `zh` rewrites, second model review of `ja` and `zh`, satisfies AC-1, AC-2, AC-3, AC-4, AC-6
   - [ ] Live rollout: EAS iOS and Android device builds, `store:push`, Play paste, native skim, satisfies AC-5, AC-8, AC-9
 - [ ] Verify it: `/check verify store listing copy and app icon`
 - [ ] Test it: `/test store listing copy and app icon`
@@ -1139,6 +1139,11 @@ Only 7 features have a ticked `Verify it` box. Work through the GA and launch cr
 - [ ] `/check verify privacy policy and cookie consent` (13)
 - [ ] `/check verify brand, metadata, and launch readiness` (45)
 - [ ] `/check verify empty states, ux polish, and accessibility` (46)
+
+### 82. Store screenshots and preview video · needs a decision
+Store screenshots for every required device size, in the six listing locales, plus an optional App Store preview video. Both stores need screenshots before the first submission (from spec 0057, feature 60).
+**Done when:** each listing locale has the screenshots both stores require at every required device size, captured from the real app in that language.
+- [ ] Design it (spec): `/architect store screenshots and preview video`
 
 ## Slice 32: Search sort control
 

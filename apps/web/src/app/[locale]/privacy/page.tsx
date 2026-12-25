@@ -82,7 +82,7 @@ export default async function PrivacyPage() {
       </Card>
 
       {/* The store support URL lands here: /<locale>/privacy#contact (spec 0057, AC-10). */}
-      <Card id="contact" className="flex flex-col gap-two">
+      <Card id="contact" className="flex flex-col gap-two scroll-mt-four">
         <Text variant="subheading">{t("contact")}</Text>
         <Text variant="body">
           {t.rich("contactBody", {

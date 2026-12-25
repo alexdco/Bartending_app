@@ -1,0 +1,45 @@
+{
+  "fill": {
+    "linear-gradient": [
+      "srgb:0.11765,0.18824,0.14510,1.00000",
+      "srgb:0.06275,0.08627,0.07059,1.00000"
+    ]
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "garnish.svg",
+          "name": "garnish"
+        }
+      ]
+    },
+    {
+      "layers": [
+        {
+          "image-name": "rim.svg",
+          "name": "rim"
+        }
+      ]
+    },
+    {
+      "layers": [
+        {
+          "image-name": "liquid.svg",
+          "name": "liquid"
+        }
+      ]
+    },
+    {
+      "layers": [
+        {
+          "image-name": "glass.svg",
+          "name": "glass"
+        }
+      ]
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}
