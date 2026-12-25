@@ -6,24 +6,26 @@ import type { StoreListing } from "./types";
 const ageLine =
   "Réservé aux adultes ayant l’âge légal pour consommer de l’alcool. L’abus d’alcool est dangereux pour la santé, à consommer avec modération.";
 
-const description = `Préparez des cocktails avec ce que vous avez déjà. Dites à Cocktailist ce qu’il y a dans votre bar : il vous montre tous les cocktails réalisables tout de suite, et ceux auxquels il ne manque qu’une bouteille.
+const description = `Cocktailist vous aide à préparer des cocktails avec ce que vous avez déjà.
 
-VOTRE GARDE-MANGER D’ABORD
-Ajoutez une fois vos bouteilles, vos softs et vos ingrédients frais. Cocktailist les compare à chaque recette, pour ne plus faire défiler des cocktails impossibles à préparer ce soir.
+Dites-lui ce qu’il y a dans votre bar : il vous montre les cocktails réalisables tout de suite, et ceux auxquels il ne manque qu’un ou deux ingrédients. Si rien ne convient, demandez des idées de cocktails par IA à partir de votre garde-manger : une nouvelle recette pensée pour les bouteilles que vous possédez.
 
-DES IDÉES DE COCKTAILS PAR IA, À PARTIR DE VOTRE GARDE-MANGER
-Rien dans le catalogue ne correspond à ce que vous avez ? Demandez des idées de cocktails et recevez des recettes originales, préparées uniquement avec les ingrédients de vos étagères.
-
-RECETTES DE COCKTAILS ET DE MOCKTAILS
-Cherchez les classiques et les créations modernes par nom, alcool ou ingrédient. Chaque recette indique des doses claires, les étapes, le verre et la garniture. Enregistrez vos favoris et envoyez les ingrédients manquants directement dans votre liste de courses.
-
-APPRENDRE ET QUIZ
-De courts articles sur les techniques, les spiritueux et les bases du bar, avec des quiz pour vérifier ce que vous avez retenu.
+CE QUE VOUS POUVEZ FAIRE
+• Garde-manger : ajoutez une fois vos spiritueux, vos softs et vos garnitures, et chaque recette indique ce que vous avez et ce qui vous manque.
+• Idées de cocktails : voyez ce que vous pouvez préparer ce soir, et obtenez des idées de cocktails par IA pour le reste.
+• Recherche : trouvez cocktails et mocktails, classiques ou modernes, par nom ou par ingrédient, avec des doses et des étapes claires.
+• Favoris et liste de courses : enregistrez les cocktails que vous aimez et gardez une liste de ce qu’il faut acheter.
+• Cocktails populaires par région : découvrez ce que l’on commande ailleurs dans le monde.
+• Apprendre et quiz : de courts guides sur les spiritueux, le vin, la bière et les outils du bar, avec des quiz pour tester vos connaissances.
 
 POUR LES HÔTES ET LES BARMANS
-Préparez n’importe quelle recette en grande quantité pour une fête, dilution comprise. Le mode barman offre une recherche rapide et une liste de recettes partagée pour le bar où vous travaillez.
+• Grande quantité : adaptez une recette pour une fête ou une carafe, dilution comprise.
+• Mode barman : une recherche rapide et des cocktails épinglés pour les services chargés, plus une carte partagée avec l’équipe de votre bar.
 
-La connexion est facultative. Les invités ont accès à toute l’app, et la connexion synchronise votre garde-manger et vos favoris entre vos appareils. Cocktailist est gratuit, sans publicité ni achat intégré.
+PAS BESOIN DE COMPTE POUR COMMENCER
+Ouvrez l’app et commencez à mixer. Connectez-vous quand vous voulez retrouver votre garde-manger et vos favoris partout, ou partager la carte de votre bar avec votre équipe.
+
+Cocktailist est gratuit, sans achat intégré ni publicité.
 
 ${ageLine}`;
 
@@ -31,7 +33,7 @@ export const fr: StoreListing = {
   locale: "fr",
   ageLine,
   releaseNotes:
-    "Bienvenue dans Cocktailist. Dites-lui ce qu’il y a dans votre bar, découvrez ce que vous pouvez préparer tout de suite et obtenez des idées de cocktails par IA pour le reste. Santé !",
+    "Bienvenue dans Cocktailist. Dites-lui ce qu’il y a dans votre bar, découvrez ce que vous pouvez préparer et obtenez des idées de cocktails par IA pour le reste. Merci d’être là dès le début.",
   appStore: {
     locale: "fr-FR",
     name: "Cocktailist : Cocktails maison",
@@ -52,7 +54,7 @@ export const fr: StoreListing = {
       "mojito",
     ],
     promotionalText:
-      "Dites à Cocktailist ce qu’il y a dans votre bar et voyez ce que vous pouvez préparer maintenant. Il manque un ingrédient ? Demandez des idées à l’IA.",
+      "Dites à Cocktailist ce qu’il y a dans votre bar et découvrez les cocktails à préparer ce soir. Rien ne convient ? Demandez des idées à l’IA.",
     description,
   },
   play: {

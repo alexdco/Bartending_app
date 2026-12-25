@@ -5,24 +5,26 @@ import type { StoreListing } from "./types";
 
 const ageLine = "Solo para adultos con la edad legal para beber. Bebe con responsabilidad.";
 
-const description = `Prepara tragos con lo que ya tienes. Dile a Cocktailist qué hay en tu bar y te muestra todos los cócteles que puedes preparar ahora mismo, además de los que están a una sola botella de distancia.
+const description = `Cocktailist te ayuda a preparar tragos con lo que ya tienes.
 
-TU DESPENSA, PRIMERO
-Agrega una vez tus botellas, mezcladores e ingredientes frescos. Cocktailist los compara con cada receta, para que dejes de buscar tragos que no puedes preparar esta noche.
+Dile qué hay en tu bar y te muestra los cócteles que puedes preparar ahora mismo, además de los que están a solo uno o dos ingredientes de distancia. Si nada encaja, pide ideas de tragos con IA desde tu despensa: una receta nueva pensada para las botellas que ya tienes.
 
-IDEAS DE TRAGOS CON IA DESDE TU DESPENSA
-¿Nada del catálogo encaja con lo que tienes? Pide ideas de tragos y recibe recetas originales hechas solo con los ingredientes de tu estante.
-
-RECETAS DE CÓCTELES Y MOCKTAILS
-Busca clásicos y tragos modernos por nombre, destilado o ingrediente. Cada receta tiene medidas claras, pasos, cristalería y decoración. Guarda tus favoritos y manda los ingredientes que te faltan directo a tu lista de compras.
-
-APRENDER Y CUESTIONARIOS
-Artículos breves sobre técnicas, destilados y lo básico del bar, con cuestionarios para repasar lo que aprendiste.
+LO QUE PUEDES HACER
+• Despensa: agrega una vez tus destilados, mezcladores y decoraciones, y cada receta te muestra qué tienes y qué te falta.
+• Ideas de tragos: descubre qué puedes preparar esta noche y recibe ideas de tragos con IA para lo demás.
+• Buscar: encuentra cócteles y mocktails clásicos y modernos por nombre o ingrediente, con medidas y pasos claros.
+• Favoritos y lista de compras: guarda los tragos que te encantan y lleva una lista de lo que vas a comprar.
+• Tragos populares por región: mira qué se pide en distintas partes del mundo.
+• Aprender y cuestionarios: guías breves sobre destilados, vino, cerveza y herramientas de bar, con cuestionarios para poner a prueba lo que sabes.
 
 PARA ANFITRIONES Y BARTENDERS
-Prepara cualquier receta en lote para una fiesta, con la dilución ya calculada. El Modo bartender te da búsqueda rápida y una lista de recetas compartida para el bar donde trabajas.
+• Preparación en lote: ajusta una receta para una fiesta o una jarra, con la dilución ya calculada.
+• Modo bartender: búsqueda rápida y cócteles fijados para los turnos con mucho movimiento, además de un menú compartido para el equipo de tu bar.
 
-Iniciar sesión es opcional. Los invitados tienen la app completa, y al iniciar sesión tu despensa y tus favoritos se sincronizan entre dispositivos. Cocktailist es gratis, sin anuncios ni compras dentro de la app.
+EMPIEZA SIN CREAR UNA CUENTA
+Abre la app y empieza a mezclar. Inicia sesión cuando quieras que tu despensa y tus favoritos te acompañen, o para compartir el menú de tu bar con tu equipo.
+
+Cocktailist es gratis, sin compras dentro de la app y sin anuncios.
 
 ${ageLine}`;
 
@@ -30,7 +32,7 @@ export const es: StoreListing = {
   locale: "es",
   ageLine,
   releaseNotes:
-    "Te damos la bienvenida a Cocktailist. Dile qué tienes en tu bar, descubre qué puedes preparar ahora y recibe ideas de tragos con IA para el resto. ¡Salud!",
+    "Te damos la bienvenida a Cocktailist. Dile qué hay en tu bar, descubre qué puedes preparar y recibe ideas de tragos con IA para lo demás. Gracias por estar aquí desde el principio.",
   appStore: {
     locale: "es-MX",
     name: "Cocktailist: Recetas de tragos",
@@ -50,13 +52,13 @@ export const es: StoreListing = {
       "mojito",
     ],
     promotionalText:
-      "Dile a Cocktailist qué tienes en tu bar y descubre qué puedes preparar ahora. ¿Te falta algo? Pide ideas de tragos con IA desde tu despensa.",
+      "Dile a Cocktailist qué hay en tu bar y descubre los tragos que puedes preparar esta noche. ¿Nada encaja? Pide ideas de tragos con IA desde tu despensa.",
     description,
   },
   play: {
     locale: "es-419",
     title: "Cocktailist: Recetas de tragos",
-    shortDescription: "Prepara cócteles con lo que ya tienes y pide ideas de tragos con IA.",
+    shortDescription: "Tragos con lo que ya tienes e ideas de tragos con IA desde tu despensa.",
     fullDescription: description,
   },
   screenshots: {
