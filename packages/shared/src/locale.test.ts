@@ -61,10 +61,14 @@ function localeCodeDrift(a: readonly string[], b: readonly string[]): readonly s
   return [...left, ...right].filter((code) => !(left.has(code) && right.has(code))).sort();
 }
 
+// Read a source file with LF endings: a Windows checkout (core.autocrlf) has
+// CRLF, and the regexes below anchor on \n.
+const readSource = (path: string): string => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+
 const migrationSql = readdirSync(migrationsDir)
   .filter((file) => file.endsWith(".sql"))
   .sort()
-  .map((file) => readFileSync(join(migrationsDir, file), "utf8"));
+  .map((file) => readSource(join(migrationsDir, file)));
 
 describe("locale parity (AC-6)", () => {
   const seeded = parseSeededLocales(migrationSql);
@@ -82,7 +86,7 @@ describe("locale parity (AC-6)", () => {
   });
 
   it("generate-drink-idea's locale list matches SUPPORTED_LOCALES", () => {
-    const edgeLocales = parseEdgeFunctionLocales(readFileSync(drinkIdeaFunction, "utf8"));
+    const edgeLocales = parseEdgeFunctionLocales(readSource(drinkIdeaFunction));
     expect(localeCodeDrift(SUPPORTED_LOCALES, edgeLocales)).toEqual([]);
   });
 
@@ -444,7 +448,7 @@ describe("hreflangAlternates", () => {
 // it carries hand copies of the Russian terms and typography. These tests fail
 // when one copy changes without the other.
 describe("generate-drink-idea's Russian hand copies", () => {
-  const source = readFileSync(drinkIdeaFunction, "utf8");
+  const source = readSource(drinkIdeaFunction);
 
   /** The decoded text of the edge function's RUSSIAN_INSTRUCTION constant. */
   const russianInstruction = (): string => {
@@ -497,7 +501,7 @@ describe("generate-drink-idea's Russian hand copies", () => {
 
 // Spec 0048 AC-17, AC-23: the same hand copy check for Hindi.
 describe("generate-drink-idea's Hindi hand copies", () => {
-  const source = readFileSync(drinkIdeaFunction, "utf8");
+  const source = readSource(drinkIdeaFunction);
 
   /** The decoded text of the edge function's HINDI_INSTRUCTION constant. */
   const hindiInstruction = (): string => {
@@ -557,7 +561,7 @@ describe("generate-drink-idea's Hindi hand copies", () => {
 
 // Spec 0050 AC-18, AC-22: the same hand copy check for Japanese.
 describe("generate-drink-idea's Japanese hand copies", () => {
-  const source = readFileSync(drinkIdeaFunction, "utf8");
+  const source = readSource(drinkIdeaFunction);
 
   /** The decoded text of the edge function's JAPANESE_INSTRUCTION constant. */
   const japaneseInstruction = (): string => {
@@ -617,7 +621,7 @@ describe("generate-drink-idea's Japanese hand copies", () => {
 // Spec 0051 AC-17, AC-22: the same hand copy check for Korean, over both the
 // typography pass and the name pass.
 describe("generate-drink-idea's Korean hand copies", () => {
-  const source = readFileSync(drinkIdeaFunction, "utf8");
+  const source = readSource(drinkIdeaFunction);
 
   /** The decoded text of the edge function's KOREAN_INSTRUCTION constant. */
   const koreanInstruction = (): string => {
@@ -704,7 +708,7 @@ describe("generate-drink-idea's Korean hand copies", () => {
 // Spec 0052 AC-17, AC-22: the same hand copy check for Simplified Chinese,
 // over both the typography pass and the name pass.
 describe("generate-drink-idea's Chinese hand copies", () => {
-  const source = readFileSync(drinkIdeaFunction, "utf8");
+  const source = readSource(drinkIdeaFunction);
 
   /** The decoded text of the edge function's CHINESE_INSTRUCTION constant. */
   const chineseInstruction = (): string => {
