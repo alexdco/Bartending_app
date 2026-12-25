@@ -222,6 +222,29 @@ describe("buildStarterKit (spec 0077)", () => {
       remaining: 2,
     });
   });
+
+  it("takes an optional count for the public page split (spec 0095 AC-4)", () => {
+    const many = build(
+      catalogOf(
+        Array.from({ length: 20 }, (_, index) =>
+          recipe(`r-${String(index).padStart(2, "0")}`, ["gin"], 20 - index),
+        ),
+      ),
+    );
+    const row = many.rows[0]!;
+    expect(splitStarterKitPreview(row, 6)).toEqual({
+      shown: row.completedRecipes.slice(0, 6),
+      remaining: 14,
+    });
+
+    const six = build(
+      catalogOf(Array.from({ length: 6 }, (_, index) => recipe(`s-${index}`, ["gin"], index))),
+    );
+    expect(splitStarterKitPreview(six.rows[0]!, 6)).toEqual({
+      shown: six.rows[0]!.completedRecipes,
+      remaining: 0,
+    });
+  });
 });
 
 // --- parseStarterKitSize ------------------------------------------------------

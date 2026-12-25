@@ -8,6 +8,7 @@
 // Skips recipes/ingredients whose source_name_hash already matches the
 // current English content (AC-17), so a call only translates new or changed
 // rows, bounding ongoing AI cost regardless of how often it runs.
+import { CLAUDE_HAIKU_MODEL } from "./claudeModel";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -290,7 +291,9 @@ async function translateRecipeBatch(
     .join("\n---\n");
 
   const message = await anthropic.messages.parse({
-    model: "claude-haiku-4-5-20251001",
+    model: CLAUDE_HAIKU_MODEL,
+    // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+    thinking: { type: "disabled" },
     max_tokens: 8192,
     messages: [
       {
@@ -375,7 +378,9 @@ async function translateNameBatch(
   batch: NameInput[],
 ) {
   const message = await anthropic.messages.parse({
-    model: "claude-haiku-4-5-20251001",
+    model: CLAUDE_HAIKU_MODEL,
+    // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+    thinking: { type: "disabled" },
     max_tokens: 4096,
     messages: [
       {
@@ -865,7 +870,9 @@ export async function translateSubstituteNotes(
     for (const batch of chunk(inputs, BATCH_SIZE)) {
       const result = await withRetry(`[${locale}] swap note batch`, async () => {
         const message = await anthropic.messages.parse({
-          model: "claude-haiku-4-5-20251001",
+          model: CLAUDE_HAIKU_MODEL,
+          // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+          thinking: { type: "disabled" },
           max_tokens: 4096,
           messages: [
             {

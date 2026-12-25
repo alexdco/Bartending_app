@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ScrollView, SafeAreaView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
@@ -16,6 +17,7 @@ import { RecipeInstructions, RecipeMeasures } from "@/recipes/recipe-measures";
 import { RecipeNotesSections } from "@/recipes/recipe-notes-sections";
 import { RecipeJournalPanel } from "@/recipe-journal/recipe-journal-panel";
 import { AllergenSection } from "@/recipes/allergen-section";
+import { FoodPairingsSection } from "@/recipes/food-pairings-section";
 import { isMocktailParam, MocktailProvider } from "@/recipes/mocktail-provider";
 import { useRecipeDetail } from "@/recipes/use-recipe-detail";
 import { useRecipeRedirect } from "@/recipes/use-recipe-redirect";
@@ -127,14 +129,21 @@ export default function RecipeDetailScreen() {
               recipeName={recipe.name}
               method={recipe.method}
               ingredients={recipe.ingredients}
+              guidedRecipe={recipe}
             />
 
-            <RecipeInstructions instructions={recipe.instructions} />
+            <RecipeInstructions
+              instructions={recipe.instructions}
+              instructionsLocale={recipe.instructionsLocale}
+            />
 
             {/* Spec 0079: private notes and made it log. */}
             <RecipeJournalPanel recipeId={recipe.id} drinkName={recipe.name} />
 
             <RecipeNotesSections recipe={recipe} />
+
+            {/* Spec 0085: after the Presentation tip, before allergens. */}
+            <FoodPairingsSection recipe={recipe} />
 
             <AllergenSection ingredients={recipe.ingredients} />
 

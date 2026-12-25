@@ -1,11 +1,10 @@
-import { useRouter } from "expo-router";
 import { HOMEPAGE_CAROUSEL_LIMIT } from "@bartendingapp/shared";
 import { RecipeCard } from "@/recipes/recipe-card";
+import { goToTab } from "@/navigation/go-to-tab";
 import { Carousel, CarouselSkeleton } from "./carousel";
 import { useHomePopularByRegion } from "./use-homepage-data";
 
 export function PopularByRegionCarousel({ region }: { region: string }) {
-  const router = useRouter();
   const { data, error, isPending } = useHomePopularByRegion(region);
 
   if (isPending) {
@@ -27,7 +26,7 @@ export function PopularByRegionCarousel({ region }: { region: string }) {
       title={`Popular in ${region}`}
       data={recipes}
       keyExtractor={(recipe) => recipe.id}
-      onSeeMore={() => router.push({ pathname: "/popular", params: { region } })}
+      onSeeMore={() => goToTab({ pathname: "/popular", params: { region } })}
       renderItem={(recipe) => <RecipeCard recipe={recipe} />}
     />
   );

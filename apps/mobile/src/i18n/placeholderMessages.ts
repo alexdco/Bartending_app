@@ -28,11 +28,24 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "batch.dash": ["value"],
   "batch.drop": ["value"],
   "batch.splash": ["value"],
+  // The garnish prep counts (spec 0092 AC-8).
+  "batch.slice": ["value"],
+  "batch.wedge": ["value"],
+  "batch.twist": ["value"],
+  "batch.sprig": ["value"],
+  "batch.wheel": ["value"],
   // The unlock ranking's counts (spec 0070 AC-4, AC-5, AC-7): `count` picks the
   // plural form, `value` is the same number preformatted for the locale.
   "pantry.unlockCount": ["value"],
   "pantry.unlockMoreDrinks": ["value"],
   "pantry.unlockedDrinks": ["value"],
+  // Spec 0093 AC-16: the hide label and the "hidden" line take the
+  // ingredient's localized name, label plus value in ru (same strings as
+  // web); the "Hidden (N)" toggle takes the preformatted count, and its
+  // `_zero` form (no count) is the label after a failed load (AC-12).
+  "pantry.unlockHide": ["name"],
+  "pantry.unlockHidden": ["name"],
+  "pantry.unlockHiddenToggle": ["value"],
   // The starter kit's counts (spec 0077 AC-4, AC-6, AC-7, AC-8, AC-17): same
   // pattern, `count` picks the plural form and `value` is the formatted number.
   "starterKit.baseline": ["value"],
@@ -158,4 +171,22 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "recipeVersion.basedOnUnavailable": ["recipe"],
   "recipeVersion.saveSwapAsVersionLabel": ["ingredient"],
   "recipe.riffOn": ["recipe"],
+  // Spec 0084 AC-15: a glossary term's hint; ru.json phrases it as label
+  // plus term ("Показывает значение: {{term}}").
+  "glossary.termHint": ["term"],
+  // Spec 0103 guided make it mode: label plus value where Russian needs it.
+  "guidedMode.composedServeIn": ["glass"],
+  "guidedMode.continueMaking": ["step"],
+  "guidedMode.glassRow": ["glass"],
+  "guidedMode.logged": ["drink"],
+  "guidedMode.readyCount": ["checked", "total"],
+  "guidedMode.stepOf": ["step", "total"],
+  "guidedMode.timerPaused": ["seconds"],
+  "guidedMode.timerPill": ["seconds"],
+  "guidedMode.timerPillLabel": ["status"],
+  "guidedMode.timerPillPaused": ["seconds"],
+  "guidedMode.timerRunning": ["seconds"],
+  "guidedMode.timerStart": ["seconds"],
+  "guidedMode.timerStatusPaused": ["seconds"],
+  "guidedMode.timerStatusRunning": ["seconds"],
 };

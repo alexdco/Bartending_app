@@ -6,7 +6,13 @@
     "retry": "再試行",
     "somethingWentWrong": "問題が発生しました",
     "cancel": "キャンセル",
-    "remove": "削除"
+    "remove": "削除",
+    "add": "追加",
+    "added": "追加済み",
+    "close": "閉じる",
+    "discardChanges": "変更を破棄しますか？",
+    "keepEditing": "編集を続ける",
+    "discard": "破棄"
   },
   "nav": {
     "home": "ホーム",
@@ -23,6 +29,10 @@
     "account": "アカウント",
     "signOut": "ログアウト",
     "language": "言語",
+    "theme": "テーマ",
+    "theme_system": "システム",
+    "theme_light": "ライト",
+    "theme_dark": "ダーク",
     "bartenderMode": "バーテンダーモード",
     "submitRecipe": "レシピを投稿",
     "myRecipes": "マイレシピ",
@@ -101,7 +111,10 @@
   },
   "home": {
     "classicsTitle": "まずはこの定番から",
-    "drinkOfTheDay": "今日の一杯"
+    "drinkOfTheDay": "今日の一杯",
+    "learnTitle": "バーについて学ぶ",
+    "learnDescription": "バーツールやスピリッツなどの短い記事と、知識を試せるクイズ。",
+    "learnAction": "学び始める"
   },
   "popular": {
     "emptyTitle": "人気のドリンクはまだありません",
@@ -123,7 +136,8 @@
     "loadingBar": "バーのデータを読み込み中",
     "loadBarFailed": "このバーを読み込めませんでした",
     "checkConnection": "接続を確認して、もう一度お試しください。",
-    "amountError": "0より大きい数値を入力してください。"
+    "amountError": "0より大きい数値を入力してください。",
+    "is86d": "品切れ"
   },
   "ratings": {
     "none": "まだ評価がありません。最初に評価してみましょう。",
@@ -180,6 +194,9 @@
     "drinkStyle": "ドリンクのスタイル",
     "bartenderTip": "バーテンダーのコツ",
     "presentationTip": "盛り付けのコツ",
+    "foodPairings": {
+      "heading": "相性の良い料理"
+    },
     "allergens": "アレルゲン情報",
     "allergensNone": "記載の材料に、主なアレルゲンは含まれていません。",
     "allergensIncomplete": "このアレルゲン情報は不完全です。まだ確認していない材料があります。",
@@ -233,13 +250,20 @@
       "partSize": "1 パート = {{ml}} ml と想定",
       "noAbvTopUp": "材料の一部をお好みで注ぐため、度数は表示していません。",
       "noAbvBlend": "氷とブレンドすると加わる水の量が読めないため、度数は表示していません。",
-      "insufficientInfo": "推定値は、アルコールを含むすべての材料に分量と確認済みの度数がある場合にのみ表示されます。"
+      "insufficientInfo": "推定値は、アルコールを含むすべての材料に分量と確認済みの度数がある場合にのみ表示されます。",
+      "noEstimate": "度数の推定なし：分量が決まっていない材料があります",
+      "noEstimateInfo": "アルコールを含む材料のうち少なくとも1つに決まった分量がないため、推定できません。"
     }
   },
   "batch": {
     "dash_other": "{{value}} ダッシュ",
     "splash_other": "{{value}} スプラッシュ",
     "drop_other": "{{value}} 滴",
+    "slice_other": "{{value}} スライス",
+    "wedge_other": "{{value}} くし切り",
+    "twist_other": "{{value}} ツイスト",
+    "sprig_other": "{{value}} 枝",
+    "wheel_other": "{{value}} 輪切り",
     "approx": "(≈ {{amount}})",
     "methodHintStir": "ステアのドリンクの標準値",
     "methodHintShake": "シェイクのドリンクの標準値",
@@ -263,7 +287,8 @@
     "mocktailsEmpty": "検索に一致するモクテルはありません。",
     "sortForYou": "あなた向け",
     "forYouNote": "あなたの味の好み順 ·",
-    "forYouNoteEdit": "編集"
+    "forYouNoteEdit": "編集",
+    "mocktailVersionsChip": "モクテル版"
   },
   "mocktails": {
     "badge": "モクテルのみ",
@@ -396,7 +421,9 @@
     "errorTooManyIngredients": "材料の上限: {{max}}",
     "errorInvalidStatus": "種類を選んでください。",
     "errorPendingCap": "審査待ちのレシピが5件あります。どれかの審査が終わってからもう一度お試しください。",
-    "errorDailyCap": "1日の上限に達しました。明日もう一度お試しください。",
+    "errorDailyCap": "今日は新しいレシピを10件送信しました。明日もう一度お試しください。送信済みのレシピは引き続き編集できます。",
+    "errorEditCap": "今日はこのレシピを5回編集しました。明日もう一度お試しください。",
+    "errorEditDailyCap": "今日は20回編集しました。明日もう一度お試しください。",
     "errorBlocked": "お使いのアカウントではレシピを投稿できません。",
     "errorNotEditable": "このレシピはもう変更できません。",
     "errorDisplayNameRequired": "投稿するには表示名を入力してください。",
@@ -489,6 +516,16 @@
     "unlockAddFailed": "買い物リストに追加できませんでした。もう一度お試しください。",
     "unlockOwnedFailed": "パントリーに追加できませんでした。もう一度お試しください。",
     "unlockedDrinks_other": "{{value}}杯のドリンクが作れるようになりました",
+    "unlockHide": "{{name}}を候補から非表示",
+    "unlockHidden": "{{name}}を非表示にしました",
+    "unlockUndo": "元に戻す",
+    "unlockHiddenToggle_zero": "非表示",
+    "unlockHiddenToggle_other": "非表示 ({{value}})",
+    "unlockShowAgain": "再表示",
+    "unlockAllHidden": "すべての候補を非表示にしました。",
+    "unlockHideFailed": "非表示にできませんでした。もう一度お試しください。",
+    "unlockRestoreFailed": "再表示できませんでした。もう一度お試しください。",
+    "unlockHiddenLoadError": "非表示にした材料を読み込めませんでした。接続を確認して、もう一度お試しください。",
     "scan": {
       "button": "棚をスキャン",
       "buttonLabel": "棚をスキャンして写真からボトルを追加",
@@ -522,10 +559,23 @@
       "takePhoto": "写真を撮る",
       "choosePhoto": "写真を選ぶ",
       "cameraDenied": "写真を撮るには、設定でカメラへのアクセスを許可してください。",
-      "done": "完了"
+      "done": "完了",
+      "discardResults": "スキャン結果を破棄しますか？",
+      "keepReviewing": "確認を続ける"
     },
     "starterKitLink": "スターターキットを作る",
-    "emptyStarterKit": "何から始めればいいか迷ったら、スターターキットを見てみましょう"
+    "emptyStarterKit": "何から始めればいいか迷ったら、スターターキットを見てみましょう",
+    "title": "あなたのパントリー",
+    "addIngredient": "材料を追加",
+    "addIngredientPlaceholder": "ライム、ジン、シンプルシロップ...",
+    "searchingIngredients": "材料を検索中",
+    "noMatchingIngredients": "一致する材料がありません。",
+    "addFailed": "材料を追加できませんでした。接続を確認して、もう一度お試しください。",
+    "removeFailed": "材料を削除できませんでした。接続を確認して、もう一度お試しください。",
+    "loadError": "パントリーを読み込めませんでした。接続を確認して、もう一度お試しください。",
+    "loading": "パントリーを読み込み中",
+    "emptyTitle": "パントリーは空です",
+    "emptyDescription": "上で材料を検索して、パントリーに追加しましょう。"
   },
   "party": {
     "title": "パーティープラン",
@@ -605,7 +655,20 @@
     "customDilutionLabel": "加水率（%）",
     "customDilutionPlaceholder": "例：18",
     "dateHint": "形式: YYYY-MM-DD",
-    "dateError": "日付をYYYY-MM-DDの形式で入力するか、空欄のままにしてください。"
+    "dateError": "日付をYYYY-MM-DDの形式で入力するか、空欄のままにしてください。",
+    "shareLink": "共有リンク",
+    "share": "共有",
+    "resetLink": "リンクをリセット",
+    "confirmUnshare": "共有をオフにしますか？リンクを持つ人はアクセスできなくなります。",
+    "confirmReset": "リンクをリセットしますか？古いリンクは使えなくなります。",
+    "turnOff": "オフにする",
+    "sharingFailed": "共有設定を更新できませんでした。もう一度お試しください",
+    "signInToShare": "このプランを共有するにはサインインしてください",
+    "serveAsMocktail": "モクテルとして出す",
+    "mocktailLost": "このドリンクには完全なモクテル版がなくなりました",
+    "serveOriginal": "オリジナルを出す",
+    "addedAsOriginal": "オリジナルとして追加しました。このドリンクには完全なモクテル版がありません。",
+    "alreadyInPlanMocktail": "すでにこのプランにあります。カードでモクテルに切り替えてください。"
   },
   "saved": {
     "title": "保存済み",
@@ -662,12 +725,16 @@
     "tool": {
       "shaker": "シェイカー",
       "mixing_glass": "ミキシンググラス",
-      "blender": "ブレンダー"
+      "blender": "ブレンダー",
+      "strainer": "ストレーナー",
+      "muddler": "ペストル"
     },
     "needs": {
       "shaker": "シェイカーが必要",
       "mixing_glass": "ミキシンググラスが必要",
-      "blender": "ブレンダーが必要"
+      "blender": "ブレンダーが必要",
+      "strainer": "ストレーナーが必要",
+      "muddler": "ペストルが必要"
     },
     "saveFailed": "道具を保存できませんでした。接続を確認して、もう一度お試しください。",
     "onlyMyGear": "手持ちの道具で作れるドリンクだけ",
@@ -677,6 +744,7 @@
     "glassware": "グラス",
     "noneOfThese": "どれも持っていない",
     "unsetHint": "未設定：すべて持っているものとして扱います。",
+    "strainerHint": "シェイカーにストレーナーが付いている場合はチェックしてください",
     "family": {
       "stemmed": "脚付き",
       "tall": "トール",
@@ -873,7 +941,8 @@
       "grenadine": "グレナデン",
       "honey": "ハニーシロップ",
       "orgeat": "オルジェー",
-      "flavored": "フレーバーシロップ"
+      "flavored": "フレーバーシロップ",
+      "shrub": "シュラブ"
     },
     "addDate": "手作り？日付を追加",
     "addDateLabel": "{{name}}を作った日を追加",
@@ -881,9 +950,11 @@
     "editorTitle": "いつ作りましたか？",
     "madeOn": "作った日",
     "type": "種類",
+    "storageLink": "シロップの保存期間",
     "variant": {
       "standard": "1:1",
-      "rich": "リッチ 2:1"
+      "rich": "リッチ 2:1",
+      "richHoney": "リッチ 2:1 または 3:1"
     },
     "notHomemade": "手作りではない",
     "save": "保存",
@@ -913,5 +984,58 @@
       "freshBatchFailed": "新しいバッチを記録できませんでした。もう一度お試しください。",
       "removeFailed": "削除できませんでした。もう一度お試しください。"
     }
+  },
+  "glossary": {
+    "close": "閉じる",
+    "readMore": "詳しく読む",
+    "inEnglish": "（英語）",
+    "termHint": "{{term}}の意味を表示します"
+  },
+  "guidedMode": {
+    "pageTitle": "ステップごとに作る",
+    "makeItButton": "ステップごとに作る",
+    "close": "閉じる",
+    "loading": "レシピを読み込み中",
+    "notFound": "このレシピは見つかりませんでした",
+    "notFoundLink": "レシピを探す",
+    "loadFailed": "このレシピを読み込めませんでした",
+    "retry": "再試行",
+    "getReady": "準備",
+    "scaledFor": "{{count}}杯分、加水なし",
+    "readyCount": "{{total}}件中{{checked}}件準備完了",
+    "glassRow": "グラス：{{glass}}",
+    "unit": "単位",
+    "stepOf": "ステップ {{step}}/{{total}}",
+    "back": "戻る",
+    "next": "次へ",
+    "finish": "完了",
+    "checklistHint": "材料と分量はチェックリストのとおりです",
+    "readyToServe": "完成です",
+    "logIt": "記録する",
+    "logged": "{{drink}}を記録しました",
+    "backToRecipe": "レシピに戻る",
+    "backToMyRecipes": "マイレシピに戻る",
+    "makeIt": "作る",
+    "startOver": "最初から",
+    "composedAddToShaker": "材料をシェーカーに入れる",
+    "composedAddToMixingGlass": "材料をミキシンググラスに入れる",
+    "composedAddToGlass": "材料をグラスに入れる",
+    "composedCombine": "材料を合わせる",
+    "composedServeIn": "{{glass}}で提供する",
+    "continueMaking": "続きから作る（ステップ {{step}}）",
+    "keepAwakeUnavailable": "画面が自動的に消えることがあります",
+    "recipeChanged": "レシピが変更されたため、最初からやり直しました",
+    "timerStart": "{{seconds}}秒タイマーを開始",
+    "timerRunning": "{{seconds}}秒 · 一時停止",
+    "timerPaused": "{{seconds}}秒 · 再開",
+    "timerStatusRunning": "残り{{seconds}}秒、作動中",
+    "timerStatusPaused": "残り{{seconds}}秒、一時停止中",
+    "timerReset": "リセット",
+    "timerDone": "完了",
+    "timerDoneAnnouncement": "タイマーが終了しました",
+    "timerDoneDismiss": "どこかをタップして続ける",
+    "timerPill": "タイマー {{seconds}}秒",
+    "timerPillPaused": "タイマー一時停止中、{{seconds}}秒",
+    "timerPillLabel": "{{status}}、タイマーのステップへ移動"
   }
 }

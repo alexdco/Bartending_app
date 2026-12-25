@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
-import { SafeAreaView, ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackButton } from "@/components/back-button";
 import { Card } from "@/components/card";
@@ -47,7 +48,7 @@ function QuizzesScreen() {
             {quizzes.map((quiz) => (
               <TouchableOpacity
                 key={quiz.id}
-                onPress={() => router.push(`/quizzes/${quiz.id}` as never)}
+                onPress={() => router.push(`/quizzes/${quiz.id}`)}
                 accessibilityRole="button"
                 accessibilityLabel={quiz.title}
                 style={styles.row}

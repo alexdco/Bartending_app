@@ -47,7 +47,10 @@ export interface StarterKitRow {
   readonly runningTotal: number;
   /** AC-6: not yet makeable recipes this zero gain pick appears in; null when addedCount > 0. */
   readonly closerCount: number | null;
-  /** Every recipe this pick completed, sorted per AC-8 (the UI shows the first 3). */
+  /**
+   * Every recipe this pick completed, sorted per AC-8. The personal kit shows
+   * the first 3; the public best starter bottles page (spec 0095) the first 6.
+   */
   readonly completedRecipes: readonly StarterKitCompletedRecipe[];
 }
 
@@ -348,13 +351,20 @@ export function buildStarterKit({
   };
 }
 
-/** The preview drinks to show and how many more the row completed (AC-8). */
-export function splitStarterKitPreview(row: StarterKitRow): {
+/**
+ * The preview drinks to show and how many more the row completed (AC-8).
+ * `count` defaults to the personal kit's 3; the public best starter bottles
+ * page (spec 0095 AC-4) passes 6.
+ */
+export function splitStarterKitPreview(
+  row: StarterKitRow,
+  count: number = STARTER_KIT_PREVIEW_COUNT,
+): {
   readonly shown: readonly StarterKitCompletedRecipe[];
   readonly remaining: number;
 } {
   return {
-    shown: row.completedRecipes.slice(0, STARTER_KIT_PREVIEW_COUNT),
-    remaining: Math.max(row.completedRecipes.length - STARTER_KIT_PREVIEW_COUNT, 0),
+    shown: row.completedRecipes.slice(0, count),
+    remaining: Math.max(row.completedRecipes.length - count, 0),
   };
 }

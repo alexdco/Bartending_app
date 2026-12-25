@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from "./locale";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, isSupportedLocale, type Locale } from "./locale";
 import { toRecognizedUnit, validAmountMax, type RecognizedUnit } from "./units";
 import {
   isAlcoholicCategory,
@@ -9,13 +9,14 @@ import {
 } from "./ingredientCategory";
 import { toAllergenList, type Allergen } from "./allergens";
 import { isDrinkStyle, type DrinkStyle } from "./drinkStyle";
+import { parseRecipeFoodPairings, type RecipeFoodPairing } from "./foodPairings";
 import {
   toRecipeBasedOn,
   toRecipeCredit,
   type RecipeBasedOn,
   type RecipeCredit,
 } from "./submissions/credit";
-import type { GearTool, GlassFamily } from "./gear";
+import { missingToolsFromRow, type GearTool, type GlassFamily } from "./gear";
 
 export type AlcoholicStatusFilter = "alcoholic" | "non_alcoholic" | "optional";
 
@@ -44,8 +45,11 @@ export interface RecipeSearchResult {
 
 /** Spec 0075: what a list function says about the caller's gear for one row. */
 export interface RecipeGearLabels {
-  /** The tool the recipe needs and the user lacks (AC-6), else null. */
-  readonly missingTool: GearTool | null;
+  /**
+   * The tools the recipe needs and the user lacks, in order: method tool,
+   * strainer, muddler (spec 0094 AC-6, AC-7); null when none is missing.
+   */
+  readonly missingTools: readonly GearTool[] | null;
   /** The recipe's glass family when the user lacks it (AC-6), else null. */
   readonly missingGlassFamily: GlassFamily | null;
   /** Rows the gear filter removed from the whole result (AC-11); 0 when off. */
@@ -83,6 +87,8 @@ export interface RecipeSearchParams {
   mocktailsOnly?: boolean;
   /** Spec 0075: label and filter by the caller's gear (read in SQL). */
   useGear?: boolean;
+  /** Spec 0097 AC-3: only recipes with a full mocktail version, filtered in SQL. */
+  mocktailVersionOnly?: boolean;
 }
 
 export const RECIPE_SEARCH_PAGE_SIZE = 20;
@@ -98,6 +104,7 @@ export async function searchRecipes(
     sort = DEFAULT_SEARCH_SORT,
     mocktailsOnly = false,
     useGear = false,
+    mocktailVersionOnly = false,
   }: RecipeSearchParams = {},
 ): Promise<GearLabelledSearchResult[]> {
   const { data, error } = await client.rpc("search_recipes", {
@@ -112,6 +119,9 @@ export async function searchRecipes(
     ...(mocktailsOnly ? { mocktails_only: true } : {}),
     // Spec 0075: omitted when false, so default calls are unchanged (AC-5).
     ...(useGear ? { use_gear: true } : {}),
+    // Spec 0097 AC-5: sent only when true, so no request carries it while the
+    // chip is unavailable.
+    ...(mocktailVersionOnly ? { mocktail_version_only: true } : {}),
   });
 
   if (error) {
@@ -124,7 +134,7 @@ export async function searchRecipes(
     imageUrl: row.image_url,
     alcoholicStatus: row.alcoholic_status,
     baseName: row.base_name,
-    missingTool: (row.missing_tool as GearTool | null) ?? null,
+    missingTools: missingToolsFromRow(row),
     missingGlassFamily: (row.missing_glass_family as GlassFamily | null) ?? null,
     hiddenByGear: row.hidden_by_gear ?? 0,
   }));
@@ -235,6 +245,11 @@ export interface RecipeIngredientDetail {
   abv: number | null;
   /** Liquid or garnish; null = not reviewed. Read only on non alcoholic lines (spec 0078 AC-9). */
   volumeRole: VolumeRole | null;
+  /**
+   * A person reviewed this line and it truly has no fixed amount (spec 0096
+   * AC-4). Read only on alcoholic lines with no usable volume.
+   */
+  noMeasureReviewed: boolean;
 }
 
 /** One non alcoholic swap for an alcoholic recipe line (spec 0076 AC-14). */
@@ -308,6 +323,8 @@ export interface RecipeDetail {
   glass: string | null;
   /** Build method; null when unknown. Picks the batch's starting dilution (spec 0054 AC-10). */
   method: RecipeMethod | null;
+  /** Straining as stored (e.g. "Double strain"); null when none. Read by guided mode (spec 0103 AC-5). */
+  straining: string | null;
   ingredients: RecipeIngredientDetail[];
   /**
    * Flavor profile: the recipe's taste tags (tags.kind = 'taste'), already
@@ -329,6 +346,17 @@ export interface RecipeDetail {
   credit: RecipeCredit | null;
   /** The original a community recipe riffs on, while the reader can see it (spec 0083 AC-17). */
   basedOn: RecipeBasedOn | null;
+  /**
+   * The language the instructions text is written in: the requested locale
+   * when it has its own instructions, else en. Glossary terms are matched
+   * and explained in this language (spec 0084 AC-4).
+   */
+  instructionsLocale: Locale;
+  /**
+   * Ranked foods in the page locale, English when a food has no translation;
+   * empty hides the Pairs well with section (spec 0085 AC-1, AC-2).
+   */
+  foodPairings: readonly RecipeFoodPairing[];
 }
 
 interface RecipeDetailIngredientRow {
@@ -346,6 +374,7 @@ interface RecipeDetailIngredientRow {
   na_swaps?: unknown;
   abv?: unknown;
   volume_role?: unknown;
+  no_measure_reviewed?: unknown;
 }
 
 export async function fetchRecipeDetail(
@@ -382,6 +411,8 @@ export async function fetchRecipeDetail(
       naSwaps: toNaSwaps(ri.na_swaps),
       abv: toAbv(ri.abv),
       volumeRole: toVolumeRole(ri.volume_role),
+      // Spec 0096 AC-4: a missing field reads as unmarked.
+      noMeasureReviewed: ri.no_measure_reviewed === true,
     }))
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
@@ -394,6 +425,7 @@ export async function fetchRecipeDetail(
     alcoholicStatus: data.alcoholic_status,
     glass: data.glass,
     method: toRecipeMethod(data.method),
+    straining: data.straining ?? null,
     ingredients,
     flavorProfile: data.taste_tags ?? [],
     isFavorited: data.is_favorited,
@@ -406,6 +438,11 @@ export async function fetchRecipeDetail(
     mocktailSafe: data.mocktail_safe === true,
     credit: toRecipeCredit(data.is_community, data.submitted_by_name),
     basedOn: toRecipeBasedOn(data.based_on),
+    // An unknown or missing value reads as en, the fallback text language.
+    instructionsLocale: isSupportedLocale(data.instructions_locale)
+      ? data.instructions_locale
+      : DEFAULT_LOCALE,
+    foodPairings: parseRecipeFoodPairings(data.food_pairings),
   };
 }
 

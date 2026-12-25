@@ -3,14 +3,22 @@
 // script itself (no package.json entry).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { fetchAllRows as fetchAllRowsResult } from "../src/fetchAllRows";
 import { isNonDefaultLocale, type NonDefaultLocale } from "../src/locale";
 
-export const HAIKU_MODEL = "claude-haiku-4-5-20251001";
 export const MAX_RETRIES = 3;
 
 /** Windows safe absolute path for a file in scripts/tagging/. */
 export function reviewFilePath(fileName: string): string {
   return new URL(`./tagging/${fileName}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+}
+
+/**
+ * Windows safe absolute path for a file beside the scripts, outside the
+ * ignored tagging/ folder: for review files committed as a record (spec 0096).
+ */
+export function committedReviewFilePath(fileName: string): string {
+  return new URL(`./${fileName}`, import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 }
 
 /** Stops the run when the file exists and --force was not passed (AC-7, AC-9). */
@@ -133,3 +141,25 @@ export function requireEnv<const K extends string>(names: readonly K[]): Record<
     string
   >;
 }
+
+/**
+ * Reads every row of a query past the 1,000 row API page, through the shared
+ * `fetchAllRows` (spec 0088). A script stops on the first error.
+ */
+export async function fetchAllRows<T>(
+  label: string,
+  page: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>,
+): Promise<readonly T[]> {
+  const result = await fetchAllRowsResult(page);
+  if (!result.ok) {
+    console.error(`Failed to read ${label}:`, result.message);
+    process.exit(1);
+  }
+  return result.rows;
+}
+
+/** UTC `YYYYMMDDHHMMSS`, the migration file name prefix. */
+export const utcStamp = (date: Date): string => date.toISOString().replace(/\D/g, "").slice(0, 14);

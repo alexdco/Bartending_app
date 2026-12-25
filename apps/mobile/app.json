@@ -12,14 +12,67 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.cocktailist.app",
+      "associatedDomains": [
+        "applinks:cocktailist.bar",
+        "applinks:www.cocktailist.bar",
+        "applinks:cocktailist-five.vercel.app"
+      ],
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "com.cocktailist.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "cocktailist.bar"
+            },
+            {
+              "scheme": "https",
+              "host": "www.cocktailist.bar"
+            },
+            {
+              "scheme": "https",
+              "host": "cocktailist-five.vercel.app"
+            },
+            {
+              "pathPrefix": "/en/recipes/"
+            },
+            {
+              "pathPrefix": "/es/recipes/"
+            },
+            {
+              "pathPrefix": "/pt/recipes/"
+            },
+            {
+              "pathPrefix": "/fr/recipes/"
+            },
+            {
+              "pathPrefix": "/ru/recipes/"
+            },
+            {
+              "pathPrefix": "/hi/recipes/"
+            },
+            {
+              "pathPrefix": "/ja/recipes/"
+            },
+            {
+              "pathPrefix": "/ko/recipes/"
+            },
+            {
+              "pathPrefix": "/zh/recipes/"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "adaptiveIcon": {
-        "backgroundColor": "#121212",
+        "backgroundColor": "#101612",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -35,7 +88,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#121212",
+          "backgroundColor": "#101612",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }

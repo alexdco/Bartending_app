@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ScrollView, SafeAreaView, StyleSheet, Switch, View } from "react-native";
+import { ScrollView, StyleSheet, Switch, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
@@ -13,9 +14,12 @@ import { PasswordInput } from "@/components/password-input";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
+import { SegmentedControl } from "@/components/segmented-control";
 import { useTheme } from "@/hooks/use-theme";
+import { THEME_OPTIONS } from "@/appearance/theme-preference";
 import {
   AuthError,
+  DEFAULT_THEME,
   PRIVACY_POLICY_URL,
   getInitials,
   avatarSize,
@@ -27,7 +31,9 @@ import {
   useProfile,
   useUpdateBartenderModeEnabled,
   useUpdateDisplayName,
+  usePreferences,
   useUpdateLocale,
+  useUpdatePreference,
 } from "@/auth/use-preferences";
 import {
   useChangeEmail,
@@ -240,6 +246,30 @@ function DisplayNameCard({ email, prefillName }: { email: string; prefillName: s
   );
 }
 
+// Guests and signed in users alike: the choice lives on the session's
+// user_preferences row, and use-apply-theme-preference applies it app wide.
+function ThemeCard() {
+  const { t } = useTranslation();
+  const { data: theme } = usePreferences();
+  const updatePreference = useUpdatePreference();
+  const options = THEME_OPTIONS.map((value) => ({
+    value,
+    label: t(`menu.theme_${value}`),
+  }));
+
+  return (
+    <Card style={styles.card}>
+      <Text variant="heading">{t("menu.theme")}</Text>
+      <SegmentedControl
+        label={t("menu.theme")}
+        options={options}
+        value={theme ?? DEFAULT_THEME}
+        onValueChange={(next) => updatePreference.mutate(next)}
+      />
+    </Card>
+  );
+}
+
 function BartenderModeCard() {
   const { t } = useTranslation();
   const { data: profile } = useProfile();
@@ -397,6 +427,8 @@ function AccountScreen() {
         </Card>
 
         <LanguageCard />
+
+        <ThemeCard />
 
         {expired && (
           <EmptyState

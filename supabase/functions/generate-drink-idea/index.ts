@@ -5,6 +5,8 @@
 // Mocktails only mode: docs/specs/0063-mocktails-only-mode/index.md
 // Gear (tools and glasses): docs/specs/0075-filter-glassware-tools/index.md
 // Taste profile: docs/specs/0081-taste-based-discovery/index.md
+// Strainer and muddler: docs/specs/0094-strainer-muddler-gear/index.md
+// Name variety: docs/specs/0099-ai-drink-idea-name-variety/index.md
 //
 // - Never accepts a pantry ingredient list from the caller; always resolves the
 //   caller's own pantry server side via auth.uid() (0007 AC-8).
@@ -18,10 +20,15 @@
 //   mismatch, or a 5xx from Anthropic; never on a 4xx (0007 AC-7, 0059 AC-4,
 //   0075 AC-10).
 // - The caller's own gear (read with their JWT, so RLS scopes it) limits the
-//   idea's method to their tools; its `method` is checked, never returned.
+//   idea's method to their tools, and rules out a strainer or muddler they
+//   lack; `method`, `needs_strainer`, and `needs_muddler` are checked, never
+//   returned (0075 AC-10, 0094 AC-8).
 // - The caller's own taste profile (read with their JWT) adds one prompt line for
 //   its +2 and -2 tastes; none, or a failed read, leaves the prompt unchanged (0081 AC-14).
 // - The garnish's in_pantry is decided here, never by the model (0059 AC-1).
+// - Each request picks one random naming style, used by both attempts, that
+//   shapes the name only; it is logged but never stored or returned (0099).
+import { CLAUDE_HAIKU_MODEL } from "../_shared/claude-model.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import Anthropic from "npm:@anthropic-ai/sdk@0.124.0";
 import { zodOutputFormat } from "npm:@anthropic-ai/sdk@0.124.0/helpers/zod";
@@ -55,6 +62,7 @@ import {
   type IdeaGear,
   type NamedIngredientRow,
 } from "./idea-checks.ts";
+import { nameStylePromptLine, pickNameStyle, type NameStyle } from "./name-style.ts";
 
 const MIN_PANTRY_INGREDIENTS = 2;
 const ANTHROPIC_TIMEOUT_MS = 15_000;
@@ -434,10 +442,26 @@ function parseLocale(value: unknown): Locale {
     : DEFAULT_LOCALE;
 }
 
+const STEPS_DESCRIPTION =
+  "Preparation steps only, ending once the drink is in the glass. Never a garnish step, in any language: " +
+  "never garnish, decorate, top, or finish the drink with anything, and never express, twist, or place " +
+  "anything on or in the finished drink, since the garnish is shown separately.";
+
+// Spec 0094 AC-8: the classifier's AC-2 definitions, so an idea and a catalog
+// recipe need a strainer or muddler for the same reasons.
+const NEEDS_STRAINER_DESCRIPTION =
+  "True when the drink is strained out of a shaker or mixing glass, including a fine or " +
+  "double strain. False when it is dumped into the glass, poured unstrained, served with " +
+  "the shaking ice, built in the glass, blended, or layered.";
+const NEEDS_MUDDLER_DESCRIPTION =
+  "True when the steps muddle, crush, or mash fruit, herbs, sugar, or spice. False for " +
+  "clapping or slapping herbs, gently pressing a garnish, or stirring sugar until it dissolves.";
+
 // Field order is deliberate: structured output is written in schema order, so
 // the model picks the ingredients, declares what the name will mention, and
-// only then writes the name (spec 0059). The method comes right before the
-// steps, so the steps follow the method the model committed to (spec 0075 AC-10).
+// only then writes the name (spec 0059). The method and the strainer and
+// muddler needs come right before the steps, so the steps follow what the
+// model committed to (spec 0075 AC-10, spec 0094 AC-8).
 const DrinkIdeaSchema = z.object({
   ingredients: z
     .array(z.object({ name: z.string(), source_name: z.string(), amount: z.string() }))
@@ -447,7 +471,14 @@ const DrinkIdeaSchema = z.object({
   name: z.string().max(60),
   garnish: z.object({ name: z.string(), source_name: z.string() }).nullable(),
   method: z.enum(IDEA_METHODS),
-  steps: z.array(z.string()).min(1).max(10),
+  // Spec 0094 AC-8: checked against the user's tools, never returned to clients.
+  needs_strainer: z.boolean().describe(NEEDS_STRAINER_DESCRIPTION),
+  needs_muddler: z.boolean().describe(NEEDS_MUDDLER_DESCRIPTION),
+  // The prompt line alone left a garnish step in most ideas (16 of 20 live); the
+  // schema description travels with the field and holds it (spec 0059 AC-5).
+  // "In any language" and "decorate" came from the AC-9 rerun, where pt and ja
+  // still finished with a translated garnish verb (2 of 27).
+  steps: z.array(z.string()).min(1).max(10).describe(STEPS_DESCRIPTION),
 });
 
 /** Why one attempt produced no idea (spec 0059 AC-7). */
@@ -486,6 +517,7 @@ async function generateWithClaude(
   mocktailsOnly: boolean,
   gear: IdeaGear,
   tasteLine: string,
+  nameStyle: NameStyle,
 ): Promise<GenerationResult> {
   const languageInstruction =
     locale === DEFAULT_LOCALE
@@ -522,6 +554,8 @@ async function generateWithClaude(
     `and "name_source_names" must list the exact English source_name of each one ` +
     `(an empty list when the name mentions none). Never use an established cocktail name ` +
     `(such as Margarita, Mojito, Martini, Daiquiri, or Gin and Tonic), not even with words added.\n` +
+    // Spec 0099 AC-4: one naming style per request, shaping the name only.
+    `${nameStylePromptLine(nameStyle)}\n` +
     `Garnish: "garnish" is a small decoration only: a peel, twist, wheel, wedge, sprig, ` +
     `leaf, cherry, olive, or grated spice, never a liquid. Its "name" is written in the ` +
     `requested language; its "source_name" is the exact English name from the lists above ` +
@@ -540,7 +574,9 @@ async function generateWithClaude(
   try {
     message = await anthropic.messages.parse(
       {
-        model: "claude-haiku-4-5-20251001",
+        model: CLAUDE_HAIKU_MODEL,
+        // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+        thinking: { type: "disabled" },
         max_tokens: 1536,
         messages: [{ role: "user", content }],
         output_config: {
@@ -790,6 +826,9 @@ Deno.serve(async (req) => {
   // One entry per attempt: a GenerationFailure, or "api_error" for a throw.
   let reasons: readonly string[] = [];
   let retryHint = "";
+  // Spec 0099 AC-4, AC-5: one style per request, the same on the retry.
+  const nameStyle = pickNameStyle(Math.random);
+  console.info("AI idea: name style", nameStyle.id);
 
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
@@ -802,6 +841,7 @@ Deno.serve(async (req) => {
         mocktailsOnly,
         gear,
         tasteLine,
+        nameStyle,
       );
       if (result.ok) {
         idea = result.idea;
@@ -824,6 +864,7 @@ Deno.serve(async (req) => {
       stage: "claude_generate",
       reason: reasons[reasons.length - 1],
       reasons,
+      nameStyle: nameStyle.id,
     });
 
     // Give back every slot this request claimed, on the reserved day, so an

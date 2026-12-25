@@ -10,8 +10,10 @@ const adminLinks = [
   { href: "/admin/comments", key: "comments" },
   { href: "/admin/recipes", key: "recipes" },
   { href: "/admin/ingredients", key: "ingredients" },
+  { href: "/admin/swaps", key: "swaps" },
   { href: "/admin/submissions", key: "submissions" },
   { href: "/admin/articles", key: "articles" },
+  { href: "/admin/glossary", key: "glossary" },
 ] as const;
 
 export function AdminNav() {

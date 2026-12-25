@@ -6,10 +6,19 @@ import type { MocktailPicks, MocktailVersion } from "@bartendingapp/shared";
 export interface MocktailState {
   /** AC-1: the switch shows only for an eligible recipe. */
   readonly eligible: boolean;
+  /**
+   * Spec 0097 AC-1, AC-16: every alcoholic line has a swap
+   * (`hasFullMocktailVersion`), so "Add to party" can add it as a mocktail.
+   */
+  readonly fullVersion: boolean;
   readonly enabled: boolean;
   /** The mocktail version while on; null while off or ineligible. */
   readonly version: MocktailVersion | null;
-  /** The per line picks behind `version` (spec 0083 AC-11 carries them to the editor). */
+  /**
+   * The effective per line picks behind `version`: owned swap defaults with
+   * explicit picks over them (spec 0097 AC-10). Spec 0083 AC-11 carries them
+   * to the editor.
+   */
   readonly picks: MocktailPicks;
   setEnabled: (enabled: boolean) => void;
   pick: (lineKey: string, substituteIngredientId: string) => void;

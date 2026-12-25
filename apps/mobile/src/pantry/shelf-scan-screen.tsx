@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  AccessibilityInfo,
-  Pressable,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
@@ -27,13 +21,15 @@ import {
 
 import { track } from "@/analytics/posthog-client";
 import { useSession } from "@/auth/use-session";
-import { BackButton } from "@/components/back-button";
+import { goBackOrHome } from "@/components/back-button";
 import { Button } from "@/components/button";
+import { CloseButton } from "@/components/close-button";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
+import { useCloseGuard } from "@/navigation/use-close-guard";
 import { ShelfScanUnmatchedRow } from "./shelf-scan-unmatched-row";
 import { usePantry } from "./use-pantry";
 import {
@@ -115,6 +111,20 @@ export function ShelfScanScreen() {
   const [state, setState] = useState<ScanState>(PICKING);
 
   const isBusy = state.step === "processing" || state.step === "scanning";
+
+  // Spec 0104: no closing while a photo is read or results are added (AC-7);
+  // unadded results ask first, since the scan already used one (AC-6). The
+  // review list's Cancel goes through goBackOrHome, so it asks too.
+  const closeGuard = useCloseGuard({
+    busy: isBusy || addItems.isPending,
+    dirty: state.step === "review",
+    prompt: {
+      title: t("pantry.scan.discardResults"),
+      keep: t("pantry.scan.keepReviewing"),
+      discard: t("common.discard"),
+    },
+  });
+
   const pantryIds = new Set((pantry.data ?? []).map((item) => item.ingredientId));
 
   const resetTime = state.step === "limited" ? formatResetTime(state.resetsAt, locale) : null;
@@ -271,7 +281,18 @@ export function ShelfScanScreen() {
       return (
         <View style={styles.section}>
           <Text variant="body">{t("pantry.scan.signIn")}</Text>
-          <Button onPress={() => router.push("/account")}>{t("account.signIn")}</Button>
+          {/* Spec 0104 AC-10: Account opens over where you came from, not
+              inside the modal. */}
+          <Button
+            onPress={() =>
+              closeGuard.leave(() => {
+                goBackOrHome();
+                router.push("/account");
+              })
+            }
+          >
+            {t("account.signIn")}
+          </Button>
         </View>
       );
     }
@@ -324,7 +345,7 @@ export function ShelfScanScreen() {
               {failureMessage}
             </Text>
             {state.step === "limited" ? (
-              <Button variant="secondary" onPress={() => router.back()}>
+              <Button variant="secondary" onPress={goBackOrHome}>
                 {t("pantry.scan.close")}
               </Button>
             ) : (
@@ -339,7 +360,7 @@ export function ShelfScanScreen() {
             <Text variant="body" accessibilityLiveRegion="polite">
               {statusMessage}
             </Text>
-            <Button onPress={() => router.back()}>{t("pantry.scan.done")}</Button>
+            <Button onPress={goBackOrHome}>{t("pantry.scan.done")}</Button>
           </View>
         );
 
@@ -374,11 +395,7 @@ export function ShelfScanScreen() {
                 </Text>
               )}
               <View style={styles.footerButtons}>
-                <Button
-                  variant="secondary"
-                  onPress={() => router.back()}
-                  disabled={addItems.isPending}
-                >
+                <Button variant="secondary" onPress={goBackOrHome} disabled={addItems.isPending}>
                   {t("common.cancel")}
                 </Button>
                 <Button onPress={add} disabled={state.selected.size === 0 || addItems.isPending}>
@@ -396,7 +413,7 @@ export function ShelfScanScreen() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <View style={styles.header}>
-        {!isBusy && <BackButton />}
+        {!isBusy && <CloseButton />}
         <Text variant="display" accessibilityRole="header">
           {t("pantry.scan.title")}
         </Text>

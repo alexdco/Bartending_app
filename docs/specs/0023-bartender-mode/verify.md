@@ -32,3 +32,19 @@ _Steps derived from spec 0023-bartender-mode-toggle.md acceptance criteria. `/ch
 - AC-8 (silent revert on failed write) · covered by the failure-case command
 - AC-9 (linked-only read/write, anonymous always true) · covered by the guest session step
 - AC-10 (invite-accept exemption + auto-enable) · covered by the invite exemption step
+
+# Verify: bartender search 86'd marker · spec 0023 (bar data model AC-10, search results) · updated 2026-12-13
+_Steps for feature 149, the search result part of AC-10. `/check verify` runs these; `/test` locks the durable ones._
+## UI / manual
+- [ ] As a bar member on web, 86 lime on the Service screen, open `/service/search`, search "daiquiri" → every catalog result that uses lime shows `⚠ 86'd` after its name; results without lime show the plain name → AC-10
+- [ ] Same on mobile (Service → Search) → same marked results, label in the app language (e.g. `⚠ Agotado (86)` in Spanish) → AC-10
+- [ ] With lime 86'd, search for a house recipe that uses lime (tier 1 or 2) → it shows `⚠ 86'd`; a house recipe without lime does not → AC-10
+- [ ] Search by ingredients ("rum lime sugar", tier 7) and a pinned or recently viewed catalog drink that uses lime (tiers 3, 4) → marked the same way in every tier → AC-10
+- [ ] Toggle lime back to in stock, return to the same search → the markers are gone (source is `bar_ingredient_stock.is_86d`, value sourcing row) → AC-10
+- [ ] Switch to a second bar where lime is not 86'd and repeat the search → no markers (the 86 list is per bar, value sourcing row) → AC-10
+- [ ] As an independent bartender with no bar, search "daiquiri" → no markers and no errors → AC-10, search AC-4
+## Commands
+- [ ] `pnpm exec vitest run packages/shared/src/bartenderSearch86.test.ts` → all pass → AC-10
+- [ ] `pnpm --filter web typecheck` && `pnpm --filter mobile typecheck` && `pnpm --filter @bartendingapp/shared typecheck` → all pass → AC-10
+## Acceptance-criteria coverage
+- AC-10 (search results marker) · covered by every step above; the menu list and Quick Build parts are covered by earlier verify steps

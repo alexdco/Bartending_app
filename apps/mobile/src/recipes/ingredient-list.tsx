@@ -8,6 +8,7 @@ import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import {
   CONVERTIBLE_UNITS,
+  lineAmountText,
   hasVolumeIngredient,
   isSupportedLocale,
   mocktailLineKey,
@@ -22,7 +23,6 @@ import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem } from "@/pantry/use-pantry-mutations";
 import { useShoppingList } from "@/shopping-list/use-shopping-list";
 import { useAddShoppingListItem } from "@/shopping-list/use-shopping-list-mutations";
-import { lineAmountText } from "./line-amount";
 import { MocktailLineDetails, selectedRatio, useSwapAmountText } from "./mocktail-line-details";
 
 export interface IngredientListProps {
@@ -168,7 +168,7 @@ export function IngredientList({
                       })
                     }
                   >
-                    {onShoppingList ? "On list" : "Add to shopping list"}
+                    {onShoppingList ? "On list" : "Add to list"}
                   </Button>
                 )}
               </View>
@@ -199,8 +199,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: Spacing.one,
   },
+  // On a narrow screen the buttons wrap under the name, left aligned, instead
+  // of squeezing their labels into broken words.
   row: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     justifyContent: "space-between",
     gap: Spacing.two,
@@ -211,6 +214,7 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: "row",
+    flexWrap: "wrap",
     alignItems: "center",
     gap: Spacing.one,
   },

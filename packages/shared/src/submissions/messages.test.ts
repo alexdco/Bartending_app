@@ -87,6 +87,8 @@ describe("submissionSaveMessage (AC-5, AC-18)", () => {
   it("maps each server refusal", () => {
     expect(submissionSaveMessage({ reason: "pending_cap" })?.key).toBe("errorPendingCap");
     expect(submissionSaveMessage({ reason: "daily_cap" })?.key).toBe("errorDailyCap");
+    expect(submissionSaveMessage({ reason: "edit_cap" })?.key).toBe("errorEditCap");
+    expect(submissionSaveMessage({ reason: "edit_daily_cap" })?.key).toBe("errorEditDailyCap");
     expect(submissionSaveMessage({ reason: "blocked" })?.key).toBe("errorBlocked");
     expect(submissionSaveMessage({ reason: "not_editable" })?.key).toBe("errorNotEditable");
     expect(submissionSaveMessage({ reason: "anonymous" })?.key).toBe("signInTitle");

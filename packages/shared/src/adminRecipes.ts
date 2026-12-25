@@ -10,8 +10,9 @@ import {
   type DrinkStyle,
 } from "./drinkStyle";
 import { NON_DEFAULT_LOCALES, type NonDefaultLocale } from "./locale";
-import { isRecipeMethod, toRecipeMethod, type RecipeMethod } from "./recipes";
+import { RECIPE_METHODS, isRecipeMethod, toRecipeMethod, type RecipeMethod } from "./recipes";
 import { isTasteAxis, type TasteAxis } from "./tasteProfile";
+import { validatePairingSelection } from "./foodPairings";
 
 export const ADMIN_RECIPE_NAME_MAX_LENGTH = 200;
 export const ADMIN_RECIPE_INSTRUCTIONS_MAX_LENGTH = 10000;
@@ -84,12 +85,29 @@ export function isAdminRecipeSort(value: string): value is AdminRecipeSort {
   return (ADMIN_RECIPE_SORTS as readonly string[]).includes(value);
 }
 
+/**
+ * The admin list's Method filter (spec 0090 AC-7): any, not set (method and
+ * source both null), no method (null method, source admin), or one method.
+ */
+export const ADMIN_METHOD_FILTERS = ["any", "not_set", "none", ...RECIPE_METHODS] as const;
+
+export type AdminMethodFilter = (typeof ADMIN_METHOD_FILTERS)[number];
+
+/** Reads the `method` URL param; a missing or unknown value is "any". Pure. */
+export function parseAdminMethodFilter(raw: string | null | undefined): AdminMethodFilter {
+  return (ADMIN_METHOD_FILTERS as readonly string[]).includes(raw ?? "")
+    ? (raw as AdminMethodFilter)
+    : "any";
+}
+
 export interface FetchAdminRecipesParams {
   query?: string;
   /** Defaults to "live"; "deleted" lists soft deleted recipes instead. */
   status?: AdminRecipeStatus;
   /** Defaults to "newest" (created_at descending). */
   sort?: AdminRecipeSort;
+  /** Defaults to "any" (spec 0090 AC-7). */
+  method?: AdminMethodFilter;
   /** ISO timestamp; only recipes created at or after it. */
   addedFrom?: string;
   /** ISO timestamp; only recipes created strictly before it. */
@@ -120,6 +138,7 @@ export async function fetchAdminRecipes(
     query = "",
     status = "live",
     sort = "newest",
+    method = "any",
     addedFrom,
     addedBefore,
     pageLimit = ADMIN_RECIPES_PAGE_SIZE,
@@ -141,6 +160,14 @@ export async function fetchAdminRecipes(
 
   dbQuery =
     status === "deleted" ? dbQuery.not("deleted_at", "is", null) : dbQuery.is("deleted_at", null);
+
+  if (method === "not_set") {
+    dbQuery = dbQuery.is("method", null).is("method_source", null);
+  } else if (method === "none") {
+    dbQuery = dbQuery.is("method", null).eq("method_source", "admin");
+  } else if (method !== "any") {
+    dbQuery = dbQuery.eq("method", method);
+  }
 
   const trimmedQuery = query.trim();
 
@@ -209,6 +236,11 @@ export interface AdminRecipeDetail {
   deletedAt: string | null;
   /** Build method, whoever set it (classifier or admin); null when none (spec 0054 AC-11). */
   method: RecipeMethod | null;
+  /**
+   * Who set the method (spec 0090). Null with a null method is "not set";
+   * admin with a null method is an admin's "No method" mark.
+   */
+  methodSource: AdminMethodSource | null;
   /** 0 to 100; null means the next import scores it (spec 0056 AC-10). */
   fameScore: number | null;
   ingredients: AdminRecipeIngredient[];
@@ -225,6 +257,54 @@ export interface AdminRecipeDetail {
   translationNotes: AdminTranslationNotesByLocale;
   /** Ingredients with no allergen review yet, for the form's hint (spec 0043). */
   unreviewedAllergenCount: number;
+  /** Food pairing ids in position order; empty when none (spec 0085 AC-9). */
+  foodPairings: readonly string[];
+}
+
+export const ADMIN_METHOD_SOURCES = ["classifier", "admin"] as const;
+
+export type AdminMethodSource = (typeof ADMIN_METHOD_SOURCES)[number];
+
+/** Narrows a stored method_source: anything else reads as null. */
+export function toAdminMethodSource(raw: unknown): AdminMethodSource | null {
+  return typeof raw === "string" && (ADMIN_METHOD_SOURCES as readonly string[]).includes(raw)
+    ? (raw as AdminMethodSource)
+    : null;
+}
+
+/** The admin form's "No method" pick: stored as a null method with source admin (spec 0090). */
+export const ADMIN_NO_METHOD = "none";
+
+/** What the admin form's Method field can hold once picked (spec 0090 AC-3). */
+export type AdminMethodPick = RecipeMethod | typeof ADMIN_NO_METHOD;
+
+export function isAdminMethodPick(value: unknown): value is AdminMethodPick {
+  return value === ADMIN_NO_METHOD || isRecipeMethod(value);
+}
+
+/**
+ * The pick a recipe opens with (spec 0090 AC-3): its method, "none" when an
+ * admin marked it as having no method, or null (the placeholder) when it is
+ * not set yet. Pure.
+ */
+export function loadedMethodPick(recipe: {
+  method: RecipeMethod | null;
+  methodSource: AdminMethodSource | null;
+}): AdminMethodPick | null {
+  if (recipe.method !== null) return recipe.method;
+  return recipe.methodSource === "admin" ? ADMIN_NO_METHOD : null;
+}
+
+/**
+ * Whether a save sends p_set_method = true (spec 0090 AC-3): always, unless
+ * the pick equals a loaded method or "No method" mark, so an unrelated edit
+ * never turns a classifier pick into an admin pick. Pure.
+ */
+export function shouldSetMethod(
+  pick: AdminMethodPick | null,
+  loaded: AdminMethodPick | null,
+): boolean {
+  return loaded === null || pick !== loaded;
 }
 
 export interface AdminTranslationNotes {
@@ -269,12 +349,13 @@ export async function fetchAdminRecipeDetail(
   const { data, error } = await client
     .from("recipes")
     .select(
-      `id, name, instructions, image_url, glass, alcoholic_status, region, source, method, fame_score, admin_locked_at,
+      `id, name, instructions, image_url, glass, alcoholic_status, region, source, method, method_source, fame_score, admin_locked_at,
        source_hash, latest_source_hash, deleted_at,
        drink_style, drink_style_note, bartender_tip, presentation_tip,
        recipe_ingredients ( measure, sort_order, ingredients ( name, allergens ) ),
        recipe_tags ( tags ( name, kind ) ),
-       recipe_translations ( locale, drink_style_note, bartender_tip, presentation_tip )`,
+       recipe_translations ( locale, drink_style_note, bartender_tip, presentation_tip ),
+       recipe_food_pairings ( food_id, position )`,
     )
     .eq("id", id)
     .maybeSingle();
@@ -313,6 +394,7 @@ export async function fetchAdminRecipeDetail(
     changedUpstream: isChangedUpstream(data),
     deletedAt: data.deleted_at,
     method: toRecipeMethod(data.method),
+    methodSource: toAdminMethodSource(data.method_source),
     fameScore: data.fame_score,
     ingredients,
     tags,
@@ -325,6 +407,9 @@ export async function fetchAdminRecipeDetail(
     unreviewedAllergenCount: data.recipe_ingredients.filter(
       (ri) => ri.ingredients.allergens === null,
     ).length,
+    foodPairings: [...data.recipe_food_pairings]
+      .sort((a, b) => a.position - b.position)
+      .map((pairing) => pairing.food_id),
   };
 }
 
@@ -355,11 +440,17 @@ export interface AdminRecipeFormValues {
    */
   flavorProfile: AdminRecipeFormFlavor[] | null;
   /**
-   * Always sent with p_set_method = true (spec 0054 AC-11): a method stores it
-   * as an admin pick the classifier never overwrites; null clears it, leaving
-   * the recipe free for the classifier's next run.
+   * The Method pick (spec 0090 AC-3): a method, or "none" for "No method".
+   * Null is the unpicked placeholder, which the validator rejects. Stored as
+   * an admin pick the classifier never overwrites.
    */
-  method: RecipeMethod | null;
+  method: AdminMethodPick | null;
+  /**
+   * Sent as p_set_method. False only when editing and the pick equals the
+   * loaded method or mark (`shouldSetMethod`), so the stored source stays.
+   * Submission approval always sets the method, whatever this says.
+   */
+  setMethod: boolean;
   /**
    * The fame score field's raw text (spec 0056 AC-10). Always sent with
    * p_set_fame_score = true: a whole number 0 to 100 is saved, blank saves
@@ -372,19 +463,27 @@ export interface AdminRecipeFormValues {
   drinkStyleNote: string;
   bartenderTip: string;
   presentationTip: string;
+  /**
+   * The picker's three ordered slots, null for an empty one (spec 0085 AC-9).
+   * Compacted before validation and sending; filled slots keep their order.
+   */
+  foodPairings: readonly (string | null)[];
+  /** The compacted ids as loaded, `[]` on create; pairings are sent only when they differ. */
+  loadedFoodPairings: readonly string[];
 }
 
 export type AdminRecipeValidationError =
   | { field: "name"; reason: "required" | "too_long" }
   | { field: "instructions"; reason: "required" | "too_long" }
   | { field: "alcoholicStatus"; reason: "invalid" }
-  | { field: "method"; reason: "invalid" }
+  | { field: "method"; reason: "required" | "invalid" }
   | { field: "fameScore"; reason: "invalid" }
   | { field: "ingredients"; reason: "required" }
   | { field: "drinkStyle"; reason: "invalid" }
   | { field: "drinkStyleNote"; reason: "too_long" | "needs_style" }
   | { field: "bartenderTip"; reason: "too_long" }
-  | { field: "presentationTip"; reason: "too_long" };
+  | { field: "presentationTip"; reason: "too_long" }
+  | { field: "foodPairings"; reason: "count" };
 
 const isNoteTooLong = (text: string) => noteLength(text.trim()) > RECIPE_NOTE_MAX_LENGTH;
 
@@ -441,7 +540,10 @@ export function validateAdminRecipeForm(
     errors.push({ field: "alcoholicStatus", reason: "invalid" });
   }
 
-  if (values.method !== null && !isRecipeMethod(values.method)) {
+  // Spec 0090 AC-3: a pick is required, so a save never leaves a gap.
+  if (values.method === null) {
+    errors.push({ field: "method", reason: "required" });
+  } else if (!isAdminMethodPick(values.method)) {
     errors.push({ field: "method", reason: "invalid" });
   }
 
@@ -473,14 +575,31 @@ export function validateAdminRecipeForm(
     errors.push({ field: "presentationTip", reason: "too_long" });
   }
 
+  // The form disables a food picked in another slot, so only the count can be
+  // wrong here; a duplicate is still refused by the RPC.
+  const pairingCheck = validatePairingSelection(compactPairingSlots(values.foodPairings));
+  if (!pairingCheck.ok && pairingCheck.reason === "count") {
+    errors.push({ field: "foodPairings", reason: "count" });
+  }
+
   return errors;
 }
+
+/** The picker's slots without the empty ones, filled slots in order (spec 0085 AC-9). */
+export const compactPairingSlots = (slots: readonly (string | null)[]): readonly string[] =>
+  slots.filter((slot): slot is string => slot !== null && slot !== "");
+
+/** Whether two ordered id lists differ; order is the rank, so it counts. */
+export const pairingsChanged = (a: readonly string[], b: readonly string[]): boolean =>
+  a.length !== b.length || a.some((id, index) => id !== b[index]);
 
 export type SaveAdminRecipeError =
   | { reason: "validation"; errors: AdminRecipeValidationError[] }
   | { reason: "request_failed"; message: string }
   /** The recipe saved under `id` but its notes did not; retry with that id (spec 0043). */
-  | { reason: "notes_failed"; id: string; message: string };
+  | { reason: "notes_failed"; id: string; message: string }
+  /** The recipe and notes saved under `id` but its food pairings did not (spec 0085 AC-9). */
+  | { reason: "pairings_failed"; id: string; message: string };
 
 export type SaveAdminRecipeResult =
   { data: { id: string }; error: null } | { data: null; error: SaveAdminRecipeError };
@@ -576,6 +695,9 @@ export function toFlavorProfilePayload(
  * fails (AC-8). Then admin_set_recipe_notes saves the English style and tips
  * (spec 0043 AC-10); if only that call fails, the result is `notes_failed`
  * with the saved id, so a retry updates that recipe instead of creating one.
+ * Last, only when the compacted picker differs from what loaded,
+ * admin_set_recipe_pairings replaces the food pairings (spec 0085 AC-9); its
+ * failure is `pairings_failed`, with the same retry rule.
  */
 export async function saveAdminRecipe(
   client: SupabaseClient<Database>,
@@ -603,7 +725,7 @@ export async function saveAdminRecipe(
     p_ingredients: toAdminIngredientPayload(nonEmptyIngredients),
     p_tags: nonEmptyTags.map((tag) => ({ name: tag.name.trim() })),
     p_flavor_profile: toFlavorProfilePayload(values.flavorProfile),
-    p_set_method: true,
+    p_set_method: values.setMethod,
     p_method: values.method,
     // Validated above, so data is the score or null.
     p_set_fame_score: true,
@@ -627,6 +749,20 @@ export async function saveAdminRecipe(
 
   if (notes.error) {
     return { data: null, error: { reason: "notes_failed", id, message: notes.error.message } };
+  }
+
+  const foodIds = compactPairingSlots(values.foodPairings);
+  if (pairingsChanged(foodIds, values.loadedFoodPairings)) {
+    const pairings = await client.rpc("admin_set_recipe_pairings", {
+      p_recipe_id: id,
+      p_food_ids: [...foodIds],
+    });
+    if (pairings.error) {
+      return {
+        data: null,
+        error: { reason: "pairings_failed", id, message: pairings.error.message },
+      };
+    }
   }
 
   return { data: { id }, error: null };

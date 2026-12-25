@@ -11,17 +11,12 @@ import {
   type MergedLine,
   type QuantityPart,
 } from "@bartendingapp/shared";
+import { COUNT_KEYS } from "@/recipes/count-keys";
 
 // Formats party quantities the same way on the plan's merged list and the
 // shopping list (spec 0072 AC-8, AC-11): bottles always in ml ("2 × 750 ml"),
 // volume in the plan's unit, and counts with their plural word, reusing the
 // batch panel's count messages (spec 0054). Numbers follow spec 0055.
-
-const COUNT_KEYS = {
-  dash: "countDash",
-  splash: "countSplash",
-  drop: "countDrop",
-} as const satisfies Record<Exclude<CountedUnit, "each">, string>;
 
 export function useQuantityText() {
   const tBatch = useTranslations("batch");

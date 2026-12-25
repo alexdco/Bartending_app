@@ -30,10 +30,16 @@ export type VolumeUnit = (typeof VOLUME_UNITS)[number];
 
 /**
  * Units that count rather than measure (spec 0054 AC-1): dash, splash, drop,
- * and "each", a bare number with no unit word ("1" Lime). Dash and splash
- * also carry a conventional volume (COUNTED_UNIT_ML); drop and each do not.
+ * "each" (a bare number with no unit word, "1" Lime), and the garnish units
+ * slice, wedge, twist, sprig, and wheel (spec 0092 AC-1). Dash and splash
+ * also carry a conventional volume (COUNTED_UNIT_ML); the rest do not. The
+ * order matters: a shopping list row sends the first count in this order
+ * (spec 0092 AC-7), and the DB check constraints list the same units.
  */
-export const COUNTED_UNITS = ["dash", "splash", "drop", "each"] as const;
+export const GARNISH_UNITS = ["slice", "wedge", "twist", "sprig", "wheel"] as const;
+export type GarnishUnit = (typeof GARNISH_UNITS)[number];
+
+export const COUNTED_UNITS = ["dash", "splash", "drop", "each", ...GARNISH_UNITS] as const;
 export type CountedUnit = (typeof COUNTED_UNITS)[number];
 
 /**
@@ -76,6 +82,11 @@ export function isVolumeUnit(unit: RecognizedUnit): unit is VolumeUnit {
 
 export function isCountedUnit(unit: RecognizedUnit): unit is CountedUnit {
   return (COUNTED_UNITS as readonly string[]).includes(unit);
+}
+
+/** A garnish prep count unit (spec 0092): always shown as a whole count. */
+export function isGarnishUnit(unit: RecognizedUnit): unit is GarnishUnit {
+  return (GARNISH_UNITS as readonly string[]).includes(unit);
 }
 
 /**
@@ -187,6 +198,16 @@ const UNIT_SPELLINGS: ReadonlyMap<string, RecognizedUnit> = new Map(
     splashes: "splash",
     drop: "drop",
     drops: "drop",
+    slice: "slice",
+    slices: "slice",
+    wedge: "wedge",
+    wedges: "wedge",
+    twist: "twist",
+    twists: "twist",
+    sprig: "sprig",
+    sprigs: "sprig",
+    wheel: "wheel",
+    wheels: "wheel",
   } satisfies Record<string, RecognizedUnit>),
 );
 
@@ -199,12 +220,29 @@ function unitFromToken(token: string): RecognizedUnit | null {
 }
 
 /**
+ * The glued dual volume form (spec 0096 AC-2 rule 3): a unit token with a
+ * "/" right after a volume unit ("ml/2fl", "oz/30ml") splits into the unit
+ * and the rest ("/2fl"), so the slash reads as a second amount. Only the
+ * unit tokens (the first, or the second after "fl") are split.
+ */
+function splitGluedSlash(tokens: readonly string[]): readonly string[] {
+  return tokens.flatMap((token, index) => {
+    const slash = token.indexOf("/");
+    if (index > 1 || slash <= 0) {
+      return [token];
+    }
+    const unit = unitFromToken(token.slice(0, slash));
+    return unit && isVolumeUnit(unit) ? [token.slice(0, slash), token.slice(slash)] : [token];
+  });
+}
+
+/**
  * Reads the unit at the start of the text after the number: the first word,
  * or the two words "fl oz" ("fl. oz"). Returns the unit and whatever text
  * follows it.
  */
 function readUnit(text: string): { unit: RecognizedUnit; after: string } | null {
-  const tokens = text.split(/\s+/).filter((token) => token.length > 0);
+  const tokens = splitGluedSlash(text.split(/\s+/).filter((token) => token.length > 0));
   if (tokens.length === 0) {
     return null;
   }
@@ -233,6 +271,8 @@ const UNICODE_FRACTIONS: Record<string, number> = {
   "⅓": 1 / 3,
   "⅔": 2 / 3,
   "⅕": 1 / 5,
+  "⅙": 1 / 6,
+  "⅚": 5 / 6,
   "⅛": 1 / 8,
   "⅜": 3 / 8,
   "⅝": 5 / 8,
@@ -318,45 +358,132 @@ function range(low: number, high: number, unit: RecognizedUnit): ParsedMeasure |
 
 /**
  * Parses a leading number followed by a unit token out of raw measure text
- * (spec 0021 AC-3, spec 0035 AC-1, spec 0054 AC-1 and AC-2). The unit is the
- * first word after the number (or the two words "fl oz"), matched as a whole
- * token, case insensitive, with one optional trailing dot; any further words
- * are ignored. A number with nothing after it is a plain count, unit "each"
- * ("1" Lime), when it is above 0.
+ * (spec 0021 AC-3, spec 0035 AC-1, spec 0054 AC-1 and AC-2, spec 0092 AC-1).
+ * The unit is the first word after the number (or the two words "fl oz"),
+ * matched as a whole token, case insensitive, with one optional trailing dot;
+ * any further words are ignored ("1 twist of" reads as 1 twist). A number
+ * with nothing after it is a plain count, unit "each" ("1" Lime), when it is
+ * above 0. The garnish words slice, wedge, twist, sprig, and wheel are
+ * counted units ("1/2 slice", "2-3 Wheels").
  *
  * A range reads into value (low) and maxValue (high): "2-3 oz", "2 - 3 oz",
  * "2–3 oz", "2 to 3 oz", "2 or 3 oz", "1 oz - 2 ounces" (the same unit both
  * times), and the unitless "2-3", "2 to 3", "2 or 3" as "each". It parses
  * only when the high end is above the low end.
  *
+ * Spec 0096 AC-2 adds: the glyphs "⅙" and "⅚"; a bare "Dash", "Splash", or
+ * "Drop" (plural too, any case) with no number, alone or followed by a comma
+ * or space and other words, as 1 of that unit ("Dash, to garnish"); and a
+ * dual volume, two volume amounts joined by "/" with one side metric (ml,
+ * cl, dl, l) and the other not ("70ml/2fl oz", "1 oz / 30 ml"), as the first
+ * amount. "1 oz/2 shots" (neither side metric) stays null.
+ *
+ * Bracket rule (spec 0096 AC-2 rule 4): when the above gives null and the
+ * measure ends with exactly one parenthesized group whose whole content is a
+ * volume ("1 bottle (330 ml)", "Top up (90 to 120 ml)", "1/3 (15 ml)"), the
+ * line takes that volume: the whole line's volume, not a per unit size. It
+ * never overrides a non null parse ("1 oz (to taste)" stays 1 oz).
+ *
  * Returns null for anything else: no number, a number followed by any other
- * character or word ("2.", "1 (optional)", "1 lime", "2 Wheels"), a range out
- * of order or in two units ("3-2 oz", "1 oz or 2 shots"), or a non volume
- * word ("sprig", "wedge", "to taste").
+ * character or word ("2.", "1 (optional)", "1 lime", "1 Large Sprig",
+ * "1 wedge, to garnish"), a range out of order or in two units ("3-2 oz",
+ * "1 oz or 2 shots"), or any other word ("leaf", "piece", "to taste").
  */
 export function parseMeasure(measure: string | null | undefined): ParsedMeasure | null {
+  return parseMeasureWithRule(measure).parsed;
+}
+
+/** The spec 0096 AC-2 rule that produced a parse; null for the earlier rules. */
+export type MeasureRule = "fractionGlyph" | "bareCount" | "dualVolume" | "bracket";
+
+/**
+ * parseMeasure plus the spec 0096 AC-2 rule that gave the result, so the
+ * reparse dry run can tag each changed row (AC-3). "fractionGlyph" means the
+ * leading number used "⅙" or "⅚"; null means none of the four rules applied.
+ */
+export function parseMeasureWithRule(measure: string | null | undefined): {
+  readonly parsed: ParsedMeasure | null;
+  readonly rule: MeasureRule | null;
+} {
   if (!measure) {
+    return { parsed: null, rule: null };
+  }
+  const main = parseMain(measure);
+  if (main) {
+    return { parsed: main.parsed, rule: main.rule };
+  }
+  const bracket = parseBracketVolume(measure);
+  return { parsed: bracket, rule: bracket ? "bracket" : null };
+}
+
+/** A parse plus whatever text follows the amount (ignored by parseMeasure). */
+interface MainParse {
+  readonly parsed: ParsedMeasure;
+  readonly after: string;
+  readonly rule: MeasureRule | null;
+}
+
+function withAfter(
+  parsed: ParsedMeasure | null,
+  after: string,
+  rule: MeasureRule | null = null,
+): MainParse | null {
+  return parsed ? { parsed, after: after.trim(), rule } : null;
+}
+
+// The two glyphs spec 0096 AC-2 rule 1 added, for the rule tag only.
+const NEW_FRACTION_GLYPHS = /[⅙⅚]/;
+
+// A count word with no number before it (spec 0096 AC-2 rule 2): the word,
+// then the end, a comma, or a space.
+const BARE_COUNT = /^(dash|dashes|splash|splashes|drop|drops)(?=$|[,\s])(.*)$/i;
+
+// Metric volume units; a dual volume pairs one of these with a non metric one.
+const METRIC_UNITS: ReadonlySet<RecognizedUnit> = new Set(["ml", "cl", "dl", "l"]);
+
+/**
+ * The dual volume second side (spec 0096 AC-2 rule 3): after the first
+ * volume's unit, "/" then a number and a volume unit, with exactly one of
+ * the two units metric. Returns the text after the second unit, or null
+ * when the slash isn't a dual volume.
+ */
+function readDualVolume(first: RecognizedUnit, after: string): string | null {
+  if (!after.startsWith("/") || !isVolumeUnit(first)) {
     return null;
   }
+  const second = parseLeadingNumber(after.slice(1));
+  const read = second ? readUnit(second.rest) : null;
+  return read &&
+    isVolumeUnit(read.unit) &&
+    METRIC_UNITS.has(first) !== METRIC_UNITS.has(read.unit) &&
+    !SECOND_AMOUNT_AFTER_UNIT.test(read.after)
+    ? read.after
+    : null;
+}
 
+/** parseMeasure without the bracket rule, keeping the trailing text. */
+function parseMain(measure: string): MainParse | null {
   const leading = parseLeadingNumber(measure);
   if (!leading) {
-    return null;
+    const bare = BARE_COUNT.exec(measure.trim());
+    const unit = bare ? unitFromToken(bare[1]) : null;
+    return bare && unit ? withAfter(single(1, unit), bare[2].replace(/^,/, ""), "bareCount") : null;
   }
+  const glyphRule: MeasureRule | null = NEW_FRACTION_GLYPHS.test(measure) ? "fractionGlyph" : null;
 
   if (leading.rest.length === 0) {
-    return single(leading.value, "each");
+    return withAfter(single(leading.value, "each"), "", glyphRule);
   }
 
   // "A-B unit", "A to B unit", "A or B unit", or the unitless "A-B".
   const high = readRangeHigh(leading.rest);
   if (high) {
     if (high.rest.length === 0) {
-      return range(leading.value, high.value, "each");
+      return withAfter(range(leading.value, high.value, "each"), "", glyphRule);
     }
     const read = readUnit(high.rest);
     return read && !SECOND_AMOUNT_AFTER_UNIT.test(read.after)
-      ? range(leading.value, high.value, read.unit)
+      ? withAfter(range(leading.value, high.value, read.unit), read.after, glyphRule)
       : null;
   }
   if (/^[-–]/.test(leading.rest)) {
@@ -373,11 +500,36 @@ export function parseMeasure(measure: string | null | undefined): ParsedMeasure 
   if (highAfterUnit) {
     const second = readUnit(highAfterUnit.rest);
     return second && second.unit === read.unit && !SECOND_AMOUNT_AFTER_UNIT.test(second.after)
-      ? range(leading.value, highAfterUnit.value, read.unit)
+      ? withAfter(range(leading.value, highAfterUnit.value, read.unit), second.after, glyphRule)
       : null;
   }
 
-  return SECOND_AMOUNT_AFTER_UNIT.test(read.after) ? null : single(leading.value, read.unit);
+  // "70ml/2fl oz", "1 oz / 30 ml": the first of two volumes (spec 0096 AC-2 rule 3).
+  const dualAfter = readDualVolume(read.unit, read.after);
+  if (dualAfter !== null) {
+    return withAfter(single(leading.value, read.unit), dualAfter, "dualVolume");
+  }
+
+  return SECOND_AMOUNT_AFTER_UNIT.test(read.after)
+    ? null
+    : withAfter(single(leading.value, read.unit), read.after, glyphRule);
+}
+
+// The measure's only parenthesized group, at its very end: no other "(" or
+// ")" anywhere, and nothing but spaces after the ")".
+const TRAILING_BRACKET = /^[^()]*\(([^()]*)\)\s*$/;
+
+/**
+ * The bracket rule (spec 0096 AC-2 rule 4): the trailing group's content must
+ * parse whole, with no trailing words, to a volume unit, single or range.
+ */
+function parseBracketVolume(measure: string): ParsedMeasure | null {
+  const match = TRAILING_BRACKET.exec(measure.trim());
+  if (!match) {
+    return null;
+  }
+  const inner = parseMain(match[1]);
+  return inner && inner.after === "" && isVolumeUnit(inner.parsed.unit) ? inner.parsed : null;
 }
 
 // Counted or non volume words that still belong to the measure when a line
@@ -403,6 +555,8 @@ const COUNTED_MEASURE_WORDS: ReadonlySet<string> = new Set([
   "wedges",
   "twist",
   "twists",
+  "wheel",
+  "wheels",
   "piece",
   "pieces",
   "cube",

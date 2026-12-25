@@ -682,6 +682,115 @@ export type Database = {
           },
         ];
       };
+      glossary_term_forms: {
+        Row: {
+          form: string;
+          id: number;
+          locale: string;
+          term_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          form: string;
+          id?: never;
+          locale: string;
+          term_id: string;
+        };
+        Update: {
+          form?: string;
+          id?: never;
+          locale?: string;
+          term_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "glossary_term_forms_translation_fkey";
+            columns: ["term_id", "locale"];
+            isOneToOne: false;
+            referencedRelation: "glossary_term_translations";
+            referencedColumns: ["term_id", "locale"];
+          },
+        ];
+      };
+      glossary_term_translations: {
+        Row: {
+          content_hash: string;
+          definition: string;
+          locale: string;
+          name: string;
+          source_en_hash: string | null;
+          term_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          content_hash?: never;
+          definition: string;
+          locale: string;
+          name: string;
+          source_en_hash?: string | null;
+          term_id: string;
+        };
+        Update: {
+          content_hash?: never;
+          definition?: string;
+          locale?: string;
+          name?: string;
+          source_en_hash?: string | null;
+          term_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "glossary_term_translations_locale_fkey";
+            columns: ["locale"];
+            isOneToOne: false;
+            referencedRelation: "supported_locales";
+            referencedColumns: ["code"];
+          },
+          {
+            foreignKeyName: "glossary_term_translations_term_id_fkey";
+            columns: ["term_id"];
+            isOneToOne: false;
+            referencedRelation: "glossary_terms";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      glossary_terms: {
+        Row: {
+          created_at: string;
+          id: string;
+          learn_article_id: string | null;
+          link_in_text: boolean;
+          slug: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          learn_article_id?: string | null;
+          link_in_text?: boolean;
+          slug: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          learn_article_id?: string | null;
+          link_in_text?: boolean;
+          slug?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "glossary_terms_learn_article_id_fkey";
+            columns: ["learn_article_id"];
+            isOneToOne: false;
+            referencedRelation: "learn_articles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       homemade_batches: {
         Row: {
           created_at: string;
@@ -870,6 +979,7 @@ export type Database = {
           normalized_name: string | null;
           strength_reviewed_at: string | null;
           substitutes_reviewed_at: string | null;
+          substitutes_source: string | null;
           syrup_kind: string | null;
           updated_at: string;
           volume_role: string | null;
@@ -888,6 +998,7 @@ export type Database = {
           normalized_name?: never;
           strength_reviewed_at?: string | null;
           substitutes_reviewed_at?: string | null;
+          substitutes_source?: string | null;
           syrup_kind?: string | null;
           updated_at?: string;
           volume_role?: string | null;
@@ -905,6 +1016,7 @@ export type Database = {
           normalized_name?: never;
           strength_reviewed_at?: string | null;
           substitutes_reviewed_at?: string | null;
+          substitutes_source?: string | null;
           syrup_kind?: string | null;
           updated_at?: string;
           volume_role?: string | null;
@@ -1004,6 +1116,58 @@ export type Database = {
           },
         ];
       };
+      pairing_food_translations: {
+        Row: {
+          food_id: string;
+          locale: string;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          food_id: string;
+          locale: string;
+          name: string;
+        };
+        Update: {
+          food_id?: string;
+          locale?: string;
+          name?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pairing_food_translations_food_id_fkey";
+            columns: ["food_id"];
+            isOneToOne: false;
+            referencedRelation: "pairing_foods";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      pairing_foods: {
+        Row: {
+          created_at: string;
+          food_group: string;
+          id: string;
+          name: string;
+          sort_order: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          food_group: string;
+          id: string;
+          name: string;
+          sort_order: number;
+        };
+        Update: {
+          created_at?: string;
+          food_group?: string;
+          id?: string;
+          name?: string;
+          sort_order?: number;
+        };
+        Relationships: [];
+      };
       pantry_items: {
         Row: {
           created_at: string;
@@ -1033,6 +1197,7 @@ export type Database = {
       };
       party_plan_drinks: {
         Row: {
+          as_mocktail: boolean;
           created_at: string;
           custom_dilution_percent: number | null;
           dilution_level: string | null;
@@ -1042,6 +1207,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          as_mocktail?: boolean;
           created_at?: string;
           custom_dilution_percent?: number | null;
           dilution_level?: string | null;
@@ -1050,6 +1216,7 @@ export type Database = {
           servings_override?: number | null;
         };
         Update: {
+          as_mocktail?: boolean;
           created_at?: string;
           custom_dilution_percent?: number | null;
           dilution_level?: string | null;
@@ -1096,6 +1263,8 @@ export type Database = {
           id: string;
           name: string;
           party_date: string | null;
+          share_token: string | null;
+          shared_at: string | null;
           unit: string;
           updated_at: string;
           user_id: string;
@@ -1108,6 +1277,8 @@ export type Database = {
           id?: string;
           name: string;
           party_date?: string | null;
+          share_token?: string | null;
+          shared_at?: string | null;
           unit?: string;
           updated_at?: string;
           user_id?: string;
@@ -1119,6 +1290,8 @@ export type Database = {
           id?: string;
           name?: string;
           party_date?: string | null;
+          share_token?: string | null;
+          shared_at?: string | null;
           unit?: string;
           updated_at?: string;
           user_id?: string;
@@ -1441,6 +1614,54 @@ export type Database = {
           },
         ];
       };
+      recipe_food_pairings: {
+        Row: {
+          food_id: string;
+          position: number;
+          recipe_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          food_id: string;
+          position: number;
+          recipe_id: string;
+        };
+        Update: {
+          food_id?: string;
+          position?: number;
+          recipe_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "recipe_food_pairings_food_id_fkey";
+            columns: ["food_id"];
+            isOneToOne: false;
+            referencedRelation: "pairing_foods";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipe_food_pairings_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "mocktail_safe_recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipe_food_pairings_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "recipe_food_pairings_recipe_id_fkey";
+            columns: ["recipe_id"];
+            isOneToOne: false;
+            referencedRelation: "recipes_localized";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       recipe_ingredient_translations: {
         Row: {
           ingredient_id: string;
@@ -1485,6 +1706,7 @@ export type Database = {
           amount_value: number | null;
           ingredient_id: string;
           measure: string | null;
+          no_measure_reviewed_at: string | null;
           recipe_id: string;
           sort_order: number;
         };
@@ -1495,6 +1717,7 @@ export type Database = {
           amount_value?: number | null;
           ingredient_id: string;
           measure?: string | null;
+          no_measure_reviewed_at?: string | null;
           recipe_id: string;
           sort_order: number;
         };
@@ -1504,6 +1727,7 @@ export type Database = {
           amount_value?: number | null;
           ingredient_id?: string;
           measure?: string | null;
+          no_measure_reviewed_at?: string | null;
           recipe_id?: string;
           sort_order?: number;
         };
@@ -1605,17 +1829,20 @@ export type Database = {
         Row: {
           count: number;
           day: string;
+          edit_count: number;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
           count: number;
           day: string;
+          edit_count?: number;
           user_id: string;
         };
         Update: {
           count?: number;
           day?: string;
+          edit_count?: number;
           user_id?: string;
         };
         Relationships: [];
@@ -1627,6 +1854,8 @@ export type Database = {
           author_id: string;
           based_on_recipe_id: string | null;
           created_at: string;
+          edit_count: number;
+          edit_day: string | null;
           glass: string | null;
           id: string;
           ingredients: NonNullable<Json>;
@@ -1654,6 +1883,8 @@ export type Database = {
           author_id: string;
           based_on_recipe_id?: string | null;
           created_at?: string;
+          edit_count?: number;
+          edit_day?: string | null;
           glass?: string | null;
           id?: string;
           ingredients: NonNullable<Json>;
@@ -1680,6 +1911,8 @@ export type Database = {
           author_id?: string;
           based_on_recipe_id?: string | null;
           created_at?: string;
+          edit_count?: number;
+          edit_day?: string | null;
           glass?: string | null;
           id?: string;
           ingredients?: NonNullable<Json>;
@@ -2002,6 +2235,8 @@ export type Database = {
           difficulty_source_name_hash: string | null;
           drink_style: string | null;
           drink_style_note: string | null;
+          extra_tools: string[] | null;
+          extra_tools_source: string | null;
           fame_score: number | null;
           flavor_profile_locked: boolean;
           glass: string | null;
@@ -2018,6 +2253,9 @@ export type Database = {
           method_source_name_hash: string | null;
           name: string;
           name_search: unknown;
+          pairings_attempted_at: string | null;
+          pairings_reviewed_at: string | null;
+          pairings_source: string | null;
           popularity_rank: number | null;
           presentation_tip: string | null;
           region: string | null;
@@ -2040,6 +2278,8 @@ export type Database = {
           difficulty_source_name_hash?: string | null;
           drink_style?: string | null;
           drink_style_note?: string | null;
+          extra_tools?: string[] | null;
+          extra_tools_source?: string | null;
           fame_score?: number | null;
           flavor_profile_locked?: boolean;
           glass?: string | null;
@@ -2056,6 +2296,9 @@ export type Database = {
           method_source_name_hash?: string | null;
           name: string;
           name_search?: never;
+          pairings_attempted_at?: string | null;
+          pairings_reviewed_at?: string | null;
+          pairings_source?: string | null;
           popularity_rank?: number | null;
           presentation_tip?: string | null;
           region?: string | null;
@@ -2077,6 +2320,8 @@ export type Database = {
           difficulty_source_name_hash?: string | null;
           drink_style?: string | null;
           drink_style_note?: string | null;
+          extra_tools?: string[] | null;
+          extra_tools_source?: string | null;
           fame_score?: number | null;
           flavor_profile_locked?: boolean;
           glass?: string | null;
@@ -2093,6 +2338,9 @@ export type Database = {
           method_source_name_hash?: string | null;
           name?: string;
           name_search?: never;
+          pairings_attempted_at?: string | null;
+          pairings_reviewed_at?: string | null;
+          pairings_source?: string | null;
           popularity_rank?: number | null;
           presentation_tip?: string | null;
           region?: string | null;
@@ -2428,6 +2676,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      unlock_dismissals: {
+        Row: {
+          created_at: string;
+          ingredient_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          ingredient_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          ingredient_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "unlock_dismissals_ingredient_id_fkey";
+            columns: ["ingredient_id"];
+            isOneToOne: false;
+            referencedRelation: "ingredients";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_blocks: {
         Row: {
           blocked_id: string;
@@ -2619,6 +2894,13 @@ export type Database = {
         Update: {
           id?: string | null;
         };
+        Relationships: [];
+      };
+      mocktail_version_recipes: {
+        Row: {
+          id: string | null;
+        };
+        ComputedFields: never;
         Relationships: [];
       };
       mocktail_visible_ingredients: {
@@ -2821,6 +3103,10 @@ export type Database = {
         };
         Returns: string;
       };
+      admin_clear_ingredient_substitutes_review: {
+        Args: { p_ingredient_id: string };
+        Returns: undefined;
+      };
       admin_clear_moderation: {
         Args: {
           p_comment_id: string;
@@ -2832,6 +3118,10 @@ export type Database = {
       admin_delete_comment_photo: {
         Args: { p_photo_id: string };
         Returns: Json;
+      };
+      admin_delete_glossary_term: {
+        Args: { p_term_id: string };
+        Returns: undefined;
       };
       admin_delete_recipe: { Args: { p_recipe_id: string }; Returns: undefined };
       admin_display_name_review_candidates: {
@@ -2879,6 +3169,29 @@ export type Database = {
           submitted_at: string;
           text_screening: string;
           updated_at: string;
+        }[];
+      };
+      admin_list_ingredient_substitutes: {
+        Args: {
+          p_doesnt_fit?: boolean;
+          p_missing_na?: boolean;
+          p_not_reviewed?: boolean;
+          p_page?: number;
+          p_query?: string;
+          p_translations_pending?: boolean;
+          p_used_live?: boolean;
+        };
+        Returns: {
+          bar_count: number;
+          category: string;
+          doesnt_fit: boolean;
+          id: string;
+          na_count: number;
+          name: string;
+          reviewed_at: string;
+          source: string;
+          total_count: number;
+          translations_pending: boolean;
         }[];
       };
       admin_list_recipe_submissions: {
@@ -2945,12 +3258,32 @@ export type Database = {
         };
         Returns: Json;
       };
+      admin_save_glossary_term: {
+        Args: {
+          p_expected_updated_at?: string;
+          p_term: Json;
+          p_term_id?: string;
+        };
+        Returns: Json;
+      };
+      admin_set_glossary_term_linked: {
+        Args: {
+          p_expected_updated_at: string;
+          p_linked: boolean;
+          p_term_id: string;
+        };
+        Returns: Json;
+      };
       admin_set_ingredient_allergens: {
         Args: { p_allergens: string[]; p_ingredient_id: string };
         Returns: undefined;
       };
       admin_set_ingredient_strength: {
         Args: { p_abv?: number; p_id: string; p_volume_role?: string };
+        Returns: undefined;
+      };
+      admin_set_ingredient_substitutes: {
+        Args: { p_ingredient_id: string; p_swaps: Json };
         Returns: undefined;
       };
       admin_set_ingredient_syrup_kind: {
@@ -2969,6 +3302,10 @@ export type Database = {
           p_presentation_tip: string;
           p_recipe_id: string;
         };
+        Returns: undefined;
+      };
+      admin_set_recipe_pairings: {
+        Args: { p_food_ids: string[]; p_recipe_id: string };
         Returns: undefined;
       };
       admin_set_recipe_translation_notes: {
@@ -3005,6 +3342,10 @@ export type Database = {
         };
         Returns: string;
       };
+      apply_auto_recipe_pairings: {
+        Args: { proposals: Json };
+        Returns: string[];
+      };
       apply_display_name: {
         Args: { p_name: string; p_user_id: string };
         Returns: Json;
@@ -3018,7 +3359,9 @@ export type Database = {
         Args: { proposals: Json };
         Returns: undefined;
       };
+      apply_measure_review: { Args: { fixes: Json }; Returns: Json };
       apply_recipe_notes: { Args: { p_proposals: Json }; Returns: Json };
+      apply_recipe_pairings: { Args: { proposals: Json }; Returns: undefined };
       apply_recipe_translation_notes: {
         Args: { p_locale: string; p_proposals: Json };
         Returns: Json;
@@ -3198,6 +3541,16 @@ export type Database = {
           visible_count: number;
         }[];
       };
+      fetch_glossary: {
+        Args: { p_locale: string };
+        Returns: {
+          definition: string;
+          forms: string[];
+          learn_article: Json;
+          name: string;
+          slug: string;
+        }[];
+      };
       fetch_made_it_entries: {
         Args: {
           p_locale?: string;
@@ -3303,11 +3656,13 @@ export type Database = {
           difficulty: string;
           drink_style: string;
           drink_style_note: string;
+          food_pairings: Json;
           glass: string;
           id: string;
           image_url: string;
           ingredients: Json;
           instructions: string;
+          instructions_locale: string;
           is_cocktaildb_recipe: boolean;
           is_community: boolean;
           is_favorited: boolean;
@@ -3407,6 +3762,22 @@ export type Database = {
           name: string;
         }[];
       };
+      fetch_shared_party_plan: {
+        Args: { p_token: string };
+        Returns: {
+          cover_base_name: string;
+          cover_name: string;
+          cover_recipe_id: string;
+          drinks: Json;
+          drinks_per_guest: number;
+          guest_count: number;
+          name: string;
+          owned_plan_id: string;
+          owner_display_name: string;
+          party_date: string;
+          unit: string;
+        }[];
+      };
       fetch_shopping_list_items: {
         Args: { p_locale?: string; p_mocktails_only?: boolean };
         Returns: {
@@ -3501,6 +3872,15 @@ export type Database = {
           region_name: string;
         }[];
       };
+      list_unlock_dismissals: {
+        Args: { locale?: string; mocktails_only?: boolean };
+        Returns: {
+          dismissed_at: string;
+          ingredient_id: string;
+          name: string;
+          unlock_count: number;
+        }[];
+      };
       locale_search_config: { Args: { p_locale: string }; Returns: unknown };
       match_recipes_to_pantry: {
         Args: {
@@ -3522,6 +3902,15 @@ export type Database = {
           missing_ratio: number;
           missing_tool: string;
           name: string;
+          version: string;
+        }[];
+      };
+      mocktail_version_available: { Args: Record<PropertyKey, never>; Returns: boolean };
+      merge_alias_names: {
+        Args: { p_locale: string };
+        Returns: {
+          alias: string;
+          recipe_id: string;
         }[];
       };
       my_taste_weights: {
@@ -3548,6 +3937,7 @@ export type Database = {
         Args: { p: Json };
         Returns: Json;
       };
+      party_plan_id_for_token: { Args: { p_token: string }; Returns: string };
       photo_own_visible: { Args: { p_photo_id: string }; Returns: boolean };
       popular_recipes_by_region: {
         Args: {
@@ -3770,6 +4160,7 @@ export type Database = {
           query?: string;
           sort_order?: string;
           status_filter?: string;
+          mocktail_version_only?: boolean;
           use_gear?: boolean;
         };
         Returns: {
@@ -3779,7 +4170,7 @@ export type Database = {
           id: string;
           image_url: string;
           missing_glass_family: string;
-          missing_tool: string;
+          missing_tools: string[];
           name: string;
         }[];
       };
@@ -3862,6 +4253,10 @@ export type Database = {
         Returns: string;
       };
       set_display_name: { Args: { p_name: string }; Returns: Json };
+      set_party_plan_sharing: {
+        Args: { p_action: string; p_plan_id: string };
+        Returns: string;
+      };
       similar_recipes: {
         Args: {
           locale?: string;
@@ -3920,6 +4315,13 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      unlock_recipe_pairs: {
+        Args: { p_mocktails_only: boolean };
+        Returns: {
+          ingredient_id: string;
+          recipe_id: string;
+        }[];
       };
       version_is_mocktail_safe: {
         Args: { p_version_id: string };

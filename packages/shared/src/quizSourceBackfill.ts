@@ -7,6 +7,7 @@
 // The proposal is reviewed as a dry run table and saved to a plan file;
 // --apply writes that file verbatim with no new Haiku call. The backfill
 // never touches a question's prompt, options, answer, or explanation.
+import { CLAUDE_HAIKU_MODEL } from "./claudeModel";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod/v4";
@@ -14,7 +15,6 @@ import { splitExplanationAtAnchor } from "./quizzes";
 import {
   formatSourcePool,
   poolItemAt,
-  QUIZ_MODEL,
   type QuizSourceKind,
   type QuizSourcePoolItem,
 } from "./quizGeneration";
@@ -149,7 +149,9 @@ export async function proposeQuizSources(
 ): Promise<ProposedQuizSource[]> {
   const sourceNoun = input.kind === "article" ? "article" : "recipe";
   const message = await anthropic.messages.parse({
-    model: QUIZ_MODEL,
+    model: CLAUDE_HAIKU_MODEL,
+    // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+    thinking: { type: "disabled" },
     max_tokens: 2048,
     messages: [
       {

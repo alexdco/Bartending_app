@@ -488,6 +488,35 @@ export async function findDuplicateRecipeNames(
   return findDuplicateRecipes(query, results);
 }
 
+/** How long the submit tap waits on the duplicate check before saving anyway. */
+export const DUPLICATE_SUBMIT_CHECK_TIMEOUT_MS = 5000;
+
+/**
+ * The duplicate check the submit tap runs before saving. The warning is
+ * advisory, so a check that fails or runs past its deadline counts as no
+ * matches and the save goes ahead. Without the deadline a hung request kept
+ * the form submitting forever, and the close guard blocks every close while
+ * it submits. Never rejects.
+ */
+export async function checkDuplicateRecipeNamesBeforeSubmit(
+  client: SupabaseClient<Database>,
+  args: { name: string; locale: Locale },
+  timeoutMs: number = DUPLICATE_SUBMIT_CHECK_TIMEOUT_MS,
+): Promise<RecipeSearchResult[]> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<RecipeSearchResult[]>((resolve) => {
+    timer = setTimeout(() => resolve([]), timeoutMs);
+  });
+  try {
+    return await Promise.race([
+      findDuplicateRecipeNames(client, args).catch((): RecipeSearchResult[] => []),
+      deadline,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Admin: list and fetch (AC-10, AC-11)
 

@@ -35,21 +35,27 @@ interface CardParams {
 }
 
 /**
- * The live recipe for these params, or a 404 (AC-14). It never follows a
- * hidden duplicate's redirect: the page already sends shared links to the
- * kept recipe, so its card is the one that gets requested.
+ * The live recipe for these params, or null. It never follows a hidden
+ * duplicate's redirect: the page already sends shared links to the kept
+ * recipe, so its card is the one that gets requested.
  */
-const loadRecipe = cache(async (locale: string, slug: string) => {
+const findRecipe = cache(async (locale: string, slug: string) => {
   const id = extractIdFromRecipeSlug(slug);
   if (!hasLocale(routing.locales, locale) || !id) {
-    notFound();
+    return null;
   }
   const recipe = await fetchRecipeDetail(supabasePublic, id, locale);
-  if (!recipe) {
+  return recipe ? { recipe, locale: locale as Locale } : null;
+});
+
+/** The card's recipe, or a 404 for the image itself (AC-14). */
+async function loadRecipe(locale: string, slug: string) {
+  const loaded = await findRecipe(locale, slug);
+  if (!loaded) {
     notFound();
   }
-  return { recipe, locale: locale as Locale };
-});
+  return loaded;
+}
 
 function GlassMark({ size, fill, stroke }: { size: number; fill: string; stroke: string }) {
   return (
@@ -74,7 +80,13 @@ export async function generateImageMetadata({
   if (locale === undefined || slug === undefined) {
     return [base];
   }
-  const loaded = await loadRecipe(locale, slug);
+  // Nested routes (guided mode at `make`, spec 0103 AC-15) inherit this, so a
+  // missing recipe gets no card rather than a 404 here: each page shows its
+  // own not found (the recipe page's `notFound()`, guided mode's own state).
+  const loaded = await findRecipe(locale, slug);
+  if (!loaded) {
+    return [];
+  }
   return [{ ...base, alt: recipeCardName(loaded.recipe, loaded.locale) }];
 }
 

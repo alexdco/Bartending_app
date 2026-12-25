@@ -21,6 +21,7 @@
 // - Only the database may call this: the caller must present the legacy
 //   service role key or a new `sb_secret_...` key, as a Bearer token or an
 //   `apikey` header, checked in constant time (as screen-comment-photo).
+import { CLAUDE_HAIKU_MODEL } from "../_shared/claude-model.ts";
 import { createClient, type SupabaseClient } from "jsr:@supabase/supabase-js@2";
 import { encodeBase64 } from "jsr:@std/encoding@1/base64";
 import Anthropic from "npm:@anthropic-ai/sdk@0.124.0";
@@ -36,7 +37,7 @@ import {
 
 const BUCKET = "recipe-submission-photos";
 const SWEEP_LIMIT = 10;
-const DEFAULT_MODEL = "claude-haiku-5-5";
+const DEFAULT_MODEL = CLAUDE_HAIKU_MODEL;
 const ANTHROPIC_TIMEOUT_MS = 30_000;
 
 const SYSTEM_PROMPT = `You review recipes that users submit to a cocktail recipe app for adults of legal drinking age. An admin reads every submission before anything is published; your job is to point out the ones the admin should look at closely.

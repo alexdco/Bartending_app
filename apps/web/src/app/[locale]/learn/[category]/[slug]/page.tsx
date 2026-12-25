@@ -7,10 +7,13 @@ import {
   buildLearnArticleSlugPath,
   extractIdFromRecipeSlug,
   fetchArticleDetail,
+  GLOSSARY_LEARN_LOCALE,
   hreflangAlternates,
   isLearnCategory,
   localizedPath,
+  withoutGlossaryArticle,
 } from "@bartendingapp/shared";
+import { getGlossary } from "@/glossary/get-glossary";
 import { permanentRedirect } from "@/i18n/navigation";
 import type { Locale } from "@bartendingapp/shared";
 import { BackButton } from "@/components/back-button";
@@ -91,7 +94,12 @@ export default async function LearnArticlePage({
     notFound();
   }
 
-  const article = await resolveArticle(slug);
+  // The glossary read runs beside the article read, inside this page's 60
+  // second revalidation (spec 0084 AC-8). A failed read gives no terms.
+  const [article, glossary] = await Promise.all([
+    resolveArticle(slug),
+    getGlossary(GLOSSARY_LEARN_LOCALE),
+  ]);
 
   if (!article) {
     notFound();
@@ -110,7 +118,10 @@ export default async function LearnArticlePage({
       <Text variant="display" as="h1">
         {article.title}
       </Text>
-      <LearnArticleBody markdown={article.bodyMarkdown} />
+      <LearnArticleBody
+        markdown={article.bodyMarkdown}
+        glossary={withoutGlossaryArticle(glossary, article.id)}
+      />
     </article>
   );
 }

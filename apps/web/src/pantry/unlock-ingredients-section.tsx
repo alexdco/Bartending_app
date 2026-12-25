@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import {
   buildRecipeSlugPath,
   buildUnlockIngredientAddedToListEvent,
+  buildUnlockIngredientDismissedEvent,
   buildUnlockIngredientMarkedOwnedEvent,
   splitUnlockPreview,
   UNLOCK_INGREDIENTS_VISIBLE,
@@ -18,10 +19,23 @@ import { EmptyState } from "@/components/empty-state";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { useAddShoppingListItem } from "@/shopping-list/use-shopping-list-mutations";
+import { useDismissUnlock } from "./use-dismiss-unlock";
 import { useMarkUnlockOwned } from "./use-mark-unlock-owned";
+import { UnlockHiddenList } from "./unlock-hidden-list";
+import { useUnlockDismissals } from "./use-unlock-dismissals";
 import { unlockIngredientsQueryKeyPrefix, useUnlockIngredients } from "./use-unlock-ingredients";
 
-type RowAction = "add" | "owned";
+type RowAction = "add" | "owned" | "hide";
+
+const rowErrorKey = {
+  add: "unlockAddFailed",
+  owned: "unlockOwnedFailed",
+  hide: "unlockHideFailed",
+} as const;
+
+// Spec 0093 AC-1: a 44px square icon button, the share and print icon style.
+const hideButtonClass =
+  "flex h-11 w-11 items-center justify-center rounded-full border border-border bg-surface text-text transition-colors hover:bg-surface-selected disabled:cursor-not-allowed disabled:opacity-50";
 
 const withId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => new Set([...set, id]);
 const withoutId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> =>
@@ -31,6 +45,10 @@ export interface UnlockIngredientsSectionProps {
   hasPantryItems: boolean;
   /** AC-7: the page owns the "Unlocked N drinks" line so it outlives the section. */
   onUnlocked: (unlockCount: number) => void;
+  /** Spec 0093 AC-3: the "Campari hidden · Undo" line, set after the write lands. */
+  onHidden: (row: { ingredientId: string; name: string; unlockCount: number }) => void;
+  /** Spec 0093 AC-3: a Show again for the ingredient the line names clears it. */
+  onRestored: (ingredientId: string) => void;
   /** AC-7: any new ranking action clears that line. */
   onAction: () => void;
 }
@@ -40,6 +58,8 @@ export interface UnlockIngredientsSectionProps {
 export function UnlockIngredientsSection({
   hasPantryItems,
   onUnlocked,
+  onHidden,
+  onRestored,
   onAction,
 }: UnlockIngredientsSectionProps) {
   const t = useTranslations("pantry");
@@ -48,13 +68,22 @@ export function UnlockIngredientsSection({
   const unlock = useUnlockIngredients({ enabled: hasPantryItems });
   const addToList = useAddShoppingListItem();
   const markOwned = useMarkUnlockOwned();
+  const dismiss = useDismissUnlock();
+  const dismissals = useUnlockDismissals({ enabled: hasPantryItems });
 
   // Keyed by ingredient id so they survive a reorder after refetch.
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
   const [rowErrors, setRowErrors] = useState<ReadonlyMap<string, RowAction>>(new Map());
   const [showAll, setShowAll] = useState(false);
+  // Spec 0093 AC-7, AC-9: collapsed by default, stays open after a Show
+  // again, and closes once nothing is hidden, so it reopens collapsed.
+  const [hiddenOpen, setHiddenOpen] = useState(false);
   const inFlight = useRef<ReadonlySet<string>>(new Set());
+
+  if (hiddenOpen && dismissals.isSuccess && dismissals.data.length === 0) {
+    setHiddenOpen(false);
+  }
 
   if (!hasPantryItems) {
     return null;
@@ -88,6 +117,13 @@ export function UnlockIngredientsSection({
           { queryKey: unlockIngredientsQueryKeyPrefix },
           { cancelRefetch: false },
         );
+      } else if (action === "hide") {
+        // Spec 0093 AC-2: the row leaves the cached ranking at once; on
+        // failure the refetch brings it back with the error below (AC-12).
+        await dismiss.mutateAsync({ row });
+        const event = buildUnlockIngredientDismissedEvent(eventProperties);
+        track(event.name, event.properties);
+        onHidden({ ingredientId: row.ingredientId, name: row.name, unlockCount: row.unlockCount });
       } else {
         await markOwned.mutateAsync({ ingredientId: row.ingredientId });
         const event = buildUnlockIngredientMarkedOwnedEvent(eventProperties);
@@ -139,9 +175,34 @@ export function UnlockIngredientsSection({
     );
   }
 
-  // AC-1: no qualifiers, no section.
+  // Spec 0093 AC-10: the toggle renders itself only once the hidden list
+  // has loaded with entries, or failed (AC-12).
+  const hiddenList = (
+    <UnlockHiddenList
+      dismissals={dismissals}
+      open={hiddenOpen}
+      onToggle={() => setHiddenOpen((current) => !current)}
+      onRestored={onRestored}
+    />
+  );
+
   if (rows.length === 0) {
-    return null;
+    // Spec 0093 AC-10: everything that would rank is hidden, so a slim form
+    // keeps those entries restorable. Otherwise, 0070 AC-1: no section.
+    const someHiddenWouldRank =
+      dismissals.isSuccess && dismissals.data.some((entry) => entry.unlockCount !== null);
+    if (!someHiddenWouldRank) {
+      return null;
+    }
+    return (
+      <section className="flex flex-col gap-two" aria-labelledby="unlock-ingredients-heading">
+        {heading}
+        <Text variant="bodySmall" muted>
+          {t("unlockAllHidden")}
+        </Text>
+        {hiddenList}
+      </section>
+    );
   }
 
   const visibleRows = showAll ? rows : rows.slice(0, UNLOCK_INGREDIENTS_VISIBLE);
@@ -186,6 +247,15 @@ export function UnlockIngredientsSection({
                   <Button disabled={pending} onClick={() => runRowAction(row, "owned")}>
                     {t("unlockHaveIt")}
                   </Button>
+                  <button
+                    type="button"
+                    className={hideButtonClass}
+                    aria-label={t("unlockHide", { name: row.name })}
+                    disabled={pending}
+                    onClick={() => runRowAction(row, "hide")}
+                  >
+                    <HideIcon />
+                  </button>
                 </div>
               </div>
 
@@ -196,7 +266,7 @@ export function UnlockIngredientsSection({
                       <li key={recipe.id}>
                         <Link
                           href={`/recipes/${buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName)}`}
-                          className="text-body-small text-accent underline"
+                          className="text-body-small text-accent-soft underline"
                         >
                           {recipe.name}
                         </Link>
@@ -213,7 +283,7 @@ export function UnlockIngredientsSection({
 
               {error && (
                 <Text variant="bodySmall" className="text-danger" role="alert">
-                  {error === "add" ? t("unlockAddFailed") : t("unlockOwnedFailed")}
+                  {t(rowErrorKey[error])}
                 </Text>
               )}
             </li>
@@ -225,6 +295,15 @@ export function UnlockIngredientsSection({
           {t("unlockShowMore")}
         </Button>
       )}
+      {hiddenList}
     </section>
+  );
+}
+
+function HideIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
   );
 }

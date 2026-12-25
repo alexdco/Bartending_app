@@ -3,12 +3,15 @@
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Text } from "@/components/text";
-import type {
-  BatchUnit,
-  ConvertibleUnit,
-  RecipeIngredientDetail,
-  RecipeMethod,
+import {
+  validateServings,
+  type BatchUnit,
+  type ConvertibleUnit,
+  type GuidedRecipeInput,
+  type RecipeIngredientDetail,
+  type RecipeMethod,
 } from "@bartendingapp/shared";
+import { MakeItButton } from "@/guided-mode/make-it-button";
 import { BatchPanel } from "@/recipes/batch-panel";
 import { IngredientList } from "@/recipes/ingredient-list";
 import { useRecipeVersionSelection } from "@/recipe-versions/recipe-version-context";
@@ -33,9 +36,12 @@ export interface RecipeMeasuresProps {
   ingredientsHeading: string;
   /** Rendered between the ingredient list and the batch panel, as the page lays them out. */
   instructions: ReactNode;
+  /** What guided mode reads of the recipe, so its button can find a saved place (spec 0103 AC-12). */
+  guidedRecipe: GuidedRecipeInput;
 }
 
 const NO_PICK = () => undefined;
+const NO_PICKS = {};
 
 /**
  * Holds the recipe page's unit state (spec 0035 AC-6): the single serving
@@ -55,10 +61,13 @@ export function RecipeMeasures({
   ingredients,
   ingredientsHeading,
   instructions,
+  guidedRecipe,
 }: RecipeMeasuresProps) {
   const t = useTranslations("recipe");
   const [toggleUnit, setToggleUnit] = useState<ConvertibleUnit>("oz");
   const [pickedBatchUnit, setPickedBatchUnit] = useState<BatchUnit | null>(null);
+  // Held here so guided mode can carry it (spec 0103 AC-1).
+  const [servingsInput, setServingsInput] = useState("");
   const mocktail = useMocktail();
   const versionState = useRecipeVersionSelection();
   const selectedVersion = versionState?.selected ?? null;
@@ -107,6 +116,16 @@ export function RecipeMeasures({
             />
           </div>
         )}
+        {/* Spec 0103 AC-1: directly above the ingredient list. */}
+        <MakeItButton
+          recipe={guidedRecipe}
+          slugPath={slugPath}
+          unit={toggleUnit}
+          servings={servingsInput === "" ? null : validateServings(servingsInput)}
+          version={selectedVersion}
+          mocktail={mocktailVersion}
+          picks={mocktail?.picks ?? NO_PICKS}
+        />
         <div className={selectedVersion ? "contents print:hidden" : "contents"}>
           <IngredientList
             ingredients={versionLines ?? ingredients}
@@ -144,6 +163,8 @@ export function RecipeMeasures({
           ingredients={versionLines ?? (mocktailVersion ? mocktailVersion.lines : ingredients)}
           unit={pickedBatchUnit ?? toggleUnit}
           onUnitChange={setPickedBatchUnit}
+          servingsInput={servingsInput}
+          onServingsInputChange={setServingsInput}
         />
       </div>
     </>

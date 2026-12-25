@@ -533,7 +533,7 @@ function InstructionsField({
         rows={6}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`rounded-small border bg-surface px-three py-two text-body text-text ${
+        className={`rounded-small border bg-surface-control px-three py-two text-body text-text ${
           error ? "border-danger" : "border-border"
         }`}
       />

@@ -14,12 +14,21 @@ import { useMocktail } from "./mocktail-context";
 export interface MocktailSwitchProps {
   enabled: boolean;
   onChange: (enabled: boolean) => void;
+  /** Spec 0097 AC-12: the party card names it "Serve as mocktail". Defaults to "Make it a mocktail". */
+  label?: string;
+  /** Spec 0097 AC-12: disabled while a save is pending. */
+  disabled?: boolean;
 }
 
 /** A real switch with an accessible name and on/off state (AC-16). */
-export function MocktailSwitch({ enabled, onChange }: MocktailSwitchProps) {
+export function MocktailSwitch({
+  enabled,
+  onChange,
+  label: labelOverride,
+  disabled = false,
+}: MocktailSwitchProps) {
   const { t } = useTranslation();
-  const label = t("mocktail.switchLabel");
+  const label = labelOverride ?? t("mocktail.switchLabel");
 
   return (
     <View style={styles.switchRow}>
@@ -29,9 +38,10 @@ export function MocktailSwitch({ enabled, onChange }: MocktailSwitchProps) {
       <Switch
         value={enabled}
         onValueChange={onChange}
+        disabled={disabled}
         accessibilityLabel={label}
         accessibilityRole="switch"
-        accessibilityState={{ checked: enabled }}
+        accessibilityState={{ checked: enabled, disabled }}
       />
     </View>
   );

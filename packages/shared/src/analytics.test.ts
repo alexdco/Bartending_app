@@ -1,10 +1,23 @@
+import {
+  buildAccountLinkedEvent,
+  buildGuidedModeCompletedEvent,
+  buildGuidedModeOpenedEvent,
+  buildGuidedTimerStartedEvent,
+  buildSignedInEvent,
+  guidedModeKind,
+  guidedSecondsTaken,
+} from "./analytics";
 import { describe, expect, it } from "vitest";
 import {
   buildQuizSourceLinkClickedEvent,
+  buildStarterBottlesCtaClickedEvent,
+  buildGlossaryReadMoreClickedEvent,
+  buildGlossaryTermOpenedEvent,
   ANALYTICS_EVENT_NAMES,
   buildHomemadeBatchSavedEvent,
   buildHomemadeBatchUntrackedEvent,
   buildSyrupRemovedFromWarningEvent,
+  buildSyrupStorageLinkOpenedEvent,
   buildSyrupWindowWarningShownEvent,
   buildDrinkIdeaGeneratedEvent,
   buildPantryItemAddedEvent,
@@ -15,10 +28,13 @@ import {
   buildRecipeSubmissionWithdrawnEvent,
   buildUnlockIngredientAddedToListEvent,
   buildUnlockIngredientMarkedOwnedEvent,
+  buildUnlockIngredientDismissedEvent,
+  buildUnlockIngredientRestoredEvent,
   buildPartyListSentEvent,
   buildPartyPlanCreatedEvent,
   buildPartyPlanDrinkAddedEvent,
   buildPartyPlanPrintedEvent,
+  buildPartyPlanSharedEvent,
   buildRecipePrintedEvent,
   buildRecipeSharedEvent,
   buildCollectionCopiedEvent,
@@ -162,6 +178,29 @@ describe("unlock ingredient events (spec 0070 AC-11)", () => {
   });
 });
 
+// covers: AC-14 (spec 0093)
+describe("unlock dismiss and restore events (spec 0093 AC-14)", () => {
+  it("unlock_ingredient_dismissed carries exactly ingredient_id, unlock_count, rank", () => {
+    const wider = { ingredient_id: "campari", unlock_count: 7, rank: 2, user_id: "u1" };
+    const event = buildUnlockIngredientDismissedEvent(wider);
+    expect(event.name).toBe("unlock_ingredient_dismissed");
+    expect(event.properties).toEqual({ ingredient_id: "campari", unlock_count: 7, rank: 2 });
+  });
+
+  it.each([
+    ["undo", 7],
+    ["hidden_list", null],
+  ] as const)(
+    "unlock_ingredient_restored from %s carries exactly three fields",
+    (source, count) => {
+      const wider = { ingredient_id: "campari", unlock_count: count, source, user_id: "u1" };
+      const event = buildUnlockIngredientRestoredEvent(wider);
+      expect(event.name).toBe("unlock_ingredient_restored");
+      expect(event.properties).toEqual({ ingredient_id: "campari", unlock_count: count, source });
+    },
+  );
+});
+
 // covers: AC-12 (spec 0071)
 describe("recipe share and print events (spec 0071 AC-12)", () => {
   it("recipe_shared carries exactly recipe_id, method, platform", () => {
@@ -181,9 +220,27 @@ describe("recipe share and print events (spec 0071 AC-12)", () => {
 });
 
 describe("party plan events (spec 0072 AC-18)", () => {
-  it("party_plan_created and party_plan_printed carry no properties", () => {
+  it("party_plan_created carries no properties", () => {
     expect(buildPartyPlanCreatedEvent()).toEqual({ name: "party_plan_created", properties: {} });
-    expect(buildPartyPlanPrintedEvent()).toEqual({ name: "party_plan_printed", properties: {} });
+  });
+
+  it("party_plan_printed carries exactly source (spec 0089 AC-12)", () => {
+    expect(buildPartyPlanPrintedEvent({ source: "owner" })).toEqual({
+      name: "party_plan_printed",
+      properties: { source: "owner" },
+    });
+    const event = buildPartyPlanPrintedEvent({ source: "shared", name: "Saturday" } as {
+      source: "shared";
+    });
+    expect(event).toEqual({ name: "party_plan_printed", properties: { source: "shared" } });
+  });
+
+  it("party_plan_shared carries exactly action, never the token (spec 0089 AC-12)", () => {
+    const event = buildPartyPlanSharedEvent({
+      action: "enable",
+      token: "abcdefghijklmnopqrstuv",
+    } as { action: "enable" });
+    expect(event).toEqual({ name: "party_plan_shared", properties: { action: "enable" } });
   });
 
   it("party_plan_drink_added carries exactly source", () => {
@@ -279,6 +336,20 @@ describe("starter kit events (spec 0077 AC-14)", () => {
   });
 });
 
+describe("starter bottles CTA event (spec 0095 AC-6)", () => {
+  it.each(["top", "bottom"] as const)(
+    "builds starter_bottles_cta_clicked with only position and platform (%s)",
+    (position) => {
+      const wider = { position, platform: "web" as const, extra: "drop me" };
+      const event = buildStarterBottlesCtaClickedEvent(wider);
+      expect(event).toEqual({
+        name: "starter_bottles_cta_clicked",
+        properties: { position, platform: "web" },
+      });
+    },
+  );
+});
+
 describe("homemade syrup events (spec 0082 AC-16)", () => {
   it("builds homemade_batch_saved with only its five fields", () => {
     const wider = {
@@ -319,6 +390,129 @@ describe("homemade syrup events (spec 0082 AC-16)", () => {
     ).toEqual({
       name: "syrup_window_warning_shown",
       properties: { past_count: 2, soon_count: 1, platform: "web" },
+    });
+  });
+});
+
+describe("syrup storage link event (spec 0098 AC-11)", () => {
+  it("builds syrup_storage_link_opened with only the kind and platform", () => {
+    expect(
+      buildSyrupStorageLinkOpenedEvent({ kind: "shrub", platform: "mobile", ...{ name: "x" } }),
+    ).toEqual({
+      name: "syrup_storage_link_opened",
+      properties: { kind: "shrub", platform: "mobile" },
+    });
+  });
+});
+
+describe("auth events (spec 0044 AC-12)", () => {
+  it("carries only the method", () => {
+    expect(buildAccountLinkedEvent({ method: "google" })).toEqual({
+      name: "account_linked",
+      properties: { method: "google" },
+    });
+    expect(buildSignedInEvent({ method: "email" })).toEqual({
+      name: "signed_in",
+      properties: { method: "email" },
+    });
+  });
+});
+
+describe("glossary events (spec 0084 AC-14)", () => {
+  it("builds glossary_term_opened with the slug, the text's locale, and the surface only", () => {
+    expect(
+      buildGlossaryTermOpenedEvent({ term_slug: "dry-shake", locale: "ja", surface: "recipe" }),
+    ).toEqual({
+      name: "glossary_term_opened",
+      properties: { term_slug: "dry-shake", locale: "ja", surface: "recipe" },
+    });
+  });
+
+  it("builds glossary_read_more_clicked with the slug and surface only", () => {
+    expect(buildGlossaryReadMoreClickedEvent({ term_slug: "muddle", surface: "learn" })).toEqual({
+      name: "glossary_read_more_clicked",
+      properties: { term_slug: "muddle", surface: "learn" },
+    });
+  });
+});
+
+describe("guided make it mode events (spec 0103 AC-17)", () => {
+  it("names the session kind from the source", () => {
+    expect(guidedModeKind({ kind: "recipe", versionId: null })).toBe("recipe");
+    expect(guidedModeKind({ kind: "recipe", versionId: "v1" })).toBe("version");
+    expect(guidedModeKind({ kind: "submission", versionId: null })).toBe("submission");
+  });
+
+  it("rounds the seconds taken and never goes below zero", () => {
+    expect(guidedSecondsTaken(1_000, 62_400)).toBe(61);
+    expect(guidedSecondsTaken(1_000, 1_499)).toBe(0);
+    expect(guidedSecondsTaken(5_000, 1_000)).toBe(0);
+  });
+
+  it("sends the opened event with the recipe id when there is one", () => {
+    expect(
+      buildGuidedModeOpenedEvent({
+        kind: "version",
+        variant: "original",
+        resumed: true,
+        step_count: 4,
+        recipe_id: "r1",
+      }),
+    ).toEqual({
+      name: "guided_mode_opened",
+      properties: {
+        kind: "version",
+        variant: "original",
+        resumed: true,
+        step_count: 4,
+        recipe_id: "r1",
+      },
+    });
+  });
+
+  it("leaves recipe_id out, not null, for a submission", () => {
+    const event = buildGuidedModeOpenedEvent({
+      kind: "submission",
+      variant: "original",
+      resumed: false,
+      step_count: 3,
+      recipe_id: null,
+    });
+    expect(event.properties).toEqual({
+      kind: "submission",
+      variant: "original",
+      resumed: false,
+      step_count: 3,
+    });
+    expect("recipe_id" in event.properties).toBe(false);
+  });
+
+  it("sends the completed event with only kind, counts, seconds, and the id", () => {
+    expect(
+      buildGuidedModeCompletedEvent({
+        kind: "recipe",
+        step_count: 5,
+        seconds_taken: 140,
+        recipe_id: "r2",
+      }),
+    ).toEqual({
+      name: "guided_mode_completed",
+      properties: { kind: "recipe", step_count: 5, seconds_taken: 140, recipe_id: "r2" },
+    });
+    expect(
+      buildGuidedModeCompletedEvent({
+        kind: "version",
+        step_count: 2,
+        seconds_taken: 9,
+        recipe_id: null,
+      }).properties,
+    ).toEqual({ kind: "version", step_count: 2, seconds_taken: 9 });
+  });
+
+  it("sends the timer started event with the method and seconds only", () => {
+    expect(buildGuidedTimerStartedEvent({ method: "stir", seconds: 30 })).toEqual({
+      name: "guided_timer_started",
+      properties: { method: "stir", seconds: 30 },
     });
   });
 });

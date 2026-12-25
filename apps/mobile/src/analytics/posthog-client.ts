@@ -55,6 +55,11 @@ export function identify(userId: string): void {
   }
 }
 
+/** True once `initAnalytics()` has made a client (age confirmed, analytics on). */
+export function isAnalyticsStarted(): boolean {
+  return client !== null;
+}
+
 export function track(name: string, properties: object): void {
   if (!client) {
     return;

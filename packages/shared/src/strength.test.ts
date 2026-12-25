@@ -278,3 +278,75 @@ describe("strengthInfo", () => {
     expect(strengthInfo(estimate, "stir").showPartSize).toBe(false);
   });
 });
+
+describe("estimateStrength noEstimate (spec 0096 AC-5)", () => {
+  const unmeasuredWine = line({
+    category: "wine_beer",
+    abv: 12,
+    amountValue: null,
+    amountUnit: null,
+  });
+
+  it("gives noEstimate for a marked alcoholic line with no amount, with no part size note", () => {
+    const estimate = estimateStrength(
+      [line({ amountUnit: "part" }), { ...unmeasuredWine, noMeasureReviewed: true }],
+      "build",
+      "en",
+    );
+    expect(estimate.state).toBe("noEstimate");
+    expect(estimate.abv).toBeNull();
+    expect(estimate.drinks).toBeNull();
+    expect(estimate.grams).toBeNull();
+    expect(strengthInfo(estimate, "build")).toMatchObject({
+      showPartSize: false,
+      noAbvReason: null,
+    });
+  });
+
+  it("gives insufficient for the same line unmarked, or with no field at all", () => {
+    expect(
+      estimateStrength([gin, { ...unmeasuredWine, noMeasureReviewed: false }], "stir", "en").state,
+    ).toBe("insufficient");
+    expect(estimateStrength([gin, unmeasuredWine], "stir", "en").state).toBe("insufficient");
+  });
+
+  it("gives insufficient when a marked line sits beside another unmarked unmeasured one", () => {
+    const estimate = estimateStrength(
+      [
+        { ...unmeasuredWine, noMeasureReviewed: true },
+        { ...unmeasuredWine, category: "spirit" },
+      ],
+      "stir",
+      "en",
+    );
+    expect(estimate.state).toBe("insufficient");
+  });
+
+  it("keeps insufficient for an unreviewed ABV even when the line is marked", () => {
+    expect(
+      estimateStrength([{ ...unmeasuredWine, abv: null, noMeasureReviewed: true }], "stir", "en")
+        .state,
+    ).toBe("insufficient");
+  });
+
+  it("ignores a mark on a measured line", () => {
+    const marked = estimateStrength(
+      [{ ...gin, noMeasureReviewed: true }, campari, vermouth],
+      "stir",
+      "en",
+    );
+    expect(marked).toEqual(estimateStrength([gin, campari, vermouth], "stir", "en"));
+  });
+
+  it("ignores a mark on a non alcoholic line", () => {
+    const soda = line({
+      category: "other",
+      abv: null,
+      volumeRole: "liquid",
+      amountValue: null,
+      amountUnit: null,
+      noMeasureReviewed: true,
+    });
+    expect(estimateStrength([gin, soda], "build", "en").state).toBe("drinksOnly");
+  });
+});

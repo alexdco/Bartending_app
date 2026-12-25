@@ -15,6 +15,7 @@ const recipe: RecipeDetail = {
   alcoholicStatus: "alcoholic",
   glass: "Coupe",
   method: null,
+  straining: null,
   ingredients: [],
   flavorProfile: [],
   isFavorited: false,
@@ -27,6 +28,8 @@ const recipe: RecipeDetail = {
   credit: null,
 
   basedOn: null,
+  instructionsLocale: "en",
+  foodPairings: [],
 };
 
 describe("buildRecipeJsonLd", () => {

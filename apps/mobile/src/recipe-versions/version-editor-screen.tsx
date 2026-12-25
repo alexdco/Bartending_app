@@ -1,8 +1,11 @@
 import { useRef, useState } from "react";
-import { Alert, Pressable, SafeAreaView, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { randomUUID } from "expo-crypto";
 import { useNavigation, useRouter } from "expo-router";
-import { usePreventRemove } from "@react-navigation/native";
+// Expo Router 57 runs its own copy of React Navigation; the hook must come
+// from it, or it finds no navigation object (spec 0102 AC-2).
+import { usePreventRemove } from "expo-router/react-navigation";
 import { useTranslation } from "react-i18next";
 import {
   buildMocktailVersion,
@@ -30,7 +33,7 @@ import {
   type VersionFieldError,
 } from "@bartendingapp/shared";
 
-import { BackButton } from "@/components/back-button";
+import { BackButton, goBackOrHome } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
@@ -478,7 +481,7 @@ function VersionForm({ context, existing, initial, origin, onReload }: VersionFo
         <Button onPress={onSave} disabled={save.isPending}>
           {save.isPending ? t("recipeVersion.saving") : t("recipeVersion.save")}
         </Button>
-        <Button variant="secondary" onPress={() => router.back()}>
+        <Button variant="secondary" onPress={goBackOrHome}>
           {t("recipeVersion.cancel")}
         </Button>
         {existing && (

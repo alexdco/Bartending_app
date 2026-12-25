@@ -34,6 +34,7 @@ function ingredient(spec: IngredientSpec): RecipeIngredientDetail {
     naSwaps: [],
     abv: null,
     volumeRole: null,
+    noMeasureReviewed: false,
     ...spec,
   };
 }
@@ -52,6 +53,7 @@ function recipe(
     alcoholicStatus: "Alcoholic",
     glass: null,
     method: null,
+    straining: null,
     ingredients,
     flavorProfile: [],
     isFavorited: false,
@@ -63,6 +65,8 @@ function recipe(
     mocktailSafe: false,
     credit: null,
     basedOn: null,
+    instructionsLocale: "en",
+    foodPairings: [],
     ...extra,
   };
 }
@@ -195,6 +199,90 @@ describe("planDrinkBatches", () => {
     ]);
     const result = sheet([drink(parts)], { guestCount: 10, drinksPerGuest: 1 });
     expect(result.drinks[0]?.batch?.lines[0]?.amountMl).toBe(600);
+  });
+});
+
+function naSwap(id: string): RecipeIngredientDetail["naSwaps"][number] {
+  return {
+    substituteIngredientId: id,
+    name: id,
+    ratio: 1,
+    note: null,
+    category: "other",
+    allergens: [],
+  };
+}
+
+// Spec 0097: every alcoholic line has a swap, ranked na-gin first then na-gin-2.
+const mocktailNegroni = recipe("Negroni", [
+  ingredient({
+    ingredientId: "gin",
+    amountValue: 30,
+    amountUnit: "ml",
+    sortOrder: 1,
+    naSwaps: [naSwap("na-gin"), naSwap("na-gin-2")],
+  }),
+  ingredient({
+    ingredientId: "campari",
+    amountValue: 30,
+    amountUnit: "ml",
+    category: "liqueur",
+    sortOrder: 2,
+    naSwaps: [naSwap("na-bitter")],
+  }),
+  ingredient({
+    ingredientId: "lime",
+    amountValue: 10,
+    amountUnit: "ml",
+    category: "citrus",
+    sortOrder: 3,
+  }),
+]);
+
+describe("planDrinkBatches with mocktail drinks (spec 0097)", () => {
+  it("batches and merges the rank 1 swaps for a mocktail drink (AC-13)", () => {
+    const result = sheet([drink(mocktailNegroni, { asMocktail: true })]);
+    const planned = result.drinks[0];
+    expect(planned?.state).toBe("ok");
+    expect(planned?.asMocktail).toBe(true);
+    expect(planned?.lines?.map((l) => l.ingredientId)).toEqual(["na-gin", "na-bitter", "lime"]);
+    expect(planned?.batch?.lines.map((l) => l.ingredientId)).toEqual(
+      expect.arrayContaining(["na-gin", "na-bitter", "lime"]),
+    );
+    const merged = mergePartyList(result.drinks);
+    expect(merged.map((l) => l.ingredientId).sort()).toEqual(["lime", "na-bitter", "na-gin"]);
+    // No alcoholic ingredient reaches the list, and swaps are not bottled.
+    expect(merged.every((l) => l.bottles === null)).toBe(true);
+  });
+
+  it("uses the original lines when the switch is off (AC-13)", () => {
+    const result = sheet([drink(mocktailNegroni)]);
+    expect(result.drinks[0]?.asMocktail).toBe(false);
+    expect(result.drinks[0]?.lines?.map((l) => l.ingredientId)).toEqual(["gin", "campari", "lime"]);
+  });
+
+  it("leaves a lost mocktail out of the split and the list (AC-14)", () => {
+    // negroni has no swaps at all, so it has no full mocktail version.
+    const result = sheet([drink(negroni, { asMocktail: true }), drink(daiquiri)]);
+    expect(result.drinks.map((d) => d.state)).toEqual(["mocktail_lost", "ok"]);
+    expect(result.drinks[0]?.servings).toBeNull();
+    expect(result.drinks[0]?.lines).toBeNull();
+    expect(result.drinks[1]?.servings).toBe(60);
+    expect(
+      mergePartyList(result.drinks)
+        .map((l) => l.ingredientId)
+        .sort(),
+    ).toEqual(["lime", "rum"]);
+  });
+
+  it("shows mocktail_hidden over mocktail_lost in mocktails only mode (AC-2)", () => {
+    const result = sheet([drink(negroni, { asMocktail: true })], { mocktailsOnly: true });
+    expect(result.drinks[0]?.state).toBe("mocktail_hidden");
+  });
+
+  it("hides a mocktail drink that is not mocktail safe in mocktails only mode (AC-2)", () => {
+    const result = sheet([drink(mocktailNegroni, { asMocktail: true })], { mocktailsOnly: true });
+    expect(result.drinks[0]?.state).toBe("mocktail_hidden");
   });
 });
 

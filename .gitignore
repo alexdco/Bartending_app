@@ -33,3 +33,8 @@ apps/mobile/store/.captures/
 .debug/
 /.*.html
 /.*.xml
+
+# Playwright (specs 0058, 0101)
+apps/web/playwright-report/
+apps/web/test-results/
+apps/web/e2e/.auth/

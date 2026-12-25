@@ -1,7 +1,9 @@
 -- Hand run database checks for spec 0082 (homemade syrup tracker), build plan
 -- tasks 2 and 7 (AC-9 to AC-12, AC-18, plus the kind list twin).
 -- Paste into the Supabase SQL editor after applying
--- 20261204170000_homemade_syrup_tracker.sql.
+-- 20261204170000_homemade_syrup_tracker.sql and, for spec 0098 (more syrup
+-- kinds: the six kind list, rich on simple and honey, shrub in the admin
+-- RPC), 20261219120000_more_syrup_kinds.sql.
 --
 -- Runs inside begin ... rollback. The DO block always ends by raising an
 -- exception, so every seeded user, pantry row, batch, and kind tag is rolled
@@ -78,6 +80,8 @@ declare
   v_untagged uuid;
   v_recipe uuid;
   v_kinds text;
+  v_kind text;
+  v_rich_ok text;
   v_res text;
 begin
   select id into v_simple from public.ingredients where normalized_name = 'simple syrup';
@@ -90,7 +94,7 @@ begin
   from regexp_matches(
     (select pg_get_constraintdef(oid) from pg_constraint where conname = 'ingredients_syrup_kind_check'),
     '''([a-z]+)''', 'g') with ordinality as t(m, ord);
-  v_report := v_report || pg_temp.line(v_kinds = 'simple,grenadine,honey,orgeat,flavored',
+  v_report := v_report || pg_temp.line(v_kinds = 'simple,grenadine,honey,orgeat,flavored,shrub',
     'kind list equals SYRUP_KINDS keys', v_kinds);
 
   v_report := v_report || pg_temp.line(
@@ -129,6 +133,25 @@ begin
   v_report := v_report || pg_temp.line(v_res like 'ERR:23514:%homemade_batches_variant_check%', 'AC-10 unknown variant rejected by the check', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.batch_sql(v_a, v_untagged, v_today, 'standard'));
   v_report := v_report || pg_temp.line(v_res = 'ERR:23514:not_a_syrup', 'AC-10 untagged ingredient rejected', v_res);
+
+  -- Twin (spec 0098 AC-4): a rich batch succeeds on exactly the kinds whose
+  -- SYRUP_KINDS entry has a rich key. The untagged row borrows each kind in
+  -- turn and is cleared again after.
+  v_rich_ok := '';
+  foreach v_kind in array array['simple', 'grenadine', 'honey', 'orgeat', 'flavored', 'shrub'] loop
+    update public.ingredients set syrup_kind = v_kind where id = v_untagged;
+    delete from public.homemade_batches where user_id = v_a and ingredient_id = v_untagged;
+    v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.batch_sql(v_a, v_untagged, v_today, 'rich'));
+    if v_res not like 'ERR:%' then
+      v_rich_ok := concat_ws(',', nullif(v_rich_ok, ''), v_kind);
+    elsif v_res <> 'ERR:23514:invalid_variant' then
+      v_rich_ok := concat_ws(',', nullif(v_rich_ok, ''), v_kind || '=' || v_res);
+    end if;
+  end loop;
+  delete from public.homemade_batches where user_id = v_a and ingredient_id = v_untagged;
+  update public.ingredients set syrup_kind = null where id = v_untagged;
+  v_report := v_report || pg_temp.line(v_rich_ok = 'simple,honey',
+    'spec 0098 AC-4 rich succeeds on exactly simple,honey (others invalid_variant)', v_rich_ok);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_b), pg_temp.batch_sql(v_b, v_grenadine, v_today, 'standard'));
   v_report := v_report || pg_temp.line(v_res like 'ERR:23503:%', 'AC-10 syrup not in the pantry rejected (FK)', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_b), pg_temp.batch_sql(v_a, v_grenadine, v_today, 'standard'));
@@ -230,6 +253,12 @@ begin
     'AC-12 an admin clears a kind', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_b),
     format('select public.admin_set_ingredient_syrup_kind(%L, ''shrub'')::text', v_untagged));
+  v_report := v_report || pg_temp.line(
+    v_res not like 'ERR:%' and (select syrup_kind from public.ingredients where id = v_untagged) = 'shrub',
+    'spec 0098 AC-1 an admin sets shrub', v_res);
+  update public.ingredients set syrup_kind = null where id = v_untagged;
+  v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_b),
+    format('select public.admin_set_ingredient_syrup_kind(%L, ''cordial'')::text', v_untagged));
   v_report := v_report || pg_temp.line(v_res = 'ERR:22023:invalid_kind', 'AC-12 an unknown kind gets invalid_kind', v_res);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_b),
     format('select public.admin_set_ingredient_syrup_kind(%L, ''honey'')::text', gen_random_uuid()));

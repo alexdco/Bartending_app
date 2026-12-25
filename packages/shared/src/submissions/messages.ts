@@ -25,6 +25,8 @@ export type SubmissionMessageKey =
   | "errorTooManyIngredients"
   | "errorPendingCap"
   | "errorDailyCap"
+  | "errorEditCap"
+  | "errorEditDailyCap"
   | "errorBlocked"
   | "errorNotEditable"
   | "errorDisplayNameRequired"
@@ -128,6 +130,10 @@ export function submissionSaveMessage(error: SaveSubmissionFormError): Submissio
       return { key: "errorPendingCap" };
     case "daily_cap":
       return { key: "errorDailyCap" };
+    case "edit_cap":
+      return { key: "errorEditCap" };
+    case "edit_daily_cap":
+      return { key: "errorEditDailyCap" };
     case "blocked":
       return { key: "errorBlocked" };
     case "not_editable":

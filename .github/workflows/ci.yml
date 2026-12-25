@@ -18,6 +18,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # next typegen (run by the web typecheck) loads next.config.ts, which fails
+      # without a Supabase URL. Nothing here calls Supabase, so a placeholder
+      # public value is enough; this is not a secret.
+      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
     steps:
       - uses: actions/checkout@v7
       # The pnpm version comes from package.json packageManager.

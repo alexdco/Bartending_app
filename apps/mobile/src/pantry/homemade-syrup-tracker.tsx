@@ -4,13 +4,17 @@ import DateTimePicker, { type DateTimePickerEvent } from "@react-native-communit
 import { SymbolView } from "expo-symbols";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
+import { useRouter } from "expo-router";
 import {
   MAX_BATCH_AGE_DAYS,
+  SYRUP_STORAGE_ARTICLE,
+  buildSyrupStorageLinkOpenedEvent,
   formatMadeOn,
   localDateFromIso,
   localToday,
   shiftIsoDate,
   syrupFreshness,
+  syrupHasTypeChoice,
   validateMadeOn,
   type PantrySyrup,
   type SyrupKind,
@@ -18,6 +22,7 @@ import {
   type SyrupVariant,
 } from "@bartendingapp/shared";
 
+import { track } from "@/analytics/posthog-client";
 import { Button } from "@/components/button";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Text } from "@/components/text";
@@ -25,6 +30,10 @@ import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
 import { useDeleteHomemadeBatch, useSetHomemadeBatch } from "./use-homemade-batch";
+
+/** The rich option's label key: honey reads "Rich 2:1 or 3:1" (spec 0098 AC-3). */
+const richVariantLabelKey = (kind: SyrupKind) =>
+  kind === "honey" ? "homemadeSyrup.variant.richHoney" : "homemadeSyrup.variant.rich";
 
 /** "Made today", "Made yesterday", or "Made N days ago" (spec 0082 AC-3). */
 export const ageLabel = (t: TFunction, ageDays: number): string =>
@@ -204,6 +213,18 @@ function BatchEditor({
   const validation = validateMadeOn(madeOn, today);
   const valid = validation === "ok";
   const pickerValue = localDateFromIso(madeOn) ?? new Date();
+  const router = useRouter();
+
+  // Close the sheet first, so the article isn't pushed underneath the modal.
+  const openStorageArticle = () => {
+    const event = buildSyrupStorageLinkOpenedEvent({ kind, platform: "mobile" });
+    track(event.name, event.properties);
+    onCancel();
+    router.push({
+      pathname: "/learn/[category]/[id]",
+      params: { category: SYRUP_STORAGE_ARTICLE.category, id: SYRUP_STORAGE_ARTICLE.id },
+    });
+  };
 
   const onPick = (event: DateTimePickerEvent, picked?: Date) => {
     if (Platform.OS === "android") {
@@ -253,8 +274,8 @@ function BatchEditor({
           </Text>
         )}
       </View>
-      {/* Spec 0082 AC-2: the type choice is for simple syrup only. */}
-      {kind === "simple" && (
+      {/* Spec 0098 AC-3: the type choice shows for every kind with a rich variant. */}
+      {syrupHasTypeChoice(kind) && (
         <View style={styles.field}>
           <Text variant="label" importantForAccessibility="no" accessibilityElementsHidden>
             {t("homemadeSyrup.type")}
@@ -265,11 +286,23 @@ function BatchEditor({
             onValueChange={setVariant}
             options={[
               { value: "standard", label: t("homemadeSyrup.variant.standard") },
-              { value: "rich", label: t("homemadeSyrup.variant.rich") },
+              { value: "rich", label: t(richVariantLabelKey(kind)) },
             ]}
           />
         </View>
       )}
+      {/* Spec 0098 AC-8, AC-11: where the windows come from. */}
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={t("homemadeSyrup.storageLink")}
+        hitSlop={8}
+        onPress={openStorageArticle}
+        style={styles.start}
+      >
+        <Text variant="bodySmall" muted style={styles.link}>
+          {t("homemadeSyrup.storageLink")}
+        </Text>
+      </Pressable>
       <View style={styles.buttons}>
         <Button disabled={!valid} onPress={() => onSave(madeOn, variant)}>
           {t("homemadeSyrup.save")}

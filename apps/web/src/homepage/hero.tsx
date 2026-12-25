@@ -42,7 +42,7 @@ export function Hero() {
   };
 
   return (
-    <section className="flex flex-col items-start gap-three p-six">
+    <section className="bg-hero-gradient flex flex-col items-start gap-three p-six">
       <Text variant="display" as="h1">
         {t("heroTitle")}
       </Text>
@@ -52,7 +52,7 @@ export function Hero() {
       <div className="flex items-center gap-three">
         <Link
           href="/search"
-          className="inline-flex items-center justify-center gap-two rounded-medium bg-accent px-four py-two text-label font-medium text-accent-text transition-colors hover:opacity-90"
+          className="inline-flex items-center justify-center gap-two rounded-medium bg-accent px-four py-two text-label font-medium text-accent-text transition-colors hover:bg-accent-hover"
         >
           {t("searchRecipes")}
         </Link>

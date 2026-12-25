@@ -5,14 +5,20 @@ import { useLocale, useTranslations } from "next-intl";
 import { DropdownMenu } from "radix-ui";
 import {
   PARTY_PLAN_LIMITS,
+  addToPartyAsMocktail,
+  addToPartyOutcome,
+  buildPartyDrinkMocktailToggledEvent,
   formatNumber,
   partyPlanErrorReason,
+  type AddToPartyOutcome,
   type Locale,
   type PartyPlanErrorReason,
 } from "@bartendingapp/shared";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { Link } from "@/i18n/navigation";
+import { track } from "@/analytics/posthog-client";
+import { useMocktail } from "@/recipes/mocktail-context";
 import { useAddPartyPlanDrink, useCreatePartyPlan, usePartyPlans } from "./use-party-plans";
 
 // The recipe page's "Add to party" chooser (spec 0072 AC-4): the user's plans,
@@ -20,13 +26,20 @@ import { useAddPartyPlanDrink, useCreatePartyPlan, usePartyPlans } from "./use-p
 // default name and AC-1 defaults and adds this recipe. The recipe page itself
 // is hidden in mocktails only mode when the recipe is not mocktail safe
 // (spec 0063), so the chooser only ever offers what the mode allows (AC-12).
+//
+// Spec 0097 AC-16: with the recipe page mocktail switch on, it adds the
+// mocktail version when the drink has a full one, else the original, and
+// says which. It reads both from MocktailProvider, so it renders inside it;
+// outside one (no switch) it behaves exactly as before.
 
 const L = PARTY_PLAN_LIMITS;
 
 const itemClass =
   "flex items-center justify-between gap-three px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected data-[disabled]:opacity-50 data-[disabled]:cursor-not-allowed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
-type Outcome = { kind: "added"; planId: string } | { kind: "error"; reason: PartyPlanErrorReason };
+type Outcome =
+  | { kind: "added"; planId: string; result: AddToPartyOutcome }
+  | { kind: "error"; reason: PartyPlanErrorReason };
 
 export function AddToParty({ recipeId }: { recipeId: string }) {
   const t = useTranslations("party");
@@ -39,13 +52,31 @@ export function AddToParty({ recipeId }: { recipeId: string }) {
   const createPlan = useCreatePartyPlan();
   const addDrink = useAddPartyPlanDrink("recipe_page");
   const busy = createPlan.isPending || addDrink.isPending;
+  const mocktail = useMocktail();
+  const request = {
+    mocktailOn: mocktail?.enabled ?? false,
+    fullVersion: mocktail?.fullVersion ?? false,
+  };
+  const asMocktail = addToPartyAsMocktail(request);
 
   const addTo = (planId: string) => {
     setOutcome(null);
     addDrink.mutate(
-      { planId, recipeId },
+      { planId, recipeId, asMocktail },
       {
-        onSuccess: () => setOutcome({ kind: "added", planId }),
+        onSuccess: (inserted) => {
+          // AC-17: only an insert of the mocktail version sets `as_mocktail`.
+          if (inserted && asMocktail) {
+            const event = buildPartyDrinkMocktailToggledEvent({
+              recipeId,
+              enabled: true,
+              source: "add_to_party",
+              platform: "web",
+            });
+            track(event.name, event.properties);
+          }
+          setOutcome({ kind: "added", planId, result: addToPartyOutcome(request, inserted) });
+        },
         onError: (error) => setOutcome({ kind: "error", reason: partyPlanErrorReason(error) }),
       },
     );
@@ -97,7 +128,7 @@ export function AddToParty({ recipeId }: { recipeId: string }) {
           <DropdownMenu.Content
             align="start"
             sideOffset={4}
-            className="max-h-80 min-w-56 overflow-y-auto rounded-medium border border-border bg-surface py-two shadow-lg"
+            className="max-h-80 min-w-56 overflow-y-auto rounded-medium border border-border-subtle bg-surface-elevated py-two shadow-lg"
           >
             {plans.isPending ? (
               <div className="flex justify-center px-four py-two">
@@ -114,7 +145,9 @@ export function AddToParty({ recipeId }: { recipeId: string }) {
                 return (
                   <DropdownMenu.Item
                     key={plan.id}
-                    disabled={added || full}
+                    // AC-16: a mocktail add may pick a plan that already has
+                    // the drink; nothing changes and the message says so.
+                    disabled={(added && !asMocktail) || full}
                     onSelect={() => addTo(plan.id)}
                     className={itemClass}
                   >
@@ -145,7 +178,17 @@ export function AddToParty({ recipeId }: { recipeId: string }) {
           {t("adding")}
         </Text>
       )}
-      {outcome?.kind === "added" && (
+      {outcome?.kind === "added" && outcome.result === "already_in_plan" && (
+        <Text variant="bodySmall" role="status">
+          {t("alreadyInPlanMocktail")}
+        </Text>
+      )}
+      {outcome?.kind === "added" && outcome.result === "added_original" && (
+        <Text variant="bodySmall" role="status">
+          {t("addedAsOriginal")}
+        </Text>
+      )}
+      {outcome?.kind === "added" && outcome.result === "added" && (
         <Text variant="bodySmall" role="status">
           {t.rich("addedToPlan", {
             link: (chunks) => (

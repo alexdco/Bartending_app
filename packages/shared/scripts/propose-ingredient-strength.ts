@@ -8,6 +8,7 @@
 // Usage:
 //   ANTHROPIC_API_KEY=... SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... pnpm propose-ingredient-strength
 //   --force   replace an existing review file
+import { CLAUDE_HAIKU_MODEL } from "../src/claudeModel";
 import { createClient } from "@supabase/supabase-js";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -27,7 +28,6 @@ import { VOLUME_ROLES } from "../src/recipes";
 import {
   assertSameIds,
   chunk,
-  HAIKU_MODEL,
   MAX_RETRIES,
   refuseToOverwrite,
   requireEnv,
@@ -116,7 +116,9 @@ async function proposeBatch(
     .join("\n---\n");
 
   const message = await anthropic.messages.parse({
-    model: HAIKU_MODEL,
+    model: CLAUDE_HAIKU_MODEL,
+    // Haiku 5.5 thinks by default; off keeps 4.5's token use and latency.
+    thinking: { type: "disabled" },
     max_tokens: 8192,
     messages: [{ role: "user", content: `${PROMPT_RULES}\n\n${list}` }],
     output_config: { format: zodOutputFormat(ResponseSchema) },

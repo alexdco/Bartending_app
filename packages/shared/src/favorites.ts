@@ -6,7 +6,11 @@ import { RECIPE_SEARCH_PAGE_SIZE, type RecipeSearchResult } from "./recipes";
 export const FAVORITES_PAGE_SIZE = RECIPE_SEARCH_PAGE_SIZE;
 
 export async function fetchFavoriteRecipeIds(client: SupabaseClient<Database>): Promise<string[]> {
-  const { data, error } = await client.from("favorites").select("recipe_id");
+  // Most recent first: the offline keep set and prefetch take the first 50 (spec 0086).
+  const { data, error } = await client
+    .from("favorites")
+    .select("recipe_id")
+    .order("created_at", { ascending: false });
 
   if (error) {
     throw error;

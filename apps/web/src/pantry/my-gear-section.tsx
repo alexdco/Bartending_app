@@ -12,6 +12,7 @@ import {
 } from "@bartendingapp/shared";
 import { Text } from "@/components/text";
 import { useGearEditor, useUserGear } from "./use-gear";
+import { useOfflineLock } from "@/offline/use-is-offline";
 
 interface GearGroupProps<T extends string> {
   readonly legend: string;
@@ -19,6 +20,8 @@ interface GearGroupProps<T extends string> {
   /** null: not set (owns everything); []: owns none. */
   readonly group: readonly T[] | null;
   readonly disabled: boolean;
+  /** Spec 0086 AC-10: "Unavailable offline" while offline, read with the group. */
+  readonly lockedLabel?: string;
   readonly renderLabel: (item: T) => ReactNode;
   readonly onChange: (next: readonly T[]) => void;
 }
@@ -35,18 +38,29 @@ function GearGroup<T extends string>({
   items,
   group,
   disabled,
+  lockedLabel,
   renderLabel,
   onChange,
 }: GearGroupProps<T>) {
   const t = useTranslations("gear");
   const legendId = useId();
+  const lockedId = useId();
   const isNone = group !== null && group.length === 0;
 
   return (
-    <fieldset aria-labelledby={legendId} disabled={disabled} className="flex flex-col gap-one">
+    <fieldset
+      aria-labelledby={lockedLabel ? `${legendId} ${lockedId}` : legendId}
+      disabled={disabled || lockedLabel !== undefined}
+      className="flex flex-col gap-one"
+    >
       <legend id={legendId} className="text-label text-text">
         {legend}
       </legend>
+      {lockedLabel && (
+        <span id={lockedId} className="sr-only">
+          {lockedLabel}
+        </span>
+      )}
       {group === null && (
         <Text variant="bodySmall" muted>
           {t("unsetHint")}
@@ -91,12 +105,13 @@ export function MyGearSection() {
   const switchHintId = useId();
   const gear = useUserGear();
   const editor = useGearEditor();
+  const offline = useOfflineLock();
   const tools = gear.data?.tools ?? null;
   const glassFamilies = gear.data?.glassFamilies ?? null;
   const onlyMyGear = gear.data?.onlyMyGear ?? false;
   const loading = gear.data === undefined;
   // AC-4: with tools unset the switch would hide nothing.
-  const switchDisabled = loading || tools === null;
+  const switchDisabled = loading || tools === null || offline.locked;
 
   const update = (patch: Partial<Pick<UserGear, "tools" | "glassFamilies">>) =>
     editor.change((current) => ({ ...current, ...patch }));
@@ -112,11 +127,26 @@ export function MyGearSection() {
         items={GEAR_TOOLS}
         group={tools}
         disabled={loading}
-        renderLabel={(tool) => (
-          <Text variant="body" as="span">
-            {t(`tool.${tool}`)}
-          </Text>
-        )}
+        lockedLabel={offline.label}
+        renderLabel={(tool) =>
+          // Spec 0094 AC-5: a cobbler shaker's built in strainer counts, so
+          // the strainer says so; the hint is inside the label, so it is read
+          // with the checkbox.
+          tool === "strainer" ? (
+            <span className="flex flex-col">
+              <Text variant="body" as="span">
+                {t(`tool.${tool}`)}
+              </Text>
+              <Text variant="bodySmall" as="span" muted>
+                {t("strainerHint")}
+              </Text>
+            </span>
+          ) : (
+            <Text variant="body" as="span">
+              {t(`tool.${tool}`)}
+            </Text>
+          )
+        }
         onChange={(next) => update({ tools: next })}
       />
 
@@ -125,6 +155,7 @@ export function MyGearSection() {
         items={GLASS_FAMILIES}
         group={glassFamilies}
         disabled={loading}
+        lockedLabel={offline.label}
         renderLabel={(family) => (
           <span className="flex flex-col">
             <Text variant="body" as="span">
@@ -153,7 +184,8 @@ export function MyGearSection() {
           type="button"
           role="switch"
           aria-checked={onlyMyGear}
-          aria-labelledby={switchLabelId}
+          aria-labelledby={offline.label ? undefined : switchLabelId}
+          aria-label={offline.label}
           aria-describedby={tools === null && !loading ? switchHintId : undefined}
           disabled={switchDisabled}
           onClick={() => editor.setOnlyMyGear(!onlyMyGear, "my_gear")}

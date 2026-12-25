@@ -40,7 +40,7 @@ export function StarRating({
         if (!interactive) {
           return (
             <span key={score} aria-hidden="true" className={`${starSize} leading-none`}>
-              <span className={filled ? "text-accent" : "text-text/30"}>★</span>
+              <span className={filled ? "text-accent-soft" : "text-text/30"}>★</span>
             </span>
           );
         }
@@ -62,7 +62,7 @@ export function StarRating({
               onRate?.(score);
             }}
             className={`${starSize} leading-none transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-              filled ? "text-accent" : "text-text/30"
+              filled ? "text-accent-soft" : "text-text/30"
             }`}
           >
             ★

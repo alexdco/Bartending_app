@@ -11,24 +11,24 @@
 // Spec: docs/specs/0076-make-it-mocktail/index.md
 import { z } from "zod/v4";
 import { isAlcoholicCategory } from "./ingredientCategory";
+import { cleanNote, roundRatio, SUBSTITUTE_RULES, substituteRanks } from "./substitutePlacement";
 
-/** Mirrors the ingredient_substitutes checks (spec 0065 AC-15, spec 0076 AC-14). */
-export const SUBSTITUTE_RULES = {
-  /** Bar swaps per ingredient, ranks 1 to 5. */
-  maxPerIngredient: 5,
-  /** Non alcoholic swaps per alcoholic ingredient, ranks 6 to 8. */
-  maxNonAlcoholic: 3,
-  firstNonAlcoholicRank: 6,
-  minRatio: 0.25,
-  maxRatio: 4,
-  maxNoteLength: 120,
-} as const;
+export { cleanNote, roundRatio, SUBSTITUTE_RULES, substituteRanks };
 
 export const SubstituteProposalSchema = z.object({
   /** The substitute's ingredient id. */
   id: z.guid(),
   /** For the reviewer; never written. */
   name: z.string(),
+  ratio: z.number(),
+  note: z.string().nullable(),
+});
+
+/** A stored swap, listed in a review entry for the reviewer only (spec 0087 AC-11). */
+export const CurrentSubstituteSchema = z.object({
+  id: z.guid(),
+  name: z.string(),
+  rank: z.number(),
   ratio: z.number(),
   note: z.string().nullable(),
 });
@@ -47,10 +47,50 @@ export const SubstituteReviewEntrySchema = z.object({
    * ones 6 to 8. An empty list means no good substitute.
    */
   substitutes: z.array(SubstituteProposalSchema),
+  /**
+   * Only with --include-admin, for an admin edited ingredient: its swaps as
+   * stored, so the review shows what applying would replace (spec 0087
+   * AC-11). Never written.
+   */
+  current: z.array(CurrentSubstituteSchema).optional(),
 });
 
 export type SubstituteProposal = z.infer<typeof SubstituteProposalSchema>;
 export type SubstituteReviewEntry = z.infer<typeof SubstituteReviewEntrySchema>;
+export type CurrentSubstitute = z.infer<typeof CurrentSubstituteSchema>;
+
+export interface SubstituteTargetRow {
+  readonly is_staple: boolean;
+  readonly substitutes_reviewed_at: string | null;
+  readonly substitutes_source: string | null;
+}
+
+/**
+ * Whether the propose script asks about an ingredient (spec 0065 AC-13,
+ * spec 0087 AC-11). Staples never. By default only not reviewed ones. With
+ * --all every one, except admin edited ingredients ("admin_skipped") unless
+ * --include-admin is also passed.
+ */
+export function substituteProposeTarget(
+  row: SubstituteTargetRow,
+  options: { readonly all: boolean; readonly includeAdmin: boolean },
+): "target" | "skip" | "admin_skipped" {
+  if (row.is_staple) return "skip";
+  if (!options.all) return row.substitutes_reviewed_at === null ? "target" : "skip";
+  if (row.substitutes_source === "admin" && !options.includeAdmin) return "admin_skipped";
+  return "target";
+}
+
+/** Adds each admin edited ingredient's stored swaps to its entry as `current` (spec 0087 AC-11). */
+export function withCurrentSubstitutes(
+  entries: readonly SubstituteReviewEntry[],
+  currentById: ReadonlyMap<string, readonly CurrentSubstitute[]>,
+): readonly SubstituteReviewEntry[] {
+  return entries.map((entry) => {
+    const current = currentById.get(entry.id);
+    return current === undefined ? entry : { ...entry, current: [...current] };
+  });
+}
 
 export interface ReviewedSubstitute {
   readonly substituteIngredientId: string;
@@ -73,47 +113,6 @@ export type SubstituteReviewValidation =
       readonly unreviewed: readonly string[];
     }
   | { readonly ok: false; readonly errors: readonly string[] };
-
-/** Rounds to numeric(4, 2), as the column stores it. */
-export function roundRatio(ratio: number): number {
-  return Math.round(ratio * 100) / 100;
-}
-
-/** Trimmed note, or null when blank (the DB rejects a blank note, AC-15). */
-export function cleanNote(note: string | null): string | null {
-  const trimmed = note?.trim() ?? "";
-  return trimmed === "" ? null : trimmed;
-}
-
-/**
- * The rank of each swap, in order (spec 0076 AC-13, AC-17). For an alcoholic
- * ingredient, swaps to an alcoholic ingredient count up from 1 and swaps to a
- * non alcoholic one count up from 6, each in list order. For any other
- * ingredient, every swap counts up from 1. Caps are checked by the caller.
- */
-export function substituteRanks(
-  ingredientCategory: string | null,
-  substituteCategories: readonly (string | null)[],
-): number[] {
-  const splits = isAlcoholicCategory(ingredientCategory);
-  return substituteCategories
-    .reduce<{
-      readonly ranks: readonly number[];
-      readonly bar: number;
-      readonly nonAlcoholic: number;
-    }>(
-      (acc, category) =>
-        splits && !isAlcoholicCategory(category)
-          ? {
-              ...acc,
-              ranks: [...acc.ranks, SUBSTITUTE_RULES.firstNonAlcoholicRank + acc.nonAlcoholic],
-              nonAlcoholic: acc.nonAlcoholic + 1,
-            }
-          : { ...acc, ranks: [...acc.ranks, 1 + acc.bar], bar: acc.bar + 1 },
-      { ranks: [], bar: 0, nonAlcoholic: 0 },
-    )
-    .ranks.slice();
-}
 
 /** Category of every catalog ingredient by id (null when not classified). */
 export type CatalogCategories = ReadonlyMap<string, string | null>;
@@ -298,13 +297,41 @@ export function sqlLiteral(value: string): string {
 }
 
 /**
+ * Runs right after `begin;`: locks the listed ingredient rows so no admin
+ * save lands between the check and the writes, then refuses to overwrite an
+ * admin edit, naming every one (spec 0087 AC-11).
+ */
+function adminGuardSql(entries: readonly ReviewedIngredientSubstitutes[]): string {
+  const ids = entries.map((entry) => sqlLiteral(entry.ingredientId)).join(", ");
+  return [
+    "-- Refuses to overwrite admin edits (spec 0087 AC-11): regenerate, or pass --include-admin.",
+    "do $guard$",
+    "declare",
+    "  v_names text;",
+    "begin",
+    `  perform 1 from public.ingredients where id in (${ids}) for update;`,
+    "  select string_agg(name, ', ' order by name) into v_names",
+    `  from public.ingredients where id in (${ids}) and substitutes_source = 'admin';`,
+    "  if v_names is not null then",
+    "    raise exception 'apply blocked: admin edited ingredients: %; regenerate or pass --include-admin', v_names;",
+    "  end if;",
+    "end;",
+    "$guard$;",
+  ].join("\n");
+}
+
+/**
  * The SQL editor file for the reviewed entries (AC-13): one transaction that,
  * per ingredient, deletes its swap rows (their translations cascade), inserts
  * the reviewed ones, and sets substitutes_reviewed_at, also for an ingredient
- * reviewed with zero swaps.
+ * reviewed with zero swaps, with substitutes_source 'script' (spec 0087
+ * AC-10). Unless includeAdmin, it first locks every listed ingredient and
+ * raises, changing nothing, if any was admin edited by the time the SQL runs
+ * (spec 0087 AC-11).
  */
 export function buildSubstitutesApplySql(
   entries: readonly ReviewedIngredientSubstitutes[],
+  options: { readonly includeAdmin?: boolean } = {},
 ): string {
   const blocks = entries.map((entry) => {
     const id = sqlLiteral(entry.ingredientId);
@@ -326,7 +353,7 @@ export function buildSubstitutesApplySql(
       `-- ${entry.name.replace(/\s+/g, " ")}`,
       `delete from public.ingredient_substitutes where ingredient_id = ${id};`,
       ...insert,
-      `update public.ingredients set substitutes_reviewed_at = now() where id = ${id};`,
+      `update public.ingredients set substitutes_reviewed_at = now(), substitutes_source = 'script' where id = ${id};`,
     ].join("\n");
   });
 
@@ -335,6 +362,7 @@ export function buildSubstitutesApplySql(
     "-- Paste into the Supabase SQL editor. All or nothing: any error rolls everything back.",
     "begin;",
     "",
+    ...(options.includeAdmin === true ? [] : [adminGuardSql(entries), ""]),
     blocks.join("\n\n"),
     "",
     "commit;",

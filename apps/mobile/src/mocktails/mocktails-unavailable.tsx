@@ -1,13 +1,12 @@
 import { useEffect, useRef } from "react";
 import {
   AccessibilityInfo,
-  SafeAreaView,
   StyleSheet,
   View,
   findNodeHandle,
   type Text as RNText,
 } from "react-native";
-import { useRouter } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 
 import { BackButton } from "@/components/back-button";
@@ -15,6 +14,7 @@ import { Button } from "@/components/button";
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { goToTab } from "@/navigation/go-to-tab";
 
 // The notice shown in mocktails only mode in place of a screen that is not
 // mocktail safe (spec 0063, AC-6, AC-9 to AC-12, AC-18): a recipe that is not
@@ -24,7 +24,6 @@ import { useTheme } from "@/hooks/use-theme";
 export function MocktailsUnavailable() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const router = useRouter();
   const titleRef = useRef<RNText>(null);
 
   useEffect(() => {
@@ -43,7 +42,7 @@ export function MocktailsUnavailable() {
         </Text>
         <Text variant="body">{t("mocktails.unavailableBody")}</Text>
         <View style={styles.action}>
-          <Button accessibilityRole="link" onPress={() => router.replace("/search")}>
+          <Button accessibilityRole="link" onPress={() => goToTab("/search")}>
             {t("mocktails.browseLink")}
           </Button>
         </View>

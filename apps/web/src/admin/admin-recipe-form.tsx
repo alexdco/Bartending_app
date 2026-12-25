@@ -5,18 +5,24 @@ import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   ADMIN_ALCOHOLIC_STATUSES,
+  ADMIN_NO_METHOD,
   DRINK_STYLES,
+  FOOD_GROUPS,
   NON_DEFAULT_LOCALES,
   RECIPE_METHODS,
   TASTE_AXES,
+  isAdminMethodPick,
+  loadedMethodPick,
   normalizeTagName,
   saveAdminRecipe,
   setRecipeImage,
+  shouldSetMethod,
   splitIngredientLines,
   splitNameList,
   uploadRecipeImage,
   validateAdminRecipeForm,
   type AdminAlcoholicStatus,
+  type AdminMethodPick,
   type AdminRecipeDetail,
   type AdminRecipeFormFlavor,
   type AdminRecipeFormIngredient,
@@ -24,7 +30,7 @@ import {
   type AdminRecipeFormValues,
   type AdminRecipeValidationError,
   type DrinkStyle,
-  type RecipeMethod,
+  type FoodGroup,
   type SetRecipeImageError,
   type TasteAxis,
   type UploadRecipeImageError,
@@ -41,6 +47,7 @@ import {
   useAdminGlassNames,
   useAdminIngredientSuggestions,
   useAdminTagNames,
+  usePairingFoods,
 } from "./use-admin-recipe-suggestions";
 import { NoteField } from "./note-field";
 import { RecipeImageField, type RecipeImageChange } from "./recipe-image-field";
@@ -59,7 +66,7 @@ function errorFor(
 
   switch (match.reason) {
     case "required":
-      return t("errorRequired");
+      return field === "method" ? t("errorMethodRequired") : t("errorRequired");
     case "too_long":
       return field === "name"
         ? t("errorNameTooLong")
@@ -76,6 +83,8 @@ function errorFor(
             : t("errorInvalidStatus");
     case "needs_style":
       return t("errorNoteNeedsStyle");
+    case "count":
+      return t("errorFoodPairingsCount");
     default:
       return t("errorNoIngredients");
   }
@@ -109,6 +118,22 @@ function setErrorMessage(
       return t("imageErrorFilesMissing");
   }
 }
+
+/** English group labels, like the English food names in the select (spec 0085 AC-12). */
+const FOOD_GROUP_LABELS: Record<FoodGroup, string> = {
+  snack: "Snack",
+  cheese: "Cheese",
+  seafood: "Seafood",
+  meat: "Meat",
+  vegetarian: "Vegetarian",
+  dessert: "Dessert",
+};
+
+const PAIRING_SLOT_COUNT = 3;
+
+/** The loaded ids spread over the three slots, empty slots as null. */
+const toPairingSlots = (ids: readonly string[]): (string | null)[] =>
+  Array.from({ length: PAIRING_SLOT_COUNT }, (_, index) => ids[index] ?? null);
 
 function flavorKey(flavors: readonly { name: string }[]): string {
   const names = flavors.map((f) => normalizeTagName(f.name)).filter((n) => n.length > 0);
@@ -177,7 +202,10 @@ export function AdminRecipeForm({
       "unknown",
   );
   const [region, setRegion] = useState(existingRecipe?.region ?? "");
-  const [method, setMethod] = useState<RecipeMethod | null>(existingRecipe?.method ?? null);
+  // Spec 0090 AC-3: the placeholder (null) until a pick; a recipe already set
+  // or marked "No method" opens on that pick.
+  const loadedMethod = existingRecipe ? loadedMethodPick(existingRecipe) : null;
+  const [method, setMethod] = useState<AdminMethodPick | null>(loadedMethod);
   const [fameScore, setFameScore] = useState(
     existingRecipe?.fameScore == null ? "" : String(existingRecipe.fameScore),
   );
@@ -206,6 +234,8 @@ export function AdminRecipeForm({
     existingRecipe?.bartenderTip ?? prefill?.bartenderTip ?? "",
   );
   const [presentationTip, setPresentationTip] = useState(existingRecipe?.presentationTip ?? "");
+  const loadedFoodPairings = existingRecipe?.foodPairings ?? [];
+  const [foodPairings, setFoodPairings] = useState(() => toPairingSlots(loadedFoodPairings));
   const [errors, setErrors] = useState<AdminRecipeValidationError[]>([]);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -221,6 +251,9 @@ export function AdminRecipeForm({
   const { data: glassNames = [] } = useAdminGlassNames();
   const { data: tagNames = [] } = useAdminTagNames();
   const { data: flavorNames } = useAdminFlavorNames();
+  // The approve path sets no pairings (spec 0085 AC-11), so it never loads the list.
+  const showFoodPairings = !onSubmitValues;
+  const { data: pairingFoods } = usePairingFoods(showFoodPairings);
   // Existing taste tags by normalized name, or null while the list loads or
   // fails: then no row shows the Counts as picker, so a slow list never makes
   // every name look new (spec 0081 AC-20).
@@ -299,11 +332,14 @@ export function AdminRecipeForm({
         ? null
         : flavorProfile.map(flavorToSend),
       method,
+      setMethod: shouldSetMethod(method, loadedMethod),
       fameScore,
       drinkStyle,
       drinkStyleNote,
       bartenderTip,
       presentationTip,
+      foodPairings,
+      loadedFoodPairings,
     };
 
     if (onSubmitValues) {
@@ -335,6 +371,11 @@ export function AdminRecipeForm({
         setErrors([]);
         setSavedRecipeId(result.error.id);
         setSaveError(t("notesSaveFailed", { message: result.error.message }));
+      } else if (result.error.reason === "pairings_failed") {
+        // Same retry rule: the recipe and notes saved, only the pairings did not.
+        setErrors([]);
+        setSavedRecipeId(result.error.id);
+        setSaveError(t("pairingsSaveFailed", { message: result.error.message }));
       } else {
         setSaveError(result.error.message);
       }
@@ -410,7 +451,7 @@ export function AdminRecipeForm({
           maxLength={10000}
           rows={8}
           required
-          className={`rounded-small border bg-surface px-three py-two text-body text-text placeholder:text-text-muted ${
+          className={`rounded-small border bg-surface-control px-three py-two text-body text-text placeholder:text-text-muted ${
             errorFor(t, errors, "instructions") ? "border-danger" : "border-border"
           }`}
         />
@@ -451,7 +492,7 @@ export function AdminRecipeForm({
           id="alcoholicStatus"
           value={alcoholicStatus}
           onChange={(event) => setAlcoholicStatus(event.target.value as AdminAlcoholicStatus)}
-          className={`rounded-small border bg-surface px-three py-two text-body text-text ${
+          className={`rounded-small border bg-surface-control px-three py-two text-body text-text ${
             errorFor(t, errors, "alcoholicStatus") ? "border-danger" : "border-border"
           }`}
         >
@@ -503,19 +544,23 @@ export function AdminRecipeForm({
           id="method"
           value={method ?? ""}
           onChange={(event) =>
-            setMethod(event.target.value === "" ? null : (event.target.value as RecipeMethod))
+            setMethod(isAdminMethodPick(event.target.value) ? event.target.value : null)
           }
           aria-describedby="method-hint"
-          className={`rounded-small border bg-surface px-three py-two text-body text-text ${
+          aria-invalid={errorFor(t, errors, "method") ? true : undefined}
+          className={`rounded-small border bg-surface-control px-three py-two text-body text-text ${
             errorFor(t, errors, "method") ? "border-danger" : "border-border"
           }`}
         >
-          <option value="">{t("methodNone")}</option>
+          <option value="" disabled>
+            {t("methodPlaceholder")}
+          </option>
           {RECIPE_METHODS.map((value) => (
             <option key={value} value={value}>
               {tMethods(value)}
             </option>
           ))}
+          <option value={ADMIN_NO_METHOD}>{t("methodNone")}</option>
         </select>
         <Text id="method-hint" variant="bodySmall" muted>
           {t("methodHint")}
@@ -651,7 +696,7 @@ export function AdminRecipeForm({
                       };
                       setFlavorProfile(next);
                     }}
-                    className="rounded-small border border-border bg-surface px-three py-two text-body text-text"
+                    className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text"
                   >
                     <option value="">{t("flavorCountsAsNone")}</option>
                     {TASTE_AXES.map((axis) => (
@@ -758,7 +803,7 @@ export function AdminRecipeForm({
             onChange={(event) =>
               setDrinkStyle(event.target.value ? (event.target.value as DrinkStyle) : null)
             }
-            className={`rounded-small border bg-surface px-three py-two text-body text-text ${
+            className={`rounded-small border bg-surface-control px-three py-two text-body text-text ${
               errorFor(t, errors, "drinkStyle") ? "border-danger" : "border-border"
             }`}
           >
@@ -807,6 +852,66 @@ export function AdminRecipeForm({
           </Text>
         ) : null}
       </fieldset>
+
+      {showFoodPairings && (
+        <fieldset className="flex flex-col gap-two">
+          <legend className="contents">
+            <Text variant="label">{t("foodPairings")}</Text>
+          </legend>
+          {foodPairings.map((slot, index) => {
+            const id = `foodPairing${index + 1}`;
+            const pickedElsewhere = new Set(
+              foodPairings.filter((other, otherIndex) => other !== null && otherIndex !== index),
+            );
+            return (
+              <div key={id} className="flex flex-col gap-one">
+                <label htmlFor={id} className="text-label font-medium text-text">
+                  {t("foodPairingSlot", { position: index + 1 })}
+                </label>
+                <select
+                  id={id}
+                  value={slot ?? ""}
+                  // While the list loads or fails the slots stay as loaded, so
+                  // nothing is sent for them (spec 0085 AC-9).
+                  disabled={!pairingFoods}
+                  onChange={(event) =>
+                    setFoodPairings(
+                      foodPairings.map((current, i) =>
+                        i === index ? event.target.value || null : current,
+                      ),
+                    )
+                  }
+                  className={`rounded-small border bg-surface px-three py-two text-body text-text disabled:opacity-60 ${
+                    errorFor(t, errors, "foodPairings") ? "border-danger" : "border-border"
+                  }`}
+                >
+                  <option value="">{t("foodPairingNone")}</option>
+                  {FOOD_GROUPS.map((group) => (
+                    <optgroup key={group} label={FOOD_GROUP_LABELS[group]}>
+                      {(pairingFoods ?? [])
+                        .filter((food) => food.foodGroup === group)
+                        .map((food) => (
+                          <option
+                            key={food.id}
+                            value={food.id}
+                            disabled={pickedElsewhere.has(food.id)}
+                          >
+                            {food.name}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </div>
+            );
+          })}
+          {errorFor(t, errors, "foodPairings") && (
+            <span role="alert" className="text-body-small text-danger">
+              {errorFor(t, errors, "foodPairings")}
+            </span>
+          )}
+        </fieldset>
+      )}
 
       {existingRecipe &&
         NON_DEFAULT_LOCALES.map((locale) => (

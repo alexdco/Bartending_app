@@ -28,12 +28,16 @@ const ROUTES: Record<string, RouteMeta> = {
     title: ["search", "metaTitle"],
     description: ["search", "metaDescription"],
   },
+  // Where the For you sort links without a taste profile; never indexed.
+  "search/for-you/page.tsx": { title: ["forYouLocked", "metaTitle"], description: null },
   "recipes/[slug]/page.tsx": { title: "data", description: ["recipe", "metaDescription"] },
   // Spec 0083 AC-1: the private version editor, never indexed.
   "recipes/[slug]/my-version/page.tsx": {
     title: ["recipeVersion", "editorMetaTitle"],
     description: null,
   },
+  // Spec 0103 AC-3: guided make it mode, never indexed.
+  "recipes/[slug]/make/page.tsx": { title: ["guidedMode", "pageTitle"], description: null },
   "recipes/[slug]/more-like-this/page.tsx": {
     title: ["moreLikeThis", "metaTitle"],
     description: ["moreLikeThis", "metaDescription"],
@@ -69,11 +73,18 @@ const ROUTES: Record<string, RouteMeta> = {
   },
   "pantry/page.tsx": { title: ["pantry", "title"], description: null },
   "favorites/page.tsx": { title: ["favorites", "title"], description: null },
+  // Spec 0086 AC-21: the offline page, noindex and not in the sitemap.
+  "offline/page.tsx": { title: ["offline", "title"], description: null },
   "shopping-list/page.tsx": { title: ["shoppingList", "title"], description: null },
   // Spec 0077 AC-16: noindex, but titled and described.
   "starter-kit/page.tsx": {
     title: ["starterKit", "metaTitle"],
     description: ["starterKit", "metaDescription"],
+  },
+  // Spec 0095 AC-7: public and indexed, titled and described.
+  "best-starter-bottles/page.tsx": {
+    title: ["starterBottles", "metaTitle"],
+    description: ["starterBottles", "metaDescription"],
   },
   "party/page.tsx": { title: ["party", "title"], description: null },
   "party/[id]/page.tsx": { title: ["party", "planMetaTitle"], description: null },
@@ -81,6 +92,9 @@ const ROUTES: Record<string, RouteMeta> = {
   // Spec 0073 AC-8: titled by the collection's name; no description, since
   // drink counts depend on the viewer's mocktails mode.
   "c/[token]/page.tsx": { title: "data", description: null },
+  // Spec 0089 AC-7: titled by the plan's name; no description, since totals
+  // depend on the viewer's unit and mocktails mode.
+  "p/[token]/page.tsx": { title: "data", description: null },
   "saved/[id]/page.tsx": { title: ["saved", "collectionMetaTitle"], description: null },
   // Spec 0079 AC-7: owner private, never indexed.
   "saved/made-it/page.tsx": { title: ["recipeJournal", "historyTitle"], description: null },
@@ -111,6 +125,11 @@ const ROUTES: Record<string, RouteMeta> = {
   },
   "auth/callback/page.tsx": { title: ["account", "callbackMetaTitle"], description: null },
   "admin/ingredients/page.tsx": { title: ["admin", "ingredientsMetaTitle"], description: null },
+  "admin/swaps/page.tsx": { title: ["admin", "swapsMetaTitle"], description: null },
+  "admin/swaps/[id]/page.tsx": { title: ["admin", "swapEditorMetaTitle"], description: null },
+  "admin/glossary/page.tsx": { title: ["admin", "glossaryMetaTitle"], description: null },
+  "admin/glossary/new/page.tsx": { title: ["admin", "glossaryNewMetaTitle"], description: null },
+  "admin/glossary/[id]/page.tsx": { title: ["admin", "glossaryEditMetaTitle"], description: null },
   "admin/comments/page.tsx": { title: ["admin", "commentsMetaTitle"], description: null },
   "admin/recipes/page.tsx": { title: ["admin", "recipesMetaTitle"], description: null },
   "admin/recipes/new/page.tsx": { title: ["admin", "newRecipeMetaTitle"], description: null },
@@ -133,6 +152,11 @@ const ROUTES: Record<string, RouteMeta> = {
   "taste-profile/page.tsx": { title: ["tasteProfile", "metaTitle"], description: null },
   "my-recipes/new/page.tsx": { title: ["submissions", "submitMetaTitle"], description: null },
   "my-recipes/[id]/edit/page.tsx": { title: ["submissions", "editMetaTitle"], description: null },
+  // Spec 0103 AC-2: guided make it mode for a submission, never indexed.
+  "my-recipes/[id]/make/page.tsx": {
+    title: ["guidedMode", "submissionPageTitle"],
+    description: null,
+  },
   "service/page.tsx": { title: ["service", "metaTitle"], description: null },
   "service/search/page.tsx": { title: ["service", "searchMetaTitle"], description: null },
   "service/build/[kind]/[id]/page.tsx": {

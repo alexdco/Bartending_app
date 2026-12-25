@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as Linking from "expo-linking";
 import {
+  buildAccountLinkedEvent,
+  buildSignedInEvent,
   changeEmail,
   deleteAccount,
   requestPasswordReset,
@@ -8,6 +10,7 @@ import {
   signOutToAnonymous,
   signUpWithPassword,
 } from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 import { supabase } from "@/lib/supabase";
 import { useActiveLocale } from "@/i18n";
 
@@ -15,6 +18,11 @@ export function useSignUp() {
   return useMutation({
     mutationFn: ({ email, password, name }: { email: string; password: string; name?: string }) =>
       signUpWithPassword(supabase, email, password, name),
+    // Spec 0044 AC-12.
+    onSuccess: () => {
+      const event = buildAccountLinkedEvent({ method: "email" });
+      track(event.name, event.properties);
+    },
   });
 }
 
@@ -24,7 +32,11 @@ export function useSignIn() {
   return useMutation({
     mutationFn: ({ email, password }: { email: string; password: string }) =>
       signInWithPassword(supabase, email, password, locale),
-    onSuccess: () => queryClient.clear(),
+    onSuccess: () => {
+      queryClient.clear();
+      const event = buildSignedInEvent({ method: "email" });
+      track(event.name, event.properties);
+    },
   });
 }
 

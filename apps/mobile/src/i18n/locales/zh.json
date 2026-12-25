@@ -6,7 +6,13 @@
     "retry": "重试",
     "somethingWentWrong": "出了点问题",
     "cancel": "取消",
-    "remove": "移除"
+    "remove": "移除",
+    "add": "添加",
+    "added": "已添加",
+    "close": "关闭",
+    "discardChanges": "放弃你的更改？",
+    "keepEditing": "继续编辑",
+    "discard": "放弃"
   },
   "nav": {
     "home": "首页",
@@ -23,6 +29,10 @@
     "account": "账号",
     "signOut": "退出登录",
     "language": "语言",
+    "theme": "主题",
+    "theme_system": "跟随系统",
+    "theme_light": "浅色",
+    "theme_dark": "深色",
     "bartenderMode": "调酒师模式",
     "submitRecipe": "提交配方",
     "myRecipes": "我的配方",
@@ -101,7 +111,10 @@
   },
   "home": {
     "classicsTitle": "从经典开始",
-    "drinkOfTheDay": "每日一杯"
+    "drinkOfTheDay": "每日一杯",
+    "learnTitle": "了解调酒",
+    "learnDescription": "关于调酒工具、烈酒等内容的简短文章，以及检验所学的测验。",
+    "learnAction": "开始学习"
   },
   "popular": {
     "emptyTitle": "暂无热门饮品",
@@ -123,7 +136,8 @@
     "loadingBar": "正在加载酒吧数据",
     "loadBarFailed": "无法加载这家酒吧",
     "checkConnection": "请检查网络后重试。",
-    "amountError": "请输入大于 0 的数字。"
+    "amountError": "请输入大于 0 的数字。",
+    "is86d": "已售罄"
   },
   "ratings": {
     "none": "暂无评分，来写下第一条吧。",
@@ -180,6 +194,9 @@
     "drinkStyle": "酒款风格",
     "bartenderTip": "调酒技巧",
     "presentationTip": "摆盘技巧",
+    "foodPairings": {
+      "heading": "推荐搭配"
+    },
     "allergens": "过敏原信息",
     "allergensNone": "所列原料不含常见过敏原。",
     "allergensIncomplete": "过敏原信息不完整，部分原料尚未审核。",
@@ -233,13 +250,20 @@
       "partSize": "假设 1 份 = {{ml}} 毫升",
       "noAbvTopUp": "由于有一种配料按口味添加，未显示酒精度。",
       "noAbvBlend": "由于加冰搅打会带入难以预估的水量，未显示酒精度。",
-      "insufficientInfo": "只有当每种含酒精配料都有测量用量和已核实的酒精度时，才会显示估算。"
+      "insufficientInfo": "只有当每种含酒精配料都有测量用量和已核实的酒精度时，才会显示估算。",
+      "noEstimate": "无酒精度估算：有配料没有固定用量",
+      "noEstimateInfo": "至少有一种含酒精配料没有固定用量，因此无从估算。"
     }
   },
   "batch": {
     "dash_other": "{{value}} 抖",
     "splash_other": "{{value}} 溅",
     "drop_other": "{{value}} 滴",
+    "slice_other": "{{value}} 片",
+    "wedge_other": "{{value}} 角",
+    "twist_other": "{{value}} 条果皮",
+    "sprig_other": "{{value}} 枝",
+    "wheel_other": "{{value}} 圆片",
     "approx": "(≈ {{amount}})",
     "methodHintStir": "调和类饮品的默认值",
     "methodHintShake": "摇和类饮品的默认值",
@@ -263,7 +287,8 @@
     "mocktailsEmpty": "没有符合搜索的无酒精饮品。",
     "sortForYou": "为你推荐",
     "forYouNote": "按你的口味偏好排序 ·",
-    "forYouNoteEdit": "编辑"
+    "forYouNoteEdit": "编辑",
+    "mocktailVersionsChip": "无酒精版"
   },
   "mocktails": {
     "badge": "仅限无酒精饮品",
@@ -396,7 +421,9 @@
     "errorTooManyIngredients": "最多材料数：{{max}}",
     "errorInvalidStatus": "请选择类型。",
     "errorPendingCap": "你有 5 个配方正在等待审核。请在其中一个审核完成后再试。",
-    "errorDailyCap": "已达到每日上限。请明天再试。",
+    "errorDailyCap": "你今天已发送 10 个新配方。请明天再试。你仍然可以编辑已发送的配方。",
+    "errorEditCap": "你今天已编辑这个配方 5 次。请明天再试。",
+    "errorEditDailyCap": "你今天已编辑 20 次。请明天再试。",
     "errorBlocked": "你的账号无法提交配方。",
     "errorNotEditable": "此配方已无法修改。",
     "errorDisplayNameRequired": "请填写显示名称后再提交。",
@@ -489,6 +516,16 @@
     "unlockAddFailed": "无法加入购物清单。请重试。",
     "unlockOwnedFailed": "无法加入你的原料柜。请重试。",
     "unlockedDrinks_other": "解锁了 {{value}} 款饮品",
+    "unlockHide": "从建议中隐藏{{name}}",
+    "unlockHidden": "已隐藏{{name}}",
+    "unlockUndo": "撤销",
+    "unlockHiddenToggle_zero": "已隐藏",
+    "unlockHiddenToggle_other": "已隐藏（{{value}}）",
+    "unlockShowAgain": "重新显示",
+    "unlockAllHidden": "你已隐藏所有建议。",
+    "unlockHideFailed": "无法隐藏，请重试。",
+    "unlockRestoreFailed": "无法重新显示，请重试。",
+    "unlockHiddenLoadError": "无法加载已隐藏的原料。请检查网络连接后重试。",
     "scan": {
       "button": "扫描酒架",
       "buttonLabel": "扫描酒架，用照片添加酒瓶",
@@ -522,10 +559,23 @@
       "takePhoto": "拍照",
       "choosePhoto": "选择照片",
       "cameraDenied": "请在设置中允许访问相机以拍照。",
-      "done": "完成"
+      "done": "完成",
+      "discardResults": "放弃扫描结果？",
+      "keepReviewing": "继续查看"
     },
     "starterKitLink": "生成入门套装",
-    "emptyStarterKit": "不知从何开始？看看入门套装"
+    "emptyStarterKit": "不知从何开始？看看入门套装",
+    "title": "你的原料柜",
+    "addIngredient": "添加原料",
+    "addIngredientPlaceholder": "青柠、金酒、糖浆…",
+    "searchingIngredients": "正在搜索原料",
+    "noMatchingIngredients": "没有匹配的原料。",
+    "addFailed": "无法添加该原料。请检查网络后重试。",
+    "removeFailed": "无法移除该原料。请检查网络后重试。",
+    "loadError": "无法加载原料柜。请检查网络后重试。",
+    "loading": "正在加载原料柜",
+    "emptyTitle": "原料柜还是空的",
+    "emptyDescription": "在上方搜索原料，将其加入原料柜。"
   },
   "party": {
     "title": "派对计划",
@@ -605,7 +655,20 @@
     "customDilutionLabel": "自定义稀释比例",
     "customDilutionPlaceholder": "例如 18",
     "dateHint": "格式：YYYY-MM-DD",
-    "dateError": "请按 YYYY-MM-DD 格式输入日期，或留空。"
+    "dateError": "请按 YYYY-MM-DD 格式输入日期，或留空。",
+    "shareLink": "分享链接",
+    "share": "分享",
+    "resetLink": "重置链接",
+    "confirmUnshare": "关闭分享？拥有链接的人将无法再访问。",
+    "confirmReset": "重置链接？旧链接将失效。",
+    "turnOff": "关闭",
+    "sharingFailed": "无法更新分享设置，请重试",
+    "signInToShare": "登录后即可分享此派对计划",
+    "serveAsMocktail": "按无酒精版供应",
+    "mocktailLost": "这款饮品已不再有完整的无酒精版",
+    "serveOriginal": "供应原版",
+    "addedAsOriginal": "已按原版添加。这款饮品没有完整的无酒精版。",
+    "alreadyInPlanMocktail": "已在此计划中。请在其卡片上切换为无酒精版。"
   },
   "saved": {
     "title": "已保存",
@@ -662,12 +725,16 @@
     "tool": {
       "shaker": "摇酒壶",
       "mixing_glass": "调酒杯",
-      "blender": "搅拌机"
+      "blender": "搅拌机",
+      "strainer": "滤冰器",
+      "muddler": "捣棒"
     },
     "needs": {
       "shaker": "需要摇酒壶",
       "mixing_glass": "需要调酒杯",
-      "blender": "需要搅拌机"
+      "blender": "需要搅拌机",
+      "strainer": "需要滤冰器",
+      "muddler": "需要捣棒"
     },
     "saveFailed": "无法保存你的器具。请检查网络连接后重试。",
     "onlyMyGear": "只看我的器具能做的饮品",
@@ -677,6 +744,7 @@
     "glassware": "杯具",
     "noneOfThese": "这些我都没有",
     "unsetHint": "未设置：我们默认你都有。",
+    "strainerHint": "如果你的摇酒壶自带滤冰器，请勾选",
     "family": {
       "stemmed": "高脚杯",
       "tall": "高杯",
@@ -873,7 +941,8 @@
       "grenadine": "红石榴糖浆",
       "honey": "蜂蜜糖浆",
       "orgeat": "杏仁糖浆",
-      "flavored": "风味糖浆"
+      "flavored": "风味糖浆",
+      "shrub": "果醋糖浆"
     },
     "addDate": "自制的？添加日期",
     "addDateLabel": "添加{{name}}的制作日期",
@@ -881,9 +950,11 @@
     "editorTitle": "什么时候做的？",
     "madeOn": "制作日期",
     "type": "类型",
+    "storageLink": "糖浆能保存多久",
     "variant": {
       "standard": "1:1",
-      "rich": "浓缩 2:1"
+      "rich": "浓缩 2:1",
+      "richHoney": "浓缩 2:1 或 3:1"
     },
     "notHomemade": "不是自制的",
     "save": "保存",
@@ -913,5 +984,58 @@
       "freshBatchFailed": "无法记录新的一批，请重试。",
       "removeFailed": "无法移除，请重试。"
     }
+  },
+  "glossary": {
+    "close": "关闭",
+    "readMore": "阅读更多",
+    "inEnglish": "（英文）",
+    "termHint": "显示“{{term}}”的含义"
+  },
+  "guidedMode": {
+    "pageTitle": "分步调制",
+    "makeItButton": "分步调制",
+    "close": "关闭",
+    "loading": "正在加载配方",
+    "notFound": "找不到这个配方",
+    "notFoundLink": "浏览配方",
+    "loadFailed": "无法加载这个配方",
+    "retry": "重试",
+    "getReady": "准备",
+    "scaledFor": "按 {{count}} 份调整，不加稀释",
+    "readyCount": "已备好 {{checked}}/{{total}}",
+    "glassRow": "杯具：{{glass}}",
+    "unit": "单位",
+    "stepOf": "第 {{step}} 步，共 {{total}} 步",
+    "back": "上一步",
+    "next": "下一步",
+    "finish": "完成",
+    "checklistHint": "配料和用量以清单为准",
+    "readyToServe": "可以上桌了",
+    "logIt": "记录",
+    "logged": "已记录{{drink}}",
+    "backToRecipe": "返回配方",
+    "backToMyRecipes": "返回我的配方",
+    "makeIt": "调制",
+    "startOver": "重新开始",
+    "composedAddToShaker": "将配料放入摇酒壶",
+    "composedAddToMixingGlass": "将配料放入调酒杯",
+    "composedAddToGlass": "将配料放入杯中",
+    "composedCombine": "混合配料",
+    "composedServeIn": "用{{glass}}盛装",
+    "continueMaking": "继续制作（第 {{step}} 步）",
+    "keepAwakeUnavailable": "你的屏幕可能会自动关闭",
+    "recipeChanged": "这个配方已更改，所以我们重新开始了",
+    "timerStart": "开始 {{seconds}} 秒计时",
+    "timerRunning": "{{seconds}} 秒 · 暂停",
+    "timerPaused": "{{seconds}} 秒 · 继续",
+    "timerStatusRunning": "剩余 {{seconds}} 秒，计时中",
+    "timerStatusPaused": "剩余 {{seconds}} 秒，已暂停",
+    "timerReset": "重置",
+    "timerDone": "完成",
+    "timerDoneAnnouncement": "计时结束",
+    "timerDoneDismiss": "轻点任意位置继续",
+    "timerPill": "计时 {{seconds}} 秒",
+    "timerPillPaused": "计时已暂停，{{seconds}} 秒",
+    "timerPillLabel": "{{status}}，前往计时步骤"
   }
 }
