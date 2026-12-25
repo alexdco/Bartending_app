@@ -99,7 +99,7 @@ describe("checkDuplicateRecipeNamesBeforeSubmit", () => {
     image_url: null,
     alcoholic_status: "alcoholic",
     base_name: null,
-    missing_tool: null,
+    missing_tools: null,
     missing_glass_family: null,
     hidden_by_gear: 0,
   };
