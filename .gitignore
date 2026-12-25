@@ -26,6 +26,14 @@ apps/mobile/store/.generated/
 # Store screenshot captures (spec 0060): Maestro output, never committed
 apps/mobile/store/.captures/
 
+# Agent skills: .claude/skills is the single tracked home (spec 0039)
+.agents/
+
+# Debug captures (spec 0039)
+.debug/
+/.*.html
+/.*.xml
+
 # Playwright (specs 0058, 0101)
 apps/web/playwright-report/
 apps/web/test-results/

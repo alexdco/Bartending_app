@@ -1,0 +1,37 @@
+# Lint, typecheck, and test on every push and every PR into main (spec 0039).
+# Uses no secrets: no check reads env vars.
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # next typegen (run by the web typecheck) loads next.config.ts, which fails
+      # without a Supabase URL. Nothing here calls Supabase, so a placeholder
+      # public value is enough; this is not a secret.
+      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+    steps:
+      - uses: actions/checkout@v7
+      # The pnpm version comes from package.json packageManager.
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
