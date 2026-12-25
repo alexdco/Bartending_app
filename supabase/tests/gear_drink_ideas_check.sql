@@ -210,14 +210,14 @@ begin
       except
       (select n.id, n.name, n.image_url, n.alcoholic_status, n.missing_ratio, n.missing_ingredients, n.base_name, n.ord
        from public.match_recipes_to_pantry(v_case.ratio, 20, v_case.off, v_case.loc, v_case.mo)
-         with ordinality n(id, name, image_url, alcoholic_status, missing_ratio, missing_ingredients, base_name, missing_tool, missing_glass_family, hidden_by_gear, ord))
+         with ordinality n(id, name, image_url, alcoholic_status, missing_ratio, missing_ingredients, base_name, missing_tools, missing_glass_family, hidden_by_gear, ord))
     ) or (
       select count(*) from pg_temp.match_recipes_to_pantry_old(v_case.ratio, 20, v_case.off, v_case.loc, v_case.mo)
     ) <> (
       select count(*) from public.match_recipes_to_pantry(v_case.ratio, 20, v_case.off, v_case.loc, v_case.mo)
     ) or exists (
       select 1 from public.match_recipes_to_pantry(v_case.ratio, 20, v_case.off, v_case.loc, v_case.mo) n
-      where n.missing_tool is not null or n.missing_glass_family is not null or n.hidden_by_gear <> 0
+      where n.missing_tools is not null or n.missing_glass_family is not null or n.hidden_by_gear <> 0
     ) then
       v_ok := false;
       v_report := v_report || format(E'\n  differs: %s', v_case);
@@ -230,26 +230,27 @@ begin
   perform pg_temp.as_user(v_b);
   v_report := v_report || pg_temp.line(
     not exists (
-      (select n.id, n.missing_tool, n.missing_glass_family, n.hidden_by_gear from public.match_recipes_to_pantry(1.0, 50, 0, 'en', false, true) n)
+      (select n.id, n.missing_tools, n.missing_glass_family, n.hidden_by_gear from public.match_recipes_to_pantry(1.0, 50, 0, 'en', false, true) n)
       except
-      (select o.id, null::text, null::text, 0 from pg_temp.match_recipes_to_pantry_old(1.0, 50, 0, 'en', false) o)
+      (select o.id, null::text[], null::text, 0 from pg_temp.match_recipes_to_pantry_old(1.0, 50, 0, 'en', false) o)
     ),
     'AC-5 use_gear with no row changes nothing', 'B');
   perform pg_temp.set_gear(v_a, null, null, true);
   perform pg_temp.as_user(v_a);
   v_report := v_report || pg_temp.line(
     not exists (
-      (select n.id, n.missing_tool, n.missing_glass_family, n.hidden_by_gear from public.match_recipes_to_pantry(1.0, 50, 0, 'en', false, true) n)
+      (select n.id, n.missing_tools, n.missing_glass_family, n.hidden_by_gear from public.match_recipes_to_pantry(1.0, 50, 0, 'en', false, true) n)
       except
-      (select o.id, null::text, null::text, 0 from pg_temp.match_recipes_to_pantry_old(1.0, 50, 0, 'en', false) o)
+      (select o.id, null::text[], null::text, 0 from pg_temp.match_recipes_to_pantry_old(1.0, 50, 0, 'en', false) o)
     ),
     'AC-5 both groups null changes nothing, even with only_my_gear', 'A');
 
   -- AC-3, AC-6: tools = {shaker}: no shaker or mixing glass chip, blend
-  -- recipes need a blender.
+  -- recipes need a blender. Spec 0094: the method tool is one entry of
+  -- missing_tools; strainer and muddler entries are checked separately.
   perform pg_temp.set_gear(v_a, '{shaker}', null, false);
-  select count(*) filter (where n.missing_tool in ('shaker', 'mixing_glass'))::text
-         || ',' || count(*) filter (where n.missing_tool = 'blender')::text
+  select count(*) filter (where n.missing_tools && array['shaker', 'mixing_glass'])::text
+         || ',' || count(*) filter (where 'blender' = any (n.missing_tools))::text
          || ',' || count(*) filter (where r.method = 'blend')::text
     into v_res
   from public.match_recipes_to_pantry(1.0, 50, 0, 'en', false, true) n
@@ -259,24 +260,26 @@ begin
 
   -- AC-3: tools = {mixing_glass}: stirred fine, shaken still needs a shaker.
   perform pg_temp.set_gear(v_a, '{mixing_glass}', null, false);
-  select (count(*) filter (where r.method = 'stir' and n.missing_tool is not null))::text
-         || ',' || (count(*) filter (where r.method = 'shake' and n.missing_tool is distinct from 'shaker'))::text
+  select (count(*) filter (where r.method = 'stir' and n.missing_tools && array['shaker', 'mixing_glass', 'blender']))::text
+         || ',' || (count(*) filter (where r.method = 'shake' and not ('shaker' = any (coalesce(n.missing_tools, '{}'::text[])))))::text
     into v_res
   from public.match_recipes_to_pantry(1.0, 50, 0, 'en', false, true) n
   join public.recipes r on r.id = n.id;
   v_report := v_report || pg_temp.line(v_res = '0,0', 'AC-3 mixing glass does not cover shake', v_res);
 
   -- AC-7, AC-11: tools = {shaker}, only_my_gear on: no blend rows, a full
-  -- page, hidden_by_gear = every blend recipe A can make.
+  -- page, hidden_by_gear = every blend recipe A can make, plus (spec 0094)
+  -- every recipe that needs a strainer or muddler, each counted once.
   perform pg_temp.set_gear(v_a, '{shaker}', null, true);
   select count(*) into v_expected
   from public.recipes r
-  where r.deleted_at is null and r.method = 'blend'
+  where r.deleted_at is null
+    and (r.method = 'blend' or coalesce(r.extra_tools, '{}'::text[]) && array['strainer', 'muddler'])
     and exists (
       select 1 from public.recipe_ingredients ri join public.ingredients i on i.id = ri.ingredient_id
       where ri.recipe_id = r.id and not i.is_staple
     );
-  select count(*) filter (where n.missing_tool is not null)::text || ',' || count(*)::text
+  select count(*) filter (where n.missing_tools is not null)::text || ',' || count(*)::text
          || ',' || min(n.hidden_by_gear)::text || ',' || max(n.hidden_by_gear)::text
     into v_res
   from public.match_recipes_to_pantry(1.0, 20, 0, 'en', false, true) n;
@@ -325,7 +328,7 @@ begin
   v_report := v_report || pg_temp.line(v_res = '0', 'AC-14 the authenticated role reads its own gear', v_res);
 
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_b),
-    'select count(*) filter (where n.missing_tool is not null or n.hidden_by_gear <> 0)::text from public.match_recipes_to_pantry(1.0, 50, 0, ''en'', false, true) n');
+    'select count(*) filter (where n.missing_tools is not null or n.hidden_by_gear <> 0)::text from public.match_recipes_to_pantry(1.0, 50, 0, ''en'', false, true) n');
   v_report := v_report || pg_temp.line(v_res = '0', 'AC-14 B''s drink ideas ignore A''s gear', v_res);
 
   -- No session: still the existing error, with or without use_gear.

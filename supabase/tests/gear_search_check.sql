@@ -263,14 +263,15 @@ as $$
   select case when p_res like 'ERR:%' then format(E'\nFAIL setup step (%s)', p_res) else '' end;
 $$;
 
--- A search call as text: id|missing_tool|missing_glass_family per row, then
+-- A search call as text: id|missing_tools (joined by +)|missing_glass_family
+-- per row (spec 0094), then
 -- the hidden_by_gear of the first row.
 create function pg_temp.gear_sql(p_args text)
 returns text
 language sql
 as $$
   select format(
-    'select coalesce(string_agg(s.id::text || ''|'' || coalesce(s.missing_tool, ''-'') || ''|'' || coalesce(s.missing_glass_family, ''-''), '','' order by s.ord), '''') || ''#'' || coalesce(min(s.hidden_by_gear)::text, ''none'') || ''#'' || count(*)::text from (select x.*, row_number() over () as ord from public.search_recipes(%s) x) s',
+    'select coalesce(string_agg(s.id::text || ''|'' || coalesce(array_to_string(s.missing_tools, ''+''), ''-'') || ''|'' || coalesce(s.missing_glass_family, ''-''), '','' order by s.ord), '''') || ''#'' || coalesce(min(s.hidden_by_gear)::text, ''none'') || ''#'' || count(*)::text from (select x.*, row_number() over () as ord from public.search_recipes(%s) x) s',
     p_args);
 $$;
 
@@ -339,14 +340,14 @@ begin
       except
       (select n.id, n.name, n.image_url, n.alcoholic_status, n.base_name, n.ord
        from public.search_recipes(v_case.q, v_case.st, 20, v_case.off, v_case.loc, v_case.srt, v_case.mo)
-         with ordinality n(id, name, image_url, alcoholic_status, base_name, missing_tool, missing_glass_family, hidden_by_gear, ord))
+         with ordinality n(id, name, image_url, alcoholic_status, base_name, missing_tools, missing_glass_family, hidden_by_gear, ord))
     ) or (
       select count(*) from pg_temp.search_recipes_old(v_case.q, v_case.st, 20, v_case.off, v_case.loc, v_case.srt, v_case.mo)
     ) <> (
       select count(*) from public.search_recipes(v_case.q, v_case.st, 20, v_case.off, v_case.loc, v_case.srt, v_case.mo)
     ) or exists (
       select 1 from public.search_recipes(v_case.q, v_case.st, 20, v_case.off, v_case.loc, v_case.srt, v_case.mo) n
-      where n.missing_tool is not null or n.missing_glass_family is not null or n.hidden_by_gear <> 0
+      where n.missing_tools is not null or n.missing_glass_family is not null or n.hidden_by_gear <> 0
     ) then
       v_ok := false;
       v_report := v_report || format(E'\n  differs: %s', v_case);
@@ -362,7 +363,7 @@ begin
   -- AC-5: use_gear on, no row → same as the default call.
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.gear_sql('''margarita'', null, 20, 0, ''en'', ''popular'', false, true'));
   v_res2 := pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.gear_sql('''margarita'', null, 20, 0, ''en'', ''popular'', false, false'));
-  v_report := v_report || pg_temp.line(v_res = v_res2 and v_res not like '%|shaker|%', 'AC-5 use_gear with no row changes nothing', left(v_res, 60));
+  v_report := v_report || pg_temp.line(v_res = v_res2 and v_res not like '%|shaker%', 'AC-5 use_gear with no row changes nothing', left(v_res, 60));
 
   -- AC-5: a row with both groups null also changes nothing.
   v_report := v_report || pg_temp.must(pg_temp.run_as('authenticated', pg_temp.claims(v_a),
@@ -375,7 +376,7 @@ begin
   v_report := v_report || pg_temp.must(pg_temp.run_as('authenticated', pg_temp.claims(v_a),
     format('update public.user_gear set tools = ''{shaker}'', only_my_gear = false where user_id = %L', v_a)));
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a),
-    'select count(*) filter (where missing_tool in (''shaker'', ''mixing_glass''))::text || '','' || count(*) filter (where missing_tool = ''blender'')::text || '','' || count(*) filter (where r.method = ''blend'')::text from public.search_recipes('''', null, 50, 0, ''en'', ''popular'', false, true) s join public.recipes r on r.id = s.id');
+    'select count(*) filter (where s.missing_tools && array[''shaker'', ''mixing_glass''])::text || '','' || count(*) filter (where ''blender'' = any (s.missing_tools))::text || '','' || count(*) filter (where r.method = ''blend'')::text from public.search_recipes('''', null, 50, 0, ''en'', ''popular'', false, true) s join public.recipes r on r.id = s.id');
   v_report := v_report || pg_temp.line(split_part(v_res, ',', 1) = '0' and split_part(v_res, ',', 2) = split_part(v_res, ',', 3),
     'AC-3 AC-6 shaker covers shake and stir; blend needs a blender', v_res);
 
@@ -383,16 +384,19 @@ begin
   v_report := v_report || pg_temp.must(pg_temp.run_as('authenticated', pg_temp.claims(v_a),
     format('update public.user_gear set tools = ''{mixing_glass}'' where user_id = %L', v_a)));
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a),
-    'select (count(*) filter (where r.method = ''stir'' and s.missing_tool is not null))::text || '','' || (count(*) filter (where r.method = ''shake'' and s.missing_tool is distinct from ''shaker''))::text from public.search_recipes('''', null, 50, 0, ''en'', ''popular'', false, true) s join public.recipes r on r.id = s.id');
+    'select (count(*) filter (where r.method = ''stir'' and s.missing_tools && array[''shaker'', ''mixing_glass'', ''blender'']))::text || '','' || (count(*) filter (where r.method = ''shake'' and not (''shaker'' = any (coalesce(s.missing_tools, ''{}''::text[])))))::text from public.search_recipes('''', null, 50, 0, ''en'', ''popular'', false, true) s join public.recipes r on r.id = s.id');
   v_report := v_report || pg_temp.line(v_res = '0,0', 'AC-3 mixing glass does not cover shake', v_res);
 
   -- AC-7, AC-11: tools = {shaker}, only_my_gear on: no blend rows, a full
-  -- page, hidden_by_gear = every blend recipe in browse all.
+  -- page, hidden_by_gear = every blend recipe in browse all, plus (spec 0094)
+  -- every recipe that needs a strainer or muddler, each counted once.
   v_report := v_report || pg_temp.must(pg_temp.run_as('authenticated', pg_temp.claims(v_a),
     format('update public.user_gear set tools = ''{shaker}'', only_my_gear = true where user_id = %L', v_a)));
-  select count(*) into v_blend_total from public.recipes where deleted_at is null and method = 'blend';
+  select count(*) into v_blend_total from public.recipes
+  where deleted_at is null
+    and (method = 'blend' or coalesce(extra_tools, '{}'::text[]) && array['strainer', 'muddler']);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a),
-    'select count(*) filter (where s.missing_tool is not null)::text || '','' || count(*)::text || '','' || min(s.hidden_by_gear)::text || '','' || max(s.hidden_by_gear)::text from public.search_recipes('''', null, 20, 0, ''en'', ''az'', false, true) s');
+    'select count(*) filter (where s.missing_tools is not null)::text || '','' || count(*)::text || '','' || min(s.hidden_by_gear)::text || '','' || max(s.hidden_by_gear)::text from public.search_recipes('''', null, 20, 0, ''en'', ''az'', false, true) s');
   v_report := v_report || pg_temp.line(
     v_res = format('0,20,%s,%s', v_blend_total, v_blend_total),
     'AC-7 AC-11 only_my_gear hides before paging, full page, hidden count', v_res || ' expected 0,20,' || v_blend_total);

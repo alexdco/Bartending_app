@@ -3900,7 +3900,7 @@ export type Database = {
           missing_glass_family: string;
           missing_ingredients: Json;
           missing_ratio: number;
-          missing_tool: string;
+          missing_tools: string[];
           name: string;
           version: string;
         }[];
