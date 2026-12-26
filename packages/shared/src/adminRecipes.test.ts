@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import {
   canOpenAdminRecipe,
+  fetchAdminRecipeDetail,
   isChangedUpstream,
   loadedMethodPick,
   parseAdminMethodFilter,
@@ -686,6 +687,68 @@ describe("extra tools (spec 0094 AC-4)", () => {
       setExtraTools: false,
     });
     expect(upsertArgs(edited.rpc)).toMatchObject({ p_set_extra_tools: false });
+  });
+
+  describe("fetchAdminRecipeDetail loads extra_tools for the form", () => {
+    function detailClient(extraTools: string[] | null) {
+      const row = {
+        id: "r1",
+        name: "Mojito",
+        instructions: "Muddle the mint.",
+        image_url: null,
+        glass: null,
+        alcoholic_status: "alcoholic",
+        region: null,
+        source: "catalog",
+        method: "build",
+        method_source: "classifier",
+        extra_tools: extraTools,
+        fame_score: null,
+        admin_locked_at: null,
+        source_hash: null,
+        latest_source_hash: null,
+        deleted_at: null,
+        drink_style: null,
+        drink_style_note: null,
+        bartender_tip: null,
+        presentation_tip: null,
+        recipe_ingredients: [],
+        recipe_tags: [],
+        recipe_translations: [],
+        recipe_food_pairings: [],
+      };
+      const select = vi.fn(() => ({
+        eq: () => ({ maybeSingle: () => Promise.resolve({ data: row, error: null }) }),
+      }));
+      return {
+        select,
+        client: { from: () => ({ select }) } as unknown as SupabaseClient<Database>,
+      };
+    }
+
+    it("covers AC-4: selects extra_tools so the form has the loaded value", async () => {
+      const { select, client: c } = detailClient(["muddler"]);
+
+      await fetchAdminRecipeDetail(c, "r1");
+
+      expect((select.mock.calls[0] as unknown as [string])[0]).toMatch(/\bextra_tools\b/);
+    });
+
+    it("covers AC-4: keeps a stored null as null (not classified), so a save always sends it", async () => {
+      const { client: c } = detailClient(null);
+
+      const detail = await fetchAdminRecipeDetail(c, "r1");
+
+      expect(detail?.extraTools).toBeNull();
+    });
+
+    it("covers AC-4: keeps {} as a real pick, and returns stored tools in the order strainer, muddler", async () => {
+      expect((await fetchAdminRecipeDetail(detailClient([]).client, "r1"))?.extraTools).toEqual([]);
+      expect(
+        (await fetchAdminRecipeDetail(detailClient(["muddler", "strainer"]).client, "r1"))
+          ?.extraTools,
+      ).toEqual(["strainer", "muddler"]);
+    });
   });
 
   it("rejects an unknown tool before the round trip", async () => {

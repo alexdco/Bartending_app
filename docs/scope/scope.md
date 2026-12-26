@@ -1914,7 +1914,7 @@ More ownable tools, which needs straining and instructions classified per recipe
   - [x] AI drink ideas and mobile: output booleans, check, and hint; mobile My gear and chips, satisfies AC-5, AC-7, AC-8 (`generate-drink-idea` deployed with both tools)
   - [x] Finish: nine locale strings, accessibility, mapper fallback removed, SQL checks, satisfies AC-9, AC-10, AC-11 (`strainer_muddler_gear_check.sql` all 40 PASS live 2026-12-26; the spec 0058 axe run is owed: that suite is not built yet, feature 61)
 - [ ] Verify it: `/check verify strainer and muddler as gear`
-- [ ] Test it: `/test strainer and muddler as gear`
+- [x] Test it: `/test strainer and muddler as gear`
 Spec [0094](../specs/0094-strainer-muddler-gear/index.md) · code in `supabase/migrations`, `supabase/functions/generate-drink-idea`, `supabase/functions/admin-approve-submission`, `packages/shared/src`, `packages/shared/scripts`, `apps/web/src/pantry`, `apps/web/src/recipes`, `apps/web/src/drink-ideas`, `apps/web/src/admin`, `apps/mobile/src/pantry`, `apps/mobile/src/recipes`, `apps/mobile/src/app`
 
 ### 145. Starter kit budget tier · needs a decision
