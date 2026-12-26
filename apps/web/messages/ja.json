@@ -1770,7 +1770,14 @@
     "moreDrinks": "{count, plural, other {ほか#杯}}",
     "sizeValue": "{count, plural, other {#本}}",
     "sizeValueItems": "{count, plural, other {#品}}",
-    "addedAll": "{count, plural, other {#品を買い物リストに追加しました}}"
+    "addedAll": "{count, plural, other {#品を買い物リストに追加しました}}",
+    "budgetLabel": "価格帯",
+    "budgetAny": "価格を問わない",
+    "budgetMid": "中価格帯まで",
+    "budgetBudget": "手頃な価格のみ",
+    "tierBudget": "手頃",
+    "tierMid": "中価格帯",
+    "tierPremium": "高価格帯"
   },
   "recipeJournal": {
     "title": "マイメモ",

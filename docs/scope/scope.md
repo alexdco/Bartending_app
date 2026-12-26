@@ -1922,7 +1922,7 @@ Per ingredient price tiers (seeded by a propose and review script) so the kit ca
 **Done when:** every bar kit ingredient has a reviewed price tier, and you can ask for a starter kit within a budget.
 - [x] Design it (spec): [0106](../specs/0106-starter-kit-budget-tier/index.md)
 - [ ] Build it: `/develop starter kit budget tier`
-  - [ ] Thread: migration A (`price_tier` column, `starter_kit_catalog` with `price_tier`, `apply_ingredient_price_tiers`, 6 tracer tiers), `priceTier.ts` and the capped `buildStarterKit`, the web `?budget` choice and row tier words, satisfies AC-1, AC-5, AC-6, AC-7, AC-9, AC-10, AC-11
+  - [x] Thread: migration A (`price_tier` column, `starter_kit_catalog` with `price_tier`, `apply_ingredient_price_tiers`, 6 tracer tiers), `priceTier.ts` and the capped `buildStarterKit`, the web `?budget` choice and row tier words, satisfies AC-1, AC-5, AC-6, AC-7, AC-9, AC-10, AC-11 (migration A live 2026-12-26: 6 tracer tiers, apply function service role only; the live kit gives 12 rows under Any, 6 under Up to mid range, 4 under Budget only)
   - [ ] Data and admin: propose and apply scripts, the review pass, migration B (`admin_set_ingredient_price_tier`), the admin tier select and Not set checkbox, coverage check at 0, satisfies AC-1 to AC-4, AC-13
   - [ ] Web thicken and mobile parity: the note, the early end note and raise button, mocktail hiding, the radio group, then the mobile screen, satisfies AC-6, AC-8, AC-12, AC-14, AC-17
   - [ ] Finish: analytics, strings in all nine locales on both apps, accessibility pass, satisfies AC-15, AC-16, AC-17

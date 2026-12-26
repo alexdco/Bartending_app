@@ -1770,7 +1770,14 @@
     "moreDrinks": "{count, plural, one {and # more} other {and # more}}",
     "sizeValue": "{count, plural, one {# bottle} other {# bottles}}",
     "sizeValueItems": "{count, plural, one {# item} other {# items}}",
-    "addedAll": "{count, plural, one {Added # item to your shopping list} other {Added # items to your shopping list}}"
+    "addedAll": "{count, plural, one {Added # item to your shopping list} other {Added # items to your shopping list}}",
+    "budgetLabel": "Price range",
+    "budgetAny": "Any price",
+    "budgetMid": "Up to mid range",
+    "budgetBudget": "Budget only",
+    "tierBudget": "Budget",
+    "tierMid": "Mid range",
+    "tierPremium": "Premium"
   },
   "recipeJournal": {
     "title": "My notes",

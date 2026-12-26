@@ -1770,7 +1770,14 @@
     "moreDrinks": "{count, plural, other {另有 # 款}}",
     "sizeValue": "{count, plural, other {# 瓶}}",
     "sizeValueItems": "{count, plural, other {# 种}}",
-    "addedAll": "{count, plural, other {已将 # 种原料加入购物清单}}"
+    "addedAll": "{count, plural, other {已将 # 种原料加入购物清单}}",
+    "budgetLabel": "价格区间",
+    "budgetAny": "不限价格",
+    "budgetMid": "中档及以下",
+    "budgetBudget": "仅限平价",
+    "tierBudget": "平价",
+    "tierMid": "中档",
+    "tierPremium": "高档"
   },
   "recipeJournal": {
     "title": "我的笔记",

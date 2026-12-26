@@ -19,7 +19,8 @@
     "./catalog-names": "./src/catalogNames.ts",
     "./recipe-images": "./src/recipeImages.ts",
     "./quiz-generation": "./src/quizGeneration.ts",
-    "./claude-model": "./src/claudeModel.ts"
+    "./claude-model": "./src/claudeModel.ts",
+    "./price-tier": "./src/priceTier.ts"
   },
   "scripts": {
     "lint": "eslint .",

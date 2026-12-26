@@ -10,11 +10,15 @@ import {
   buildStarterKitSizeChangedEvent,
   buildStarterKitViewedEvent,
   clampStarterKitSize,
+  parseStarterKitBudget,
   parseStarterKitSize,
   splitStarterKitPreview,
+  STARTER_KIT_BUDGETS,
   STARTER_KIT_MAX_SIZE,
   STARTER_KIT_MIN_SIZE,
   type Locale,
+  type PriceTier,
+  type StarterKitBudget,
   type StarterKit,
   type StarterKitMode,
   type StarterKitRow,
@@ -40,11 +44,27 @@ const withId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => ne
 const withoutId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> =>
   new Set([...set].filter((item) => item !== id));
 
-/** `?size` as parseStarterKitSize wants it: missing, one value, or a repeated param. */
-function sizeParam(searchParams: URLSearchParams): string | readonly string[] | undefined {
-  const values = searchParams.getAll("size");
+/** A param as the shared parsers want it: missing, one value, or a repeated param. */
+function paramValue(
+  searchParams: URLSearchParams,
+  name: string,
+): string | readonly string[] | undefined {
+  const values = searchParams.getAll(name);
   return values.length === 0 ? undefined : values.length === 1 ? values[0] : values;
 }
+
+/** Spec 0106 AC-6 and AC-7: the message key per choice and per tier. */
+const BUDGET_LABEL_KEYS = {
+  any: "budgetAny",
+  mid: "budgetMid",
+  budget: "budgetBudget",
+} as const satisfies Record<StarterKitBudget, string>;
+
+const TIER_LABEL_KEYS = {
+  budget: "tierBudget",
+  mid: "tierMid",
+  premium: "tierPremium",
+} as const satisfies Record<PriceTier, string>;
 
 // Spec 0077: the home bar starter kit page.
 export function StarterKitPageClient() {
@@ -54,10 +74,13 @@ export function StarterKitPageClient() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const size = parseStarterKitSize(sizeParam(searchParams));
+  const size = parseStarterKitSize(paramValue(searchParams, "size"));
 
   const { mocktailsOnly, ready } = useMocktailsQuery();
   const mode: StarterKitMode = mocktailsOnly ? "mocktail" : "bar";
+  // Spec 0106 AC-6: the mocktail kit ignores ?budget (but keeps it in the URL).
+  const urlBudget = parseStarterKitBudget(paramValue(searchParams, "budget"));
+  const budget: StarterKitBudget = mode === "mocktail" ? "any" : urlBudget;
   const { session } = useSession();
   const guestSession = useGuestSessionFailure();
   const catalog = useStarterKitCatalog();
@@ -70,9 +93,11 @@ export function StarterKitPageClient() {
             catalog: catalog.data,
             pantryIngredientIds: pantry.data.map((item) => item.ingredientId),
             locale,
+            budget,
           })
         : null,
-    [catalog.data, pantry.data, locale],
+    // Spec 0106 AC-11: the choice recomputes locally; the size never does.
+    [catalog.data, pantry.data, locale, budget],
   );
 
   // AC-14: once per mount, on the first render that is neither loading nor an error.
@@ -111,6 +136,21 @@ export function StarterKitPageClient() {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
+  // Spec 0106 AC-6: Any price removes the param; every other param (size) is kept.
+  const setBudget = (to: StarterKitBudget) => {
+    if (to === budget) {
+      return;
+    }
+    const params = new URLSearchParams(searchParams.toString());
+    if (to === "any") {
+      params.delete("budget");
+    } else {
+      params.set("budget", to);
+    }
+    const query = params.toString();
+    router.replace(query === "" ? pathname : `${pathname}?${query}`, { scroll: false });
+  };
+
   const retry = () => {
     if (guestSession.failed) {
       guestSession.retry();
@@ -141,7 +181,9 @@ export function StarterKitPageClient() {
       kit={kit}
       size={size}
       mode={mode}
+      budget={budget}
       onSizeChange={setSize}
+      onBudgetChange={setBudget}
     />
   );
 
@@ -178,18 +220,34 @@ interface StarterKitBodyProps {
   kit: StarterKit;
   size: number;
   mode: StarterKitMode;
+  budget: StarterKitBudget;
   onSizeChange: (size: number) => void;
+  onBudgetChange: (budget: StarterKitBudget) => void;
 }
 
 type Announcement = { readonly kind: "one" } | { readonly kind: "all"; readonly count: number };
 
-function StarterKitBody({ kit, size, mode, onSizeChange }: StarterKitBodyProps) {
+function StarterKitBody({
+  kit,
+  size,
+  mode,
+  budget,
+  onSizeChange,
+  onBudgetChange,
+}: StarterKitBodyProps) {
   const t = useTranslations("starterKit");
   const shoppingList = useShoppingList();
   const addItems = useAddStarterKitItems();
   const mocktail = mode === "mocktail";
 
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
+  // Spec 0106 AC-11: a choice change clears the expanded rows (adjusted during
+  // render, not in an effect); pending states stay keyed by ingredient id.
+  const [expandedFor, setExpandedFor] = useState(budget);
+  if (expandedFor !== budget) {
+    setExpandedFor(budget);
+    setExpandedIds(new Set());
+  }
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   const [rowErrors, setRowErrors] = useState<ReadonlySet<string>>(new Set());
   const [allPending, setAllPending] = useState(false);
@@ -355,6 +413,32 @@ function StarterKitBody({ kit, size, mode, onSizeChange }: StarterKitBodyProps) 
         </div>
       </div>
 
+      {/* Spec 0106 AC-6: the price range choice, bar kit only, with the size control. */}
+      {!mocktail && (
+        <fieldset className="flex flex-col gap-two">
+          <legend className="mb-one">
+            <Text variant="label" as="span">
+              {t("budgetLabel")}
+            </Text>
+          </legend>
+          <div className="flex flex-wrap gap-three">
+            {STARTER_KIT_BUDGETS.map((option) => (
+              <label key={option} className="flex items-center gap-one text-body">
+                <input
+                  type="radio"
+                  name="starter-kit-budget"
+                  value={option}
+                  checked={budget === option}
+                  onChange={() => onBudgetChange(option)}
+                  className="accent-accent"
+                />
+                {t(BUDGET_LABEL_KEYS[option])}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       <Text variant="heading" as="h2" id="starter-kit-list-heading" className="sr-only">
         {mocktail ? t("mocktailTitle") : t("title")}
       </Text>
@@ -383,6 +467,12 @@ function StarterKitBody({ kit, size, mode, onSizeChange }: StarterKitBodyProps) 
                   </Text>
                   <div className="flex min-w-0 flex-col">
                     <Text variant="body">{row.name}</Text>
+                    {/* Spec 0106 AC-7: the tier as a word, under any choice; none when unset. */}
+                    {!mocktail && row.priceTier !== null && (
+                      <Text variant="bodySmall" className="text-accent-soft">
+                        {t(TIER_LABEL_KEYS[row.priceTier])}
+                      </Text>
+                    )}
                     <Text variant="bodySmall" muted>
                       {t("added", { count: row.addedCount })}
                       {" · "}
@@ -448,7 +538,7 @@ function StarterKitBody({ kit, size, mode, onSizeChange }: StarterKitBodyProps) 
         })}
       </ol>
 
-      {rows.length < size && (
+      {rows.length < size && kit.stoppedBy === "allCovered" && (
         <Text variant="bodySmall" muted>
           {t("everyDrinkCovered")}
         </Text>

@@ -1770,7 +1770,14 @@
     "moreDrinks": "{count, plural, one {et # de plus} other {et # de plus}}",
     "sizeValue": "{count, plural, one {# bouteille} other {# bouteilles}}",
     "sizeValueItems": "{count, plural, one {# ingrédient} other {# ingrédients}}",
-    "addedAll": "{count, plural, one {# ingrédient ajouté à votre liste de courses} other {# ingrédients ajoutés à votre liste de courses}}"
+    "addedAll": "{count, plural, one {# ingrédient ajouté à votre liste de courses} other {# ingrédients ajoutés à votre liste de courses}}",
+    "budgetLabel": "Gamme de prix",
+    "budgetAny": "Tous les prix",
+    "budgetMid": "Jusqu'au milieu de gamme",
+    "budgetBudget": "Petit budget uniquement",
+    "tierBudget": "Petit budget",
+    "tierMid": "Milieu de gamme",
+    "tierPremium": "Haut de gamme"
   },
   "recipeJournal": {
     "title": "Mes notes",

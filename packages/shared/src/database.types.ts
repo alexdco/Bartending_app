@@ -977,6 +977,7 @@ export type Database = {
           is_staple: boolean;
           name: string;
           normalized_name: string | null;
+          price_tier: string | null;
           strength_reviewed_at: string | null;
           substitutes_reviewed_at: string | null;
           substitutes_source: string | null;
@@ -996,6 +997,7 @@ export type Database = {
           is_staple?: boolean;
           name: string;
           normalized_name?: never;
+          price_tier?: string | null;
           strength_reviewed_at?: string | null;
           substitutes_reviewed_at?: string | null;
           substitutes_source?: string | null;
@@ -1014,6 +1016,7 @@ export type Database = {
           is_staple?: boolean;
           name?: string;
           normalized_name?: never;
+          price_tier?: string | null;
           strength_reviewed_at?: string | null;
           substitutes_reviewed_at?: string | null;
           substitutes_source?: string | null;
@@ -3359,6 +3362,7 @@ export type Database = {
         Args: { proposals: Json };
         Returns: undefined;
       };
+      apply_ingredient_price_tiers: { Args: { proposals: Json }; Returns: Json };
       apply_ingredient_strength: {
         Args: { proposals: Json };
         Returns: undefined;

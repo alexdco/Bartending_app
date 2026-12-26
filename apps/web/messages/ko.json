@@ -1770,7 +1770,14 @@
     "moreDrinks": "{count, plural, other {외 #잔}}",
     "sizeValue": "{count, plural, other {#병}}",
     "sizeValueItems": "{count, plural, other {#개}}",
-    "addedAll": "{count, plural, other {장보기 목록에 #개를 추가했어요}}"
+    "addedAll": "{count, plural, other {장보기 목록에 #개를 추가했어요}}",
+    "budgetLabel": "가격대",
+    "budgetAny": "모든 가격",
+    "budgetMid": "중간 가격대까지",
+    "budgetBudget": "저렴한 것만",
+    "tierBudget": "저렴",
+    "tierMid": "중간 가격대",
+    "tierPremium": "프리미엄"
   },
   "recipeJournal": {
     "title": "내 메모",

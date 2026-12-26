@@ -6,6 +6,7 @@ const row = (rank: number, name: string): StarterKitRow => ({
   rank,
   ingredientId: `ingredient-${rank}`,
   name,
+  priceTier: null,
   addedCount: 3,
   runningTotal: rank * 3,
   closerCount: null,

@@ -11,10 +11,17 @@ import {
   STARTER_KIT_MAX_SIZE,
   type StarterKit,
   type StarterKitCatalog,
+  type StarterKitIngredient,
   type StarterKitRecipe,
 } from "./starterKit";
 
 // --- fixtures ---------------------------------------------------------------
+
+/** Spec 0106: the existing fixtures carry an unset tier; nothing else changes. */
+const withTier = (
+  ingredient: Omit<StarterKitIngredient, "priceTier">,
+  priceTier: StarterKitIngredient["priceTier"] = null,
+): StarterKitIngredient => ({ ...ingredient, priceTier });
 
 const recipe = (
   id: string,
@@ -30,7 +37,9 @@ const catalogOf = (
   const ids = [...new Set(recipes.flatMap((r) => r.ingredientIds))];
   return {
     recipes,
-    ingredients: ids.map((id) => ({ id, name: names[id] ?? id, baseName: names[id] ?? id })),
+    ingredients: ids.map((id) =>
+      withTier({ id, name: names[id] ?? id, baseName: names[id] ?? id }),
+    ),
   };
 };
 
@@ -197,6 +206,8 @@ describe("buildStarterKit (spec 0077)", () => {
       totalCount: 0,
       complete: true,
       rows: [],
+      // Spec 0106 AC-12: the complete state ends as allCovered.
+      stoppedBy: "allCovered",
     });
   });
 
@@ -304,7 +315,7 @@ describe("parseStarterKitCatalog (spec 0077)", () => {
       recipes: [
         { id: "r", name: "Gimlet", baseName: "Gimlet", fameScore: 3, ingredientIds: ["g"] },
       ],
-      ingredients: [{ id: "g", name: "Ginebra", baseName: "Gin" }],
+      ingredients: [{ id: "g", name: "Ginebra", baseName: "Gin", priceTier: null }],
     });
   });
 

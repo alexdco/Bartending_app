@@ -1770,7 +1770,14 @@
     "moreDrinks": "{count, plural, one {और # अन्य} other {और # अन्य}}",
     "sizeValue": "{count, plural, one {# बोतल} other {# बोतलें}}",
     "sizeValueItems": "{count, plural, one {# सामग्री} other {# सामग्रियां}}",
-    "addedAll": "{count, plural, one {शॉपिंग लिस्ट में # सामग्री जोड़ी गई} other {शॉपिंग लिस्ट में # सामग्रियां जोड़ी गईं}}"
+    "addedAll": "{count, plural, one {शॉपिंग लिस्ट में # सामग्री जोड़ी गई} other {शॉपिंग लिस्ट में # सामग्रियां जोड़ी गईं}}",
+    "budgetLabel": "कीमत की रेंज",
+    "budgetAny": "कोई भी कीमत",
+    "budgetMid": "मध्यम कीमत तक",
+    "budgetBudget": "सिर्फ़ किफ़ायती",
+    "tierBudget": "किफ़ायती",
+    "tierMid": "मध्यम कीमत",
+    "tierPremium": "प्रीमियम"
   },
   "recipeJournal": {
     "title": "मेरे नोट्स",
