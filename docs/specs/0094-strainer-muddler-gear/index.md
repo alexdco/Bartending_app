@@ -1,7 +1,7 @@
 # 0094. Strainer and muddler as gear
 
 **Date**: 2026-12-14
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
