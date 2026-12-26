@@ -1907,12 +1907,12 @@ Spec [0090](../specs/0090-classify-recipes-no-method.md) · code in `supabase/mi
 More ownable tools, which needs straining and instructions classified per recipe (moved from Deferred, from spec 0075, feature 104).
 **Done when:** users can mark a strainer and a muddler as owned, recipes that need them are classified, and the gear filter honors both.
 - [x] Design it (spec): [0094](../specs/0094-strainer-muddler-gear/index.md)
-- [ ] Build it: `/develop strainer and muddler as gear`
+- [x] Build it: `/develop strainer and muddler as gear`
   - [x] Thread: dual shape web mapper, migration A (`extra_tools` columns, widened `user_gear` check, `search_recipes` with `missing_tools`), classifier booleans and `--extra-tools-only` backfill, web My gear and search chips, satisfies AC-1, AC-2, AC-3, AC-5, AC-6, AC-7. Backfill done 2026-12-24: 0 null of 704 (345 strainer, 48 muddler, 24 both, 335 neither)
   - [x] Web pantry drink ideas: migration B (`match_recipes_to_pantry` with `missing_tools`) and chips, satisfies AC-6, AC-7 (live 2026-12-24)
   - [x] Admin override: migration C (three admin functions), form checkboxes with the edit rule, approval pass through, satisfies AC-4 (migration C live 2026-12-25; `admin-approve-submission` v3 deployed)
   - [x] AI drink ideas and mobile: output booleans, check, and hint; mobile My gear and chips, satisfies AC-5, AC-7, AC-8 (`generate-drink-idea` deployed with both tools)
-  - [ ] Finish: nine locale strings, accessibility, mapper fallback removed, SQL checks, satisfies AC-9, AC-10, AC-11
+  - [x] Finish: nine locale strings, accessibility, mapper fallback removed, SQL checks, satisfies AC-9, AC-10, AC-11 (`strainer_muddler_gear_check.sql` all 40 PASS live 2026-12-26; the spec 0058 axe run is owed: that suite is not built yet, feature 61)
 - [ ] Verify it: `/check verify strainer and muddler as gear`
 - [ ] Test it: `/test strainer and muddler as gear`
 Spec [0094](../specs/0094-strainer-muddler-gear/index.md) · code in `supabase/migrations`, `supabase/functions/generate-drink-idea`, `supabase/functions/admin-approve-submission`, `packages/shared/src`, `packages/shared/scripts`, `apps/web/src/pantry`, `apps/web/src/recipes`, `apps/web/src/drink-ideas`, `apps/web/src/admin`, `apps/mobile/src/pantry`, `apps/mobile/src/recipes`, `apps/mobile/src/app`

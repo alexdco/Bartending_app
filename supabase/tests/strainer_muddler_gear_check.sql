@@ -205,6 +205,8 @@ declare
   v_on int;
   v_hidden int;
   v_missing int;
+  v_bad int;
+  v_page int;
 begin
   insert into auth.users (id, aud, role, is_anonymous, created_at, updated_at)
   values
@@ -366,7 +368,8 @@ begin
     'AC-9 B cannot change A''s gear', v_res);
 
   -- Pantry drink ideas: A owns only gin, so the three fixtures are full
-  -- matches.
+  -- matches. The first argument is max_ratio (the share of ingredients
+  -- allowed to be missing), so 1.0 lists every recipe.
   insert into public.pantry_items (user_id, ingredient_id)
   select v_a, i.id from public.ingredients i where i.normalized_name = 'gin';
   perform pg_temp.set_gear(v_a, '{}', false);
@@ -379,20 +382,39 @@ begin
   v_res := pg_temp.match_tools(v_a, v_built);
   v_report := v_report || pg_temp.line(v_res = '<null>', 'AC-6 drink ideas: unclassified never labels or hides', v_res);
 
+  -- max_ratio 1.0 lists the whole catalog, so every page is read (off and
+  -- on) before the counts are compared.
   perform pg_temp.set_gear(v_a, '{}', false);
-  v_res := pg_temp.judge(pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.rows_sql(
-    $q$public.match_recipes_to_pantry(1.0, 50, 0, 'en', false, true)$q$)), '{}', false);
-  v_missing := split_part(v_res, ',', 2)::int;
-  v_off := split_part(v_res, ',', 3)::int;
-  v_report := v_report || pg_temp.line(split_part(v_res, ',', 1) = '0', 'AC-6 drink ideas rows follow the order rule', v_res || ' (bad, with chips, rows)');
+  v_bad := 0;
+  v_missing := 0;
+  v_off := 0;
+  for v_page in 0..60 loop
+    v_res := pg_temp.judge(pg_temp.run_as('authenticated', pg_temp.claims(v_a), pg_temp.rows_sql(format(
+      $q$public.match_recipes_to_pantry(1.0, 50, %s, 'en', false, true)$q$, v_page * 50))), '{}', false);
+    v_bad := v_bad + split_part(v_res, ',', 1)::int;
+    v_missing := v_missing + split_part(v_res, ',', 2)::int;
+    v_off := v_off + split_part(v_res, ',', 3)::int;
+    exit when split_part(v_res, ',', 3)::int < 50;
+  end loop;
+  v_report := v_report || pg_temp.line(v_bad = 0 and v_off > 0, 'AC-6 drink ideas rows follow the order rule (every page)',
+    format('bad %s, with chips %s, rows %s', v_bad, v_missing, v_off));
   perform pg_temp.set_gear(v_a, '{}', true);
-  v_res2 := pg_temp.run_as('authenticated', pg_temp.claims(v_a),
-    $q$select count(*)::text || ',' || coalesce(min(m.hidden_by_gear), 0)::text
-       from public.match_recipes_to_pantry(1.0, 50, 0, 'en', false, true) m$q$);
-  v_on := split_part(v_res2, ',', 1)::int;
-  v_hidden := split_part(v_res2, ',', 2)::int;
-  v_report := v_report || pg_temp.line(v_missing >= 2 and v_off < 50 and v_hidden = v_missing and v_on = v_off - v_missing,
+  v_on := 0;
+  v_hidden := null;
+  for v_page in 0..60 loop
+    v_res2 := pg_temp.run_as('authenticated', pg_temp.claims(v_a), format(
+      $q$select count(*)::text || ',' || coalesce(min(m.hidden_by_gear), -1)::text
+         from public.match_recipes_to_pantry(1.0, 50, %s, 'en', false, true) m$q$, v_page * 50));
+    v_on := v_on + split_part(v_res2, ',', 1)::int;
+    if v_hidden is null and split_part(v_res2, ',', 2)::int >= 0 then
+      v_hidden := split_part(v_res2, ',', 2)::int;
+    end if;
+    exit when split_part(v_res2, ',', 1)::int < 50;
+  end loop;
+  v_report := v_report || pg_temp.line(v_missing >= 2 and v_hidden = v_missing and v_on = v_off - v_missing,
     'AC-6 drink ideas hidden_by_gear counts each row once', format('off %s, with chips %s, on %s, hidden %s', v_off, v_missing, v_on, v_hidden));
+  -- B saved its own gear above; clear it so B is unset again.
+  delete from public.user_gear where user_id = v_b;
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_b),
     $q$select count(*) filter (where m.missing_tools is not null or m.hidden_by_gear <> 0)::text
        from public.match_recipes_to_pantry(1.0, 50, 0, 'en', false, true) m$q$);
