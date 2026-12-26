@@ -3283,6 +3283,10 @@ export type Database = {
         Args: { p_allergens: string[]; p_ingredient_id: string };
         Returns: undefined;
       };
+      admin_set_ingredient_price_tier: {
+        Args: { p_id: string; p_tier?: string };
+        Returns: undefined;
+      };
       admin_set_ingredient_strength: {
         Args: { p_abv?: number; p_id: string; p_volume_role?: string };
         Returns: undefined;

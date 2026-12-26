@@ -1415,7 +1415,11 @@
     "glossaryAiNoSamples": "Nenhuma receita de exemplo, confira bem as formas",
     "glossaryAiForbidden": "Só administradores podem rascunhar traduções.",
     "glossaryAiInvalid": "O pedido de rascunho foi recusado. Confira o nome, a definição e as formas em inglês.",
-    "glossaryAiFailed": "Não foi possível rascunhar as traduções. Nada foi alterado. Tente de novo."
+    "glossaryAiFailed": "Não foi possível rascunhar as traduções. Nada foi alterado. Tente de novo.",
+    "priceTier": "Faixa de preço",
+    "priceTierFor": "Faixa de preço de {name}",
+    "priceTierNotSet": "Não definida",
+    "priceTierUnsetOnly": "Faixa de preço: não definida"
   },
   "ageGate": {
     "title": "Antes de entrar",

@@ -47,7 +47,25 @@ _Steps derived from spec 0106 acceptance criteria. `/check verify` runs these; `
 - [ ] Applied tier: `ingredients.price_tier` for one reviewed row (say Rittenhouse Rye) equals the file's `tier` (`mid`, a hand fix) → AC-3
 - [ ] Live kit: under Budget only, an empty pantry gives 12 budget rows (Vodka, Light Rum, Rum, Triple Sec, ...); Any and Up to mid range give today's 12 → AC-9
 
+## Admin (task 3)
+
+### UI / manual
+
+- [ ] Sign in as the test admin, open the admin ingredient list → Gin shows a "Price tier" select at Mid range; a citrus row (Lime) and a staple (Ice, Water) show no select → AC-13
+- [ ] Change Gin to Premium → Saving, then Saved; the list refetches and the select shows Premium; set it back to Mid range → AC-13
+- [ ] Tick "Price tier: Not set" → empty (every bottle priced); set one bottle to Not set → it appears under the filter; price it again → it leaves the filter after the refetch → AC-13
+- [ ] Go offline (DevTools), change a tier → the select returns to its previous value with "Couldn't save. Check your connection and try again." → AC-13
+
+### Commands
+
+- [ ] Paste Part 4 of `supabase/tests/starter_kit_budget_tier_check.sql` on its own (never in the same paste as a migration: the raised report rolls the whole paste back) → ends in `ALL PASS` → AC-13
+
+### Value sourcing
+
+- [ ] Select value: `ingredients.price_tier`; whether it shows: `is_staple` and `category` (`showsPriceTierSelect`); a null category row still shows the select → AC-13
+- [ ] Not set filter: the local checkbox passes `priceTierUnsetOnly` to `fetchAdminIngredients` (not a URL param; a reload clears it) → AC-13
+
 ## Acceptance-criteria coverage
 
-- AC-1: tracer tiers and the check constraint (task 1), the full review pass (task 2) · AC-2: the propose run and review file · AC-3: privileges, the script validation, Part 3 · AC-4: Part 1 and 2 · AC-5: catalog field, public page · AC-6: choice, param parsing, mocktail hiding · AC-7: tier words · AC-9: cap, reachable only (unit tests) · AC-10: Any regression · AC-11: recompute, expanded reset, Add all · AC-12: `stoppedBy` (unit tests; the page notes are task 4)
-- Still to come: AC-8, AC-12 UI, AC-13 to AC-17 (tasks 3 to 6)
+- AC-1: tracer tiers and the check constraint (task 1), the full review pass (task 2) · AC-2: the propose run and review file · AC-3: privileges, the script validation, Part 3 · AC-4: Part 1 and 2 · AC-13: Part 4, the admin select and filter · AC-5: catalog field, public page · AC-6: choice, param parsing, mocktail hiding · AC-7: tier words · AC-9: cap, reachable only (unit tests) · AC-10: Any regression · AC-11: recompute, expanded reset, Add all · AC-12: `stoppedBy` (unit tests; the page notes are task 4)
+- Still to come: AC-8, AC-12 UI, AC-14 to AC-17 (tasks 4 to 6)

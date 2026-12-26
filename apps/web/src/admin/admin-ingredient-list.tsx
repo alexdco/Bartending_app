@@ -5,15 +5,19 @@ import { useTranslations } from "next-intl";
 import {
   ADMIN_INGREDIENTS_PAGE_SIZE,
   ALLERGENS,
+  PRICE_TIERS,
   SYRUP_KIND_LIST,
+  isPriceTier,
   isSyrupKind,
   canSaveSelection,
   parseAbvInput,
   selectionFromAllergens,
+  showsPriceTierSelect,
   strengthFieldKind,
   toggleAllergen,
   toggleNone,
   type AdminIngredient,
+  type PriceTier,
   type SyrupKind,
   type VolumeRole,
 } from "@bartendingapp/shared";
@@ -25,24 +29,29 @@ import { Text } from "@/components/text";
 import {
   useAdminIngredients,
   useSetIngredientAllergens,
+  useSetIngredientPriceTier,
   useSetIngredientStrength,
   useSetIngredientSyrupKind,
 } from "./use-admin-ingredients";
 
 /**
  * Ingredient allergen editor (spec 0043 AC-11): search, "not reviewed" filter,
- * pages of 50. Each row also carries the Strength field (spec 0078 AC-11)
- * and the Syrup kind select (spec 0082 AC-12).
+ * pages of 50. Each row also carries the Strength field (spec 0078 AC-11),
+ * the Syrup kind select (spec 0082 AC-12), and, on non staple alcoholic rows,
+ * the Price tier select (spec 0106 AC-13).
  */
 export function AdminIngredientList() {
   const t = useTranslations("admin");
   const [query, setQuery] = useState("");
   const [notReviewedOnly, setNotReviewedOnly] = useState(false);
+  // Spec 0106 AC-13: local state like "not reviewed", not a URL param.
+  const [priceTierUnsetOnly, setPriceTierUnsetOnly] = useState(false);
   const [page, setPage] = useState(0);
   const { data, error, isPending, isPlaceholderData } = useAdminIngredients(
     query,
     notReviewedOnly,
     page,
+    priceTierUnsetOnly,
   );
 
   const total = data?.total ?? 0;
@@ -71,6 +80,17 @@ export function AdminIngredientList() {
             }}
           />
           {t("notReviewedOnly")}
+        </label>
+        <label className="flex items-center gap-two py-two text-label text-text">
+          <input
+            type="checkbox"
+            checked={priceTierUnsetOnly}
+            onChange={(event) => {
+              setPriceTierUnsetOnly(event.target.checked);
+              setPage(0);
+            }}
+          />
+          {t("priceTierUnsetOnly")}
         </label>
       </div>
 
@@ -101,12 +121,17 @@ export function AdminIngredientList() {
                   ingredient.abv ?? "null",
                   ingredient.volumeRole ?? "null",
                   ingredient.syrupKind ?? "null",
+                  ingredient.priceTier ?? "null",
+                  String(ingredient.isStaple),
                 ].join(":")}
                 className="flex flex-col gap-three rounded-medium border border-border p-three"
               >
                 <AdminIngredientRow ingredient={ingredient} />
                 <AdminIngredientStrength ingredient={ingredient} />
                 <AdminIngredientSyrupKind ingredient={ingredient} />
+                {showsPriceTierSelect(ingredient) && (
+                  <AdminIngredientPriceTier ingredient={ingredient} />
+                )}
               </li>
             ))}
           </ul>
@@ -369,6 +394,83 @@ function AdminIngredientSyrupKind({ ingredient }: { ingredient: AdminIngredient 
         >
           {t("saveSyrupKind")}
         </Button>
+        {status ? (
+          <Text
+            variant="bodySmall"
+            role="status"
+            className={failed ? "text-danger" : ""}
+            muted={!failed}
+          >
+            {status}
+          </Text>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** Spec 0106 AC-7 tier words, shared with the starter kit page. */
+const TIER_LABEL_KEYS = {
+  budget: "tierBudget",
+  mid: "tierMid",
+  premium: "tierPremium",
+} as const satisfies Record<PriceTier, string>;
+
+/**
+ * The Price tier select (spec 0106 AC-13): Budget, Mid range, Premium, or Not
+ * set (null). Saves on change; a success refetches the list, a failure puts
+ * the select back to its previous value and shows the reason inline.
+ */
+function AdminIngredientPriceTier({ ingredient }: { ingredient: AdminIngredient }) {
+  const t = useTranslations("admin");
+  const tKit = useTranslations("starterKit");
+  const selectId = useId();
+  const [tier, setTier] = useState<PriceTier | null>(ingredient.priceTier);
+  const save = useSetIngredientPriceTier(ingredient.id);
+
+  const result = save.data;
+  const failed = result !== undefined && !result.ok;
+  const status = save.isPending
+    ? t("savingAllergens")
+    : result && !result.ok
+      ? t(`strengthSaveFailed.${result.reason}`)
+      : result
+        ? t("savedAllergens")
+        : null;
+
+  function change(next: PriceTier | null) {
+    const previous = tier;
+    setTier(next);
+    save.mutate(next, {
+      onSuccess: (outcome) => {
+        if (!outcome.ok) {
+          setTier(previous);
+        }
+      },
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-two border-t border-border pt-three">
+      <label htmlFor={selectId} className="text-label font-medium text-text">
+        <span aria-hidden="true">{t("priceTier")}</span>
+        <span className="sr-only">{t("priceTierFor", { name: ingredient.name })}</span>
+      </label>
+      <div className="flex flex-wrap items-center gap-three">
+        <select
+          id={selectId}
+          value={tier ?? ""}
+          disabled={save.isPending}
+          onChange={(event) => change(isPriceTier(event.target.value) ? event.target.value : null)}
+          className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text"
+        >
+          {PRICE_TIERS.map((option) => (
+            <option key={option} value={option}>
+              {tKit(TIER_LABEL_KEYS[option])}
+            </option>
+          ))}
+          <option value="">{t("priceTierNotSet")}</option>
+        </select>
         {status ? (
           <Text
             variant="bodySmall"

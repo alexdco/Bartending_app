@@ -239,6 +239,9 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "homemadeSyrup.banner.removeLabel": ["name"],
   // Spec 0082 AC-12: the admin select's accessible name, label plus name.
   "admin.syrupKindFor": ["name"],
+  // Spec 0106 AC-13: the admin price tier select label; ru.json phrases it as
+  // label plus name ("Ценовой уровень: {name}").
+  "admin.priceTierFor": ["name"],
   // Spec 0083: recipe and ingredient names, version names, and line numbers in
   // the version switcher, header, editor labels, and errors. ru.json phrases
   // each as label plus value ("Версии: {recipe}", "Убрать: {ingredient}").

@@ -1415,7 +1415,11 @@
     "glossaryAiNoSamples": "예시 레시피가 없어요. 표기를 꼼꼼히 확인해 주세요",
     "glossaryAiForbidden": "관리자만 번역 초안을 쓸 수 있어요.",
     "glossaryAiInvalid": "초안 요청이 거부되었어요. 영어 이름, 설명, 표기를 확인해 주세요.",
-    "glossaryAiFailed": "번역 초안을 쓰지 못했어요. 바뀐 것은 없어요. 다시 시도해 주세요."
+    "glossaryAiFailed": "번역 초안을 쓰지 못했어요. 바뀐 것은 없어요. 다시 시도해 주세요.",
+    "priceTier": "가격대",
+    "priceTierFor": "{name}의 가격대",
+    "priceTierNotSet": "미설정",
+    "priceTierUnsetOnly": "가격대: 미설정"
   },
   "ageGate": {
     "title": "들어오기 전에",

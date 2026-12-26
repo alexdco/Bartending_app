@@ -1415,7 +1415,11 @@
     "glossaryAiNoSamples": "Aucune recette d’exemple, vérifiez bien les formes",
     "glossaryAiForbidden": "Seuls les administrateurs peuvent rédiger des traductions.",
     "glossaryAiInvalid": "La demande de brouillon a été refusée. Vérifiez le nom, la définition et les formes en anglais.",
-    "glossaryAiFailed": "Impossible de rédiger les traductions. Rien n’a été modifié. Réessayez."
+    "glossaryAiFailed": "Impossible de rédiger les traductions. Rien n’a été modifié. Réessayez.",
+    "priceTier": "Gamme de prix",
+    "priceTierFor": "Gamme de prix pour {name}",
+    "priceTierNotSet": "Non définie",
+    "priceTierUnsetOnly": "Gamme de prix : non définie"
   },
   "ageGate": {
     "title": "Avant d’entrer",

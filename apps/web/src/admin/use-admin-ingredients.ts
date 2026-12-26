@@ -4,20 +4,28 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import {
   fetchAdminIngredients,
   setIngredientAllergens,
+  setIngredientPriceTier,
   setIngredientStrength,
   setIngredientSyrupKind,
   type AllergenSelection,
   type IngredientStrengthValue,
+  type PriceTier,
   type SyrupKind,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 
 const ADMIN_INGREDIENTS_KEY = ["ingredients", "admin-list"] as const;
 
-export function useAdminIngredients(query: string, notReviewedOnly: boolean, page: number) {
+export function useAdminIngredients(
+  query: string,
+  notReviewedOnly: boolean,
+  page: number,
+  priceTierUnsetOnly = false,
+) {
   return useQuery({
-    queryKey: [...ADMIN_INGREDIENTS_KEY, query, notReviewedOnly, page],
-    queryFn: () => fetchAdminIngredients(supabase, { query, notReviewedOnly, page }),
+    queryKey: [...ADMIN_INGREDIENTS_KEY, query, notReviewedOnly, priceTierUnsetOnly, page],
+    queryFn: () =>
+      fetchAdminIngredients(supabase, { query, notReviewedOnly, priceTierUnsetOnly, page }),
     placeholderData: keepPreviousData,
   });
 }
@@ -70,6 +78,25 @@ export function useSetIngredientSyrupKind(ingredientId: string) {
       if (result.ok) {
         queryClient.invalidateQueries({ queryKey: ADMIN_INGREDIENTS_KEY, refetchType: "none" });
       }
+    },
+  });
+}
+
+/**
+ * Spec 0106 AC-13: the price tier select; is_admin is checked in the RPC.
+ * Unlike the edits above, a successful save refetches the list, so the row
+ * shows the stored tier (and leaves the "Price tier: Not set" filter).
+ */
+export function useSetIngredientPriceTier(ingredientId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (tier: PriceTier | null) => setIngredientPriceTier(supabase, ingredientId, tier),
+    onSuccess: (result) => {
+      if (result.ok) {
+        return queryClient.invalidateQueries({ queryKey: ADMIN_INGREDIENTS_KEY });
+      }
+      return undefined;
     },
   });
 }

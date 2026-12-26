@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import { ALLERGENS, toAllergenList, type Allergen } from "./allergens";
-import { isAlcoholicCategory } from "./ingredientCategory";
+import { ALCOHOLIC_INGREDIENT_CATEGORIES, isAlcoholicCategory } from "./ingredientCategory";
+import { isPriceTier, type PriceTier } from "./priceTier";
 import { toAbv, toVolumeRole, type VolumeRole } from "./recipes";
 import { isSyrupKind, type SyrupKind } from "./homemadeSyrup";
 
@@ -22,11 +23,17 @@ export interface AdminIngredient {
   volumeRole: VolumeRole | null;
   /** Spec 0082 AC-12: the homemade syrup kind; null = not trackable. */
   syrupKind: SyrupKind | null;
+  /** Spec 0106 AC-13: staples never get a price tier select. */
+  isStaple: boolean;
+  /** Spec 0106 AC-1: null = not set. */
+  priceTier: PriceTier | null;
 }
 
 export interface FetchAdminIngredientsParams {
   query?: string;
   notReviewedOnly?: boolean;
+  /** Spec 0106 AC-13: only non staple alcoholic rows with no price tier (a null category counts). */
+  priceTierUnsetOnly?: boolean;
   /** Zero based. */
   page?: number;
   pageSize?: number;
@@ -52,13 +59,16 @@ export async function fetchAdminIngredients(
   {
     query = "",
     notReviewedOnly = false,
+    priceTierUnsetOnly = false,
     page = 0,
     pageSize = ADMIN_INGREDIENTS_PAGE_SIZE,
   }: FetchAdminIngredientsParams = {},
 ): Promise<FetchAdminIngredientsResult> {
   let dbQuery = client
     .from("ingredients")
-    .select("id, name, allergens, category, abv, volume_role, syrup_kind", { count: "exact" })
+    .select("id, name, allergens, category, abv, volume_role, syrup_kind, is_staple, price_tier", {
+      count: "exact",
+    })
     .order("name")
     .order("id")
     .range(page * pageSize, page * pageSize + pageSize - 1);
@@ -71,6 +81,13 @@ export async function fetchAdminIngredients(
 
   if (notReviewedOnly) {
     dbQuery = dbQuery.is("allergens", null);
+  }
+
+  if (priceTierUnsetOnly) {
+    dbQuery = dbQuery
+      .eq("is_staple", false)
+      .is("price_tier", null)
+      .or(`category.is.null,category.in.(${[...ALCOHOLIC_INGREDIENT_CATEGORIES].join(",")})`);
   }
 
   const { data, error, count } = await dbQuery;
@@ -88,6 +105,8 @@ export async function fetchAdminIngredients(
       abv: toAbv(row.abv),
       volumeRole: toVolumeRole(row.volume_role),
       syrupKind: isSyrupKind(row.syrup_kind) ? row.syrup_kind : null,
+      isStaple: row.is_staple,
+      priceTier: isPriceTier(row.price_tier) ? row.price_tier : null,
     })),
     total: count ?? 0,
   };
@@ -212,4 +231,32 @@ export async function setIngredientStrength(
       : { p_id: ingredientId, p_volume_role: value.volumeRole };
   const { error } = await client.rpc("admin_set_ingredient_strength", args);
   return error ? { ok: false, reason: strengthErrorReason(error.code) } : { ok: true };
+}
+
+// Admin price tier select (spec 0106 AC-13): non staple alcoholic rows only.
+
+/** Whether a row shows the price tier select; a null category counts as alcoholic, as in SQL. */
+export function showsPriceTierSelect(
+  ingredient: Pick<AdminIngredient, "isStaple" | "category">,
+): boolean {
+  return !ingredient.isStaple && isAlcoholicCategory(ingredient.category);
+}
+
+export type SetIngredientPriceTierResult = SetIngredientStrengthResult;
+
+/** Thin wrapper over admin_set_ingredient_price_tier; null clears. Never throws. */
+export async function setIngredientPriceTier(
+  client: SupabaseClient<Database>,
+  ingredientId: string,
+  tier: PriceTier | null,
+): Promise<SetIngredientPriceTierResult> {
+  try {
+    const { error } = await client.rpc("admin_set_ingredient_price_tier", {
+      p_id: ingredientId,
+      ...(tier === null ? {} : { p_tier: tier }),
+    });
+    return error ? { ok: false, reason: strengthErrorReason(error.code) } : { ok: true };
+  } catch {
+    return { ok: false, reason: "network" };
+  }
 }

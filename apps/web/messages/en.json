@@ -1415,7 +1415,11 @@
     "glossaryAiNoSamples": "No sample recipes, check the forms closely",
     "glossaryAiForbidden": "Only admins can draft translations.",
     "glossaryAiInvalid": "The draft request was rejected. Check the English name, definition, and forms.",
-    "glossaryAiFailed": "Couldn't draft translations. Nothing was changed. Try again."
+    "glossaryAiFailed": "Couldn't draft translations. Nothing was changed. Try again.",
+    "priceTier": "Price tier",
+    "priceTierFor": "Price tier for {name}",
+    "priceTierNotSet": "Not set",
+    "priceTierUnsetOnly": "Price tier: Not set"
   },
   "ageGate": {
     "title": "Before you come in",
