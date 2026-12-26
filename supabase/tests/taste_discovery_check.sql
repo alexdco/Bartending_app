@@ -61,12 +61,15 @@ as $$
 $$;
 
 -- One page of drink ideas as text: every column that reaches the client.
+-- Spec 0094 replaced missing_tool text with missing_tools text[] in the live
+-- function, while the old body keeps missing_tool. The tools are read through
+-- to_jsonb so either shape works: '+' joined names, or null when none.
 create function pg_temp.match_sql(p_fn text, p_args text)
 returns text
 language sql
 as $$
   select format(
-    'select coalesce(string_agg(concat_ws('':'', x.id, x.name, x.missing_ratio, x.missing_ingredients, x.missing_tool, x.missing_glass_family, x.hidden_by_gear), '','' order by x.ord), '''') || ''#'' || count(*)::text from (select r.*, row_number() over () as ord from %s(%s) r) x',
+    'select coalesce(string_agg(concat_ws('':'', x.id, x.name, x.missing_ratio, x.missing_ingredients, coalesce(nullif(array_to_string(array(select jsonb_array_elements_text(case when jsonb_typeof(to_jsonb(x) -> ''missing_tools'') = ''array'' then to_jsonb(x) -> ''missing_tools'' end)), ''+''), ''''), to_jsonb(x) ->> ''missing_tool''), x.missing_glass_family, x.hidden_by_gear), '','' order by x.ord), '''') || ''#'' || count(*)::text from (select r.*, row_number() over () as ord from %s(%s) r) x',
     p_fn, p_args);
 $$;
 
