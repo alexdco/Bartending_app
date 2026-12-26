@@ -54,3 +54,23 @@ export function isWithinBudget(tier: PriceTier | null, cap: PriceTier | null): b
   }
   return tier !== null && priceTierRank(tier) <= priceTierRank(cap);
 }
+
+/**
+ * AC-8: the two band edges as whole dollar amounts for the page note, so the
+ * translated message only places `{low}` and `{high}` and never retypes a number.
+ */
+export function formatPriceTierBands(locale: string): {
+  readonly low: string;
+  readonly high: string;
+} {
+  const format = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  });
+  return {
+    low: format.format(PRICE_TIER_BANDS_USD.low),
+    high: format.format(PRICE_TIER_BANDS_USD.high),
+  };
+}

@@ -65,7 +65,37 @@ _Steps derived from spec 0106 acceptance criteria. `/check verify` runs these; `
 - [ ] Select value: `ingredients.price_tier`; whether it shows: `is_staple` and `category` (`showsPriceTierSelect`); a null category row still shows the select → AC-13
 - [ ] Not set filter: the local checkbox passes `priceTierUnsetOnly` to `fetchAdminIngredients` (not a URL param; a reload clears it) → AC-13
 
+## Web thicken and mobile parity (tasks 4, 5)
+
+### UI / manual (web)
+
+- [ ] Open `/en/starter-kit` as a bar user → under the Price range choice one line reads "Price ranges are rough guides for a typical bottle in the US: budget under $20, mid range $20 to $40, premium above $40." → AC-8
+- [ ] Switch the locale to `fr` and `ja` → the note shows the amounts in that locale's currency layout, with no decimals, and no hand typed number → AC-8
+- [ ] Press "Up to mid range" with a screen reader (or read the `role=status` region) → it announces "Kit updated: Up to mid range"; editing `?budget` by hand announces nothing → AC-17
+- [ ] Make Budget only run out early: in Playwright, intercept `rpc/starter_kit_catalog` and set every `price_tier` to premium except Vodka and Triple Sec, open `?size=6&budget=budget` → 2 rows, then "No more bottles in this price range add drinks." and a "Show mid range too" button → AC-12
+- [ ] Press "Show mid range too" → the URL gains `budget=mid` (size kept), the announcement reads "Kit updated: Up to mid range", focus lands on the checked "Up to mid range" radio, and the button now reads "Show any price" → AC-12, AC-17
+- [ ] Zero rows: intercept with every tier premium, open `?budget=budget` → the baseline line, the choice, the size control, the note, and the raise button show; no list and no Add all → AC-12
+- [ ] A kit that ends because every drink is covered still shows "That's every drink covered." and no raise button → AC-12
+
+### UI / manual (mobile, Android emulator)
+
+- [ ] Open `exp://127.0.0.1:8081/--/starter-kit?budget=budget` → the stacked Price range radios with Budget only checked, the note with $20 and $40, and Budget under each row name → AC-14, AC-7, AC-8
+- [ ] `uiautomator dump` → each option is a RadioButton named by its label with the right `checked` value → AC-17
+- [ ] Choose "Up to mid range", then press + → the size grows and Up to mid range stays checked; choose Any price → the kit is the spec 0077 kit → AC-14, AC-6
+- [ ] With TalkBack on, change the choice → TalkBack says "Kit updated: <range>" → AC-17
+- [ ] Early end and zero rows on mobile (a pantry, or a temporary local tier override) → the same note, raise button, and hidden Add all as web → AC-14, AC-12
+- [ ] Mocktails mode (answer No at the age gate) with `budget=budget` → no choice, no note, no tier words → AC-6, AC-14
+
+### Commands
+
+- [ ] `pnpm exec vitest run packages/shared/src/priceTier apps/web/src/i18n apps/mobile/src/i18n` → all pass, including `formatPriceTierBands` and the reviewed placeholder lists → AC-8, AC-16
+
+### Value sourcing
+
+- [ ] Early end note and raise button: driven by `StarterKit.stoppedBy` and `raiseBudget(budget)`; flip the intercepted tiers so the cap no longer runs out → the note and button disappear → AC-12
+- [ ] Note amounts: change `PRICE_TIER_BANDS_USD` locally to `{ low: 25, high: 50 }` → both apps' notes show $25 and $50 with no message edit (revert afterwards) → AC-8
+
 ## Acceptance-criteria coverage
 
-- AC-1: tracer tiers and the check constraint (task 1), the full review pass (task 2) · AC-2: the propose run and review file · AC-3: privileges, the script validation, Part 3 · AC-4: Part 1 and 2 · AC-13: Part 4, the admin select and filter · AC-5: catalog field, public page · AC-6: choice, param parsing, mocktail hiding · AC-7: tier words · AC-9: cap, reachable only (unit tests) · AC-10: Any regression · AC-11: recompute, expanded reset, Add all · AC-12: `stoppedBy` (unit tests; the page notes are task 4)
-- Still to come: AC-8, AC-12 UI, AC-14 to AC-17 (tasks 4 to 6)
+- AC-1: tracer tiers and the check constraint (task 1), the full review pass (task 2) · AC-2: the propose run and review file · AC-3: privileges, the script validation, Part 3 · AC-4: Part 1 and 2 · AC-13: Part 4, the admin select and filter · AC-5: catalog field, public page · AC-6: choice, param parsing, mocktail hiding · AC-7: tier words · AC-9: cap, reachable only (unit tests) · AC-10: Any regression · AC-11: recompute, expanded reset, Add all · AC-12: `stoppedBy` (unit tests), the early end note, raise button, and zero row state (tasks 4, 5) · AC-8: the note on both apps · AC-14: the mobile screen · AC-17: radio groups and the announcement (task 6 finishes the pass)
+- Still to come: AC-15, AC-16 (analytics and the locale review, task 6), and the AC-17 accessibility pass

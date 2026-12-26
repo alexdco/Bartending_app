@@ -1781,7 +1781,12 @@
     "budgetBudget": "Só econômico",
     "tierBudget": "Econômico",
     "tierMid": "Gama média",
-    "tierPremium": "Premium"
+    "tierPremium": "Premium",
+    "budgetNote": "As faixas de preço são uma referência aproximada para uma garrafa típica nos EUA: econômico abaixo de {low}, gama média de {low} a {high}, premium acima de {high}.",
+    "budgetStopped": "Nenhuma outra garrafa desta faixa de preço acrescenta drinks.",
+    "raiseToMid": "Mostrar também gama média",
+    "raiseToAny": "Mostrar qualquer preço",
+    "kitUpdated": "Kit atualizado: {range}"
   },
   "recipeJournal": {
     "title": "Minhas notas",

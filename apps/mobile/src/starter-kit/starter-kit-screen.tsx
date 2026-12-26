@@ -17,11 +17,16 @@ import {
   buildStarterKitViewedEvent,
   clampStarterKitSize,
   formatNumber,
+  formatPriceTierBands,
+  parseStarterKitBudget,
   parseStarterKitSize,
+  raiseBudget,
   splitStarterKitPreview,
   STARTER_KIT_MAX_SIZE,
   STARTER_KIT_MIN_SIZE,
+  type PriceTier,
   type StarterKit,
+  type StarterKitBudget,
   type StarterKitMode,
   type StarterKitRow,
 } from "@bartendingapp/shared";
@@ -40,6 +45,7 @@ import { useMocktailsQuery } from "@/mocktails/mocktails-context";
 import { usePantry } from "@/pantry/use-pantry";
 import { useShoppingList } from "@/shopping-list/use-shopping-list";
 import { goToTab } from "@/navigation/go-to-tab";
+import { BUDGET_LABEL_KEYS, BudgetChoice } from "./budget-choice";
 import { useAddStarterKitItems } from "./use-add-starter-kit-items";
 import { useGuestSessionFailure } from "./use-guest-session-failure";
 import { useStarterKitCatalog } from "./use-starter-kit-catalog";
@@ -49,6 +55,19 @@ const PLATFORM = "mobile";
 const withId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => new Set([...set, id]);
 const withoutId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> =>
   new Set([...set].filter((item) => item !== id));
+
+/** Spec 0106 AC-7: the message key per tier. */
+const TIER_LABEL_KEYS = {
+  budget: "starterKit.tierBudget",
+  mid: "starterKit.tierMid",
+  premium: "starterKit.tierPremium",
+} as const satisfies Record<PriceTier, string>;
+
+/** Spec 0106 AC-12: the raise button label per current choice. */
+const RAISE_LABEL_KEYS = {
+  budget: "starterKit.raiseToMid",
+  mid: "starterKit.raiseToAny",
+} as const satisfies Record<Exclude<StarterKitBudget, "any">, string>;
 
 /** `count` picks the plural form, `value` is the number formatted for the locale. */
 function usePlural() {
@@ -63,12 +82,14 @@ export function StarterKitScreen() {
   const theme = useTheme();
   const router = useRouter();
   const locale = useActiveLocale();
-  const params = useLocalSearchParams<{ size?: string | string[] }>();
+  const params = useLocalSearchParams<{ size?: string | string[]; budget?: string | string[] }>();
   const size = parseStarterKitSize(params.size);
 
   const { mocktailsOnly, ready } = useMocktailsQuery();
   const mode: StarterKitMode = mocktailsOnly ? "mocktail" : "bar";
   const mocktail = mode === "mocktail";
+  // Spec 0106 AC-6: the mocktail kit ignores the budget param (but keeps it).
+  const budget: StarterKitBudget = mocktail ? "any" : parseStarterKitBudget(params.budget);
   const { session } = useSession();
   const guestSession = useGuestSessionFailure();
   const catalog = useStarterKitCatalog();
@@ -81,9 +102,11 @@ export function StarterKitScreen() {
             catalog: catalog.data,
             pantryIngredientIds: pantry.data.map((item) => item.ingredientId),
             locale,
+            budget,
           })
         : null,
-    [catalog.data, pantry.data, locale],
+    // Spec 0106 AC-11: the choice recomputes locally; the size never does.
+    [catalog.data, pantry.data, locale, budget],
   );
 
   // AC-14: once per mount, on the first render that is neither loading nor an error.
@@ -120,6 +143,14 @@ export function StarterKitScreen() {
     router.setParams({ size: String(to) });
   };
 
+  // Spec 0106 AC-6: the budget route param, not persisted; Any price clears it.
+  const setBudget = (to: StarterKitBudget) => {
+    if (to === budget) {
+      return;
+    }
+    router.setParams({ budget: to === "any" ? undefined : to });
+  };
+
   const retry = () => {
     if (guestSession.failed) {
       guestSession.retry();
@@ -150,7 +181,9 @@ export function StarterKitScreen() {
       kit={kit}
       size={size}
       mode={mode}
+      budget={budget}
       onSizeChange={setSize}
+      onBudgetChange={setBudget}
     />
   );
 
@@ -179,10 +212,19 @@ interface StarterKitBodyProps {
   readonly kit: StarterKit;
   readonly size: number;
   readonly mode: StarterKitMode;
+  readonly budget: StarterKitBudget;
   readonly onSizeChange: (size: number) => void;
+  readonly onBudgetChange: (budget: StarterKitBudget) => void;
 }
 
-function StarterKitBody({ kit, size, mode, onSizeChange }: StarterKitBodyProps) {
+function StarterKitBody({
+  kit,
+  size,
+  mode,
+  budget,
+  onSizeChange,
+  onBudgetChange,
+}: StarterKitBodyProps) {
   const { t } = useTranslation();
   const plural = usePlural();
   const theme = useTheme();
@@ -193,6 +235,13 @@ function StarterKitBody({ kit, size, mode, onSizeChange }: StarterKitBodyProps) 
   const mocktail = mode === "mocktail";
 
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
+  // Spec 0106 AC-11: a choice change clears the expanded rows (adjusted during
+  // render, not in an effect); pending states stay keyed by ingredient id.
+  const [expandedFor, setExpandedFor] = useState(budget);
+  if (expandedFor !== budget) {
+    setExpandedFor(budget);
+    setExpandedIds(new Set());
+  }
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   const [rowErrors, setRowErrors] = useState<ReadonlySet<string>>(new Set());
   const [allPending, setAllPending] = useState(false);
@@ -222,6 +271,21 @@ function StarterKitBody({ kit, size, mode, onSizeChange }: StarterKitBodyProps) 
     AccessibilityInfo.announceForAccessibility(sizeText);
     lastPressed.current = null;
   }, [size, sizeText]);
+
+  // Spec 0106 AC-17: the raise button can vanish once the looser kit fills the
+  // list, so focus moves to the newly checked choice.
+  const radioRefs = useRef<Partial<Record<StarterKitBudget, View | null>>>({});
+  const raisedTo = useRef<StarterKitBudget | null>(null);
+  useEffect(() => {
+    if (raisedTo.current !== budget) {
+      return;
+    }
+    raisedTo.current = null;
+    const node = findNodeHandle(radioRefs.current[budget] ?? null);
+    if (node !== null) {
+      AccessibilityInfo.setAccessibilityFocus(node);
+    }
+  }, [budget]);
 
   // AC-12: nothing left to plan.
   if (kit.complete) {
@@ -309,6 +373,22 @@ function StarterKitBody({ kit, size, mode, onSizeChange }: StarterKitBodyProps) 
       current.has(ingredientId) ? withoutId(current, ingredientId) : withId(current, ingredientId),
     );
 
+  // Spec 0106 AC-17: a press of the choice or the raise button is announced.
+  const chooseBudget = (to: StarterKitBudget, source: "control" | "raise") => {
+    if (to === budget) {
+      return;
+    }
+    raisedTo.current = source === "raise" ? to : null;
+    AccessibilityInfo.announceForAccessibility(
+      t("starterKit.kitUpdated", { range: t(BUDGET_LABEL_KEYS[to]) }),
+    );
+    onBudgetChange(to);
+  };
+
+  const raiseTo = raiseBudget(budget);
+  // AC-12: the list ended before the chosen size, and why.
+  const endedEarly = rows.length < size ? kit.stoppedBy : null;
+
   const pressSize = (direction: "fewer" | "more") => {
     lastPressed.current = direction;
     onSizeChange(size + (direction === "more" ? 1 : -1));
@@ -355,13 +435,26 @@ function StarterKitBody({ kit, size, mode, onSizeChange }: StarterKitBodyProps) 
         </Button>
       </View>
 
-      <Button
-        disabled={addAllDisabled}
-        accessibilityState={{ disabled: addAllDisabled }}
-        onPress={addAll}
-      >
-        {t("starterKit.addAll")}
-      </Button>
+      {/* Spec 0106 AC-6, AC-8: the price range choice, bar kit only, with the size control. */}
+      {!mocktail && (
+        <BudgetChoice
+          value={budget}
+          onChange={(to) => chooseBudget(to, "control")}
+          radioRefs={radioRefs}
+          note={t("starterKit.budgetNote", formatPriceTierBands(locale))}
+        />
+      )}
+
+      {/* Spec 0106 AC-12: no Add all when a cap leaves no rows. */}
+      {rows.length > 0 && (
+        <Button
+          disabled={addAllDisabled}
+          accessibilityState={{ disabled: addAllDisabled }}
+          onPress={addAll}
+        >
+          {t("starterKit.addAll")}
+        </Button>
+      )}
       {allError && (
         <Text variant="bodySmall" accessibilityRole="alert" style={{ color: theme.danger }}>
           {t("starterKit.addAllFailed")}
@@ -369,96 +462,122 @@ function StarterKitBody({ kit, size, mode, onSizeChange }: StarterKitBodyProps) 
       )}
 
       {/* AC-17: a list with one item per bottle, read in order. */}
-      <View accessibilityRole="list" style={styles.list}>
-        {rows.map((row) => {
-          const pending = pendingIds.has(row.ingredientId) || allPending;
-          const expanded = expandedIds.has(row.ingredientId);
-          const { shown, remaining } = splitStarterKitPreview(row);
-          const isOnList = onList.has(row.ingredientId);
-          const addDisabled = pending || listLoading || isOnList;
+      {rows.length > 0 && (
+        <View accessibilityRole="list" style={styles.list}>
+          {rows.map((row) => {
+            const pending = pendingIds.has(row.ingredientId) || allPending;
+            const expanded = expandedIds.has(row.ingredientId);
+            const { shown, remaining } = splitStarterKitPreview(row);
+            const isOnList = onList.has(row.ingredientId);
+            const addDisabled = pending || listLoading || isOnList;
 
-          return (
-            <View
-              key={row.ingredientId}
-              style={[styles.row, { borderColor: theme.border, backgroundColor: theme.surface }]}
-            >
-              <View style={styles.rowHeader}>
-                <Text variant="subheading" style={{ color: theme.accent }}>
-                  {formatNumber(row.rank, locale, 0)}
-                </Text>
-                <View style={styles.rowText}>
-                  <Text variant="body">{row.name}</Text>
-                  <Text variant="bodySmall" muted>
-                    {plural("starterKit.added", row.addedCount)}
-                    {" · "}
-                    {plural("starterKit.runningTotal", row.runningTotal)}
+            return (
+              <View
+                key={row.ingredientId}
+                style={[styles.row, { borderColor: theme.border, backgroundColor: theme.surface }]}
+              >
+                <View style={styles.rowHeader}>
+                  <Text variant="subheading" style={{ color: theme.accent }}>
+                    {formatNumber(row.rank, locale, 0)}
                   </Text>
-                  {row.closerCount !== null && (
+                  <View style={styles.rowText}>
+                    <Text variant="body">{row.name}</Text>
+                    {/* Spec 0106 AC-7: the tier as a word, under any choice; none when unset. */}
+                    {!mocktail && row.priceTier !== null && (
+                      <Text variant="bodySmall" style={{ color: theme.accent }}>
+                        {t(TIER_LABEL_KEYS[row.priceTier])}
+                      </Text>
+                    )}
                     <Text variant="bodySmall" muted>
-                      {plural("starterKit.closer", row.closerCount)}
+                      {plural("starterKit.added", row.addedCount)}
+                      {" · "}
+                      {plural("starterKit.runningTotal", row.runningTotal)}
                     </Text>
-                  )}
+                    {row.closerCount !== null && (
+                      <Text variant="bodySmall" muted>
+                        {plural("starterKit.closer", row.closerCount)}
+                      </Text>
+                    )}
+                  </View>
                 </View>
-              </View>
 
-              <View style={styles.actions}>
-                {row.addedCount > 0 && (
+                <View style={styles.actions}>
+                  {row.addedCount > 0 && (
+                    <Button
+                      variant="secondary"
+                      accessibilityState={{ expanded }}
+                      onPress={() => toggleExpanded(row.ingredientId)}
+                    >
+                      {expanded ? t("starterKit.hideDrinks") : t("starterKit.showDrinks")}
+                    </Button>
+                  )}
                   <Button
                     variant="secondary"
-                    accessibilityState={{ expanded }}
-                    onPress={() => toggleExpanded(row.ingredientId)}
+                    disabled={addDisabled}
+                    accessibilityState={{ disabled: addDisabled }}
+                    onPress={() => addOne(row)}
                   >
-                    {expanded ? t("starterKit.hideDrinks") : t("starterKit.showDrinks")}
+                    {isOnList ? t("starterKit.onList") : t("starterKit.addToList")}
                   </Button>
-                )}
-                <Button
-                  variant="secondary"
-                  disabled={addDisabled}
-                  accessibilityState={{ disabled: addDisabled }}
-                  onPress={() => addOne(row)}
-                >
-                  {isOnList ? t("starterKit.onList") : t("starterKit.addToList")}
-                </Button>
-              </View>
-
-              {expanded && (
-                <View style={styles.drinks}>
-                  {shown.map((recipe) => (
-                    <Pressable
-                      key={recipe.id}
-                      accessibilityRole="link"
-                      hitSlop={8}
-                      onPress={() =>
-                        router.push({ pathname: "/recipe/[id]", params: { id: recipe.id } })
-                      }
-                    >
-                      <Text variant="bodySmall" style={{ color: theme.accent }}>
-                        {recipe.name}
-                      </Text>
-                    </Pressable>
-                  ))}
-                  {remaining > 0 && (
-                    <Text variant="bodySmall" muted>
-                      {plural("starterKit.moreDrinks", remaining)}
-                    </Text>
-                  )}
                 </View>
-              )}
 
-              {rowErrors.has(row.ingredientId) && (
-                <Text variant="bodySmall" accessibilityRole="alert" style={{ color: theme.danger }}>
-                  {t("starterKit.addFailed")}
-                </Text>
-              )}
-            </View>
-          );
-        })}
-      </View>
+                {expanded && (
+                  <View style={styles.drinks}>
+                    {shown.map((recipe) => (
+                      <Pressable
+                        key={recipe.id}
+                        accessibilityRole="link"
+                        hitSlop={8}
+                        onPress={() =>
+                          router.push({ pathname: "/recipe/[id]", params: { id: recipe.id } })
+                        }
+                      >
+                        <Text variant="bodySmall" style={{ color: theme.accent }}>
+                          {recipe.name}
+                        </Text>
+                      </Pressable>
+                    ))}
+                    {remaining > 0 && (
+                      <Text variant="bodySmall" muted>
+                        {plural("starterKit.moreDrinks", remaining)}
+                      </Text>
+                    )}
+                  </View>
+                )}
 
-      {rows.length < size && (
+                {rowErrors.has(row.ingredientId) && (
+                  <Text
+                    variant="bodySmall"
+                    accessibilityRole="alert"
+                    style={{ color: theme.danger }}
+                  >
+                    {t("starterKit.addFailed")}
+                  </Text>
+                )}
+              </View>
+            );
+          })}
+        </View>
+      )}
+
+      {endedEarly === "allCovered" && (
         <Text variant="bodySmall" muted>
           {t("starterKit.everyDrinkCovered")}
         </Text>
+      )}
+
+      {/* Spec 0106 AC-12: the cap ran out of drinks; offer one step looser. */}
+      {endedEarly === "budget" && !mocktail && (
+        <View style={styles.stopped}>
+          <Text variant="bodySmall" muted>
+            {t("starterKit.budgetStopped")}
+          </Text>
+          {raiseTo !== null && budget !== "any" && (
+            <Button variant="secondary" onPress={() => chooseBudget(raiseTo, "raise")}>
+              {t(RAISE_LABEL_KEYS[budget])}
+            </Button>
+          )}
+        </View>
       )}
     </View>
   );
@@ -509,6 +628,10 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: "row",
     flexWrap: "wrap",
+    gap: Spacing.two,
+  },
+  stopped: {
+    alignItems: "flex-start",
     gap: Spacing.two,
   },
   centered: {

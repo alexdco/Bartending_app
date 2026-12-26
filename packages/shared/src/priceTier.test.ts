@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   budgetCap,
+  formatPriceTierBands,
   isPriceTier,
   isWithinBudget,
   parseStarterKitBudget,
@@ -64,5 +65,18 @@ describe("budget cap and raise (spec 0106 AC-9, AC-12)", () => {
     expect(isWithinBudget("mid", "mid")).toBe(true);
     expect(isWithinBudget("premium", "mid")).toBe(false);
     expect(isWithinBudget("mid", "budget")).toBe(false);
+  });
+});
+
+describe("formatPriceTierBands (spec 0106 AC-8)", () => {
+  it("formats the band edges as whole US dollars", () => {
+    expect(formatPriceTierBands("en")).toEqual({ low: "$20", high: "$40" });
+  });
+
+  it("follows the locale's currency layout with no decimals", () => {
+    const { low, high } = formatPriceTierBands("fr");
+    expect(low).toContain("20");
+    expect(high).toContain("40");
+    expect(`${low}${high}`).not.toMatch(/[.,]\d/u);
   });
 });

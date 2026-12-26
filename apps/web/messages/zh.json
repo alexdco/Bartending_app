@@ -1781,7 +1781,12 @@
     "budgetBudget": "仅限平价",
     "tierBudget": "平价",
     "tierMid": "中档",
-    "tierPremium": "高档"
+    "tierPremium": "高档",
+    "budgetNote": "价格档位是美国常见一瓶的大致参考：平价低于 {low}，中档 {low} 至 {high}，高档高于 {high}。",
+    "budgetStopped": "这个价格档位里没有能再增加饮品的酒了。",
+    "raiseToMid": "也显示中档",
+    "raiseToAny": "显示所有价格",
+    "kitUpdated": "酒柜清单已更新：{range}"
   },
   "recipeJournal": {
     "title": "我的笔记",

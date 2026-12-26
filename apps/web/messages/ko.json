@@ -1781,7 +1781,12 @@
     "budgetBudget": "저렴한 것만",
     "tierBudget": "저렴",
     "tierMid": "중간 가격대",
-    "tierPremium": "프리미엄"
+    "tierPremium": "프리미엄",
+    "budgetNote": "가격대는 미국의 일반적인 병 기준 대략적인 안내예요: 저렴은 {low} 미만, 중간 가격대는 {low}~{high}, 프리미엄은 {high} 초과.",
+    "budgetStopped": "이 가격대에는 드링크를 더 늘려 줄 병이 없어요.",
+    "raiseToMid": "중간 가격대도 보기",
+    "raiseToAny": "모든 가격 보기",
+    "kitUpdated": "키트 업데이트됨: {range}"
   },
   "recipeJournal": {
     "title": "내 메모",

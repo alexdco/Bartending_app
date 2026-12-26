@@ -11,7 +11,9 @@ import {
   buildStarterKitViewedEvent,
   clampStarterKitSize,
   parseStarterKitBudget,
+  formatPriceTierBands,
   parseStarterKitSize,
+  raiseBudget,
   splitStarterKitPreview,
   STARTER_KIT_BUDGETS,
   STARTER_KIT_MAX_SIZE,
@@ -225,7 +227,16 @@ interface StarterKitBodyProps {
   onBudgetChange: (budget: StarterKitBudget) => void;
 }
 
-type Announcement = { readonly kind: "one" } | { readonly kind: "all"; readonly count: number };
+type Announcement =
+  | { readonly kind: "one" }
+  | { readonly kind: "all"; readonly count: number }
+  | { readonly kind: "budget"; readonly budget: StarterKitBudget };
+
+/** Spec 0106 AC-12: the raise button label per current choice. */
+const RAISE_LABEL_KEYS = {
+  budget: "raiseToMid",
+  mid: "raiseToAny",
+} as const satisfies Record<Exclude<StarterKitBudget, "any">, string>;
 
 function StarterKitBody({
   kit,
@@ -236,6 +247,7 @@ function StarterKitBody({
   onBudgetChange,
 }: StarterKitBodyProps) {
   const t = useTranslations("starterKit");
+  const locale = useLocale();
   const shoppingList = useShoppingList();
   const addItems = useAddStarterKitItems();
   const mocktail = mode === "mocktail";
@@ -268,6 +280,17 @@ function StarterKitBody({
     }
     lastPressed.current = null;
   }, [size]);
+
+  // Spec 0106 AC-17: the raise button can vanish once the looser kit fills the
+  // list, so focus moves to the newly checked choice instead of the page body.
+  const choiceRef = useRef<HTMLFieldSetElement>(null);
+  const raised = useRef(false);
+  useEffect(() => {
+    if (raised.current) {
+      choiceRef.current?.querySelector<HTMLInputElement>("input:checked")?.focus();
+    }
+    raised.current = false;
+  }, [budget]);
 
   // AC-12: nothing left to plan.
   if (kit.complete) {
@@ -353,6 +376,21 @@ function StarterKitBody({
       current.has(ingredientId) ? withoutId(current, ingredientId) : withId(current, ingredientId),
     );
 
+  // Spec 0106 AC-17: a press of the choice or the raise button is announced.
+  const chooseBudget = (to: StarterKitBudget, source: "control" | "raise") => {
+    if (to === budget) {
+      return;
+    }
+    raised.current = source === "raise";
+    setAnnouncement({ kind: "budget", budget: to });
+    onBudgetChange(to);
+  };
+
+  const raiseTo = raiseBudget(budget);
+  const bands = formatPriceTierBands(locale);
+  // AC-12: the list ended before the chosen size, and why.
+  const endedEarly = rows.length < size ? kit.stoppedBy : null;
+
   const pressSize = (direction: "fewer" | "more") => {
     lastPressed.current = direction;
     onSizeChange(size + (direction === "more" ? 1 : -1));
@@ -401,21 +439,24 @@ function StarterKitBody({
             +
           </Button>
         </div>
-        <div className="flex flex-col items-end gap-one">
-          <Button disabled={allPending || listLoading || notOnList.length === 0} onClick={addAll}>
-            {t("addAll")}
-          </Button>
-          {allError && (
-            <Text variant="bodySmall" className="text-danger" role="alert">
-              {t("addAllFailed")}
-            </Text>
-          )}
-        </div>
+        {/* Spec 0106 AC-12: no Add all when a cap leaves no rows. */}
+        {rows.length > 0 && (
+          <div className="flex flex-col items-end gap-one">
+            <Button disabled={allPending || listLoading || notOnList.length === 0} onClick={addAll}>
+              {t("addAll")}
+            </Button>
+            {allError && (
+              <Text variant="bodySmall" className="text-danger" role="alert">
+                {t("addAllFailed")}
+              </Text>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Spec 0106 AC-6: the price range choice, bar kit only, with the size control. */}
       {!mocktail && (
-        <fieldset className="flex flex-col gap-two">
+        <fieldset ref={choiceRef} className="flex flex-col gap-two">
           <legend className="mb-one">
             <Text variant="label" as="span">
               {t("budgetLabel")}
@@ -429,119 +470,139 @@ function StarterKitBody({
                   name="starter-kit-budget"
                   value={option}
                   checked={budget === option}
-                  onChange={() => onBudgetChange(option)}
+                  onChange={() => chooseBudget(option, "control")}
                   className="accent-accent"
                 />
                 {t(BUDGET_LABEL_KEYS[option])}
               </label>
             ))}
           </div>
+          {/* AC-8: the amounts come from PRICE_TIER_BANDS_USD, never the message. */}
+          <Text variant="bodySmall" muted>
+            {t("budgetNote", bands)}
+          </Text>
         </fieldset>
       )}
 
       <Text variant="heading" as="h2" id="starter-kit-list-heading" className="sr-only">
         {mocktail ? t("mocktailTitle") : t("title")}
       </Text>
-      <ol className="flex flex-col gap-one">
-        {rows.map((row) => {
-          const pending = pendingIds.has(row.ingredientId) || allPending;
-          const expanded = expandedIds.has(row.ingredientId);
-          const drinksId = `starter-kit-drinks-${row.ingredientId}`;
-          const { shown, remaining } = splitStarterKitPreview(row);
-          const isOnList = onList.has(row.ingredientId);
+      {rows.length > 0 && (
+        <ol className="flex flex-col gap-one">
+          {rows.map((row) => {
+            const pending = pendingIds.has(row.ingredientId) || allPending;
+            const expanded = expandedIds.has(row.ingredientId);
+            const drinksId = `starter-kit-drinks-${row.ingredientId}`;
+            const { shown, remaining } = splitStarterKitPreview(row);
+            const isOnList = onList.has(row.ingredientId);
 
-          return (
-            <li
-              key={row.ingredientId}
-              className="flex flex-col gap-two rounded-medium border border-border bg-surface px-three py-two"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-two">
-                <div className="flex min-w-0 items-start gap-three">
-                  <Text
-                    variant="subheading"
-                    as="span"
-                    aria-hidden="true"
-                    className="text-accent-soft"
-                  >
-                    {row.rank}
-                  </Text>
-                  <div className="flex min-w-0 flex-col">
-                    <Text variant="body">{row.name}</Text>
-                    {/* Spec 0106 AC-7: the tier as a word, under any choice; none when unset. */}
-                    {!mocktail && row.priceTier !== null && (
-                      <Text variant="bodySmall" className="text-accent-soft">
-                        {t(TIER_LABEL_KEYS[row.priceTier])}
-                      </Text>
-                    )}
-                    <Text variant="bodySmall" muted>
-                      {t("added", { count: row.addedCount })}
-                      {" · "}
-                      {t("runningTotal", { count: row.runningTotal })}
+            return (
+              <li
+                key={row.ingredientId}
+                className="flex flex-col gap-two rounded-medium border border-border bg-surface px-three py-two"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-two">
+                  <div className="flex min-w-0 items-start gap-three">
+                    <Text
+                      variant="subheading"
+                      as="span"
+                      aria-hidden="true"
+                      className="text-accent-soft"
+                    >
+                      {row.rank}
                     </Text>
-                    {row.closerCount !== null && (
+                    <div className="flex min-w-0 flex-col">
+                      <Text variant="body">{row.name}</Text>
+                      {/* Spec 0106 AC-7: the tier as a word, under any choice; none when unset. */}
+                      {!mocktail && row.priceTier !== null && (
+                        <Text variant="bodySmall" className="text-accent-soft">
+                          {t(TIER_LABEL_KEYS[row.priceTier])}
+                        </Text>
+                      )}
                       <Text variant="bodySmall" muted>
-                        {t("closer", { count: row.closerCount })}
+                        {t("added", { count: row.addedCount })}
+                        {" · "}
+                        {t("runningTotal", { count: row.runningTotal })}
+                      </Text>
+                      {row.closerCount !== null && (
+                        <Text variant="bodySmall" muted>
+                          {t("closer", { count: row.closerCount })}
+                        </Text>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-two">
+                    {row.addedCount > 0 && (
+                      <Button
+                        variant="secondary"
+                        aria-expanded={expanded}
+                        aria-controls={drinksId}
+                        onClick={() => toggleExpanded(row.ingredientId)}
+                      >
+                        {expanded ? t("hideDrinks") : t("showDrinks")}
+                      </Button>
+                    )}
+                    <Button
+                      variant="secondary"
+                      disabled={pending || listLoading || isOnList}
+                      onClick={() => addOne(row)}
+                    >
+                      {isOnList ? t("onList") : t("addToList")}
+                    </Button>
+                  </div>
+                </div>
+
+                {expanded && (
+                  <div id={drinksId} className="flex flex-col gap-one pl-six">
+                    <ul className="flex flex-col gap-one">
+                      {shown.map((recipe) => (
+                        <li key={recipe.id}>
+                          <Link
+                            href={`/recipes/${buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName)}`}
+                            className="text-body-small text-accent-soft underline"
+                          >
+                            {recipe.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    {remaining > 0 && (
+                      <Text variant="bodySmall" muted>
+                        {t("moreDrinks", { count: remaining })}
                       </Text>
                     )}
                   </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-two">
-                  {row.addedCount > 0 && (
-                    <Button
-                      variant="secondary"
-                      aria-expanded={expanded}
-                      aria-controls={drinksId}
-                      onClick={() => toggleExpanded(row.ingredientId)}
-                    >
-                      {expanded ? t("hideDrinks") : t("showDrinks")}
-                    </Button>
-                  )}
-                  <Button
-                    variant="secondary"
-                    disabled={pending || listLoading || isOnList}
-                    onClick={() => addOne(row)}
-                  >
-                    {isOnList ? t("onList") : t("addToList")}
-                  </Button>
-                </div>
-              </div>
+                )}
 
-              {expanded && (
-                <div id={drinksId} className="flex flex-col gap-one pl-six">
-                  <ul className="flex flex-col gap-one">
-                    {shown.map((recipe) => (
-                      <li key={recipe.id}>
-                        <Link
-                          href={`/recipes/${buildRecipeSlugPath(recipe.id, recipe.name, recipe.baseName)}`}
-                          className="text-body-small text-accent-soft underline"
-                        >
-                          {recipe.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  {remaining > 0 && (
-                    <Text variant="bodySmall" muted>
-                      {t("moreDrinks", { count: remaining })}
-                    </Text>
-                  )}
-                </div>
-              )}
+                {rowErrors.has(row.ingredientId) && (
+                  <Text variant="bodySmall" className="text-danger" role="alert">
+                    {t("addFailed")}
+                  </Text>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      )}
 
-              {rowErrors.has(row.ingredientId) && (
-                <Text variant="bodySmall" className="text-danger" role="alert">
-                  {t("addFailed")}
-                </Text>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-
-      {rows.length < size && kit.stoppedBy === "allCovered" && (
+      {endedEarly === "allCovered" && (
         <Text variant="bodySmall" muted>
           {t("everyDrinkCovered")}
         </Text>
+      )}
+
+      {/* Spec 0106 AC-12: the cap ran out of drinks; offer one step looser. */}
+      {endedEarly === "budget" && !mocktail && (
+        <div className="flex flex-col items-start gap-two">
+          <Text variant="bodySmall" muted>
+            {t("budgetStopped")}
+          </Text>
+          {raiseTo !== null && budget !== "any" && (
+            <Button variant="secondary" onClick={() => chooseBudget(raiseTo, "raise")}>
+              {t(RAISE_LABEL_KEYS[budget])}
+            </Button>
+          )}
+        </div>
       )}
 
       {/* AC-17: a successful add or Add all is announced politely. */}
@@ -550,7 +611,9 @@ function StarterKitBody({
           ? ""
           : announcement.kind === "one"
             ? t("addedOne")
-            : t("addedAll", { count: announcement.count })}
+            : announcement.kind === "all"
+              ? t("addedAll", { count: announcement.count })
+              : t("kitUpdated", { range: t(BUDGET_LABEL_KEYS[announcement.budget]) })}
       </Text>
     </section>
   );

@@ -843,7 +843,19 @@
     "sizeValueItems_one": "{{value}} item",
     "sizeValueItems_other": "{{value}} itens",
     "addedAll_one": "{{value}} item adicionado à sua lista de compras",
-    "addedAll_other": "{{value}} itens adicionados à sua lista de compras"
+    "addedAll_other": "{{value}} itens adicionados à sua lista de compras",
+    "budgetLabel": "Faixa de preço",
+    "budgetAny": "Qualquer preço",
+    "budgetMid": "Até gama média",
+    "budgetBudget": "Só econômico",
+    "tierBudget": "Econômico",
+    "tierMid": "Gama média",
+    "tierPremium": "Premium",
+    "budgetNote": "As faixas de preço são uma referência aproximada para uma garrafa típica nos EUA: econômico abaixo de {{low}}, gama média de {{low}} a {{high}}, premium acima de {{high}}.",
+    "budgetStopped": "Nenhuma outra garrafa desta faixa de preço acrescenta drinks.",
+    "raiseToMid": "Mostrar também gama média",
+    "raiseToAny": "Mostrar qualquer preço",
+    "kitUpdated": "Kit atualizado: {{range}}"
   },
   "recipeJournal": {
     "title": "Minhas notas",

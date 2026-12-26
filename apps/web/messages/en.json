@@ -1781,7 +1781,12 @@
     "budgetBudget": "Budget only",
     "tierBudget": "Budget",
     "tierMid": "Mid range",
-    "tierPremium": "Premium"
+    "tierPremium": "Premium",
+    "budgetNote": "Price ranges are rough guides for a typical bottle in the US: budget under {low}, mid range {low} to {high}, premium above {high}.",
+    "budgetStopped": "No more bottles in this price range add drinks.",
+    "raiseToMid": "Show mid range too",
+    "raiseToAny": "Show any price",
+    "kitUpdated": "Kit updated: {range}"
   },
   "recipeJournal": {
     "title": "My notes",
