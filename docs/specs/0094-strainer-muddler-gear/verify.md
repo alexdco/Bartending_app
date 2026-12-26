@@ -16,7 +16,7 @@ _Steps derived from spec 0094 acceptance criteria. `/check verify` runs these; `
 
 ## Commands
 - [x] Paste `supabase/tests/strainer_muddler_gear_check.sql` into the SQL editor → the raised report shows only PASS lines → AC-1, AC-4, AC-5, AC-6, AC-9
-- [ ] `select count(*) from recipes where deleted_at is null and extra_tools is null` → 0 → AC-3
+- [x] `select count(*) from recipes where deleted_at is null and extra_tools is null` → 0 → AC-3
 - [x] `pnpm vitest run packages/shared/src/gear.test.ts packages/shared/src/adminRecipes.test.ts packages/shared/src/submissions` → all pass → AC-4, AC-7
 - [x] `pnpm vitest run supabase/functions/generate-drink-idea` → all pass → AC-8
 - [ ] `pnpm --filter web test:a11y` on Pantry, search, and the admin recipe form → no serious or critical violation (owed: the spec 0058 axe suite is not built yet, feature 61) → AC-10
