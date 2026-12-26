@@ -15,10 +15,10 @@ _Steps derived from spec 0094 acceptance criteria. `/check verify` runs these; `
 - [ ] Switch the web app to each of the nine locales on Pantry and the admin form → every new label and hint is translated, no raw keys → AC-10
 
 ## Commands
-- [ ] Paste `supabase/tests/strainer_muddler_gear_check.sql` into the SQL editor → the raised report shows only PASS lines → AC-1, AC-4, AC-5, AC-6, AC-9
+- [x] Paste `supabase/tests/strainer_muddler_gear_check.sql` into the SQL editor → the raised report shows only PASS lines → AC-1, AC-4, AC-5, AC-6, AC-9
 - [ ] `select count(*) from recipes where deleted_at is null and extra_tools is null` → 0 → AC-3
-- [ ] `pnpm vitest run packages/shared/src/gear.test.ts packages/shared/src/adminRecipes.test.ts packages/shared/src/submissions` → all pass → AC-4, AC-7
-- [ ] `pnpm vitest run supabase/functions/generate-drink-idea` → all pass → AC-8
+- [x] `pnpm vitest run packages/shared/src/gear.test.ts packages/shared/src/adminRecipes.test.ts packages/shared/src/submissions` → all pass → AC-4, AC-7
+- [x] `pnpm vitest run supabase/functions/generate-drink-idea` → all pass → AC-8
 - [ ] `pnpm --filter web test:a11y` on Pantry, search, and the admin recipe form → no serious or critical violation (owed: the spec 0058 axe suite is not built yet, feature 61) → AC-10
 - [ ] Search the code for `missingTool\b` and `missing_tool\b` outside migrations and docs → no hits; `["recipes","detail"]` rows carry no tool field → AC-7, AC-11
 
