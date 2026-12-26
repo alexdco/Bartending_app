@@ -95,7 +95,32 @@ _Steps derived from spec 0106 acceptance criteria. `/check verify` runs these; `
 - [ ] Early end note and raise button: driven by `StarterKit.stoppedBy` and `raiseBudget(budget)`; flip the intercepted tiers so the cap no longer runs out → the note and button disappear → AC-12
 - [ ] Note amounts: change `PRICE_TIER_BANDS_USD` locally to `{ low: 25, high: 50 }` → both apps' notes show $25 and $50 with no message edit (revert afterwards) → AC-8
 
+## Finish (task 6)
+
+### UI / manual
+
+- [ ] Accept analytics consent on web, open `/en/starter-kit?budget=mid` → PostHog gets `starter_kit_viewed` with `budget: "mid"` and `platform: "web"` → AC-15
+- [ ] Press + → `starter_kit_size_changed` carries the current `budget`; press Add to shopping list on a row → `starter_kit_added_to_list` carries it too → AC-15
+- [ ] Press "Budget only" → one `starter_kit_budget_changed` with `from_budget: "mid"`, `to_budget: "budget"`, `source: "control"`, `mode: "bar"`, and nothing about the user → AC-15
+- [ ] Press the raise button (use the intercepted tiers from the tasks 4 and 5 section) → `starter_kit_budget_changed` with `source: "raise"` → AC-15
+- [ ] Edit `?budget=` by hand and reload → no `starter_kit_budget_changed` → AC-15
+- [ ] Mocktails mode with `?budget=budget` → `starter_kit_viewed` and the other kit events carry `budget: "any"` → AC-15
+- [ ] Repeat the event checks on mobile (Android emulator, consent accepted) → the same events with `platform: "mobile"` → AC-15
+- [ ] Web keyboard: Tab from the size control → focus lands on the checked radio with a visible 2px ring; arrow keys move the choice, update the URL, and announce "Kit updated: <range>" → AC-17
+- [ ] Mobile in dark mode → the tier word under each row (accentSoft) reads clearly, at least 4.5:1 on the row surface → AC-17
+- [ ] Switch each app through all nine locales → every new string (choice, tiers, note, early end note, raise buttons, announcement, admin tier strings) is translated, none in English outside `en` → AC-16
+
+### Commands
+
+- [ ] `pnpm exec vitest run packages/shared/src/analytics.test.ts` → passes, including the `budget` property and `starter_kit_budget_changed` dropping extra fields → AC-15
+- [ ] `pnpm exec vitest run apps/web/src/i18n apps/mobile/src/i18n` → every key in all nine locale files on both apps → AC-16
+
+### Value sourcing
+
+- [ ] `budget`, `from_budget`, `to_budget`: the parsed choice before and after the press; start from `?budget=cheap` (parsed as Any) and press Budget only → `from_budget: "any"` → AC-15
+- [ ] `source`: which control was pressed (the choice gives `control`, the raise button gives `raise`) → AC-15
+
 ## Acceptance-criteria coverage
 
 - AC-1: tracer tiers and the check constraint (task 1), the full review pass (task 2) · AC-2: the propose run and review file · AC-3: privileges, the script validation, Part 3 · AC-4: Part 1 and 2 · AC-13: Part 4, the admin select and filter · AC-5: catalog field, public page · AC-6: choice, param parsing, mocktail hiding · AC-7: tier words · AC-9: cap, reachable only (unit tests) · AC-10: Any regression · AC-11: recompute, expanded reset, Add all · AC-12: `stoppedBy` (unit tests), the early end note, raise button, and zero row state (tasks 4, 5) · AC-8: the note on both apps · AC-14: the mobile screen · AC-17: radio groups and the announcement (task 6 finishes the pass)
-- Still to come: AC-15, AC-16 (analytics and the locale review, task 6), and the AC-17 accessibility pass
+- AC-15: the event checks on both apps and the builder tests (task 6) · AC-16: the locale switch and the key tests · AC-17: the radio groups, announcements, focus after a raise, keyboard, and contrast (tasks 4 to 6). Every AC now has a step.

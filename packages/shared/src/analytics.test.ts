@@ -43,6 +43,7 @@ import {
   buildCollectionSharedEvent,
   parseRecipeSubmissionFormEntry,
   buildStarterKitAddedToListEvent,
+  buildStarterKitBudgetChangedEvent,
   buildStarterKitSizeChangedEvent,
   buildStarterKitViewedEvent,
 } from "./analytics";
@@ -263,12 +264,13 @@ describe("party plan events (spec 0072 AC-18)", () => {
 
 // covers: AC-14 (spec 0077)
 describe("starter kit events (spec 0077 AC-14)", () => {
-  it("starter_kit_viewed carries exactly kit_size, mode, owned_count, row_count, platform", () => {
+  it("starter_kit_viewed carries exactly kit_size, mode, owned_count, row_count, budget, platform", () => {
     const event = buildStarterKitViewedEvent({
       kit_size: 6,
       mode: "bar",
       owned_count: 2,
       row_count: 6,
+      budget: "budget",
       platform: "web",
       ...({ user_id: "u1" } as object),
     });
@@ -278,15 +280,17 @@ describe("starter kit events (spec 0077 AC-14)", () => {
       mode: "bar",
       owned_count: 2,
       row_count: 6,
+      budget: "budget",
       platform: "web",
     });
   });
 
-  it("starter_kit_size_changed carries exactly from_size, to_size, mode, platform", () => {
+  it("starter_kit_size_changed carries exactly from_size, to_size, mode, budget, platform", () => {
     const event = buildStarterKitSizeChangedEvent({
       from_size: 6,
       to_size: 7,
       mode: "mocktail",
+      budget: "any",
       platform: "mobile",
     });
     expect(event.name).toBe("starter_kit_size_changed");
@@ -294,6 +298,7 @@ describe("starter kit events (spec 0077 AC-14)", () => {
       from_size: 6,
       to_size: 7,
       mode: "mocktail",
+      budget: "any",
       platform: "mobile",
     });
   });
@@ -305,6 +310,7 @@ describe("starter kit events (spec 0077 AC-14)", () => {
       rank: 2,
       count: 1,
       mode: "bar",
+      budget: "mid",
       platform: "web",
     });
     expect(event.name).toBe("starter_kit_added_to_list");
@@ -314,6 +320,7 @@ describe("starter kit events (spec 0077 AC-14)", () => {
       rank: 2,
       count: 1,
       mode: "bar",
+      budget: "mid",
       platform: "web",
     });
   });
@@ -325,6 +332,7 @@ describe("starter kit events (spec 0077 AC-14)", () => {
       rank: 1,
       count: 5,
       mode: "bar",
+      budget: "budget",
       platform: "web",
     });
     expect(event.properties).toMatchObject({
@@ -332,8 +340,33 @@ describe("starter kit events (spec 0077 AC-14)", () => {
       ingredient_id: null,
       rank: null,
       count: 5,
+      budget: "budget",
     });
   });
+});
+
+// covers: AC-15 (spec 0106)
+describe("starter kit budget event (spec 0106 AC-15)", () => {
+  it.each(["control", "raise"] as const)(
+    "starter_kit_budget_changed carries exactly from_budget, to_budget, source, mode, platform (%s)",
+    (source) => {
+      const event = buildStarterKitBudgetChangedEvent({
+        from_budget: "budget",
+        to_budget: "mid",
+        source,
+        platform: "mobile",
+        ...({ user_id: "u1", mode: "mocktail" } as object),
+      });
+      expect(event.name).toBe("starter_kit_budget_changed");
+      expect(event.properties).toEqual({
+        from_budget: "budget",
+        to_budget: "mid",
+        source,
+        mode: "bar",
+        platform: "mobile",
+      });
+    },
+  );
 });
 
 describe("starter bottles CTA event (spec 0095 AC-6)", () => {

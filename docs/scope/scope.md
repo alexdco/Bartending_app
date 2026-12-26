@@ -1921,14 +1921,14 @@ Spec [0094](../specs/0094-strainer-muddler-gear/index.md) · code in `supabase/m
 Per ingredient price tiers (seeded by a propose and review script) so the kit can respect a budget. Moved from Deferred (from spec 0077, feature 99).
 **Done when:** every bar kit ingredient has a reviewed price tier, and you can ask for a starter kit within a budget.
 - [x] Design it (spec): [0106](../specs/0106-starter-kit-budget-tier/index.md)
-- [ ] Build it: `/develop starter kit budget tier`
+- [x] Build it: `/develop starter kit budget tier`
   - [x] Thread: migration A (`price_tier` column, `starter_kit_catalog` with `price_tier`, `apply_ingredient_price_tiers`, 6 tracer tiers), `priceTier.ts` and the capped `buildStarterKit`, the web `?budget` choice and row tier words, satisfies AC-1, AC-5, AC-6, AC-7, AC-9, AC-10, AC-11 (migration A live 2026-12-26: 6 tracer tiers, apply function service role only; the live kit gives 12 rows under Any, 6 under Up to mid range, 4 under Budget only)
   - [x] Data and admin: propose and apply scripts, the review pass, migration B (`admin_set_ingredient_price_tier`), the admin tier select and Not set checkbox, coverage check at 0, satisfies AC-1 to AC-4, AC-13 (task 2 done 2026-12-26: 482 tiers reviewed and applied, 18 hand fixes; coverage check Part 1 at 0 of 481 and Part 3 ALL PASS live; task 3 done 2026-12-26: migration B live, check Part 4 ALL PASS, admin tier select and Not set filter on the web list)
   - [x] Web thicken and mobile parity: the note, the early end note and raise button, mocktail hiding, the radio group, then the mobile screen, satisfies AC-6, AC-8, AC-12, AC-14, AC-17 (tasks 4 and 5 done 2026-12-26: web driven live with real tiers, plus intercepted tiers for the early end and zero row states; mobile checked on the Android emulator, radios expose their checked state)
-  - [ ] Finish: analytics, strings in all nine locales on both apps, accessibility pass, satisfies AC-15, AC-16, AC-17
+  - [x] Finish: analytics, strings in all nine locales on both apps, accessibility pass, satisfies AC-15, AC-16, AC-17 (task 6 done 2026-12-26: `budget` on the three kit events and `starter_kit_budget_changed` on both apps; every new string translated in all nine locales on both apps; keyboard, focus ring, and contrast checked, mobile tier word moved to accentSoft for 4.5:1 in dark mode)
 - [ ] Verify it: `/check verify starter kit budget tier`
 - [ ] Test it: `/test starter kit budget tier`
-Spec [0106](../specs/0106-starter-kit-budget-tier/index.md) · code in `supabase/migrations`, `packages/shared/src/priceTier.ts`, `packages/shared/src/starterKit.ts`, `packages/shared/src/adminIngredients.ts`, `packages/shared/scripts`, `apps/web/src/starter-kit`, `apps/web/src/admin`, `apps/mobile/src/starter-kit`
+Spec [0106](../specs/0106-starter-kit-budget-tier/index.md) · code in `supabase/migrations`, `packages/shared/src/priceTier.ts`, `packages/shared/src/starterKit.ts`, `packages/shared/src/adminIngredients.ts`, `packages/shared/src/analytics.ts`, `packages/shared/scripts`, `apps/web/src/starter-kit`, `apps/web/src/admin`, `apps/mobile/src/starter-kit`
 
 ### 146. Strength data upkeep · in-progress
 Clear `strength_reviewed_at` when an ingredient is reclassified across the alcoholic line, and run a measure review pass for the 60 recipes with an unmeasured alcoholic line (moved from Deferred, from spec 0078, feature 97).

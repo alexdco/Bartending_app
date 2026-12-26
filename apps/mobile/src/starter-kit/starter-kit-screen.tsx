@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import {
   buildStarterKit,
   buildStarterKitAddedToListEvent,
+  buildStarterKitBudgetChangedEvent,
   buildStarterKitSizeChangedEvent,
   buildStarterKitViewedEvent,
   clampStarterKitSize,
@@ -120,12 +121,13 @@ export function StarterKitScreen() {
     const event = buildStarterKitViewedEvent({
       kit_size: size,
       mode,
+      budget,
       owned_count: kit.ownedCount,
       row_count: kit.complete ? 0 : Math.min(kit.rows.length, size),
       platform: PLATFORM,
     });
     track(event.name, event.properties);
-  }, [failed, kit, ready, size, mode]);
+  }, [failed, kit, ready, size, mode, budget]);
 
   const setSize = (next: number) => {
     const to = clampStarterKitSize(next);
@@ -136,6 +138,7 @@ export function StarterKitScreen() {
       from_size: size,
       to_size: to,
       mode,
+      budget,
       platform: PLATFORM,
     });
     track(event.name, event.properties);
@@ -323,6 +326,7 @@ function StarterKitBody({
       rank: row.rank,
       count: 1,
       mode,
+      budget,
       platform: PLATFORM,
     });
     try {
@@ -354,6 +358,7 @@ function StarterKitBody({
       rank: null,
       count: ids.length,
       mode,
+      budget,
       platform: PLATFORM,
     });
     try {
@@ -379,6 +384,14 @@ function StarterKitBody({
       return;
     }
     raisedTo.current = source === "raise" ? to : null;
+    // Spec 0106 AC-15: presses only; a hand edited URL never reaches here.
+    const event = buildStarterKitBudgetChangedEvent({
+      from_budget: budget,
+      to_budget: to,
+      source,
+      platform: PLATFORM,
+    });
+    track(event.name, event.properties);
     AccessibilityInfo.announceForAccessibility(
       t("starterKit.kitUpdated", { range: t(BUDGET_LABEL_KEYS[to]) }),
     );
@@ -482,9 +495,10 @@ function StarterKitBody({
                   </Text>
                   <View style={styles.rowText}>
                     <Text variant="body">{row.name}</Text>
-                    {/* Spec 0106 AC-7: the tier as a word, under any choice; none when unset. */}
+                    {/* Spec 0106 AC-7: the tier as a word, under any choice; none when unset.
+                        accentSoft, not accent: small text needs 4.5:1 on the dark surface. */}
                     {!mocktail && row.priceTier !== null && (
-                      <Text variant="bodySmall" style={{ color: theme.accent }}>
+                      <Text variant="bodySmall" style={{ color: theme.accentSoft }}>
                         {t(TIER_LABEL_KEYS[row.priceTier])}
                       </Text>
                     )}
