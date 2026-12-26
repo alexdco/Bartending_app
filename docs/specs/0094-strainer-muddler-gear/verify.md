@@ -5,7 +5,7 @@ _Steps derived from spec 0094 acceptance criteria. `/check verify` runs these; `
 - [ ] Open Pantry, My gear (web and mobile) → five tools (shaker, mixing glass, blender, strainer, muddler) inside the labelled tools group, with the strainer hint; ticking strainer and muddler saves and survives a reload → AC-5, AC-10
 - [ ] Own only a shaker, search "mojito" and "daiquiri" → the Mojito shows "Needs a muddler", the Daiquiri shows "Needs a strainer"; turn on only my gear → both disappear and the page still fills to 20 → AC-5, AC-6, AC-7
 - [ ] Own no tools, find a shaken, strained, and muddled drink on search and on pantry drink ideas (web and mobile) → chips "Needs a shaker", "Needs a strainer", "Needs a muddler", in that order, as text → AC-6, AC-7
-- [ ] Own only a shaker, a stirred drink with a strainer → only "Needs a strainer" (the shaker covers the mixing glass, nothing covers a strainer) → AC-5, AC-6
+- [x] Own only a shaker, a stirred drink with a strainer → only "Needs a strainer" (the shaker covers the mixing glass, nothing covers a strainer) → AC-5, AC-6
 - [ ] Admin recipe form, edit a recipe whose tools came from the classifier and change only its name → `extra_tools_source` stays `classifier`; tick "Needs a muddler" and save → `{strainer,muddler}` or `{muddler}` with source `admin` → AC-4
 - [ ] Admin recipe form, create a recipe with both boxes unticked → `extra_tools = {}`, source `admin` → AC-4
 - [ ] Approve a community submission with "Needs a strainer" ticked → the new recipe has `{strainer}` with source `admin` → AC-4
