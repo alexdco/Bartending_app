@@ -20,7 +20,7 @@ _Steps derived from spec 0094 acceptance criteria. `/check verify` runs these; `
 - [x] `pnpm vitest run packages/shared/src/gear.test.ts packages/shared/src/adminRecipes.test.ts packages/shared/src/submissions` → all pass → AC-4, AC-7
 - [x] `pnpm vitest run supabase/functions/generate-drink-idea` → all pass → AC-8
 - [ ] `pnpm --filter web test:a11y` on Pantry, search, and the admin recipe form → no serious or critical violation (owed: the spec 0058 axe suite is not built yet, feature 61) → AC-10
-- [ ] Search the code for `missingTool\b` and `missing_tool\b` outside migrations and docs → no hits; `["recipes","detail"]` rows carry no tool field → AC-7, AC-11
+- [x] Search the code for `missingTool\b` and `missing_tool\b` outside migrations and docs → no hits; `["recipes","detail"]` rows carry no tool field → AC-7, AC-11
 
 ## Acceptance-criteria coverage
 - AC-1 · SQL check (pairing, subset, source)
