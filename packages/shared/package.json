@@ -20,7 +20,8 @@
     "./recipe-images": "./src/recipeImages.ts",
     "./quiz-generation": "./src/quizGeneration.ts",
     "./claude-model": "./src/claudeModel.ts",
-    "./price-tier": "./src/priceTier.ts"
+    "./price-tier": "./src/priceTier.ts",
+    "./ingredient-price-tier-proposals": "./src/ingredientPriceTierProposals.ts"
   },
   "scripts": {
     "lint": "eslint .",
@@ -45,6 +46,8 @@
     "apply-ingredient-substitutes": "tsx scripts/apply-ingredient-substitutes.ts",
     "propose-ingredient-strength": "tsx scripts/propose-ingredient-strength.ts",
     "apply-ingredient-strength": "tsx scripts/apply-ingredient-strength.ts",
+    "propose-ingredient-price-tiers": "tsx --env-file-if-exists=.env scripts/propose-ingredient-price-tiers.ts",
+    "apply-ingredient-price-tiers": "tsx --env-file-if-exists=.env scripts/apply-ingredient-price-tiers.ts",
     "list-measure-review": "tsx scripts/list-measure-review.ts",
     "apply-measure-review": "tsx scripts/apply-measure-review.ts",
     "propose-glossary-candidates": "tsx scripts/propose-glossary-candidates.ts",
