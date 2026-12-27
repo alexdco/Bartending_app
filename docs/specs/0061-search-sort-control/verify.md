@@ -7,7 +7,7 @@ Before you start: `supabase/migrations/20261118120000_search_sort_order.sql` is 
 - [ ] Paste `supabase/tests/search_sort_check.sql` into the SQL editor → the report (raised as an error, everything rolled back) shows PASS on every line → AC-3, AC-4, AC-5, AC-6, AC-7, AC-14
 - [x] SQL: `select p.oid::regprocedure, p.proacl from pg_proc p where p.proname = 'search_recipes'` → one row, six arguments, execute for anon, authenticated, service_role, no public entry → AC-14, Risks
 - [ ] SQL (after tagging): `select count(*) from recipes where deleted_at is null and fame_score is null` is 0 → AC-15
-- [ ] SQL (after tagging): first 20 names of `search_recipes('', null, 20, 0, 'en')` differ from `search_recipes('', null, 20, 0, 'en', 'az')` → AC-15
+- [x] SQL (after tagging): first 20 names of `search_recipes('', null, 20, 0, 'en')` differ from `search_recipes('', null, 20, 0, 'en', 'az')` → AC-15
 - [x] `pnpm test` passes, including `packages/shared/src/recipes.test.ts`, `analytics.test.ts`, `apps/web/src/recipes/search-url.test.ts`, and the locale key tests on both apps → AC-8, AC-9, AC-11, AC-13, AC-14
 
 ## UI / manual: web
@@ -20,7 +20,7 @@ Before you start: `supabase/migrations/20261118120000_search_sort_order.sql` is 
 - [x] With "lime" typed in A to Z → drinks named with lime come first, A to Z, then drinks that only contain lime, A to Z → AC-5
 - [x] Scroll down a few pages, then click Popular → URL becomes `/search?q=lime`, the list is back at the top from the first page → AC-7, AC-8
 - [x] Press browser back → URL returns to `sort=az` and the list is A to Z again → AC-8
-- [ ] In A to Z with no query, scroll to the end → no recipe appears twice, the list ends → AC-7
+- [x] In A to Z with no query, scroll to the end → no recipe appears twice, the list ends → AC-7
 - [x] Switch the site to `ru`, choose A to Z → names follow the Cyrillic alphabet; switch to `ja` → untranslated (Latin) names come before kana names → AC-6
 - [x] Switch through all nine locales → the three labels are translated, and in ru, hi, ja, ko, zh the A to Z label is the "by name" wording, not Latin letters → AC-11
 - [x] Choose A to Z, go to the home page, click Search in the nav → the list ends up in A to Z and the URL gains `sort=az` → AC-9
@@ -48,17 +48,17 @@ Before you start: `supabase/migrations/20261118120000_search_sort_order.sql` is 
 - [x] Server initial sort: `/search?sort=az` server HTML is A to Z; `/search` server HTML is Popular → AC-8
 - [x] Client current sort comes from the URL only: edit the URL by hand to add or remove `sort=az` → the control follows it → AC-8
 - [x] URL on change: typing never drops `sort`, a sort change never drops `q` → AC-8
-- [ ] Tab memory: `sessionStorage["search.sort"]` is written only on a user change (check DevTools after a restore: unchanged) → AC-9
-- [ ] initialData only when it matches: load `/search?sort=az` with no query → no flash of Popular results; load `/search` after choosing A to Z in the tab → Popular first page, then a spinner, then A to Z (accepted tradeoff) → AC-8, AC-9
+- [x] Tab memory: `sessionStorage["search.sort"]` is written only on a user change (check DevTools after a restore: unchanged) → AC-9
+- [x] initialData only when it matches: load `/search?sort=az` with no query → no flash of Popular results; load `/search` after choosing A to Z in the tab → Popular first page, then a spinner, then A to Z (accepted tradeoff) → AC-8, AC-9
 - [ ] Scroll on change (web `window.scrollTo`, mobile `scrollToOffset`) → list top on both apps → AC-7
 - [ ] Mobile current sort from the root context: leaving and reopening search keeps it; nothing appears in AsyncStorage → AC-10
 - [ ] Mobile control position: in the fixed header, it does not scroll away with the list → AC-2
 - [x] Dedupe key: same query, same sort, re-render → no second `search_performed` → AC-13
-- [ ] Query key: switching sort and back shows the cached first sort instantly (key includes `sort`) → AC-7
+- [x] Query key: switching sort and back shows the cached first sort instantly (key includes `sort`) → AC-7
 - [x] Labels: every locale file on both apps has `search.sortLabel`, `search.sortPopular`, `search.sortAz` → AC-11
 - [x] Analytics `from`, `to`, `has_query`: values match the change made and whether a query was typed → AC-13
 - [x] `sort` on `search_performed`: equals the sort of the page reported → AC-13
-- [ ] Fame order (after tagging): Popular browse opens with famous drinks (Margarita, Mojito and similar), not "A. J." → AC-15
+- [x] Fame order (after tagging): Popular browse opens with famous drinks (Margarita, Mojito and similar), not "A. J." → AC-15
 
 ## Acceptance-criteria coverage
 - AC-1: web control steps · AC-2: mobile control steps · AC-3: SQL check, Value sourcing "which order" · AC-4: SQL check, displayed name step · AC-5: SQL check, "lime" web step · AC-6: SQL check, locale steps · AC-7: paging and scroll steps · AC-8: URL steps · AC-9: tab memory steps · AC-10: mobile memory steps · AC-11: label steps and locale tests · AC-12: accessibility steps · AC-13: PostHog steps · AC-14: SQL grants, old build, home hero and admin · AC-15: after tagging steps
