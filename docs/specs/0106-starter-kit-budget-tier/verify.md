@@ -38,7 +38,7 @@ _Steps derived from spec 0106 acceptance criteria. `/check verify` runs these; `
 - [x] Open `packages/shared/scripts/ingredient-price-tier-proposals.json` → needsCheck rows first, then by category, then English name; each row has `id`, `name`, `category`, `tier`, `reason`, `needsCheck` → AC-2
 - [x] Edit one row's `tier` to `cheap`, run `apply-ingredient-price-tiers` → exits non zero listing the error, nothing written; restore it → AC-3
 - [x] Run `apply-ingredient-price-tiers` again on the applied file → prints `0 written, 482 skipped` (every row already priced) → AC-3
-- [ ] Paste `supabase/tests/starter_kit_budget_tier_check.sql` Part 1 → `unpriced_count` 0; Part 2 → no rows → AC-4
+- [x] Paste `supabase/tests/starter_kit_budget_tier_check.sql` Part 1 → `unpriced_count` 0; Part 2 → no rows → AC-4
 - [ ] Paste Part 3 → the report ends in `ALL PASS` (staple, non alcoholic, unknown id, and unknown tier rejected with `22023`; a priced row skipped; service role only) → AC-3
 
 ### Value sourcing
