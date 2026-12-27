@@ -6,46 +6,46 @@ _Steps derived from spec 0106 acceptance criteria. `/check verify` runs these; `
 
 ### UI / manual
 
-- [ ] Open `/starter-kit` in bar mode with an empty pantry → a "Price range" radio group sits with the size control, Any price checked → AC-6
+- [x] Open `/starter-kit` in bar mode with an empty pantry → a "Price range" radio group sits with the size control, Any price checked → AC-6
 - [ ] Choose Budget only → the URL gains `?budget=budget` with `size` and the locale prefix kept; rows are Vodka, Light Rum, Triple Sec, Dry Vermouth, each labeled "Budget" → AC-6, AC-7, AC-9
 - [ ] Choose Up to mid range → 6 rows; Gin and Tequila labeled "Mid range"; no row above mid or unpriced → AC-7, AC-9
 - [ ] Choose Any price → `budget` leaves the URL; the 12 row spec 0077 kit returns; Rum, Bourbon, and the other unpriced rows show no tier word → AC-6, AC-7, AC-10
-- [ ] Expand a row, then change the choice → the kit recomputes with no network request and no spinner, the expanded row closes; the size stepper still never refetches → AC-11
-- [ ] Under Budget only, Add all → adds only the rows shown (all budget) → AC-11
-- [ ] Visit `?budget=cheap` and `?budget=mid&budget=budget` → both show Any price checked → AC-6
-- [ ] Switch to mocktails mode with `?budget=budget` → no choice, no tier words, the mocktail kit equals spec 0077's, and `budget` stays in the URL; switch back → Budget only is restored → AC-6
-- [ ] `/best-starter-bottles` → the same 12 bottles as before the migration → AC-5
+- [x] Expand a row, then change the choice → the kit recomputes with no network request and no spinner, the expanded row closes; the size stepper still never refetches → AC-11
+- [x] Under Budget only, Add all → adds only the rows shown (all budget) → AC-11
+- [x] Visit `?budget=cheap` and `?budget=mid&budget=budget` → both show Any price checked → AC-6
+- [x] Switch to mocktails mode with `?budget=budget` → no choice, no tier words, the mocktail kit equals spec 0077's, and `budget` stays in the URL; switch back → Budget only is restored → AC-6
+- [x] `/best-starter-bottles` → the same 12 bottles as before the migration → AC-5
 
 ### Commands
 
-- [ ] `pnpm exec vitest run packages/shared/src/starterKit packages/shared/src/priceTier` → all pass, including the Any regression snapshot → AC-9, AC-10, AC-11, AC-12
-- [ ] SQL: `select count(*) from jsonb_array_elements(public.starter_kit_catalog('en', false)->'ingredients') e where e ? 'price_tier'` → equals the ingredient count; same for `('en', true)` → AC-5
-- [ ] SQL: execute privilege on `apply_ingredient_price_tiers(jsonb)` → `service_role` only, not `anon` or `authenticated` → AC-3
+- [x] `pnpm exec vitest run packages/shared/src/starterKit packages/shared/src/priceTier` → all pass, including the Any regression snapshot → AC-9, AC-10, AC-11, AC-12
+- [x] SQL: `select count(*) from jsonb_array_elements(public.starter_kit_catalog('en', false)->'ingredients') e where e ? 'price_tier'` → equals the ingredient count; same for `('en', true)` → AC-5
+- [x] SQL: execute privilege on `apply_ingredient_price_tiers(jsonb)` → `service_role` only, not `anon` or `authenticated` → AC-3
 - [ ] SQL: `apply_ingredient_price_tiers('[{"id":"<a staple id>","price_tier":"budget"}]')` as service role → raises `22023`, nothing written → AC-3
 
 ### Value sourcing
 
-- [ ] Row tier word: change one tracer tier in SQL (inside a transaction you roll back, or set it back), reload → the word and the Budget only list follow `ingredients.price_tier` → AC-7, AC-9
-- [ ] Choice state: edit `?budget` by hand between `mid`, `budget`, and junk → the checked radio follows `parseStarterKitBudget` → AC-6
-- [ ] Baseline and running totals: add Vodka to the pantry → the baseline and the totals are the same under every choice → AC-9
-- [ ] Mode: toggle mocktails mode → the choice hides, the kit is built with no cap → AC-6
+- [x] Row tier word: change one tracer tier in SQL (inside a transaction you roll back, or set it back), reload → the word and the Budget only list follow `ingredients.price_tier` → AC-7, AC-9
+- [x] Choice state: edit `?budget` by hand between `mid`, `budget`, and junk → the checked radio follows `parseStarterKitBudget` → AC-6
+- [x] Baseline and running totals: add Vodka to the pantry → the baseline and the totals are the same under every choice → AC-9
+- [x] Mode: toggle mocktails mode → the choice hides, the kit is built with no cap → AC-6
 
 ## Data (task 2)
 
 ### Commands
 
 - [ ] `pnpm --filter @bartendingapp/shared propose-ingredient-price-tiers` with the review file present → refuses and exits non zero; with `--force` → proposes only rows still unpriced (0 after the apply), never priced ones → AC-2
-- [ ] Open `packages/shared/scripts/ingredient-price-tier-proposals.json` → needsCheck rows first, then by category, then English name; each row has `id`, `name`, `category`, `tier`, `reason`, `needsCheck` → AC-2
-- [ ] Edit one row's `tier` to `cheap`, run `apply-ingredient-price-tiers` → exits non zero listing the error, nothing written; restore it → AC-3
-- [ ] Run `apply-ingredient-price-tiers` again on the applied file → prints `0 written, 482 skipped` (every row already priced) → AC-3
+- [x] Open `packages/shared/scripts/ingredient-price-tier-proposals.json` → needsCheck rows first, then by category, then English name; each row has `id`, `name`, `category`, `tier`, `reason`, `needsCheck` → AC-2
+- [x] Edit one row's `tier` to `cheap`, run `apply-ingredient-price-tiers` → exits non zero listing the error, nothing written; restore it → AC-3
+- [x] Run `apply-ingredient-price-tiers` again on the applied file → prints `0 written, 482 skipped` (every row already priced) → AC-3
 - [ ] Paste `supabase/tests/starter_kit_budget_tier_check.sql` Part 1 → `unpriced_count` 0; Part 2 → no rows → AC-4
 - [ ] Paste Part 3 → the report ends in `ALL PASS` (staple, non alcoholic, unknown id, and unknown tier rejected with `22023`; a priced row skipped; service role only) → AC-3
 
 ### Value sourcing
 
 - [ ] Proposed tier, reason, needsCheck: come from Haiku in the propose script only, and reach the database only through the reviewed file → AC-2, AC-3
-- [ ] Applied tier: `ingredients.price_tier` for one reviewed row (say Rittenhouse Rye) equals the file's `tier` (`mid`, a hand fix) → AC-3
-- [ ] Live kit: under Budget only, an empty pantry gives 12 budget rows (Vodka, Light Rum, Rum, Triple Sec, ...); Any and Up to mid range give today's 12 → AC-9
+- [x] Applied tier: `ingredients.price_tier` for one reviewed row (say Rittenhouse Rye) equals the file's `tier` (`mid`, a hand fix) → AC-3
+- [x] Live kit: under Budget only, an empty pantry gives 12 budget rows (Vodka, Light Rum, Rum, Triple Sec, ...); Any and Up to mid range give today's 12 → AC-9
 
 ## Admin (task 3)
 
@@ -69,30 +69,30 @@ _Steps derived from spec 0106 acceptance criteria. `/check verify` runs these; `
 
 ### UI / manual (web)
 
-- [ ] Open `/en/starter-kit` as a bar user → under the Price range choice one line reads "Price ranges are rough guides for a typical bottle in the US: budget under $20, mid range $20 to $40, premium above $40." → AC-8
-- [ ] Switch the locale to `fr` and `ja` → the note shows the amounts in that locale's currency layout, with no decimals, and no hand typed number → AC-8
-- [ ] Press "Up to mid range" with a screen reader (or read the `role=status` region) → it announces "Kit updated: Up to mid range"; editing `?budget` by hand announces nothing → AC-17
-- [ ] Make Budget only run out early: in Playwright, intercept `rpc/starter_kit_catalog` and set every `price_tier` to premium except Vodka and Triple Sec, open `?size=6&budget=budget` → 2 rows, then "No more bottles in this price range add drinks." and a "Show mid range too" button → AC-12
-- [ ] Press "Show mid range too" → the URL gains `budget=mid` (size kept), the announcement reads "Kit updated: Up to mid range", focus lands on the checked "Up to mid range" radio, and the button now reads "Show any price" → AC-12, AC-17
-- [ ] Zero rows: intercept with every tier premium, open `?budget=budget` → the baseline line, the choice, the size control, the note, and the raise button show; no list and no Add all → AC-12
-- [ ] A kit that ends because every drink is covered still shows "That's every drink covered." and no raise button → AC-12
+- [x] Open `/en/starter-kit` as a bar user → under the Price range choice one line reads "Price ranges are rough guides for a typical bottle in the US: budget under $20, mid range $20 to $40, premium above $40." → AC-8
+- [x] Switch the locale to `fr` and `ja` → the note shows the amounts in that locale's currency layout, with no decimals, and no hand typed number → AC-8
+- [x] Press "Up to mid range" with a screen reader (or read the `role=status` region) → it announces "Kit updated: Up to mid range"; editing `?budget` by hand announces nothing → AC-17
+- [x] Make Budget only run out early: in Playwright, intercept `rpc/starter_kit_catalog` and set every `price_tier` to premium except Vodka and Triple Sec, open `?size=6&budget=budget` → 2 rows, then "No more bottles in this price range add drinks." and a "Show mid range too" button → AC-12
+- [x] Press "Show mid range too" → the URL gains `budget=mid` (size kept), the announcement reads "Kit updated: Up to mid range", focus lands on the checked "Up to mid range" radio, and the button now reads "Show any price" → AC-12, AC-17
+- [x] Zero rows: intercept with every tier premium, open `?budget=budget` → the baseline line, the choice, the size control, the note, and the raise button show; no list and no Add all → AC-12
+- [x] A kit that ends because every drink is covered still shows "That's every drink covered." and no raise button → AC-12
 
 ### UI / manual (mobile, Android emulator)
 
-- [ ] Open `exp://127.0.0.1:8081/--/starter-kit?budget=budget` → the stacked Price range radios with Budget only checked, the note with $20 and $40, and Budget under each row name → AC-14, AC-7, AC-8
-- [ ] `uiautomator dump` → each option is a RadioButton named by its label with the right `checked` value → AC-17
-- [ ] Choose "Up to mid range", then press + → the size grows and Up to mid range stays checked; choose Any price → the kit is the spec 0077 kit → AC-14, AC-6
+- [x] Open `exp://127.0.0.1:8081/--/starter-kit?budget=budget` → the stacked Price range radios with Budget only checked, the note with $20 and $40, and Budget under each row name → AC-14, AC-7, AC-8
+- [x] `uiautomator dump` → each option is a RadioButton named by its label with the right `checked` value → AC-17
+- [x] Choose "Up to mid range", then press + → the size grows and Up to mid range stays checked; choose Any price → the kit is the spec 0077 kit → AC-14, AC-6
 - [ ] With TalkBack on, change the choice → TalkBack says "Kit updated: <range>" → AC-17
 - [ ] Early end and zero rows on mobile (a pantry, or a temporary local tier override) → the same note, raise button, and hidden Add all as web → AC-14, AC-12
 - [ ] Mocktails mode (answer No at the age gate) with `budget=budget` → no choice, no note, no tier words → AC-6, AC-14
 
 ### Commands
 
-- [ ] `pnpm exec vitest run packages/shared/src/priceTier apps/web/src/i18n apps/mobile/src/i18n` → all pass, including `formatPriceTierBands` and the reviewed placeholder lists → AC-8, AC-16
+- [x] `pnpm exec vitest run packages/shared/src/priceTier apps/web/src/i18n apps/mobile/src/i18n` → all pass, including `formatPriceTierBands` and the reviewed placeholder lists → AC-8, AC-16
 
 ### Value sourcing
 
-- [ ] Early end note and raise button: driven by `StarterKit.stoppedBy` and `raiseBudget(budget)`; flip the intercepted tiers so the cap no longer runs out → the note and button disappear → AC-12
+- [x] Early end note and raise button: driven by `StarterKit.stoppedBy` and `raiseBudget(budget)`; flip the intercepted tiers so the cap no longer runs out → the note and button disappear → AC-12
 - [ ] Note amounts: change `PRICE_TIER_BANDS_USD` locally to `{ low: 25, high: 50 }` → both apps' notes show $25 and $50 with no message edit (revert afterwards) → AC-8
 
 ## Finish (task 6)
@@ -106,14 +106,14 @@ _Steps derived from spec 0106 acceptance criteria. `/check verify` runs these; `
 - [ ] Edit `?budget=` by hand and reload → no `starter_kit_budget_changed` → AC-15
 - [ ] Mocktails mode with `?budget=budget` → `starter_kit_viewed` and the other kit events carry `budget: "any"` → AC-15
 - [ ] Repeat the event checks on mobile (Android emulator, consent accepted) → the same events with `platform: "mobile"` → AC-15
-- [ ] Web keyboard: Tab from the size control → focus lands on the checked radio with a visible 2px ring; arrow keys move the choice, update the URL, and announce "Kit updated: <range>" → AC-17
-- [ ] Mobile in dark mode → the tier word under each row (accentSoft) reads clearly, at least 4.5:1 on the row surface → AC-17
+- [x] Web keyboard: Tab from the size control → focus lands on the checked radio with a visible 2px ring; arrow keys move the choice, update the URL, and announce "Kit updated: <range>" → AC-17
+- [x] Mobile in dark mode → the tier word under each row (accentSoft) reads clearly, at least 4.5:1 on the row surface → AC-17
 - [ ] Switch each app through all nine locales → every new string (choice, tiers, note, early end note, raise buttons, announcement, admin tier strings) is translated, none in English outside `en` → AC-16
 
 ### Commands
 
-- [ ] `pnpm exec vitest run packages/shared/src/analytics.test.ts` → passes, including the `budget` property and `starter_kit_budget_changed` dropping extra fields → AC-15
-- [ ] `pnpm exec vitest run apps/web/src/i18n apps/mobile/src/i18n` → every key in all nine locale files on both apps → AC-16
+- [x] `pnpm exec vitest run packages/shared/src/analytics.test.ts` → passes, including the `budget` property and `starter_kit_budget_changed` dropping extra fields → AC-15
+- [x] `pnpm exec vitest run apps/web/src/i18n apps/mobile/src/i18n` → every key in all nine locale files on both apps → AC-16
 
 ### Value sourcing
 
