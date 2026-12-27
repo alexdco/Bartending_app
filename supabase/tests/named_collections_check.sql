@@ -10,6 +10,9 @@
 -- Not covered here: two truly concurrent inserts (one SQL editor session
 -- cannot race itself); the locks in the limit triggers are what serialize
 -- them. Task 10 adds the live integration checks for races.
+-- run_as runs each statement with EXECUTE ... INTO, so every insert, update,
+-- and delete passed to it needs a RETURNING clause (0 rows reads as 'ok');
+-- without one it fails with 42601 and the statement is rolled back.
 -- Spec: docs/specs/0073-named-collections/index.md
 
 begin;
@@ -116,7 +119,11 @@ begin
   v_report := v_report || pg_temp.line(v_res like 'ERR:42501:%', 'AC-13 update share_token denied', v_res);
 
   -- AC-4, AC-1: add two drinks (one twice, a no op) and the touch trigger.
+  -- The set_updated_at trigger would overwrite the backdate with now(), which
+  -- is fixed for the whole transaction, so it is off while backdating.
+  alter table public.collections disable trigger collections_set_updated_at;
   update public.collections set updated_at = now() - interval '1 day' where id = v_coll;
+  alter table public.collections enable trigger collections_set_updated_at;
   select updated_at into v_before from public.collections where id = v_coll;
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
     format($q$insert into public.collection_recipes (collection_id, recipe_id)
@@ -124,7 +131,7 @@ begin
       v_coll, v_safe, v_coll, v_unsafe));
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
     format($q$insert into public.collection_recipes (collection_id, recipe_id)
-              values (%L, %L) on conflict do nothing$q$, v_coll, v_safe));
+              values (%L, %L) on conflict do nothing returning 'ok'$q$, v_coll, v_safe));
   v_report := v_report || pg_temp.line(
     (select count(*) from public.collection_recipes where collection_id = v_coll) = 2
       and (select updated_at from public.collections where id = v_coll) > v_before,
@@ -146,16 +153,17 @@ begin
               || ',' || (select count(*) from public.fetch_collection_recipes(%1$L))$q$, v_coll));
   v_report := v_report || pg_temp.line(v_res = '0,0,0', 'AC-13 other user reads nothing', v_res);
 
-  perform pg_temp.run_as('authenticated', pg_temp.claims(v_b, true),
-    format('update public.collections set name = %L where id = %L', 'Hacked', v_coll));
-  perform pg_temp.run_as('authenticated', pg_temp.claims(v_b, true),
-    format('delete from public.collection_recipes where collection_id = %L', v_coll));
-  perform pg_temp.run_as('authenticated', pg_temp.claims(v_b, true),
-    format('delete from public.collections where id = %L', v_coll));
+  v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_b, true),
+    format('update public.collections set name = %L where id = %L returning %L', 'Hacked', v_coll, 'hit'))
+    || ',' || pg_temp.run_as('authenticated', pg_temp.claims(v_b, true),
+    format('delete from public.collection_recipes where collection_id = %L returning %L', v_coll, 'hit'))
+    || ',' || pg_temp.run_as('authenticated', pg_temp.claims(v_b, true),
+    format('delete from public.collections where id = %L returning %L', v_coll, 'hit'));
   v_report := v_report || pg_temp.line(
-    (select name from public.collections where id = v_coll) = 'Summer'
+    v_res = 'ok,ok,ok'
+      and (select name from public.collections where id = v_coll) = 'Summer'
       and (select count(*) from public.collection_recipes where collection_id = v_coll) = 2,
-    'AC-13 other user update and delete touch 0 rows', 'row state');
+    'AC-13 other user update and delete touch 0 rows', v_res);
 
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_b, true),
     format('insert into public.collection_recipes (collection_id, recipe_id) values (%L, %L) returning %L',
@@ -205,11 +213,16 @@ begin
   v_report := v_report || pg_temp.line(v_res = v_coll::text, 'AC-10 owner gets owned_collection_id', v_res);
 
   -- AC-10: copy by B, who already has a "SUMMER".
-  perform pg_temp.run_as('authenticated', pg_temp.claims(v_b, true),
-    $q$insert into public.collections (name) values ('SUMMER')$q$);
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_b, true),
-    format($q$select (select name from public.collections where id = s.new_collection_id) || '|' || s.copied_count
+    $q$insert into public.collections (name) values ('SUMMER') returning 'ok'$q$);
+  -- The copy's row is read in a second statement: the statement that calls
+  -- copy_shared_collection can't see the row the function inserts.
+  v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_b, true),
+    format($q$select s.new_collection_id::text || '|' || s.copied_count
               from public.copy_shared_collection(%L) s$q$, v_token));
+  v_res := coalesce(pg_temp.run_as('authenticated', pg_temp.claims(v_b, true),
+    format('select name from public.collections where id = %L', split_part(v_res, '|', 1)::uuid)), '?')
+    || '|' || split_part(v_res, '|', 2);
   v_report := v_report || pg_temp.line(v_res = 'Summer (2)|2', 'AC-10 copy names (2) and copies every drink', v_res);
 
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
@@ -269,8 +282,8 @@ begin
     'AC-11 201st drink rejected', v_res);
 
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_c, true),
-    format('insert into public.collection_recipes (collection_id, recipe_id) values (%L, %L) on conflict do nothing',
-      v_full, v_recipes[1]));
+    format('insert into public.collection_recipes (collection_id, recipe_id) values (%L, %L) on conflict do nothing returning %L',
+      v_full, v_recipes[1], 'ok'));
   v_report := v_report || pg_temp.line(v_res = 'ok', 'AC-4 re adding a drink to a full collection is a no op', v_res);
 
   -- AC-12: cascades. The recipe FK cascades; deleting the owner kills the link.

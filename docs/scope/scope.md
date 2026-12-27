@@ -1407,14 +1407,14 @@ Spec [0072](../specs/0072-party-planner/index.md) · code in `supabase/migration
 Lists beyond one favorites list ("Summer", "Tiki night", "To try"), with an option to share a list by link. Favorites stays its own table, shown pinned first on a new Saved screen (N-04, builds on feature 15).
 **Done when:** a user can create, rename, and delete collections, add recipes to them, and share one by link that others can read.
 - [x] Design it (spec): [0073](../specs/0073-named-collections/index.md)
-- [ ] Build it: `/develop named collections`
+- [x] Build it: `/develop named collections`
   - [x] Thread: one migration (tables, grants, RLS, limit and touch triggers, all functions, token helper) with rollback and checks, `collections.ts` in shared, web Saved and collection pages, satisfies AC-1, AC-2, AC-3, AC-5, AC-11, AC-12, AC-13
   - [x] Web save and share: Save to collection chooser, mocktails filtering, share switch with reset and guest prompt, satisfies AC-4, AC-6, AC-7
   - [x] Web shared page: `/c/[token]` with metadata, 404, Save a copy and Manage, satisfies AC-8, AC-9, AC-10
-  - [ ] Mobile Saved screens, chooser, and sharing, plus analytics, strings in every locale, and the integration checks, satisfies AC-1 to AC-7, AC-11 to AC-15
+  - [x] Mobile Saved screens, chooser, and sharing, plus analytics, strings in every locale, and the integration checks, satisfies AC-1 to AC-7, AC-11 to AC-15
 - [ ] Verify it: `/check verify named collections`
 - [ ] Test it: `/test named collections`
-Spec [0073](../specs/0073-named-collections/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/collections`, `apps/mobile/src/collections`, `apps/mobile/src/app/saved`, `apps/web/src/app/[locale]/saved`, `apps/web/src/app/[locale]/c`
+Spec [0073](../specs/0073-named-collections/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web/src/collections`, `apps/mobile/src/collections`, `apps/mobile/src/app/(tabs)/saved.tsx`, `apps/mobile/src/app/saved`, `apps/web/src/app/[locale]/saved`, `apps/web/src/app/[locale]/c`
 
 ### 97. Drink strength estimate · in-progress
 An approximate ABV and standard drinks per serving on the recipe page, from ingredient ABV and volume after dilution, clearly labeled as an estimate. Fits the age gate and mocktails mode posture. Needs feature 84 first so wine and beer count (N-05).
