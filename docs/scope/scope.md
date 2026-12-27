@@ -344,6 +344,7 @@ A browsable section of popular drinks, curated per region using recipe source da
   - [x] Web fixes from the first verify run: `"use client"` on `RecipeCard` (every region page returned 500) and a `/popular` error boundary with Retry, satisfies AC-1, AC-5
 - [x] Verify it: `/check verify popular drinks by region`
 - [x] Test it: `/test popular drinks by region`
+- [x] Review it (fresh model): `/check review popular drinks by region`
 Spec [0010](../specs/0010-popular-drinks-by-region/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web`, `apps/mobile`
 
 ## Slice 8: SEO for public recipe pages
