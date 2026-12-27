@@ -1415,7 +1415,11 @@
     "glossaryAiNoSamples": "例となるレシピがありません。表記をよく確認してください",
     "glossaryAiForbidden": "翻訳を下書きできるのは管理者だけです。",
     "glossaryAiInvalid": "下書きのリクエストが受け付けられませんでした。英語の名前、説明、表記を確認してください。",
-    "glossaryAiFailed": "翻訳を下書きできませんでした。何も変更されていません。もう一度お試しください。"
+    "glossaryAiFailed": "翻訳を下書きできませんでした。何も変更されていません。もう一度お試しください。",
+    "priceTier": "価格帯",
+    "priceTierFor": "{name}の価格帯",
+    "priceTierNotSet": "未設定",
+    "priceTierUnsetOnly": "価格帯：未設定"
   },
   "ageGate": {
     "title": "ご入場の前に",
@@ -1770,7 +1774,19 @@
     "moreDrinks": "{count, plural, other {ほか#杯}}",
     "sizeValue": "{count, plural, other {#本}}",
     "sizeValueItems": "{count, plural, other {#品}}",
-    "addedAll": "{count, plural, other {#品を買い物リストに追加しました}}"
+    "addedAll": "{count, plural, other {#品を買い物リストに追加しました}}",
+    "budgetLabel": "価格帯",
+    "budgetAny": "価格を問わない",
+    "budgetMid": "中価格帯まで",
+    "budgetBudget": "手頃な価格のみ",
+    "tierBudget": "手頃",
+    "tierMid": "中価格帯",
+    "tierPremium": "高価格帯",
+    "budgetNote": "価格帯は米国での一般的なボトルのおおよその目安です：手頃は{low}未満、中価格帯は{low}〜{high}、高価格帯は{high}超。",
+    "budgetStopped": "この価格帯で、さらにドリンクを増やせるボトルはありません。",
+    "raiseToMid": "中価格帯も表示",
+    "raiseToAny": "すべての価格を表示",
+    "kitUpdated": "キットを更新しました：{range}"
   },
   "recipeJournal": {
     "title": "マイメモ",

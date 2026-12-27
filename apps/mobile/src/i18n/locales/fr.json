@@ -851,7 +851,19 @@
     "sizeValueItems_one": "{{value}} ingrédient",
     "sizeValueItems_other": "{{value}} ingrédients",
     "addedAll_one": "{{value}} ingrédient ajouté à votre liste de courses",
-    "addedAll_other": "{{value}} ingrédients ajoutés à votre liste de courses"
+    "addedAll_other": "{{value}} ingrédients ajoutés à votre liste de courses",
+    "budgetLabel": "Gamme de prix",
+    "budgetAny": "Tous les prix",
+    "budgetMid": "Jusqu'au milieu de gamme",
+    "budgetBudget": "Petit budget uniquement",
+    "tierBudget": "Petit budget",
+    "tierMid": "Milieu de gamme",
+    "tierPremium": "Haut de gamme",
+    "budgetNote": "Les gammes de prix sont des repères approximatifs pour une bouteille courante aux États-Unis : petit budget sous {{low}}, milieu de gamme de {{low}} à {{high}}, haut de gamme au-delà de {{high}}.",
+    "budgetStopped": "Aucune autre bouteille de cette gamme de prix n'ajoute de boissons.",
+    "raiseToMid": "Afficher aussi le milieu de gamme",
+    "raiseToAny": "Afficher tous les prix",
+    "kitUpdated": "Kit mis à jour : {{range}}"
   },
   "recipeJournal": {
     "title": "Mes notes",

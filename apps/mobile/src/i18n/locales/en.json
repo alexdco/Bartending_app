@@ -851,7 +851,19 @@
     "sizeValueItems_one": "{{value}} item",
     "sizeValueItems_other": "{{value}} items",
     "addedAll_one": "Added {{value}} item to your shopping list",
-    "addedAll_other": "Added {{value}} items to your shopping list"
+    "addedAll_other": "Added {{value}} items to your shopping list",
+    "budgetLabel": "Price range",
+    "budgetAny": "Any price",
+    "budgetMid": "Up to mid range",
+    "budgetBudget": "Budget only",
+    "tierBudget": "Budget",
+    "tierMid": "Mid range",
+    "tierPremium": "Premium",
+    "budgetNote": "Price ranges are rough guides for a typical bottle in the US: budget under {{low}}, mid range {{low}} to {{high}}, premium above {{high}}.",
+    "budgetStopped": "No more bottles in this price range add drinks.",
+    "raiseToMid": "Show mid range too",
+    "raiseToAny": "Show any price",
+    "kitUpdated": "Kit updated: {{range}}"
   },
   "recipeJournal": {
     "title": "My notes",

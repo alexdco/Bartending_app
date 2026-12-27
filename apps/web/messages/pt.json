@@ -1415,7 +1415,11 @@
     "glossaryAiNoSamples": "Nenhuma receita de exemplo, confira bem as formas",
     "glossaryAiForbidden": "Só administradores podem rascunhar traduções.",
     "glossaryAiInvalid": "O pedido de rascunho foi recusado. Confira o nome, a definição e as formas em inglês.",
-    "glossaryAiFailed": "Não foi possível rascunhar as traduções. Nada foi alterado. Tente de novo."
+    "glossaryAiFailed": "Não foi possível rascunhar as traduções. Nada foi alterado. Tente de novo.",
+    "priceTier": "Faixa de preço",
+    "priceTierFor": "Faixa de preço de {name}",
+    "priceTierNotSet": "Não definida",
+    "priceTierUnsetOnly": "Faixa de preço: não definida"
   },
   "ageGate": {
     "title": "Antes de entrar",
@@ -1770,7 +1774,19 @@
     "moreDrinks": "{count, plural, one {e mais #} other {e mais #}}",
     "sizeValue": "{count, plural, one {# garrafa} other {# garrafas}}",
     "sizeValueItems": "{count, plural, one {# item} other {# itens}}",
-    "addedAll": "{count, plural, one {# item adicionado à sua lista de compras} other {# itens adicionados à sua lista de compras}}"
+    "addedAll": "{count, plural, one {# item adicionado à sua lista de compras} other {# itens adicionados à sua lista de compras}}",
+    "budgetLabel": "Faixa de preço",
+    "budgetAny": "Qualquer preço",
+    "budgetMid": "Até gama média",
+    "budgetBudget": "Só econômico",
+    "tierBudget": "Econômico",
+    "tierMid": "Gama média",
+    "tierPremium": "Premium",
+    "budgetNote": "As faixas de preço são uma referência aproximada para uma garrafa típica nos EUA: econômico abaixo de {low}, gama média de {low} a {high}, premium acima de {high}.",
+    "budgetStopped": "Nenhuma outra garrafa desta faixa de preço acrescenta drinks.",
+    "raiseToMid": "Mostrar também gama média",
+    "raiseToAny": "Mostrar qualquer preço",
+    "kitUpdated": "Kit atualizado: {range}"
   },
   "recipeJournal": {
     "title": "Minhas notas",

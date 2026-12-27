@@ -1415,7 +1415,11 @@
     "glossaryAiNoSamples": "예시 레시피가 없어요. 표기를 꼼꼼히 확인해 주세요",
     "glossaryAiForbidden": "관리자만 번역 초안을 쓸 수 있어요.",
     "glossaryAiInvalid": "초안 요청이 거부되었어요. 영어 이름, 설명, 표기를 확인해 주세요.",
-    "glossaryAiFailed": "번역 초안을 쓰지 못했어요. 바뀐 것은 없어요. 다시 시도해 주세요."
+    "glossaryAiFailed": "번역 초안을 쓰지 못했어요. 바뀐 것은 없어요. 다시 시도해 주세요.",
+    "priceTier": "가격대",
+    "priceTierFor": "{name}의 가격대",
+    "priceTierNotSet": "미설정",
+    "priceTierUnsetOnly": "가격대: 미설정"
   },
   "ageGate": {
     "title": "들어오기 전에",
@@ -1770,7 +1774,19 @@
     "moreDrinks": "{count, plural, other {외 #잔}}",
     "sizeValue": "{count, plural, other {#병}}",
     "sizeValueItems": "{count, plural, other {#개}}",
-    "addedAll": "{count, plural, other {장보기 목록에 #개를 추가했어요}}"
+    "addedAll": "{count, plural, other {장보기 목록에 #개를 추가했어요}}",
+    "budgetLabel": "가격대",
+    "budgetAny": "모든 가격",
+    "budgetMid": "중간 가격대까지",
+    "budgetBudget": "저렴한 것만",
+    "tierBudget": "저렴",
+    "tierMid": "중간 가격대",
+    "tierPremium": "프리미엄",
+    "budgetNote": "가격대는 미국의 일반적인 병 기준 대략적인 안내예요: 저렴은 {low} 미만, 중간 가격대는 {low}~{high}, 프리미엄은 {high} 초과.",
+    "budgetStopped": "이 가격대에는 드링크를 더 늘려 줄 병이 없어요.",
+    "raiseToMid": "중간 가격대도 보기",
+    "raiseToAny": "모든 가격 보기",
+    "kitUpdated": "키트 업데이트됨: {range}"
   },
   "recipeJournal": {
     "title": "내 메모",

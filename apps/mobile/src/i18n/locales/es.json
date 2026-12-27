@@ -851,7 +851,19 @@
     "sizeValueItems_one": "{{value}} ingrediente",
     "sizeValueItems_other": "{{value}} ingredientes",
     "addedAll_one": "Se añadió {{value}} ingrediente a tu lista de compras",
-    "addedAll_other": "Se añadieron {{value}} ingredientes a tu lista de compras"
+    "addedAll_other": "Se añadieron {{value}} ingredientes a tu lista de compras",
+    "budgetLabel": "Rango de precio",
+    "budgetAny": "Cualquier precio",
+    "budgetMid": "Hasta gama media",
+    "budgetBudget": "Solo económico",
+    "tierBudget": "Económico",
+    "tierMid": "Gama media",
+    "tierPremium": "Premium",
+    "budgetNote": "Los rangos de precio son una guía aproximada para una botella típica en EE. UU.: económico por debajo de {{low}}, gama media de {{low}} a {{high}}, premium por encima de {{high}}.",
+    "budgetStopped": "Ninguna otra botella de este rango de precio suma bebidas.",
+    "raiseToMid": "Mostrar también gama media",
+    "raiseToAny": "Mostrar cualquier precio",
+    "kitUpdated": "Kit actualizado: {{range}}"
   },
   "recipeJournal": {
     "title": "Mis notas",

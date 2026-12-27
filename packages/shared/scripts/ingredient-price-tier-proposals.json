@@ -1,0 +1,3858 @@
+[
+  {
+    "id": "9d9c139c-95ea-45d5-854d-bb860473bccc",
+    "name": "⅙ Oz Grand Marnier",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Grand Marnier 750 ml runs about $35-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "5dbc8d69-0071-4b7e-be9a-0f88181fbc07",
+    "name": "Absinthe",
+    "category": "liqueur",
+    "tier": "premium",
+    "reason": "Reviewed: a typical absinthe bottle is $55 or more.",
+    "needsCheck": true
+  },
+  {
+    "id": "edd908af-0488-470a-9417-8ded7a669b48",
+    "name": "Absinthe Mist",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Absinthe Mist is a spray, typically a small bottle around $25-35.",
+    "needsCheck": true
+  },
+  {
+    "id": "825bab59-63f3-4b2f-8c55-5b989a675ce7",
+    "name": "Advocaat",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Advocaat such as Warninks 750 ml runs about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "bd88eb86-de65-4ece-b5ee-da04f3f79943",
+    "name": "Amaretto",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Disaronno Amaretto 750 ml runs about $18-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "62d63428-fef3-48cd-813d-de0f303fd892",
+    "name": "Amaro",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Generic amaro such as Averna or Ramazzotti 750 ml runs about $20-30; variety unclear.",
+    "needsCheck": true
+  },
+  {
+    "id": "0615dcdf-484c-44f5-a8f9-49be5bfc107a",
+    "name": "Amaro (Italian Herbal Liqueur)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Italian amaro such as Averna or Ramazzotti 750 ml runs about $20-30.",
+    "needsCheck": true
+  },
+  {
+    "id": "915380a1-496d-4379-8607-902dd88114eb",
+    "name": "Amaro (variety Unspecified)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Unspecified amaro, typical 750 ml bottle runs about $20-30.",
+    "needsCheck": true
+  },
+  {
+    "id": "d8cf13cd-9a87-4fe9-9699-2b06cb70b721",
+    "name": "Amer Picon",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Amer Picon is hard to buy in the US, roughly $30-40 when found.",
+    "needsCheck": true
+  },
+  {
+    "id": "db47d256-52fd-47ce-bb32-783bd9d08fb8",
+    "name": "Amontillado Sherry",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Lustau or Tio Pepe Amontillado sherry 750 ml runs about $15-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "4086cca9-36fd-4d5d-bcb4-874d8f6e132d",
+    "name": "Anis",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Bols or Marie Brizard Anis runs about $15-20 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "dab20d1e-70a0-47ab-9459-5f41952cba2d",
+    "name": "Anisette",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Marie Brizard Anisette 750 ml costs about $20-25, so it is borderline.",
+    "needsCheck": true
+  },
+  {
+    "id": "d1879f12-edd5-4e6b-a9d8-26726f038d35",
+    "name": "Aperol",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Reviewed: Aperol is about $25.",
+    "needsCheck": true
+  },
+  {
+    "id": "7f4dea27-8c7e-4a80-8c6f-c444f3c5528f",
+    "name": "Apfelkorn",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Berentzen Apfelkorn 750 ml costs about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "23c279ce-77b0-449c-a2f5-22cff71b1667",
+    "name": "Aromatic Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Angostura Aromatic Bitters 4 oz bottle costs about $8-10; the name is vague.",
+    "needsCheck": true
+  },
+  {
+    "id": "045483fb-d67d-4a45-9923-2fc7efbbbed5",
+    "name": "Baileys Irish Cream",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Baileys Original Irish Cream 750 ml costs about $20-25, borderline.",
+    "needsCheck": true
+  },
+  {
+    "id": "5e6e037f-5531-41da-b87c-2589cadad924",
+    "name": "Banana Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Giffard or Tempus Fugit Banane du Brésil 750 ml costs about $25-35; the common bottle may be lower.",
+    "needsCheck": true
+  },
+  {
+    "id": "9f24a16b-273f-4e59-989e-d3fef1bd11da",
+    "name": "Belvoir Raspberry-And-Rose Cordial",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Belvoir raspberry-and-rose cordial bottle typically sells around $20-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "a736caa8-6a4c-47d3-bdc0-d044ee0370aa",
+    "name": "Benedictine",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Benedictine DOM 750 ml typically sells around $35-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "cee193ea-47ae-4066-abb3-b13311becdef",
+    "name": "Bénédictine",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Bénédictine DOM 750 ml typically sells around $35-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "27f44a8f-648f-43b4-977e-cf7261a784ea",
+    "name": "Bénédictine (¼ Teaspoon; Source Measurement)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Bénédictine DOM 750 ml typically sells around $35-40; the measure is only a quantity note.",
+    "needsCheck": true
+  },
+  {
+    "id": "87fb02a9-85dd-441e-a564-ca7381a113eb",
+    "name": "Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Generic cocktail bitters such as Angostura or Peychaud's are a small bottle under $10-15.",
+    "needsCheck": true
+  },
+  {
+    "id": "4aed7e2f-6023-4e27-98a3-6049bbf3076e",
+    "name": "Black Sambuca",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Black Sambuca 750 ml typically sells around $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "13941649-8a70-4a7a-bd93-aa5146a88eac",
+    "name": "Blackberry Brandy",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Blackberry brandy such as Mariposa or Hiram Walker 750 ml typically sells around $20-30.",
+    "needsCheck": true
+  },
+  {
+    "id": "71c9eaea-dc37-418d-a911-cefd66fe7f93",
+    "name": "Blackberry Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Blackberry liqueur such as Bols or DeKuyper 750 ml typically sells around $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "69af7f65-c2de-4feb-8c4d-22c72e01e53a",
+    "name": "Blackcurrant Cordial",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Blackcurrant cordial such as Ribena or Monin bottle typically sells around $10-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "2bf1cec2-e42f-4e62-9cdf-4f1adea50ab0",
+    "name": "Bottle Aperol",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Reviewed: Aperol is about $25.",
+    "needsCheck": true
+  },
+  {
+    "id": "191236e2-976b-4056-8cc5-198a10531298",
+    "name": "Cacao Nib-Infused Campari",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "House-made infusion of cacao nibs into Campari, with no standard retail bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "c900ceab-af81-4f3b-a602-2d0fd0e0b44e",
+    "name": "Cappelletti Amaro Sfumato Rabarbaro",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Cappelletti 750 ml is typically around $25-35 and hard to find in some US markets.",
+    "needsCheck": true
+  },
+  {
+    "id": "ed43e74f-7abc-433a-afd5-a6e6295ad6f8",
+    "name": "Caraway Liqueur (such As Kümmel)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Kummel brands like Dr. Mccormick or Bols 750 ml usually cost about $20-30.",
+    "needsCheck": true
+  },
+  {
+    "id": "bffd4871-0a62-4f5a-afd5-34f98453c441",
+    "name": "Carpano Antica Formula Sweet Vermouth",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Carpano Antica Formula 750 ml typically sells for about $35-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "f304e7b1-aaeb-45ef-badd-22dc3f3be59c",
+    "name": "Carpano Antica Sweet Vermouth",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Carpano Antica sweet vermouth 750 ml typically sells for about $30-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "bcb7bfc8-3009-40c4-9500-10e7c89e6efc",
+    "name": "Cherry Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Generic cherry liqueur such as DeKuyper or Luxardo Maraschino is usually about $20-35, so the tier is uncertain.",
+    "needsCheck": true
+  },
+  {
+    "id": "f13fb511-18e0-43e6-aeff-60c9d5af6da1",
+    "name": "Chocolate Liqueur (such As Godiva Or Crème De Cacao)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Godiva or crème de cacao 750 ml typically sells for about $20-30.",
+    "needsCheck": true
+  },
+  {
+    "id": "25308c6e-44a1-46dc-b728-37843ace0823",
+    "name": "Cocchi Americano",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Cocchi Americano 750 ml typically sells for about $20-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "74096867-dbb0-4347-a156-f14d50d67178",
+    "name": "Cocchi Vermouth Di Torino",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Cocchi Vermouth di Torino 750 ml typically sells for about $20-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "b1230c2e-490b-4155-aefc-46f489a09f30",
+    "name": "Coconut Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Coconut liqueur like Malibu runs about $15-20 for a 750 ml bottle, near the budget line.",
+    "needsCheck": true
+  },
+  {
+    "id": "a5e7d222-2e74-439b-a07d-2a5a9f41dcc0",
+    "name": "Coffee Liquer",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Coffee liqueur is a misspelling of coffee liqueur; Kahlua-style bottles cost about $15-25, near the line.",
+    "needsCheck": true
+  },
+  {
+    "id": "7a559be0-0c2b-4d6b-8a6e-4875b666aae3",
+    "name": "Coffee Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Kahlua or similar coffee liqueur costs about $15-25 for a 750 ml bottle, near the budget line.",
+    "needsCheck": true
+  },
+  {
+    "id": "95fda8b7-9446-4b35-842a-e42186e77ddf",
+    "name": "Coffee Liqueur (such As Kahlúa)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Kahlua 750 ml typically sells for about $18-25, so it could fall on either side of $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "69d14edf-db73-4ad0-b0c6-2a7937bd00f0",
+    "name": "Cointreau",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Reviewed: Cointreau is about $38 to $40, at the top of mid.",
+    "needsCheck": true
+  },
+  {
+    "id": "b2f1737b-8146-4e64-ace5-00a679b03800",
+    "name": "Cointreau (a Splash)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Reviewed: Cointreau is about $38 to $40, at the top of mid.",
+    "needsCheck": true
+  },
+  {
+    "id": "a693967c-c5d6-4b3c-907f-488cb6488f1d",
+    "name": "Combier Liqueur De Rose (¾ Cup)",
+    "category": "liqueur",
+    "tier": "premium",
+    "reason": "Combier Liqueur de Rose is an imported specialty liqueur costing about $40-50 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "634d5b88-5018-4263-83d2-4cdf7ab787dc",
+    "name": "Compass Box Orangerie",
+    "category": "liqueur",
+    "tier": "premium",
+    "reason": "Compass Box Orangerie is a specialty orange liqueur costing roughly $45-55 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "a05fcdb1-9155-4ee4-860e-3c403ed04d4a",
+    "name": "Cranberry Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Cranberry liqueur from brands like DeKuyper typically costs about $20-30 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "c259184c-2ad0-4c0d-b1ff-650f37cdb3c1",
+    "name": "Creme de Banane",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Crème de banane such as Marie Brizard runs about $15-25 for a 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "570a2a0f-096e-411e-b130-3683d8f99ab9",
+    "name": "Creme de Cacao",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Crème de cacao like DeKuyper or Marie Brizard costs about $15-22 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "914c8399-35e8-4c5e-b398-8671452462cc",
+    "name": "Crème De Cacao",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Crème de cacao like DeKuyper or Marie Brizard costs about $15-22 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "f6109230-88d3-4070-8088-e57556518e5d",
+    "name": "Creme de Cassis",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Crème de cassis such as Lejay or Giffard typically costs about $20-30 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "fe87f9e6-6f0d-441c-ab1c-8ca5dddea12d",
+    "name": "Crème De Cassis (preferably Mickael Antolin, As Specified In The Original Recipe)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Mickael Antolin crème de cassis is an imported specialty bottle, likely around $25-35 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "aab7a0b6-aa8a-48c9-a84f-b9a0d61fa3b5",
+    "name": "Crème De Menthe (a Splash, Estimated)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "A splash of crème de menthe such as DeKuyper, about $15-20 per 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "0791cc50-875d-4a00-b232-7c2f538f215e",
+    "name": "Crème De Menthe (green Or White)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Mint liqueur like Tempus Fugit or DeKuyper runs about $15-20 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "b335e05b-2bde-4c21-af9e-1f1e4f263048",
+    "name": "Dark Chocolate Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Dark chocolate liqueur such as Godiva or Marie Brizard runs about $15-25 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "16bc1990-93c2-41bb-b478-eb4800f214a9",
+    "name": "Dark Crème De Cacao",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Dark crème de cacao from Tempus Fugit or DeKuyper is about $15-25 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "ff9796c4-8f6d-4f31-bb12-c3ef3ef76eff",
+    "name": "Dolin Blanc Vermouth",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Dolin Blanc vermouth 750 ml typically costs about $20-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "9e4fc2fe-3c44-4cb8-85a8-1f7839902cea",
+    "name": "Dolin Vermouth De Chambéry Rouge",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Dolin Rouge vermouth 750 ml typically costs about $20-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "4850fe58-1306-4306-922e-9db90c622283",
+    "name": "Dr. Adam Elmegirab's Teapot Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Dr. Adam Elmegirab's bitters in a small bottle cost about $10-15.",
+    "needsCheck": true
+  },
+  {
+    "id": "8d01d594-2e84-4616-af8d-9832c60529a7",
+    "name": "Dubonnet Rouge",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Dubonnet Rouge 750 ml runs about $13-18, a common aperitif bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "fd2d59be-d69a-4217-ae41-5602af2698f3",
+    "name": "Falernum",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Falernum such as John D. Taylor's 750 ml is typically around $25-35.",
+    "needsCheck": true
+  },
+  {
+    "id": "272d60a2-059a-4821-842a-312464123e39",
+    "name": "Fernando De Castilla Antique Fino Sherry",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Fernando de Castilla Antique Fino 750 ml sherry is about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "8696bd7a-da73-4155-9d33-bc2b570931fa",
+    "name": "Food-Grade Cardamom Tincture",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Cardamom tincture is usually homemade or a small specialty bottle under $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "14437a82-01d3-4cb6-9837-b02b439cc843",
+    "name": "Galliano",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Reviewed: Galliano is about $30.",
+    "needsCheck": true
+  },
+  {
+    "id": "84b21889-9c79-4e14-9950-e8994610d18d",
+    "name": "Goldschlager",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Goldschlager 750 ml typically sells for about $15-$20.",
+    "needsCheck": true
+  },
+  {
+    "id": "8b94f57d-22b7-416e-b22a-b6f0a846eae4",
+    "name": "Gordon's Sloe Gin",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Gordon's Sloe Gin 750 ml typically sells for about $18-$22.",
+    "needsCheck": true
+  },
+  {
+    "id": "080807bb-3623-4432-ba82-6d0d0f61ce20",
+    "name": "Graham’s LBV Port",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Graham's LBV Port 750 ml typically sells for about $18-$25.",
+    "needsCheck": true
+  },
+  {
+    "id": "bc9bf435-5d1f-40df-ad00-d61f644df444",
+    "name": "Gran Classico",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Reviewed: Gran Classico is about $30.",
+    "needsCheck": true
+  },
+  {
+    "id": "b7d8278a-2783-4f77-9000-2f861543e422",
+    "name": "Green Creme de Menthe",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Mint liqueur like Marie Brizard or Bols green runs about $15-20 for 750ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "d95e8a9c-1848-49b0-b8e7-d8746c20b92e",
+    "name": "Green Crème De Menthe",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Same green creme de menthe, typically Bols or DeKuyper at about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "c327c1ec-6eb6-41b8-872d-db1da61603ed",
+    "name": "Hot Damn",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Hot Damn cinnamon schnapps 750ml typically sells around $15-18.",
+    "needsCheck": true
+  },
+  {
+    "id": "10f48f23-b14a-42d3-ad74-17e0028e8a9e",
+    "name": "Huitlacoche-Infused Vermouth",
+    "category": "liqueur",
+    "tier": "premium",
+    "reason": "Homemade huitlacoche-infused vermouth is house made and hard to buy, so price is a guess.",
+    "needsCheck": true
+  },
+  {
+    "id": "8256a9cf-123c-47c4-86ac-31e15c1e223b",
+    "name": "Ice Cube Made With Noilly Prat Vermouth",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Noilly Prat dry vermouth 750ml typically sells around $12-15, but this is a house ice cube made with it.",
+    "needsCheck": true
+  },
+  {
+    "id": "2927e27f-12d0-493c-9232-14ab40a464e1",
+    "name": "Irish Cream",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Baileys Irish Cream 750ml typically sells around $22-27.",
+    "needsCheck": true
+  },
+  {
+    "id": "fd6b3b05-d4c8-4c34-b1c8-11d6b8a45b87",
+    "name": "Irish Cream (such As Baileys)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Baileys Irish Cream 750ml typically sells around $22-27.",
+    "needsCheck": true
+  },
+  {
+    "id": "6fd5b7d8-d63b-4b05-a4f7-5f37e6f37a7a",
+    "name": "Irish Mist Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Irish Mist 750ml typically sells around $20-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "a956b03d-0ca7-43f0-89dd-3ed82fb120c9",
+    "name": "Italicus Rosolio Di Bergamotto Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Italicus 750 ml typically sells around $35-$40, close enough to the $40 line to warrant review.",
+    "needsCheck": true
+  },
+  {
+    "id": "934538c4-e395-48e2-a707-18fceabc05e8",
+    "name": "Jagermeister",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Jägermeister 750 ml typically sells for about $20-$25.",
+    "needsCheck": true
+  },
+  {
+    "id": "84acdc4b-bcf7-461c-a23a-40b19992167f",
+    "name": "Jägermeister",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Jägermeister 750 ml typically sells for about $20-$25.",
+    "needsCheck": true
+  },
+  {
+    "id": "b45f3828-2300-4ae0-b46f-340fa5ea908b",
+    "name": "Jamaican Jerk Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Jamaican jerk bitters are a specialty small bottle typically around $10-$15, but availability varies.",
+    "needsCheck": true
+  },
+  {
+    "id": "16f6070e-bdf2-40c2-8975-b19b7a1615da",
+    "name": "Kahlua",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Kahlúa 750 ml typically sells for about $20-$25.",
+    "needsCheck": true
+  },
+  {
+    "id": "46686ce2-e30e-4ac6-b391-210a370bc16b",
+    "name": "Kahlúa Coffee Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Kahlúa 750 ml typically sells for about $20-$25.",
+    "needsCheck": true
+  },
+  {
+    "id": "284c7913-5015-490e-a09c-b1272170acbc",
+    "name": "Kelp Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Kelp bitters are a niche small-bottle product, likely around $15-$25 and hard to find, so the price is uncertain.",
+    "needsCheck": true
+  },
+  {
+    "id": "792582c1-6415-456b-852c-db7a7d507f05",
+    "name": "Kiwi Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Kiwi liqueur such as DeKuyper or Giffard 750 ml typically sells for about $15-$25.",
+    "needsCheck": true
+  },
+  {
+    "id": "426b7201-62df-414e-bb53-27eae928a30d",
+    "name": "Kümmel (caraway-Flavored Herbal Liqueur)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Kümmel 750 ml, such as Dr. McGillicuddy's or Kübler, typically sells for about $20-$30.",
+    "needsCheck": true
+  },
+  {
+    "id": "be0cf1c4-9515-426c-a779-a57a757055bc",
+    "name": "Kümmel Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Kümmel 750 ml typically sells for about $20-$30.",
+    "needsCheck": true
+  },
+  {
+    "id": "deb2e55f-c51f-44c7-9e6d-41394f77c7f5",
+    "name": "Lavender Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Small bottle of lavender bitters such as Bittermens or similar is usually around $10 to $15.",
+    "needsCheck": true
+  },
+  {
+    "id": "3ca53e11-8e0a-4a6b-980e-e7d2a2bb5235",
+    "name": "Lillet",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Lillet 750 ml typically sells around $20 to $25.",
+    "needsCheck": true
+  },
+  {
+    "id": "71a2247a-10ec-4a25-99a4-3a6cd3c48cbc",
+    "name": "Lillet Blanc",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Lillet Blanc 750 ml typically sells around $20 to $25.",
+    "needsCheck": true
+  },
+  {
+    "id": "75afdf07-aab2-4f8e-aa2e-76a2ad3fb66f",
+    "name": "Lillet Rosé",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Lillet Rosé 750 ml typically sells around $20 to $25.",
+    "needsCheck": true
+  },
+  {
+    "id": "78ac1a1c-b81e-4d1f-97fa-e86c07433841",
+    "name": "Limoncello",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Limoncello 750 ml such as Pallini or Villa Massa typically sells around $15 to $25.",
+    "needsCheck": true
+  },
+  {
+    "id": "1d523fbf-580b-4242-860b-a20cb72677c8",
+    "name": "Limoncello (a Dash, Estimated)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Only a dash is needed, so the purchased bottle would be a standard limoncello around $15 to $25.",
+    "needsCheck": true
+  },
+  {
+    "id": "29d1e456-6858-4af9-aa5f-98cbd41d2218",
+    "name": "Lustau Fino Sherry",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Lustau Fino Sherry 750 ml typically sells around $15 to $25.",
+    "needsCheck": true
+  },
+  {
+    "id": "88eed12c-1caf-49a7-ae31-8fa94f3ff442",
+    "name": "Luxardo (2 Teaspoons; Assumed Maraschino Liqueur)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Assumed Luxardo Maraschino 750 ml typically sells around $30 to $40.",
+    "needsCheck": true
+  },
+  {
+    "id": "ce7206d3-b379-425c-938c-f8bf79a6d0d2",
+    "name": "Luxardo Bitter",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Luxardo Bitter 750 ml typically sells around $25 to $35.",
+    "needsCheck": true
+  },
+  {
+    "id": "b9b6c16d-a3f0-43f1-8200-e39737a5b79c",
+    "name": "Luxardo Maraschino Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Luxardo Maraschino Liqueur 750 ml typically sells around $30 to $40.",
+    "needsCheck": true
+  },
+  {
+    "id": "6e44a690-5302-41ed-8b76-ddc0a34e2b1b",
+    "name": "Mandarin Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Mandarin liqueur such as Mandarine Napoléon or Grand Marnier-style 750 ml sells around $25 to $35.",
+    "needsCheck": true
+  },
+  {
+    "id": "492c1fcb-f12a-4a70-9c37-e729cacab0d5",
+    "name": "Maraschi",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Maraschino Liqueur, probably Luxardo, is about $35 for 750 ml, though the name is vague.",
+    "needsCheck": true
+  },
+  {
+    "id": "aa2687a0-64ec-4485-a164-b17d24564bb2",
+    "name": "Medium-Sweet Madeira",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Medium-sweet Madeira such as Blandy's runs about $15 to $20 for 750 ml, near the edge of budget.",
+    "needsCheck": true
+  },
+  {
+    "id": "27619e56-2c1e-4b6a-b459-a24edea7c4b1",
+    "name": "Melon Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Generic melon liqueur is usually around $15 to $20 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "40946ae1-0601-4bf2-8a33-5050f45c3b8e",
+    "name": "Midori Melon Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Midori is about $18 to $20 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "d4f34f5d-b9c3-4d84-8062-19824c6c024c",
+    "name": "Oloroso Sherry",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Oloroso sherry such as Lustau or Osborne runs about $15 to $20 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "47037679-0465-4d4f-b228-924c4fd0b7d6",
+    "name": "Orange Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Generic orange liqueur such as Hiram Walker triple sec is about $12 to $15.",
+    "needsCheck": true
+  },
+  {
+    "id": "e63083b6-6e3e-49df-8d6f-01e8db970d2d",
+    "name": "Orange Liqueur (such As Triple Sec Or Cointreau)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Cointreau 750 ml usually costs about $30 to $35, so it's the typical pick.",
+    "needsCheck": true
+  },
+  {
+    "id": "1eb4c904-d6b9-48f6-ada7-d01f093dae12",
+    "name": "Ouzo",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Ouzo such as Ouzo 12 or Mini Ouzo 750 ml runs roughly $15 to $25.",
+    "needsCheck": true
+  },
+  {
+    "id": "3c0959cc-2e0a-462f-9501-8f1281becb88",
+    "name": "PAMA Pomegranate Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "PAMA pomegranate liqueur 750 ml usually sells for about $18 to $22.",
+    "needsCheck": true
+  },
+  {
+    "id": "85e2211d-c423-4b08-bc2b-61b5fc24caa0",
+    "name": "Passoa",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Passoa passion fruit liqueur 750 ml usually sells for about $15 to $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "34b098b5-8f40-4196-a4c2-051d1115a8e7",
+    "name": "Pavan Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Pavan liqueur, a passion fruit and mango style, is typically around $15 to $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "1fbea9ef-f96c-49d5-810d-ef1de26e68df",
+    "name": "Pernod",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Pernod 750 ml typically sells for about $25 to $30.",
+    "needsCheck": true
+  },
+  {
+    "id": "77477b12-3109-4e86-a4ae-4fba5456990d",
+    "name": "Peter Heering Cherry Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Peter Heering cherry liqueur 750 ml usually costs about $30 to $35.",
+    "needsCheck": true
+  },
+  {
+    "id": "d84fbfa8-5f83-44ea-a783-75b874382ced",
+    "name": "Picon Club Orange Liqueur Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Picon Club orange bitters bottle costs roughly $15 to $20 in the US.",
+    "needsCheck": true
+  },
+  {
+    "id": "b3652f48-27ec-4705-bcc6-bb40a9ce8029",
+    "name": "Pierre Ferrand Dry Curaçao Or Rhum Clément Créole Shrubb",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Pierre Ferrand Dry Curacao is about $30 to $35, the more likely pick over the shrubb.",
+    "needsCheck": true
+  },
+  {
+    "id": "bf64d48d-b5c8-4f7a-a4c5-f31192ca52bd",
+    "name": "Pisang Ambon",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Bols Pisang Ambon 750 ml usually costs about $18 to $25.",
+    "needsCheck": true
+  },
+  {
+    "id": "83325825-2212-46d3-8951-662654427e75",
+    "name": "Port",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Ruby or tawny port such as Taylor Fladgate or Cockburn's runs about $12-20 per 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "956ba8c0-7b63-4aaf-96fb-280593cd7b05",
+    "name": "Pür Likör Elderflower Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Pür Likör Elderflower, a German liqueur, usually sells around $25-30 per 500 ml or 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "674db5b1-64a3-423e-91b6-4843eacbeada",
+    "name": "Pür Likör Williams Pear Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Pür Likör Williams Pear is a German pear liqueur typically priced around $25-30 per bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "ba8c5d43-2db8-4cd5-9e09-1f02411a97fd",
+    "name": "Raspberry Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Raspberry liqueur such as Chambord or Lejay runs roughly $15-25 per 750 ml bottle, near the boundary.",
+    "needsCheck": true
+  },
+  {
+    "id": "e5278341-2d8c-4de5-adc3-c7ad512695d5",
+    "name": "Red Rose Tincture",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Red rose tincture is a house-made infusion, so the cost is just a few ingredients and a base spirit.",
+    "needsCheck": true
+  },
+  {
+    "id": "3ff94ba1-49fe-4728-9582-b31bf202f724",
+    "name": "Revolution Amico Amaro",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Revolution Amico Amaro, a Texas amaro, typically costs about $25-35 per 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "b8887f7b-3516-45ef-8130-465c6d927861",
+    "name": "Rhubarb Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Rhubarb bitters from brands like Bittermens or Fee Brothers come in small bottles around $8-15.",
+    "needsCheck": true
+  },
+  {
+    "id": "a94fd14e-2199-447e-95b3-1fbc7e0a19d9",
+    "name": "Rhubarb Bitters, To Rinse",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Rhubarb bitters used as a rinse come in the same small bottle, typically $8-15.",
+    "needsCheck": true
+  },
+  {
+    "id": "2b1a2c6b-abc4-40e5-bed0-7e28828c0787",
+    "name": "Sambuca",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Sambuca such as Romana or Meletti 750 ml typically costs about $15 to $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "4045a2ea-a98e-4c70-99fb-0943ba6afac4",
+    "name": "Sherry",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "A typical cooking or drinking sherry like Harveys Bristol Cream or Tio Pepe 750 ml costs about $12 to $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "0baaa412-f803-48e1-bfcf-cb662f513bcf",
+    "name": "Sipsmith Summer Cup",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Sipsmith Summer Cup 500 ml or 750 ml typically sells for about $25 to $35.",
+    "needsCheck": true
+  },
+  {
+    "id": "26d9b3d1-da50-4a47-8b6a-66d446df3c69",
+    "name": "Smoked Portobello Mushroom Cordial",
+    "category": "liqueur",
+    "tier": "premium",
+    "reason": "House-made smoked mushroom cordial, not a retail bottle; priced like a craft specialty, so a guess.",
+    "needsCheck": true
+  },
+  {
+    "id": "1f15e76a-dec5-408b-89aa-89e592eaec12",
+    "name": "Southern Comfort",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Southern Comfort 750 ml usually sells for about $15-$20.",
+    "needsCheck": true
+  },
+  {
+    "id": "518e480d-80f9-4924-974f-39dcdf968cc1",
+    "name": "Spoonful Calvados Gum Syrup (approximately ⅙ Oz If Using A Teaspoon)",
+    "category": "liqueur",
+    "tier": "premium",
+    "reason": "Calvados gum syrup is a homemade or specialty syrup, not a standard retail bottle, so a guess.",
+    "needsCheck": true
+  },
+  {
+    "id": "2135a418-0722-4595-8ba6-a78e375c51f5",
+    "name": "St-Germain Elderflower Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "St-Germain 750 ml typically sells for about $30-$40.",
+    "needsCheck": true
+  },
+  {
+    "id": "856578a9-e09d-4b6a-aa21-a66329943c51",
+    "name": "St-Germain Elderflower Liqueur (suggested Amount For A Splash)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "St-Germain 750 ml typically sells for about $30-$40.",
+    "needsCheck": true
+  },
+  {
+    "id": "29e3f1dc-a5fd-4d0b-b558-4e57e45257c4",
+    "name": "St. George Spiced Pear Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "St. George Spiced Pear Liqueur 750 ml typically runs about $30-$40.",
+    "needsCheck": true
+  },
+  {
+    "id": "555cda52-3adb-47a5-ba4f-a2b808ed0678",
+    "name": "St. Germain",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "St-Germain 750 ml typically sells for about $30-$40.",
+    "needsCheck": true
+  },
+  {
+    "id": "e595ca2f-5f95-435a-bbd8-d1c121e351ab",
+    "name": "Sweet Vermouth",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Sweet vermouth such as Martini & Rossi or Carpano Antica runs about $12 to $25; Martini & Rossi is a common budget choice.",
+    "needsCheck": true
+  },
+  {
+    "id": "d9d579ab-7fa6-4598-be86-50d58a3a017a",
+    "name": "The Bitter Truth Cucumber Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "The Bitter Truth Cucumber Bitters is a small bottle typically around $15 to $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "d651d914-ccf1-40d5-a083-f4771469b967",
+    "name": "Thyme Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Thyme liqueur is a specialty item, likely a small craft bottle around $25 to $40; hard to buy and uncertain.",
+    "needsCheck": true
+  },
+  {
+    "id": "a7104536-13e2-4799-887d-485ecdd4a984",
+    "name": "Tia Maria",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Reviewed: Tia Maria is about $25.",
+    "needsCheck": true
+  },
+  {
+    "id": "7f7258ca-0e84-493f-b4fe-1b0d83256b89",
+    "name": "Triple Sec Or Cointreau",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Cointreau typically sells for about $30 to $35 for a 750 ml bottle; a cheaper triple sec would be budget.",
+    "needsCheck": true
+  },
+  {
+    "id": "e15aafb8-c4e3-4da2-9de0-a0b72785c4e8",
+    "name": "Tuaca",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Tuaca 750 ml runs about $18-22, so it sits near the $20 line.",
+    "needsCheck": true
+  },
+  {
+    "id": "b4ddef78-2ea4-40a3-ab04-a6f39b32c152",
+    "name": "Vanilla-Infused Aperol",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Homemade infusion of Aperol, so the cost is just the base bottle, about $20 or less.",
+    "needsCheck": true
+  },
+  {
+    "id": "a1fade60-9c60-46c9-b559-55333594e1b6",
+    "name": "White Chocolate Liqueur",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Godiva or Marie Brizard white chocolate liqueur 750 ml is about $15-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "c2c18d3b-6071-49b9-8278-8473d81c7003",
+    "name": "White Creme de Menthe",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Marie Brizard or Hiram Walker white crème de menthe 750 ml is about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "9d9adb00-3259-420b-8a25-d126f42b6f95",
+    "name": "White Crème De Menthe",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Marie Brizard or Hiram Walker white crème de menthe 750 ml is about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "6198a6d5-858c-4533-b2dd-20394e972a66",
+    "name": "White Crème De Menthe (most Discarded After Muddling)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Marie Brizard or Hiram Walker white crème de menthe 750 ml is about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "786a03b5-5f56-44ac-a658-f10bfc2f69f7",
+    "name": "White Crème De Menthe (used For Rinsing, Then Discarded)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Marie Brizard or Hiram Walker white crème de menthe 750 ml is about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "eb778039-cc62-49e9-82ea-c0c0be1714c0",
+    "name": "Yellow Chartreuse",
+    "category": "liqueur",
+    "tier": "premium",
+    "reason": "Reviewed: Yellow Chartreuse is about $55 or more.",
+    "needsCheck": true
+  },
+  {
+    "id": "1fdc291a-7cd9-47a6-b715-24bb44639e65",
+    "name": "⅙ Oz Absinthe (1 Bar Spoon, Approximately 1 Teaspoon)",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Absinthe 750 ml such as Pernod or Lucid runs about $35-50.",
+    "needsCheck": true
+  },
+  {
+    "id": "0f667dfb-acd5-4727-9c8c-48730722cbec",
+    "name": "151 Proof Rum",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Bacardi 151 750 ml runs about $17-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "41f0eb74-071a-44bf-abc5-0a7400c4097d",
+    "name": "Absolut Citron",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Absolut Citron 750 ml runs about $17-22.",
+    "needsCheck": true
+  },
+  {
+    "id": "c435791d-75a9-4fc7-a038-274a90d88a9f",
+    "name": "Absolut Kurant",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Absolut Kurant 750 ml runs about $17-22.",
+    "needsCheck": true
+  },
+  {
+    "id": "585459b6-b113-412b-977a-553dc482221d",
+    "name": "Absolut Peppar",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Absolut Peppar 750 ml runs about $17-22.",
+    "needsCheck": true
+  },
+  {
+    "id": "63494246-b4de-480c-9b4c-48aef5b6f472",
+    "name": "Absolut Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Absolut Vodka 750 ml runs about $18-22.",
+    "needsCheck": true
+  },
+  {
+    "id": "c42934d3-7238-475b-93fe-3592b9729983",
+    "name": "Additional Revolution Austin Reserve Gin (small Amount To Float On Top)",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Revolution Austin Reserve Gin 750 ml runs about $30-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "d0393506-c097-46d7-aff4-a358ae4e1bd6",
+    "name": "Añejo Rum",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Bacardi Ocho or Don Q Añejo runs about $15-20 for a 750 ml bottle, near the line.",
+    "needsCheck": true
+  },
+  {
+    "id": "f64c28e1-174a-4c64-96ed-feaa01577451",
+    "name": "Apple Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Pinnacle Apple or Smirnoff Green Apple 750 ml costs about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "76371c38-8aba-4b6a-b79a-c036e9309bcb",
+    "name": "Apricot Brandy",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Mathilde or Marie Brizard Apricot Brandy 750 ml costs about $20-25, borderline.",
+    "needsCheck": true
+  },
+  {
+    "id": "63df8fdc-aa79-4242-ba43-766920d67b97",
+    "name": "Bastille Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Bastille Whisky is a French single malt, with a 750 ml bottle around $30-40 but hard to buy in the US.",
+    "needsCheck": true
+  },
+  {
+    "id": "06993f77-ec88-40eb-9b69-3ff147fb53d0",
+    "name": "Beefeater Gin",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Beefeater London Dry Gin 750 ml runs about $20-25 typically, so it sits near the budget/mid line.",
+    "needsCheck": true
+  },
+  {
+    "id": "8dc0dd3d-d725-4a3a-afda-772f0fac434d",
+    "name": "Beefeater London Dry Gin",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Beefeater London Dry Gin 750 ml runs about $20-25 typically, so it sits near the budget/mid line.",
+    "needsCheck": true
+  },
+  {
+    "id": "c0a00623-ed0f-4884-9af3-098d30ae2040",
+    "name": "Black Bottle Scotch Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Black Bottle Scotch Whisky 750 ml typically sells around $35-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "4f469ee3-e891-4baa-990e-e4682e1d338e",
+    "name": "Blackstrap Rum",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Blackstrap rum such as Cruzan 750 ml typically sells around $20-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "2565f902-41c9-4574-8264-e397f0d25b04",
+    "name": "Blended Scotch",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "A common blended Scotch such as Johnnie Walker Red 750 ml typically sells around $25-30.",
+    "needsCheck": true
+  },
+  {
+    "id": "b26213f3-5647-4c2b-85bb-4e56903c5e72",
+    "name": "Blended Whiskey",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "A common blended whiskey such as Seagram's 7 750 ml typically sells around $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "48378630-4bd5-4171-96ff-68b24e92d407",
+    "name": "Blue Corn-Infused Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "House-made infusion with no standard retail bottle; base gin like Tanqueray runs about $25-30, so a guess.",
+    "needsCheck": true
+  },
+  {
+    "id": "f1f48690-6b26-41b0-9bec-3092164f3fed",
+    "name": "Bourbon",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Name is vague; a typical 750 ml bourbon such as Maker's Mark or Jim Beam runs about $25-35.",
+    "needsCheck": true
+  },
+  {
+    "id": "bfedcc0f-c07e-4416-b57c-f8e25238d10a",
+    "name": "Brandy",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Name is vague; a common 750 ml brandy such as E&J or Christian Brothers costs about $12-18.",
+    "needsCheck": true
+  },
+  {
+    "id": "5ecb50be-3fdb-47a6-b3bc-2ca1f5ad7c17",
+    "name": "Cachaca",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Brands like Novo Fogo or Ypioca 750 ml typically sell for about $15-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "80eee474-1185-4acd-909a-71a8016e7019",
+    "name": "Cherry Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Flavored cherry vodka like Smirnoff or Absolut Cherry costs about $15-20 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "fb6650f3-1f25-4c4b-93c5-fdfdad018659",
+    "name": "Chili-Infused Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Chili-infused vodka is house made, so a home batch costs only a few dollars in plain vodka and peppers.",
+    "needsCheck": true
+  },
+  {
+    "id": "e2049c79-244a-41e4-a049-93027de3c805",
+    "name": "Chivas Regal 12 Scotch Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Chivas Regal 12 Year 750 ml typically sells for about $30-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "92d1d004-33d9-47d7-9133-24a24d9e0f57",
+    "name": "Chivas Regal 12 Year Scotch Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Chivas Regal 12 Year 750 ml typically sells for about $30-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "24b5ae9e-0d23-401a-9d22-63f3d159c37f",
+    "name": "Chivas Regal 12 Year Scotch Whisky (fat-Washed With Black Truffle Butter)",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Fat-washed Chivas 12 is a home technique on a mid-priced bottle of about $30-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "ebf72745-1fa2-4ac3-bed2-d13dd715ce9a",
+    "name": "Chocolate Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Flavored chocolate vodka like Smirnoff or Pinnacle costs about $15-20 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "4faf3d28-3507-4941-8d7b-879cd0ff0891",
+    "name": "Coconut Rum (a Splash)",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "A splash of coconut rum, typically Malibu at about $15-20 per 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "5d6af04c-a9f4-45aa-9d8c-b7fb57b06177",
+    "name": "Coffee Vodka",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Coffee-flavored vodka like Smirnoff or Stoli Espresso runs about $20-30 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "6fdd2c35-144c-42ce-8fa9-0904bb792daa",
+    "name": "Cognac",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "A typical cognac such as Hennessy VS or Courvoisier VS costs about $40-50 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "2cdd387a-5ff9-4738-911d-ee7e3d0d4812",
+    "name": "Compass Box Great King Street Glasgow Blend Scotch Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Compass Box Great King Street blended Scotch typically retails around $40-50 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "80e7521b-2d94-428f-9aee-a0cdb18994b4",
+    "name": "Corsair Quinoa Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Corsair Quinoa Whiskey typically sells for about $30-40 per 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "f0cae55e-0727-4f8e-b4ed-b270d421d113",
+    "name": "Corsair Triple Smoke Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Corsair Triple Smoke whiskey typically retails around $30-40 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "a84dcfa1-81fa-4f00-9c03-c17c824787ab",
+    "name": "Cranberry Vodka",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Cranberry-flavored vodka such as Absolut or Smirnoff typically costs about $20-30 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "6be1d60c-af94-4fa2-a9dd-d9b0f2439d85",
+    "name": "Cruzan Black Strap Rum",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Cruzan Black Strap 750 ml typically costs around $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "467a1aeb-b105-43b0-839c-0bd5720ca034",
+    "name": "Dark Rum",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Bacardi Gold or Myers's dark rum 750 ml typically costs $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "ead7e826-1f01-4e01-bf97-5f75ec0d3ff0",
+    "name": "Dead Rabbit Jamaican Rum Blend",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Dead Rabbit Jamaican rum blend 750 ml typically sells for about $30-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "ab43c6cf-09e6-4bfe-8b55-4e89e998a59b",
+    "name": "Deep Eddy Ruby Red Grapefruit Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Deep Eddy Ruby Red 750 ml usually costs about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "d84c1a2c-14a2-4801-973f-3001e4ae25c1",
+    "name": "Dragon Bleu Rose Vodka (or Preferred Rose-Flavored Vodka)",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Dragon Bleu rose vodka 750 ml typically costs around $20-25, or a preferred rose vodka sells for about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "2d60e8bf-1154-4c61-8d3b-54f8526f337c",
+    "name": "Dry Gin",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Beefeater or Tanqueray dry gin 750 ml typically costs about $20-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "e6fef7d4-a000-4db4-99a7-dc9f30fa4c8a",
+    "name": "Evan Williams Bourbon",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Evan Williams Black Label 750 ml is about $15-18.",
+    "needsCheck": true
+  },
+  {
+    "id": "05c08ea0-d07a-4bb8-b52e-f72a634fe0cc",
+    "name": "Firewater",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Firewater is a cinnamon-flavored spirit, typically around $15-20 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "b717766c-4dfa-47b1-ab40-97fe4053cf17",
+    "name": "Floral Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Floral gins like Hendrick's or Bombay Sapphire 750 ml run about $25-35.",
+    "needsCheck": true
+  },
+  {
+    "id": "63370745-3bb6-49bb-9259-e3ae0f9d41e6",
+    "name": "Fords Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Reviewed: Fords is about $30.",
+    "needsCheck": true
+  },
+  {
+    "id": "62b2efed-19eb-419e-8cdc-42ff5d24b26b",
+    "name": "Four Roses Bourbon",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Four Roses Yellow Label 750 ml bourbon is about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "89b2aa65-27c5-40a1-8301-f524998dcef6",
+    "name": "Fujisanroku 50° Non-Chill Filtered Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Fujisanroku 50 Japanese whisky 750 ml is usually around $40-$60, so it leans premium.",
+    "needsCheck": true
+  },
+  {
+    "id": "9206886e-d54d-416a-8f9a-2b05f14627a8",
+    "name": "Genius Standard Strength Gin",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Genius standard strength gin 750 ml is typically around $20-$25.",
+    "needsCheck": true
+  },
+  {
+    "id": "f9cc9674-ab8e-4ef1-9b1c-9b052a60eb06",
+    "name": "Glenfiddich 12 Year Old Single Malt Scotch Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Glenfiddich 12 Year Old 750 ml typically sells for about $35-$45.",
+    "needsCheck": true
+  },
+  {
+    "id": "bfc5b1a1-e2d4-46bd-b95a-b8c12a2522ed",
+    "name": "Gold Rum",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "A common gold rum like Bacardi Gold or Captain Morgan 750 ml runs about $15-$20.",
+    "needsCheck": true
+  },
+  {
+    "id": "60e17fa6-dbf0-48bf-a147-3a9c84311c6f",
+    "name": "Grain Alcohol",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Grain alcohol such as Everclear 750 ml typically runs about $20-$30.",
+    "needsCheck": true
+  },
+  {
+    "id": "23dfa2e9-70b0-42db-84d5-1ce5121f6473",
+    "name": "Grant's Scotch Whisky",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Grant's Scotch 750 ml typically sells for about $17-$22.",
+    "needsCheck": true
+  },
+  {
+    "id": "e2afc458-7aea-4565-8ede-98492354bcf8",
+    "name": "Grape Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "A common grape vodka 750 ml typically sells for about $20-$30.",
+    "needsCheck": true
+  },
+  {
+    "id": "90ab7047-9e3d-4278-b869-9a461b127734",
+    "name": "Greenhook Ginsmiths Old Tom Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Greenhook Old Tom Gin 750ml typically sells around $35-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "37889cb4-cbd2-41a8-82bd-ba1aefb230de",
+    "name": "Grey Goose Pear Vodka",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Grey Goose Pear Vodka 750ml typically sells around $35-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "dbbdd377-c7f5-4b69-aaef-d61c38fdac18",
+    "name": "Grey Goose Vodka",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Grey Goose 750ml typically sells around $35-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "9db158ff-6976-4be8-b66c-655a0daa7a1d",
+    "name": "Hendrick's Gin Or Fords Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Hendrick's 750ml typically sells around $30-35, and Fords around $25-30.",
+    "needsCheck": true
+  },
+  {
+    "id": "1826de7a-f03f-4b52-aa00-cc60d1218f70",
+    "name": "Hudson New York Corn Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Hudson New York Corn Whiskey 750ml typically sells around $35-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "65336023-bbed-4f5f-a5f5-8c29449c0042",
+    "name": "Irish Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "A typical Irish whiskey like Jameson 750ml sells around $25-30.",
+    "needsCheck": true
+  },
+  {
+    "id": "e147c8b8-e590-4bc4-b5f6-8c8ee19c28a9",
+    "name": "Iron Balls Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Iron Balls Gin is a niche craft gin; a guessed 750ml price around $30-40.",
+    "needsCheck": true
+  },
+  {
+    "id": "2f7a198e-9710-4624-8255-a34a78c8cc89",
+    "name": "Islay Scotch Whisky",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Islay Scotch like Laphroaig or Ardbeg 750ml typically sells well above $40.",
+    "needsCheck": true
+  },
+  {
+    "id": "7af040da-be0b-483d-9201-ffa66c168f7e",
+    "name": "Jim Beam",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Jim Beam white bourbon 750 ml typically sells for about $15-$20.",
+    "needsCheck": true
+  },
+  {
+    "id": "c126ef8d-854e-4155-b3a1-aef663c92982",
+    "name": "Jim Beam Black Bourbon",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Jim Beam Black 750 ml typically sells for about $20-$25.",
+    "needsCheck": true
+  },
+  {
+    "id": "186692ba-5591-42a7-a85e-4170dc1b98da",
+    "name": "Jim Beam Rye Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Jim Beam Rye 750 ml typically sells for about $20-$25.",
+    "needsCheck": true
+  },
+  {
+    "id": "988d239b-7281-4b54-bece-7db3f532dd05",
+    "name": "Johnnie Walker Double Black Scotch Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Johnnie Walker Double Black 750 ml typically sells for about $35-$45.",
+    "needsCheck": true
+  },
+  {
+    "id": "51a1cf76-e594-41f4-a33f-25cddcfaec71",
+    "name": "Ketel One Citroen Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Ketel One Citroen 750 ml typically sells for about $20-$25.",
+    "needsCheck": true
+  },
+  {
+    "id": "132b0bb0-0472-4baa-9dc3-a074abc2d33c",
+    "name": "Lavender Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Lavender gin 750 ml, such as Empress 1908, typically sells around $30 to $35.",
+    "needsCheck": true
+  },
+  {
+    "id": "68b1dd8c-26ab-4d18-9158-1cfa993450e0",
+    "name": "Lime Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Homemade or infused lime vodka, typically made from a budget vodka base.",
+    "needsCheck": true
+  },
+  {
+    "id": "b0c1a2bc-e394-4bab-8fd5-dbb83e45ea42",
+    "name": "London Dry Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "London dry gin 750 ml such as Beefeater or Tanqueray typically sells around $20 to $30.",
+    "needsCheck": true
+  },
+  {
+    "id": "cb06e430-51c7-4c1b-95fd-90f69cf14b4a",
+    "name": "Maker's Mark Bourbon",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Reviewed: Maker's Mark is about $30.",
+    "needsCheck": true
+  },
+  {
+    "id": "1f40c441-c171-49c6-b34f-bb4be48a66e7",
+    "name": "Malibu Rum",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Malibu Rum 750 ml typically sells around $15 to $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "6dec024a-b80c-46f5-af09-032d5a7ab015",
+    "name": "Maple Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Maple-infused whiskey such as Dickel or Crown Maple typically sells for $25 to $35.",
+    "needsCheck": true
+  },
+  {
+    "id": "5d0fa46f-e32a-4410-ab3e-baea4a93befc",
+    "name": "Mezcal",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Mezcal such as Del Maguey Vida or Montelobos runs about $30 to $40 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "54098971-bca5-4cf9-923c-dcd60742869a",
+    "name": "Mezcal Vago",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Mezcal Vago Elote is about $35 to $40 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "9a14b82e-bffa-4699-aa54-fe0c017d0e14",
+    "name": "Mister Katz's Rock & Rye",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Mister Katz's Rock & Rye is a niche bottle that typically sells for $25 to $35.",
+    "needsCheck": true
+  },
+  {
+    "id": "96360db0-9f24-477c-a19a-b6ce66dd6994",
+    "name": "Old Overholt Rye Whiskey",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Old Overholt Rye is about $18 to $20 for 750 ml, close to the budget ceiling.",
+    "needsCheck": true
+  },
+  {
+    "id": "964e7e39-fe51-4c8f-b6ae-579b60e7ae4a",
+    "name": "Peach Brandy",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Peach brandy such as Mathilde or Marie Brizard 750 ml runs about $25 to $35.",
+    "needsCheck": true
+  },
+  {
+    "id": "5ebd494c-fa0d-49e3-ad95-1ccb708c3dcb",
+    "name": "Peach Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Flavored peach vodka such as Smirnoff or Dekuyper runs about $15 to $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "524ec4c3-dc1b-421b-aff4-ab0437b78d9b",
+    "name": "Pisco",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Pisco such as Capel or Campo de Encanto 750 ml runs about $25 to $35.",
+    "needsCheck": true
+  },
+  {
+    "id": "88d68ad5-5d38-4cfa-a8f8-171e3d9a15fa",
+    "name": "Queens Courage New York Old Tom Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Queens Courage Old Tom Gin from Queens County Distillery typically costs about $30-38 per 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "18684725-2d12-4d96-9b41-2b58695b3354",
+    "name": "Raspberry Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Flavored raspberry vodka like Smirnoff or Absolut runs about $12-20 per 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "083910e8-13e2-431d-95e5-d6eeedea0544",
+    "name": "Revolution Austin Reserve Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Revolution Austin Reserve Gin typically sells around $30-38 per 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "f605f51a-ad0d-472c-b4ff-ea45db3fd278",
+    "name": "Root Beer Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Root Beer flavored vodka like Barton or Crown Royal-style flavored vodkas typically cost about $15 to $20 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "43cf7b19-4968-43de-ad02-e2787bf2325b",
+    "name": "Rum",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "A standard white or gold rum like Bacardi or Captain Morgan 750 ml costs about $15 to $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "d8f2aae0-ddd3-4f00-b262-5cbc239b2688",
+    "name": "Russian Standard Platinum Vodka (or Preferred Premium Vodka)",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Russian Standard Platinum 750 ml costs about $20 to $25, but the Preferred line is closer to $15 to $18; the ambiguity puts it near the budget/mid boundary.",
+    "needsCheck": true
+  },
+  {
+    "id": "c9823801-13b1-4669-a7f3-ca7f38830859",
+    "name": "Rye Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "A typical US rye whiskey 750 ml such as Old Overholt or Rittenhouse costs about $20 to $35.",
+    "needsCheck": true
+  },
+  {
+    "id": "b1f53b52-e12a-47b8-b34e-c2867749a9c7",
+    "name": "Rye Whiskey (George Dickel Preferred)",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "George Dickel Preferred rye 750 ml typically sells for about $18 to $22, straddling the $20 line.",
+    "needsCheck": true
+  },
+  {
+    "id": "000ecbec-eeaa-483a-813e-5ed30cfdb5ed",
+    "name": "Scotch",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "A typical blended Scotch like Johnnie Walker Black or Dewar's 750 ml costs about $25 to $40.",
+    "needsCheck": true
+  },
+  {
+    "id": "6aafdc60-b5d4-4860-9579-c2505c7436de",
+    "name": "Scotch Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "A typical Scotch whisky 750 ml like Johnnie Walker Black or Chivas Regal costs about $25 to $40.",
+    "needsCheck": true
+  },
+  {
+    "id": "7ece2384-47fa-4bf6-a2a5-94a0f64f64d8",
+    "name": "Sipsmith VJOP Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Sipsmith VJOP London Dry Gin 750 ml typically costs about $35 to $40.",
+    "needsCheck": true
+  },
+  {
+    "id": "f6fb2a55-20b1-44db-81b4-63959382f3c3",
+    "name": "Skinnygirl Coconut Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Skinnygirl Coconut Vodka 750 ml typically sells for about $15 to $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "ff5113bd-07b9-4f7d-9164-34ca37d88c09",
+    "name": "Skinnygirl Cucumber Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Skinnygirl Cucumber Vodka 750 ml typically sells for about $15 to $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "eb845ef3-89e1-4016-bcf0-6006b22119fc",
+    "name": "Skinnygirl Naked Vodka (unflavored Vodka)",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Skinnygirl Naked unflavored vodka 750 ml typically sells for about $15 to $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "432b9ea4-3e6e-4d33-9a06-225bd7b50b0c",
+    "name": "Skinnygirl White Cherry Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Skinnygirl White Cherry Vodka 750 ml typically sells for about $15 to $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "53664989-894b-4f71-a181-531402a35697",
+    "name": "Sloe Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "A typical sloe gin like Plymouth Sloe or Hayman's 750 ml costs about $25 to $35.",
+    "needsCheck": true
+  },
+  {
+    "id": "0d301354-9525-45b4-ba7b-5b022c5a68d3",
+    "name": "Spencerfield Spirit Co. Sheep Dip Or Johnnie Walker Black Scotch Whisky",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Johnnie Walker Black Label 750 ml runs about $35-$45, and Sheep Dip is pricier still.",
+    "needsCheck": true
+  },
+  {
+    "id": "e8f61ac7-6914-4f08-b882-f3a7883ea8ee",
+    "name": "Spiced Rum",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Spiced rum such as Captain Morgan 750 ml typically costs about $15-$20.",
+    "needsCheck": true
+  },
+  {
+    "id": "9311148d-d007-436c-988d-5de0d0e90afd",
+    "name": "Stolichnaya Hot Vodka (or Another Spicy Vodka)",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Stolichnaya Hot 750 ml typically sells for about $15-$20.",
+    "needsCheck": true
+  },
+  {
+    "id": "48072b08-b244-4c67-b29f-697a19a2306c",
+    "name": "Strawberry Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Flavored strawberry vodka 750 ml, such as Smirnoff or Absolut, typically costs about $15-$20.",
+    "needsCheck": true
+  },
+  {
+    "id": "bf151eb9-0caf-4d04-8644-5ef7400627b8",
+    "name": "Strawberry Vodka (a Dash, Estimated)",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Only a dash is used, so the bottle is typically a 750 ml flavored vodka at about $15-$20.",
+    "needsCheck": true
+  },
+  {
+    "id": "33d10763-d5e6-4ae6-996c-0e1fc48b5872",
+    "name": "Suntory Hakushu Distiller's Reserve Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Hakushu Distiller's Reserve is typically about $40 to $50 for a 750 ml bottle, near the mid/premium line.",
+    "needsCheck": true
+  },
+  {
+    "id": "2d39d32b-8d9f-4d26-9905-3d096ded8cfa",
+    "name": "Suntory Yamazaki Distiller's Reserve Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Yamazaki Distiller's Reserve typically sells for about $40 to $50, close to the mid/premium boundary.",
+    "needsCheck": true
+  },
+  {
+    "id": "0ae8e0ca-4095-4f79-a55d-3f09bb2d23c4",
+    "name": "Taketsuru Pure Malt Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Taketsuru Pure Malt typically sells for about $35 to $45 for a 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "9453d1c3-c2be-4b76-8ce1-a353e4b23bf4",
+    "name": "Talisker Storm Scotch Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Talisker Storm typically sells for about $45 to $55 for a 750 ml bottle, near the premium line.",
+    "needsCheck": true
+  },
+  {
+    "id": "b874ec1e-b302-438c-b00f-6e057a9fb65a",
+    "name": "Tanqueray Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Reviewed: Tanqueray is about $22 to $25 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "c3887117-d211-46f2-8d98-031a718fb2e3",
+    "name": "Tennessee Whiskey",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Tennessee whiskey such as Jack Daniel's typically sells for about $20 to $30; the name is vague.",
+    "needsCheck": true
+  },
+  {
+    "id": "d35d80a3-9cef-4708-aab0-54ecbfaa653d",
+    "name": "The Botanist Gin Or Tanqueray No. Ten Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "The Botanist gin typically sells for about $35 to $40, and Tanqueray No. Ten is mid-priced, so the choice is near the boundary.",
+    "needsCheck": true
+  },
+  {
+    "id": "23aca6d9-9fdd-450c-ad40-eedca48376c3",
+    "name": "The Peat Monster Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "The Peat Monster typically sells for about $30 to $40 for a 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "d2e7ed41-d99e-44ca-8cea-f0107d3b913b",
+    "name": "Vanilla Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Smirnoff or Absolut Vanilla 750 ml is typically around $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "59ce214a-d1f2-411a-a2a3-e3b53741797a",
+    "name": "Verbena-Infused Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Homemade verbena infusion using a gin like Beefeater, roughly $20-30 in base spirit.",
+    "needsCheck": true
+  },
+  {
+    "id": "4ff8d943-96ea-4822-a920-1cde067fad99",
+    "name": "Vodk",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Likely a typo for vodka; a standard bottle like Smirnoff runs about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "f9785317-725b-466a-b4ae-672f9c249bad",
+    "name": "Western Son Blueberry Vodka",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Western Son Blueberry Vodka 750 ml is typically about $20-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "0e189b88-2fa0-4648-8fdb-5bb6f08c4506",
+    "name": "Whipped Cream Vodka",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Pinnacle Whipped Cream Vodka 750 ml typically costs about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "849c9a34-a841-4973-8879-c2e153781c96",
+    "name": "Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Vague name; a typical bottle like Jim Beam or Evan Williams runs about $20-30.",
+    "needsCheck": true
+  },
+  {
+    "id": "a12d3f65-1985-4ef3-9b95-1d8f661a7580",
+    "name": "Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Vague name; a typical bottle like Jim Beam or Canadian Club runs about $20-30.",
+    "needsCheck": true
+  },
+  {
+    "id": "53d50140-4cfd-45a2-8ec9-0a5297a0a3d7",
+    "name": "White Pepper-Infused Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Homemade pepper infusion using a gin like Beefeater, roughly $20-30 in base spirit.",
+    "needsCheck": true
+  },
+  {
+    "id": "38bcf498-8019-4cea-9745-f4d7f2a794c6",
+    "name": "White Rum",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Bacardi Superior or similar white rum 750 ml costs about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "3921a7fe-97b5-4674-907a-8104414079ec",
+    "name": "Wild Turkey Bourbon",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Reviewed: Wild Turkey 101 is about $22 to $25, matching Wild Turkey.",
+    "needsCheck": true
+  },
+  {
+    "id": "67549c00-8664-4b20-8952-958b106a6280",
+    "name": "Yukon Jack",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Yukon Jack 750 ml typically sells for about $15-20 in the US.",
+    "needsCheck": true
+  },
+  {
+    "id": "dc69d004-8b25-42c2-93b6-12308440a113",
+    "name": "2–3 Oz Champagne",
+    "category": "wine_beer",
+    "tier": "premium",
+    "reason": "Reviewed: real Champagne is above $40.",
+    "needsCheck": true
+  },
+  {
+    "id": "bb9dd403-9c15-436d-980c-7cb082e7e030",
+    "name": "Apple Cider, Warmed",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A 750 ml bottle of hard cider or a six-pack of apple cider runs under $20; the name is vague.",
+    "needsCheck": true
+  },
+  {
+    "id": "47067b63-13d2-4ffa-a94e-3dac16ca55d6",
+    "name": "Beer",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A single can or bottle of common beer is usually a few dollars.",
+    "needsCheck": true
+  },
+  {
+    "id": "137f07f3-9923-4136-ade2-e4a8bba8532c",
+    "name": "Brut Champagne",
+    "category": "wine_beer",
+    "tier": "premium",
+    "reason": "Reviewed: real Champagne is above $40.",
+    "needsCheck": true
+  },
+  {
+    "id": "e898f259-97b3-4419-9db4-f2f82820d131",
+    "name": "Champagne (or Dry Sparkling Wine)",
+    "category": "wine_beer",
+    "tier": "mid",
+    "reason": "A typical dry sparkling wine such as Korbel Brut or Cava costs about $12-25, so it sits near the $20 line.",
+    "needsCheck": true
+  },
+  {
+    "id": "960526f6-696e-4074-84cb-16605caa0fd7",
+    "name": "Cider",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A six-pack or single bottle of cider from Angry Orchard or Woodchuck is about $8-12.",
+    "needsCheck": true
+  },
+  {
+    "id": "7f6c8170-0292-4dc2-afef-ecdfaa552009",
+    "name": "Dry Red Wine",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A typical dry red wine bottle from the store costs about $10-15 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "24272240-0b86-42f7-8a64-41d8d741159d",
+    "name": "Dry Sake",
+    "category": "wine_beer",
+    "tier": "mid",
+    "reason": "A 750 ml bottle of dry sake such as Gekkeikan typically costs about $15-30.",
+    "needsCheck": true
+  },
+  {
+    "id": "6b7f799b-d426-4e8a-906c-f12b13a9e1e5",
+    "name": "Hydromel Or Mead (½ Tablespoon)",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "Mead is a small quantity; a 750ml bottle costs about $12-18, and only half a tablespoon is used.",
+    "needsCheck": true
+  },
+  {
+    "id": "5a83b4ba-5c5c-4c38-b92f-9fc2823cd574",
+    "name": "Lager",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A single bottle or can of lager is typically a few dollars.",
+    "needsCheck": true
+  },
+  {
+    "id": "6b3ca135-995c-450d-a660-f7b9683e096e",
+    "name": "Nigori Yuzushu",
+    "category": "wine_beer",
+    "tier": "mid",
+    "reason": "Nigori yuzu sake such as Momokawa or Suntory Yuzushu runs about $20 to $30 for 720 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "741c0252-ee5b-44ad-8447-2170040d2db9",
+    "name": "Prosecco",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "Prosecco like Mionetto or La Marca typically costs about $12-18 per 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "51030db9-4a20-478d-bbc8-b8a1e483d4c2",
+    "name": "Red Wine",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A typical drinking red wine such as Apothic or Bogle costs about $10-15 per 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "c1a428aa-a8ef-43d2-9bd7-51a97b7fc8a9",
+    "name": "Red Wine (1 Cup)",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "One cup of red wine is a fraction of a typical $10-15 750 ml bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "24ca0871-63d5-48fe-a1b7-9a026d7fd979",
+    "name": "Rose",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A typical US rosé wine 750 ml bottle such as Barefoot or Sutter Home costs about $8 to $12.",
+    "needsCheck": true
+  },
+  {
+    "id": "ed4052be-530f-4c4e-8ec2-6765f6b6d269",
+    "name": "Sparkling Wine",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A typical 750 ml bottle of sparkling wine such as Cava or Prosecco runs about $12-$18.",
+    "needsCheck": true
+  },
+  {
+    "id": "5c9ed093-ae0b-44a2-b985-e6617784e1da",
+    "name": "Sparkling Wine (suggested Amount To Top)",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "Same as sparkling wine, a typical 750 ml bottle around $12-$18.",
+    "needsCheck": true
+  },
+  {
+    "id": "fa8541b1-a4ea-4068-911d-5ce58007ca65",
+    "name": "White Wine",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "Vague name; a typical dry white wine 750 ml costs about $10-15.",
+    "needsCheck": true
+  },
+  {
+    "id": "141176f1-ca98-4b80-b292-57a8e6056be9",
+    "name": "Wine",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A generic bottle of wine, such as a $10-15 table red or white, fits budget.",
+    "needsCheck": true
+  },
+  {
+    "id": "391bd03b-9125-4218-99f3-dc2294d500b9",
+    "name": "Aperitif Wine",
+    "category": null,
+    "tier": "budget",
+    "reason": "Lillet Blanc or Cocchi Americano at about $15-25 per 750 ml; the name is vague.",
+    "needsCheck": true
+  },
+  {
+    "id": "953df679-76fa-4dd7-a36d-775014d52b74",
+    "name": "Bacon",
+    "category": null,
+    "tier": "budget",
+    "reason": "Bacon is a food item with a grocery cost under $10; the category is unknown.",
+    "needsCheck": true
+  },
+  {
+    "id": "116a5246-34dc-4ce6-943f-067d0b239dc6",
+    "name": "Bacon-Infused Maple Syrup",
+    "category": null,
+    "tier": "budget",
+    "reason": "House-made infusion of bacon fat and maple syrup, so the cost is only a few dollars.",
+    "needsCheck": true
+  },
+  {
+    "id": "b7d0b3e6-3035-456a-b31d-02cdacf822cf",
+    "name": "Barrel-Aged Bitters",
+    "category": null,
+    "tier": "budget",
+    "reason": "Barrel-aged bitters are house made or niche, and a small bottle likely costs under $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "8ae82c23-7d7f-4ca1-bb03-d146791b4fd7",
+    "name": "Bittermens Hellfire Habanero Shrub",
+    "category": null,
+    "tier": "mid",
+    "reason": "Bittermens Hellfire Habanero Shrub bottle typically sells around $20-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "58689210-a358-4b5a-b65f-1f593838fe97",
+    "name": "Black Sesame Seeds",
+    "category": null,
+    "tier": "budget",
+    "reason": "A small jar of black sesame seeds typically costs under $10.",
+    "needsCheck": true
+  },
+  {
+    "id": "02992043-1647-490e-8385-790fd1dbe71f",
+    "name": "Black Sesame Syrup",
+    "category": null,
+    "tier": "budget",
+    "reason": "Homemade black sesame syrup is cheap to make from pantry ingredients.",
+    "needsCheck": true
+  },
+  {
+    "id": "5765f7a2-b2e4-4f25-b97d-30f09cc6029f",
+    "name": "Brandy-Soaked Cherries",
+    "category": null,
+    "tier": "budget",
+    "reason": "Homemade cherries soaked in brandy, so the cost is just the cherries and a bottle of brandy, under $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "f9272f21-8e7a-426f-9947-a9185f682575",
+    "name": "Cazadores Tequila",
+    "category": null,
+    "tier": "budget",
+    "reason": "Cazadores Reposado or Blanco 750 ml typically sells for about $20-25.",
+    "needsCheck": true
+  },
+  {
+    "id": "a6c44c4c-0121-4e7e-9f44-6562eb059b53",
+    "name": "Clover Honey Syrup",
+    "category": null,
+    "tier": "budget",
+    "reason": "Clover honey syrup is house made from honey and water, costing only a few dollars.",
+    "needsCheck": true
+  },
+  {
+    "id": "b12987d9-02f9-4d4c-8deb-e453311bb4e7",
+    "name": "Cocktail & Sons Spiced Demerara Syrup",
+    "category": null,
+    "tier": "budget",
+    "reason": "Cocktail & Sons spiced demerara syrup is a small bottle around $10-15.",
+    "needsCheck": true
+  },
+  {
+    "id": "b757013c-1588-4aa7-bae9-a3b65fea998a",
+    "name": "Corsair Grainiac 9 Grain Bourbon",
+    "category": null,
+    "tier": "mid",
+    "reason": "Corsair Grainiac 9 Grain Bourbon is a craft bourbon typically priced around $30-40 per 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "a988870a-a9b7-410e-85b1-cada33e827ec",
+    "name": "Crispy Bacon Pieces",
+    "category": null,
+    "tier": "budget",
+    "reason": "A small jar or bag of bacon bits from the grocery store costs a few dollars.",
+    "needsCheck": true
+  },
+  {
+    "id": "15f8df5f-e9fe-4a2b-94d5-82a78199ac41",
+    "name": "Demerara Syrup",
+    "category": null,
+    "tier": "budget",
+    "reason": "Demerara syrup is usually made at home from demerara sugar and water, costing only pennies per ounce.",
+    "needsCheck": true
+  },
+  {
+    "id": "c5dd067f-7f87-46b4-aa62-f53cd5dbb555",
+    "name": "Dry Rosé Wine",
+    "category": null,
+    "tier": "budget",
+    "reason": "A typical dry rosé bottle costs about $10-15 for 750 ml.",
+    "needsCheck": true
+  },
+  {
+    "id": "9a290e24-d358-4482-8e0e-8794fbd52511",
+    "name": "Finest Call Lemon Juice",
+    "category": null,
+    "tier": "budget",
+    "reason": "Finest Call lemon juice mix is a bar syrup or juice around $8-12.",
+    "needsCheck": true
+  },
+  {
+    "id": "5af3442c-3fd1-4d17-ab8b-eb892144dcf8",
+    "name": "Finest Call Peach Purée",
+    "category": null,
+    "tier": "budget",
+    "reason": "Finest Call peach purée is a commercial mixer around $10-15.",
+    "needsCheck": true
+  },
+  {
+    "id": "dd5c624f-1fe3-4a6d-9b51-077a5dd0c349",
+    "name": "Food-Grade Activated Charcoal",
+    "category": null,
+    "tier": "budget",
+    "reason": "Food-grade activated charcoal powder in a small jar costs under $15.",
+    "needsCheck": true
+  },
+  {
+    "id": "013f5c4a-0609-4103-a0d9-24f84f1d2b9e",
+    "name": "Four Roses Bourbon (3 Parts)",
+    "category": null,
+    "tier": "budget",
+    "reason": "Four Roses Bourbon in a 3-part recipe is typically the Yellow Label bottle, around $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "d79a9edc-6bb4-45cd-aeb6-8f46bb26a69e",
+    "name": "Four Roses Single Barrel Bourbon",
+    "category": null,
+    "tier": "mid",
+    "reason": "Four Roses Single Barrel 750 ml is about $35-45, near the mid-premium line.",
+    "needsCheck": true
+  },
+  {
+    "id": "b75fec93-a643-4bef-ac26-299912a14c7e",
+    "name": "Four Roses Yellow Label Bourbon",
+    "category": null,
+    "tier": "budget",
+    "reason": "Four Roses Yellow Label 750 ml bourbon is about $15-20.",
+    "needsCheck": true
+  },
+  {
+    "id": "22f46125-248f-40ad-a061-9c76a3b4f925",
+    "name": "Fresh Lemon Juice (approximate Yield From One Lemon; Actual Yield Varies)",
+    "category": null,
+    "tier": "budget",
+    "reason": "Fresh lemon juice from one lemon costs well under $1 in lemons.",
+    "needsCheck": true
+  },
+  {
+    "id": "c3eb0364-d3c3-49de-9f65-ee00fc51f322",
+    "name": "Fresh Lemons",
+    "category": null,
+    "tier": "budget",
+    "reason": "Fresh lemons are typically sold for about $0.50-$1 each.",
+    "needsCheck": true
+  },
+  {
+    "id": "3159fb49-d503-4e10-8e0a-58875d9e8778",
+    "name": "Fresh Mint Leaves (for Mixing)",
+    "category": null,
+    "tier": "budget",
+    "reason": "A fresh mint bunch from the grocery store costs about $2-$3.",
+    "needsCheck": true
+  },
+  {
+    "id": "02f7db9c-a2e7-4fe2-b404-1727b7713719",
+    "name": "Hartfield & Co. Whiskey",
+    "category": null,
+    "tier": "mid",
+    "reason": "Hartfield & Co. is a lesser-known whiskey; a guessed 750ml price around $25-35.",
+    "needsCheck": true
+  },
+  {
+    "id": "0251bdc5-9317-4cf8-a6c5-e0ff3ffdf2a4",
+    "name": "Jasmine Blossom",
+    "category": null,
+    "tier": "budget",
+    "reason": "Jasmine blossom is an unclear ingredient, likely a syrup or infusion; a small specialty bottle is probably under $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "0cf708f4-3cbc-4104-b5d3-21fa1cbd293f",
+    "name": "Lime Bowtie",
+    "category": null,
+    "tier": "budget",
+    "reason": "Lime Bowtie is an unfamiliar product, likely a small bottled mixer or garnish; best guess is under $20.",
+    "needsCheck": true
+  },
+  {
+    "id": "ec350804-2850-4388-9a47-911b91169d7a",
+    "name": "Liquid Smoke",
+    "category": null,
+    "tier": "budget",
+    "reason": "Liquid smoke such as Colgin or Wright's runs about $5 to $12 per small bottle.",
+    "needsCheck": true
+  },
+  {
+    "id": "050cf4f4-1b19-4871-a4cb-650967c24d60",
+    "name": "Luxardo (specific Luxardo Product Not Identified)",
+    "category": null,
+    "tier": "mid",
+    "reason": "Unspecified Luxardo product; the common Maraschino 750 ml is around $30 to $40.",
+    "needsCheck": true
+  },
+  {
+    "id": "94610043-3696-4f5a-b4f4-c947690b7db2",
+    "name": "Maker's Mark 46 Bourbon",
+    "category": null,
+    "tier": "mid",
+    "reason": "Maker's Mark 46 750 ml typically sells around $35 to $40.",
+    "needsCheck": true
+  },
+  {
+    "id": "381f698d-8cad-4959-8873-860f82833144",
+    "name": "POM Wonderful Pomegranate Juice",
+    "category": null,
+    "tier": "mid",
+    "reason": "POM Wonderful 46 oz bottle runs about $6-8 but is a juice; tier reflects a mid-sized bottle, so budget fits better, set budget.",
+    "needsCheck": true
+  },
+  {
+    "id": "3f1e829b-13cd-4706-b65a-21935486ecf3",
+    "name": "Ramazzotti Amaro",
+    "category": null,
+    "tier": "mid",
+    "reason": "Ramazzotti Amaro is typically around $20-25 per 750 ml bottle, near the mid boundary.",
+    "needsCheck": true
+  },
+  {
+    "id": "c1206415-a828-45a0-9417-bd76259ad9b2",
+    "name": "Regatta Ginger Beer",
+    "category": null,
+    "tier": "budget",
+    "reason": "Regatta Ginger Beer is a mixer typically sold in a 12 oz bottle for about $2-4.",
+    "needsCheck": true
+  },
+  {
+    "id": "bd25fba8-3f65-4476-a335-3a33039ea57e",
+    "name": "Strips Candied Bacon",
+    "category": null,
+    "tier": "budget",
+    "reason": "Candied bacon strips are a food garnish, typically a few dollars at the butcher or grocery.",
+    "needsCheck": true
+  },
+  {
+    "id": "c2243c4f-eefc-49cb-a4f6-516e9592fab1",
+    "name": "Sugar (approximately ⅙ Oz By Volume)",
+    "category": null,
+    "tier": "budget",
+    "reason": "Plain sugar is a cheap pantry item, roughly $3 for a 4 lb bag; the approximate measure makes it vague.",
+    "needsCheck": true
+  },
+  {
+    "id": "bf2ce9ef-2132-45df-8b6b-f088a45b2852",
+    "name": "Sweet Vermouth (1 Part)",
+    "category": null,
+    "tier": "budget",
+    "reason": "Sweet vermouth is commonly bought as a 750 ml bottle around $12 to $20, though the name is vague.",
+    "needsCheck": true
+  },
+  {
+    "id": "f2948f52-8eeb-4615-907c-17f36701cfca",
+    "name": "Torched Orange Twist",
+    "category": null,
+    "tier": "budget",
+    "reason": "A torched orange twist is a garnish using a fresh orange, so the cost is negligible.",
+    "needsCheck": true
+  },
+  {
+    "id": "ce82f2a4-5bb5-494e-ad4d-0ad3ea24a1f5",
+    "name": "–4 Drops Angostura Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Angostura bitters 4 oz bottle runs about $6-8.",
+    "needsCheck": false
+  },
+  {
+    "id": "2fbda1ed-4346-499e-9a64-ad515ccbea9d",
+    "name": "–5 Drops Bittermens Hopped Grapefruit Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Bittermens Hopped Grapefruit 5 oz bottle runs about $12-15.",
+    "needsCheck": false
+  },
+  {
+    "id": "5317c7af-2983-4844-84f5-9e00db3cd836",
+    "name": "⅙ Oz Giffard Crème De Pêche De Vigne",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Giffard Crème de Pêche de Vigne 750 ml runs about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "f67bc965-d85a-471a-8215-857ab7804a90",
+    "name": "Amaro Montenegro",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Amaro Montenegro 750 ml runs about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "bf14a701-3d9d-446f-81cb-a451606388ff",
+    "name": "Ancho Reyes Chile Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Ancho Reyes Chile Liqueur 750 ml runs about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "2ab9f7d2-fb19-4e4c-b02f-f899d952c1f6",
+    "name": "Ancho Reyes Verde Chile Poblano Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Ancho Reyes Verde 750 ml runs about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "2dfbeb35-f3a9-4e32-bef6-066db4bc689c",
+    "name": "Angostura Aromatic Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Angostura Aromatic Bitters 4 oz bottle costs about $8-10.",
+    "needsCheck": false
+  },
+  {
+    "id": "72b3b675-9a06-4b3a-97c1-dea32317f236",
+    "name": "Angostura Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Angostura Bitters 4 oz bottle costs about $8-10.",
+    "needsCheck": false
+  },
+  {
+    "id": "bb677520-23a6-40fe-bf32-6792d69be075",
+    "name": "Angostura Orange Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Angostura Orange Bitters 4 oz bottle costs about $10-12.",
+    "needsCheck": false
+  },
+  {
+    "id": "afe4c118-c85b-400b-a64f-c561e531852c",
+    "name": "Apple Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Fee Brothers Apple Bitters 5 oz bottle costs about $8-12.",
+    "needsCheck": false
+  },
+  {
+    "id": "69be2153-da22-4a02-896d-624299f3febd",
+    "name": "Barrow's Intense Ginger Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Barrow's Intense Ginger Liqueur 750 ml costs about $30-35.",
+    "needsCheck": false
+  },
+  {
+    "id": "d89eacf0-11c7-43b3-9060-684da51ea37d",
+    "name": "Bitter Truth Elderflower Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Bitter Truth Elderflower Liqueur 500 ml typically sells around $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "b3f9b29a-ab0b-4ac1-90af-24058be8287a",
+    "name": "Bittermens Burlesque Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Bittermens Burlesque Bitters small bottle typically sells around $12-15.",
+    "needsCheck": false
+  },
+  {
+    "id": "e96283ef-d245-4af2-81d5-d58996f1f8cc",
+    "name": "Bittermens Scarborough Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Bittermens Scarborough Bitters small bottle typically sells around $12-15.",
+    "needsCheck": false
+  },
+  {
+    "id": "c75bb911-53e4-4b80-a146-4a7ae2cb9a7f",
+    "name": "Bitters (aromatic Bitters Suggested)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Aromatic bitters such as Angostura is a small bottle under $10-15.",
+    "needsCheck": false
+  },
+  {
+    "id": "7d0dc1ad-2ba3-4514-8c4e-306305edde13",
+    "name": "Blue Curacao",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Typical 750 ml Hiram Walker or DeKuyper Blue Curacao sells for about $12-18.",
+    "needsCheck": false
+  },
+  {
+    "id": "788f5fcc-6b1f-4453-9602-72b0b9645ac6",
+    "name": "Bonal Gentiane-Quina",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Bonal Gentiane-Quina 750 ml usually costs around $22-28 in US shops.",
+    "needsCheck": false
+  },
+  {
+    "id": "a5e42e96-58d7-4452-817f-9b164fd3c329",
+    "name": "Butterscotch Schnapps",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "DeKuyper Butterscotch Schnapps 750 ml typically costs about $12-17.",
+    "needsCheck": false
+  },
+  {
+    "id": "2104121e-8931-4cba-909c-fa525264de84",
+    "name": "Campari",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Campari 750 ml typically sells for about $25-32 in US shops.",
+    "needsCheck": false
+  },
+  {
+    "id": "3863f976-4aec-4dd2-8f1b-f3692c4bbfc1",
+    "name": "Celery Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Fee Brothers Celery Bitters 5 oz bottle typically costs about $8-12.",
+    "needsCheck": false
+  },
+  {
+    "id": "c5a4b26b-bc5f-4551-b64c-72d95cbc07d8",
+    "name": "Chambord Raspberry Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Chambord 750 ml typically sells for about $30-35.",
+    "needsCheck": false
+  },
+  {
+    "id": "d1e7006b-c2cc-4244-b439-e2ae18d68389",
+    "name": "Chartreuse",
+    "category": "liqueur",
+    "tier": "premium",
+    "reason": "Green Chartreuse 750 ml typically sells for about $50-60.",
+    "needsCheck": false
+  },
+  {
+    "id": "5a3c8ceb-c660-4fde-9c67-9c905a079ffd",
+    "name": "Cherry Brandy",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Cherry brandy such as Mariposa or Luxardo-style brands runs about $25-35 per 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "ac1426d8-5cc1-4f1b-8de5-d15884116b7c",
+    "name": "Cherry Heering",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Cherry Heering 750 ml typically sells for about $28-35.",
+    "needsCheck": false
+  },
+  {
+    "id": "df96c06e-0829-450a-8dec-5614b58582a1",
+    "name": "Chocolate Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Chocolate bitters like Fee Brothers or Bittermens run about $8-14 for a small bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "2a438322-a965-4ad0-b136-6b26dc05ac81",
+    "name": "Chocolate Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Chocolate liqueur such as Godiva Original 750 ml typically sells for about $25-35.",
+    "needsCheck": false
+  },
+  {
+    "id": "7deacac4-847e-424f-b53e-c239a968ef8e",
+    "name": "Cinzano Rosso Sweet Vermouth",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Cinzano Rosso sweet vermouth 750 ml typically sells for about $12-16.",
+    "needsCheck": false
+  },
+  {
+    "id": "d8fdb08c-1276-4408-afbf-9804caf69d23",
+    "name": "Cocchi Rosa",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Cocchi Rosa 750 ml typically sells for about $22-28.",
+    "needsCheck": false
+  },
+  {
+    "id": "912c7ce9-85c6-43a4-8244-843c94f264ef",
+    "name": "Coffee Brandy",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Coffee brandy such as Stock or Bols runs about $20-30 for a 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "bc7f1b37-482b-4f8b-9f01-1ee795ff7cc7",
+    "name": "Creme de Mure",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Crème de Mûre from Briottet or Giffard typically costs $25-35 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "b3d5bb72-9ca1-484c-a5e5-f3122ea21ecc",
+    "name": "Crème De Violette",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Crème de Violette from Rothman & Winter or Bitter Truth runs about $25-35 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "bbe8a29e-1df8-4d92-8061-ef43ae1a8fa6",
+    "name": "Cynar",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Cynar 750 ml usually retails for about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "576e7a68-bafd-404b-adc9-cc85976bd230",
+    "name": "Domaine De Canton Ginger Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Domaine de Canton ginger liqueur 750 ml usually sells for about $30-35.",
+    "needsCheck": false
+  },
+  {
+    "id": "d6c4b57c-e250-4e1e-b4a0-6d5d6d325730",
+    "name": "Drambuie",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Drambuie 750 ml usually retails for about $30-35.",
+    "needsCheck": false
+  },
+  {
+    "id": "b4346fbe-398c-44a2-8e8d-775f2352aee0",
+    "name": "Elderflower Cordial",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "St-Germain elderflower liqueur 750 ml is typically around $30-35.",
+    "needsCheck": false
+  },
+  {
+    "id": "b8b4e6aa-e295-4e57-8060-f5a14599aeb5",
+    "name": "Extra Dry Vermouth",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Dolin or Martini Extra Dry 750 ml vermouth is roughly $12-18.",
+    "needsCheck": false
+  },
+  {
+    "id": "296d7af2-0de6-462b-b0ad-02d117cd9542",
+    "name": "Fee Brothers Black Walnut Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Fee Brothers Black Walnut Bitters 5 oz bottle is about $8-12.",
+    "needsCheck": false
+  },
+  {
+    "id": "944e249e-661d-4e05-9a90-7ad9e5b71752",
+    "name": "Fernet-Branca",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Fernet-Branca 750 ml is typically around $30-35.",
+    "needsCheck": false
+  },
+  {
+    "id": "83166f83-7005-4873-9c54-82e224b941ec",
+    "name": "Fino Sherry",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "A standard fino sherry 750 ml such as Tio Pepe is about $12-16.",
+    "needsCheck": false
+  },
+  {
+    "id": "9761624b-650f-4b74-ba48-e01aeebe0c89",
+    "name": "Frangelico",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Frangelico 750 ml bottle typically runs about $25-$30.",
+    "needsCheck": false
+  },
+  {
+    "id": "ca143125-309a-48e7-854c-ac830d657e6a",
+    "name": "Frangelico Hazelnut Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Same Frangelico hazelnut liqueur, about $25-$30 for a 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "66156d30-158b-41cc-9a1f-9022ee1c9653",
+    "name": "Giffard Banane Du Brésil Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Giffard Banane du Brésil 750 ml typically runs about $25-$30.",
+    "needsCheck": false
+  },
+  {
+    "id": "8f667ee9-9608-4fb8-9867-0813be983d25",
+    "name": "Giffard Black Rose Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Giffard Black Rose liqueur is typically around $25-$35 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "30704cc5-f2d7-4be1-ae6a-79350aa8e36d",
+    "name": "Giffard Crème De Pamplemousse Rose (pink Grapefruit Liqueur)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Giffard pink grapefruit liqueur 750 ml typically sells for about $25-$30.",
+    "needsCheck": false
+  },
+  {
+    "id": "ebfbb564-5def-48e1-9cf2-559d2ce533c8",
+    "name": "Ginger Bitters (for Decoration)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "A typical 5 oz bottle of ginger bitters costs roughly $8-$15.",
+    "needsCheck": false
+  },
+  {
+    "id": "5feca483-6b92-4ace-97a4-95ab52098920",
+    "name": "Godiva Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Godiva liqueur 750 ml typically sells for about $25-$30.",
+    "needsCheck": false
+  },
+  {
+    "id": "05328669-696d-43ec-b193-204f249e5b65",
+    "name": "Grand Marnier",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Grand Marnier 750 ml typically sells for about $30-$40.",
+    "needsCheck": false
+  },
+  {
+    "id": "46041202-f02f-4e5c-b60b-ed8273d889fc",
+    "name": "Green Chartreuse",
+    "category": "liqueur",
+    "tier": "premium",
+    "reason": "Chartreuse Green 750ml runs about $50-55, well above $40.",
+    "needsCheck": false
+  },
+  {
+    "id": "9a9f9b35-a624-4d8a-aa58-1479b26625e3",
+    "name": "Kina L’Avion D’Or",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Kina L'Avion d'Or 750 ml typically sells for about $25-$35.",
+    "needsCheck": false
+  },
+  {
+    "id": "bc7e3f35-4f13-4c63-a85e-1c89047fee74",
+    "name": "La Grenade Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "La Grenade crème de cassis-style liqueur 750 ml runs roughly $25 to $30.",
+    "needsCheck": false
+  },
+  {
+    "id": "237f0915-152a-4775-a84b-83f5a59284ad",
+    "name": "Licor Beirão",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Licor Beirão 750 ml typically sells around $25 to $30 in the US.",
+    "needsCheck": false
+  },
+  {
+    "id": "d915dbad-10e5-4a4a-b7e6-8bfe9467c143",
+    "name": "Manzanilla Sherry",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Standard Manzanilla like Hidalgo La Gitana runs about $15 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "8ed5c0ea-74be-4159-b6c9-a3d4ad5101b0",
+    "name": "Maraschino Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Luxardo Maraschino Liqueur is about $35 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "b25fa759-012f-4a41-a6d5-6cda0c070e4e",
+    "name": "Martini & Rossi Sweet Vermouth",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Martini & Rossi Sweet Vermouth is about $12 to $15 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "bd669920-6421-4994-82b6-57d654fcb949",
+    "name": "Nocino Walnut Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Nocino walnut liqueur such as Ramazzotti or Nocino Fratelli Francoli runs about $25 to $35.",
+    "needsCheck": false
+  },
+  {
+    "id": "60ad9842-ead0-413a-b0ec-39d6ed5b62a1",
+    "name": "Noilly Prat Dry Vermouth",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Noilly Prat Dry Vermouth is about $12 to $15 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "c87ff1ea-ca29-476e-92fe-c221069275b8",
+    "name": "Noilly Prat Original Dry Vermouth",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Noilly Prat Original Dry Vermouth is about $12 to $15 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "504f4cbe-3708-4d25-8daf-c50cf504cdf0",
+    "name": "Noilly Prat Rouge Vermouth",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Noilly Prat Rouge sweet vermouth is about $12 to $15 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "ecc23944-1d3c-4ad4-8ac0-baef5603bc59",
+    "name": "Noilly Prat Rouge Vermouth (sweet Red Vermouth)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Noilly Prat Rouge sweet red vermouth is about $12 to $15 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "43944ec0-af97-40b1-a29f-4b1ce280f889",
+    "name": "Orange Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Angostura or Regans orange bitters is about $8 to $12 for a small bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "ff52ffa0-782a-47c3-acd1-a71afac21f39",
+    "name": "Orange Curacao",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Bols or Pierre Ferrand orange curacao 750 ml typically sits around $25 to $35.",
+    "needsCheck": false
+  },
+  {
+    "id": "86cc8555-be81-461b-98e9-0fcc09e3800e",
+    "name": "Parfait Amour Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Marie Brizard Parfait Amour 750 ml typically costs around $25 to $30.",
+    "needsCheck": false
+  },
+  {
+    "id": "a6ad63ca-b587-4952-a3e1-3fb795730ed6",
+    "name": "Peach Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Fee Brothers or similar peach bitters bottle costs about $8 to $12.",
+    "needsCheck": false
+  },
+  {
+    "id": "69eef998-f7be-482f-bcaf-95e6764b401e",
+    "name": "Peach Schnapps",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "DeKuyper or Hiram Walker peach schnapps 750 ml costs roughly $12 to $16.",
+    "needsCheck": false
+  },
+  {
+    "id": "4c500db9-8aa1-4aea-92c0-09d082519ab7",
+    "name": "Peachtree Schnapps",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Peachtree schnapps by DeKuyper is a 750 ml bottle around $12 to $16.",
+    "needsCheck": false
+  },
+  {
+    "id": "d006d1d7-a55f-4efa-b324-46af13966fa0",
+    "name": "Peychaud Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Peychaud's bitters 5 oz bottle costs about $8 to $10.",
+    "needsCheck": false
+  },
+  {
+    "id": "d97e1985-4d47-4660-870c-974571a0465f",
+    "name": "Peychaud's Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Peychaud's bitters 5 oz bottle costs about $8 to $10.",
+    "needsCheck": false
+  },
+  {
+    "id": "41c61a5e-06bd-4178-8730-a423e46deb49",
+    "name": "Peychaud’s Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Peychaud's bitters 5 oz bottle costs about $8 to $10.",
+    "needsCheck": false
+  },
+  {
+    "id": "7d1878a9-4f57-4c1d-8c68-9faa7b1b2afd",
+    "name": "Pierre Ferrand Dry Curaçao",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Pierre Ferrand Dry Curacao 750 ml typically sells for about $30 to $35.",
+    "needsCheck": false
+  },
+  {
+    "id": "aa376112-27a9-4c26-861f-ddf6bf1ba7ad",
+    "name": "Pommeau De Bretagne",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Pommeau de Bretagne, e.g. Christian Drouin, typically about $25-35 per 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "9ab970ac-f3a9-4f2c-a9dc-f0d902441dfa",
+    "name": "Raspberry Cordial",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Raspberry cordial such as Monin or Sirop de Framboise runs about $8-15 per bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "1b576fc5-9c20-4c92-bb9f-039fd06cfdad",
+    "name": "Regan's Orange Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Regan's Orange Bitters, a small 5 oz bottle, typically costs about $10-14.",
+    "needsCheck": false
+  },
+  {
+    "id": "720ee85d-7211-4181-8515-2840b3c95aee",
+    "name": "Regan's Orange Bitters No. 6",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Regan's Orange Bitters No. 6 is the same small bottle, typically about $10-14.",
+    "needsCheck": false
+  },
+  {
+    "id": "e06e7bf7-5462-42f9-936b-86262519a1e7",
+    "name": "Regan's Orange Bitters No. 6 (optional)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Regan's Orange Bitters No. 6 as an optional item is the same small bottle, about $10-14.",
+    "needsCheck": false
+  },
+  {
+    "id": "90a22f7f-5075-41a3-be16-33d2a145aebb",
+    "name": "Rosso Vermouth",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Rosso (sweet red) vermouth such as Martini & Rossi runs about $10 to $15 per 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "e0f9a4da-9b3e-46b2-ab4c-2635b4de579a",
+    "name": "Ruby Port",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "A typical ruby port like Taylor Fladgate or Sandeman 750 ml costs about $12 to $18.",
+    "needsCheck": false
+  },
+  {
+    "id": "c2bc06f3-6118-467d-9c54-602fcca7dacb",
+    "name": "RumChata",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "RumChata 750 ml typically sells for about $20 to $25.",
+    "needsCheck": false
+  },
+  {
+    "id": "d55c5b43-7f4a-4e5b-b306-297d3b97d54c",
+    "name": "Scrappy's Chocolate Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Scrappy's Chocolate bitters come in a small 5 oz bottle costing about $12 to $15.",
+    "needsCheck": false
+  },
+  {
+    "id": "c9ef4265-9ea8-44f4-8e38-e0746d0c7fe9",
+    "name": "Sorel Hibiscus Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Sorel Hibiscus Liqueur (Sorel 750 ml) typically runs about $25-$30.",
+    "needsCheck": false
+  },
+  {
+    "id": "5d518857-b277-43dc-9d72-b8591f2c65f2",
+    "name": "Sorrel Hibiscus Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Misspelling of Sorel Hibiscus Liqueur, typically about $25-$30 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "ec86f913-40e6-417c-89ee-46814a156650",
+    "name": "Spoonfuls Fernet-Branca (approximately ⅓ Oz If Using Standard 1-Tsp Bar Spoons)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Fernet-Branca 750 ml typically sells for about $30-$35.",
+    "needsCheck": false
+  },
+  {
+    "id": "26ed8f5e-2e4c-42d0-9afc-765c3441614f",
+    "name": "St. Elizabeth Allspice Dram",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "St. Elizabeth Allspice Dram 750 ml typically runs about $30-$35.",
+    "needsCheck": false
+  },
+  {
+    "id": "d84054d7-d273-44d9-b09a-949dc8b543d2",
+    "name": "Strawberry Schnapps",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Strawberry schnapps such as DeKuyper 750 ml typically costs about $10-$15.",
+    "needsCheck": false
+  },
+  {
+    "id": "de5f26dc-4e37-471e-8b65-612c02914bc9",
+    "name": "Strega Liqueur",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Strega 750 ml typically sells for about $25-$30.",
+    "needsCheck": false
+  },
+  {
+    "id": "713e950f-2095-4e19-8e83-dde7915d3c33",
+    "name": "Suze",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Suze typically sells for about $25 to $30 for a 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "c2bfb0c6-8cea-4b91-9551-acd115de1add",
+    "name": "Suze (French Gentian Liqueur)",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Suze French gentian liqueur typically sells for about $25 to $30 for a 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "32894962-94ad-4b7b-89ee-3208fa371cfd",
+    "name": "The Bitter End Memphis BBQ Bitters",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "The Bitter End Memphis BBQ bitters are a small bottle typically around $10 to $15.",
+    "needsCheck": false
+  },
+  {
+    "id": "26cf03af-428c-4f9f-a015-a0bc80f7838b",
+    "name": "The Bitter Truth Pimento Dram",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "The Bitter Truth Pimento Dram typically sells for about $25 to $35 for a 500 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "4ff39271-922a-4e81-8e82-098830fbd54b",
+    "name": "Triple Sec (a Splash)",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "A basic triple sec such as DeKuyper typically sells for about $10 to $15 for a 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "17459b5c-4215-4e3b-a813-210c532e5c7e",
+    "name": "Velvet Falernum",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "John D. Taylor's Velvet Falernum 750 ml is typically about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "84d73455-63cd-4243-83c1-132971e8a356",
+    "name": "Vermouth",
+    "category": "liqueur",
+    "tier": "budget",
+    "reason": "Dolin or Martini & Rossi vermouth 750 ml costs about $12-18.",
+    "needsCheck": false
+  },
+  {
+    "id": "4341b220-edc3-4fd6-8c01-73f04a2048e3",
+    "name": "Vieux Pontarlier Absinthe",
+    "category": "liqueur",
+    "tier": "premium",
+    "reason": "Vieux Pontarlier Absinthe 750 ml typically sells for about $50-60.",
+    "needsCheck": false
+  },
+  {
+    "id": "3f25db30-a3d0-4fa1-b948-b3c03ffaa382",
+    "name": "Zucca Rabarbaro Amaro",
+    "category": "liqueur",
+    "tier": "mid",
+    "reason": "Zucca Rabarbaro 750 ml typically costs about $25-35, mid tier.",
+    "needsCheck": false
+  },
+  {
+    "id": "30a43edc-006d-4adc-89bd-6694bda11a45",
+    "name": "Apple Brandy",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Laird's Apple Brandy 750 ml costs about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "3a942f03-5d44-4924-af69-53fb6f87fe8a",
+    "name": "Applejack",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Laird's Applejack Bonded 750 ml costs about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "e9f97698-a187-4b4a-8603-2aeb03606268",
+    "name": "Audemus Pink Pepper Gin",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Audemus Pink Pepper Gin 750 ml costs about $50-60.",
+    "needsCheck": false
+  },
+  {
+    "id": "8e65dafa-9893-4e5e-9db0-7c4e453bc5eb",
+    "name": "Bacardi Limon",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Bacardi Limon 750 ml costs about $12-16.",
+    "needsCheck": false
+  },
+  {
+    "id": "4966663f-f603-49e0-968a-33e227b53fe6",
+    "name": "Bombay Sapphire Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Bombay Sapphire 750 ml typically sells for about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "574b423b-ca1e-46e8-bbbd-4abc2fcad045",
+    "name": "Brenne Single Malt Whisky",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Brenne single malt 750 ml typically sells for about $50-60.",
+    "needsCheck": false
+  },
+  {
+    "id": "52dde294-1824-4122-b8c2-70b0946082b8",
+    "name": "Citadelle Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Citadelle Gin 750 ml typically sells for about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "bbddd357-e0af-4dd5-aa57-e81e60d58fa3",
+    "name": "Crown Royal",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Crown Royal 750 ml bottle usually sells for about $25-35.",
+    "needsCheck": false
+  },
+  {
+    "id": "e533437d-6379-43dd-86de-7ec924b66619",
+    "name": "Crown Royal Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Crown Royal 750 ml bottle usually sells for about $25-35.",
+    "needsCheck": false
+  },
+  {
+    "id": "ba415de4-a8e2-407c-b2b9-aa5409ac6fb7",
+    "name": "Everclear",
+    "category": "spirit",
+    "tier": "budget",
+    "reason": "Everclear 750 ml grain spirit is about $12-15.",
+    "needsCheck": false
+  },
+  {
+    "id": "a198096a-7933-4be3-b77c-ae7bcfaa20a4",
+    "name": "Famous Grouse Smoky Black Scotch Whisky",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Famous Grouse Smoky Black 750 ml scotch is about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "93d26aec-40c2-4953-93af-90bee265dc23",
+    "name": "Four Roses Small Batch Bourbon",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Reviewed: Four Roses Small Batch is about $35.",
+    "needsCheck": false
+  },
+  {
+    "id": "9237bb67-2f08-41cc-ab47-093669dfa4d0",
+    "name": "Genius Old Highborn Texas Dry Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Genius Old Highborn Texas dry gin 750 ml is around $30-$35.",
+    "needsCheck": false
+  },
+  {
+    "id": "7f38954e-99b5-4272-a985-8fd16c4fd19d",
+    "name": "Gentleman Jack Tennessee Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Gentleman Jack 750 ml typically sells for about $28-$35.",
+    "needsCheck": false
+  },
+  {
+    "id": "cdae86ad-cf94-44e9-93bf-8d53f95634d2",
+    "name": "Greenall's London Dry Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Greenall's London Dry 750ml typically sells around $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "e6df2fe1-dda5-4062-9c2a-7ceaf045abec",
+    "name": "Ichiro's Malt Chichibu The Peated Cask Strength Whisky",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Ichiro's Malt Chichibu Peated Cask Strength is a rare Japanese whisky costing well over $200.",
+    "needsCheck": false
+  },
+  {
+    "id": "9a5c77ca-1516-4028-a7d9-54ef1782e6cc",
+    "name": "Ichiro's Malt Double Distilleries Whisky",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Ichiro's Malt Double Distilleries typically sells for well over $100 per 750ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "6d2f054a-1545-4c18-bf12-02f038fe904b",
+    "name": "Islay Single Malt Scotch",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Islay single malts like Laphroaig 10 or Ardbeg 10 typically run $50-$70 per 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "f078d2db-7b04-443f-a517-d315502ff9fe",
+    "name": "Jack Daniel's Old No. 7 Tennessee Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Jack Daniel's Old No. 7 750 ml typically sells for about $25-$30.",
+    "needsCheck": false
+  },
+  {
+    "id": "008bef23-69ec-4006-9872-ee4a71682b26",
+    "name": "Jack Daniel's Old No. 7 Tennessee Whiskey (2 Parts)",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Jack Daniel's Old No. 7 750 ml typically sells for about $25-$30; the 2 Parts note is a recipe quantity, not a different bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "2080a750-118a-4005-9a93-d38fb1f1ccc2",
+    "name": "Jack Daniel’s Tennessee Rye",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Jack Daniel's Tennessee Rye 750 ml typically sells for about $25-$35.",
+    "needsCheck": false
+  },
+  {
+    "id": "9c41eb03-f6ba-4e35-aca9-ac56abb12b6c",
+    "name": "Jack Daniel's Tennessee Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Jack Daniel's Old No. 7 750 ml typically sells for about $25-$30.",
+    "needsCheck": false
+  },
+  {
+    "id": "48296527-d40b-466e-8b6d-76534bf50cd2",
+    "name": "Jack Daniels",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Jack Daniel's Old No. 7 750 ml typically sells for about $25-$30.",
+    "needsCheck": false
+  },
+  {
+    "id": "ec4ae9fc-ec38-4430-b585-3484fa8f700f",
+    "name": "Jameson Irish Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Jameson 750 ml typically sells for about $25-$30.",
+    "needsCheck": false
+  },
+  {
+    "id": "426d2db0-4847-41d2-8e25-5e3c1b1a80dc",
+    "name": "La Diablada Italia Pisco",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "La Diablada Italia Pisco 750 ml typically sells around $30 to $35.",
+    "needsCheck": false
+  },
+  {
+    "id": "95584b55-13f4-4b96-b546-1160a116a1d6",
+    "name": "Martin Miller's Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Martin Miller's Gin is about $35 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "3299210e-977a-417c-a83e-e0bd52791886",
+    "name": "Nikka Coffey Grain Whisky",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Nikka Coffey Grain Whisky is about $60 to $80 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "129bfeda-6617-4f2c-be77-bef9b9c8d516",
+    "name": "NY Distilling Co. Dorothy Parker Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "NY Distilling Co. Dorothy Parker Gin is about $30 to $35 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "201de385-4cd9-445e-a653-f13359d4b715",
+    "name": "Old Highborn Texas Dry Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Old Highborn Texas Dry Gin is about $30 to $35 for 750 ml.",
+    "needsCheck": false
+  },
+  {
+    "id": "af10b586-059c-4f41-907b-1fb74015f5a3",
+    "name": "Plymouth Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Plymouth gin 750 ml typically costs about $30 to $35.",
+    "needsCheck": false
+  },
+  {
+    "id": "c602cdf0-e802-44ed-9661-3870fc543686",
+    "name": "Redbreast 12 Year Old Irish Whiskey",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Redbreast 12 Year Old Irish Whiskey typically costs about $60-70 per 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "8691c825-ce98-4b53-a41d-55734876f478",
+    "name": "Ricard",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Ricard pastis typically costs about $25-30 per 750 ml bottle in the US.",
+    "needsCheck": false
+  },
+  {
+    "id": "d378ee50-c97f-4435-9121-6b42049a748c",
+    "name": "Rittenhouse Rye Whiskey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Reviewed: Rittenhouse is about $28.",
+    "needsCheck": false
+  },
+  {
+    "id": "2ea0a522-ee3d-4819-96f6-15c293723ccc",
+    "name": "Seersucker Southern Style Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Seersucker Southern Style Gin 750 ml typically sells for about $25 to $30.",
+    "needsCheck": false
+  },
+  {
+    "id": "fc8d44e3-7b5e-451a-b7ca-9b4aace5ba67",
+    "name": "St. George Absinthe Verte",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Reviewed: St. George Absinthe Verte is about $65.",
+    "needsCheck": false
+  },
+  {
+    "id": "36d22e37-bf7f-4981-9339-abe6f389bbc7",
+    "name": "Suntory Hakushu 12 Year Whisky",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Hakushu 12 Year typically sells around $90 to $100 for a 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "ef6d75d3-41f1-4bd3-9f78-9e2c23083462",
+    "name": "Suntory Hibiki 12 Year Whisky",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Hibiki 12 Year usually retails around $100 or more for a 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "0c03fb1e-3dda-4c05-8efc-6a1dd0d53065",
+    "name": "Suntory Yamazaki 12 Year Whisky",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Yamazaki 12 Year typically sells around $100 to $130 for a 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "7c9eec6d-6d07-4e93-a2db-00e70e2170d5",
+    "name": "Tanqueray No. Ten Gin",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Tanqueray No. Ten typically sells for about $30 to $35 for a 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "e567e999-5db5-4a32-9374-e824281ce40e",
+    "name": "Wild Turkey",
+    "category": "spirit",
+    "tier": "mid",
+    "reason": "Wild Turkey 101 750 ml typically sells for about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "c2533239-824b-4493-b637-9e8ec13ba948",
+    "name": "Willett Family Estate Rye Whiskey",
+    "category": "spirit",
+    "tier": "premium",
+    "reason": "Willett Family Estate Rye typically sells for about $60-80 per 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "827c1f75-d39e-4499-852b-dc37b43f4e97",
+    "name": "Brut Sparkling Wine",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "Brut sparkling wine 750 ml such as Korbel or Cook's typically costs about $10-18.",
+    "needsCheck": false
+  },
+  {
+    "id": "a8d283b2-46d4-4aa4-bbcc-8b141256202b",
+    "name": "Champagne",
+    "category": "wine_beer",
+    "tier": "premium",
+    "reason": "Real Champagne like Moët & Chandon Imperial runs about $45-55 per 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "d0c9ed36-b611-4ed1-8901-9221db3259ff",
+    "name": "Corona",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A single bottle of Corona costs about $1.50-2 at US retail.",
+    "needsCheck": false
+  },
+  {
+    "id": "9afc4bc5-f6b1-449e-ad0f-d82ad18b54f1",
+    "name": "Guinness Stout",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "Guinness Draught stout, a single 14.9oz can or bottle, costs about $2-4.",
+    "needsCheck": false
+  },
+  {
+    "id": "6d8a4b56-1e89-4d7e-8d86-4b65b2de6df6",
+    "name": "Hard Lemonade",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "Hard lemonade is a single can or bottle costing about $2-3.",
+    "needsCheck": false
+  },
+  {
+    "id": "aa744213-ebd7-4110-9e74-7de1d3d5c259",
+    "name": "Hünerkopf Alt (German Half-Bitter)",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "German alt beer like Uerige or Schumacher is a single bottle costing about $2-4.",
+    "needsCheck": false
+  },
+  {
+    "id": "6bcdb2c9-9e45-4046-87e6-1debe3f46811",
+    "name": "Rosé Cava",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A typical rosé Cava like Freixenet or Codorníu 750 ml costs about $10 to $15.",
+    "needsCheck": false
+  },
+  {
+    "id": "7283127b-e7bd-4fdf-a97d-a2e18d8365dd",
+    "name": "Shiner Ruby Redbird Beer",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "Shiner Ruby Redbird is a 12 oz bottle or 6-pack of cans, usually about $8 to $12 per six-pack.",
+    "needsCheck": false
+  },
+  {
+    "id": "e39101f2-bd45-47e6-9619-1aca22142a28",
+    "name": "Sparkling Cider",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "Sparkling cider is a typical 750 ml bottle around $8-$12.",
+    "needsCheck": false
+  },
+  {
+    "id": "9d2fe8ca-14d5-4c60-bace-71c0a3dcf859",
+    "name": "White Wine (dry White Wine Recommended)",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A typical dry white wine 750 ml costs about $10-15.",
+    "needsCheck": false
+  },
+  {
+    "id": "dc9530b5-393e-44b5-b5e4-06798b2615d1",
+    "name": "White Wine (dry White Wine Suggested)",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "A typical dry white wine 750 ml costs about $10-15.",
+    "needsCheck": false
+  },
+  {
+    "id": "314f2772-8fc4-4bae-88ab-756dd131bc04",
+    "name": "Zima",
+    "category": "wine_beer",
+    "tier": "budget",
+    "reason": "Zima is a single bottle or can costing a few dollars at most.",
+    "needsCheck": false
+  },
+  {
+    "id": "b3a2a810-9b79-4fc0-a6e0-21070241f8b4",
+    "name": "Allspice Berries",
+    "category": null,
+    "tier": "budget",
+    "reason": "Allspice berries whole, a small jar around $5-8.",
+    "needsCheck": false
+  },
+  {
+    "id": "0946fecc-6831-46f2-98fe-3f5ceedb93a2",
+    "name": "Bittermens Xocolatl Mole Bitters",
+    "category": null,
+    "tier": "budget",
+    "reason": "Bittermens Xocolatl Mole Bitters small bottle typically sells around $12-15.",
+    "needsCheck": false
+  },
+  {
+    "id": "3eee12a4-00f5-4539-9a7c-220085835246",
+    "name": "Blackberry (garnish)",
+    "category": null,
+    "tier": "budget",
+    "reason": "Fresh blackberries for garnish cost a few dollars at most.",
+    "needsCheck": false
+  },
+  {
+    "id": "461d853d-e194-4d05-a1d2-b26c3dbe42fd",
+    "name": "Boiling Water",
+    "category": null,
+    "tier": "budget",
+    "reason": "Plain tap or kettle water costs essentially nothing.",
+    "needsCheck": false
+  },
+  {
+    "id": "1f238332-9a84-45a3-ae52-0a7a308bfaa6",
+    "name": "Buffalo Trace Bourbon",
+    "category": null,
+    "tier": "mid",
+    "reason": "Buffalo Trace 750 ml typically sells for about $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "ff041978-a380-45c8-9134-a88a4b19a189",
+    "name": "Chai Tea Bags",
+    "category": null,
+    "tier": "budget",
+    "reason": "A box of chai tea bags costs only a few dollars.",
+    "needsCheck": false
+  },
+  {
+    "id": "445589db-07a5-4220-bf88-bc6663eae4d1",
+    "name": "Cherry Bark Bitters",
+    "category": null,
+    "tier": "budget",
+    "reason": "Fee Brothers Cherry Bark Vanilla bitters is a small bottle around $8-12.",
+    "needsCheck": false
+  },
+  {
+    "id": "dc2cf504-c11c-4073-8cf7-d89d94860405",
+    "name": "Clover Honey",
+    "category": null,
+    "tier": "budget",
+    "reason": "A 12 oz jar of clover honey from a grocery store costs about $5-8.",
+    "needsCheck": false
+  },
+  {
+    "id": "de95eb64-713c-4799-a7ad-bdd321480e8c",
+    "name": "Dashes Black Walnut Bitters",
+    "category": null,
+    "tier": "budget",
+    "reason": "Dashfire-style black walnut bitters in a 5 oz bottle cost roughly $10-15.",
+    "needsCheck": false
+  },
+  {
+    "id": "8546cc66-2679-4d18-8f60-783e556d7ccb",
+    "name": "English Cucumber Slice (garnish)",
+    "category": null,
+    "tier": "budget",
+    "reason": "A cucumber slice garnish is produce costing only a few cents.",
+    "needsCheck": false
+  },
+  {
+    "id": "3af87517-4229-461e-9e2b-a45208d633f9",
+    "name": "English Cucumber Slices (for Mixing)",
+    "category": null,
+    "tier": "budget",
+    "reason": "English cucumbers for muddling or slicing cost a few dollars at most.",
+    "needsCheck": false
+  },
+  {
+    "id": "695fb2c2-a7b3-4bd4-abb2-1d3e7c5113ad",
+    "name": "Juice Of 1 Fresh Lime",
+    "category": null,
+    "tier": "budget",
+    "reason": "Fresh lime juice comes from a single lime costing well under $1.",
+    "needsCheck": false
+  },
+  {
+    "id": "0c1d436a-1dce-4fa1-bc13-8d234151848c",
+    "name": "Maker's Mark Cask Strength Bourbon",
+    "category": null,
+    "tier": "premium",
+    "reason": "Maker's Mark Cask Strength 750 ml typically sells around $50 to $60.",
+    "needsCheck": false
+  },
+  {
+    "id": "201004df-c9ba-400f-93ef-71a5e0c178ba",
+    "name": "Monin Orgeat Syrup",
+    "category": null,
+    "tier": "budget",
+    "reason": "Monin Orgeat Syrup is about $10 to $12 for a 750 ml bottle.",
+    "needsCheck": false
+  },
+  {
+    "id": "957b442a-0a08-4ce5-a264-3ef3197e65d5",
+    "name": "Orange Blossom Water",
+    "category": null,
+    "tier": "budget",
+    "reason": "Small bottle of Cortas or Nielsen-Massey orange blossom water runs roughly $8 to $12.",
+    "needsCheck": false
+  },
+  {
+    "id": "99971c77-511d-4660-986e-0b08c3cffc41",
+    "name": "Pomegranate Seeds",
+    "category": null,
+    "tier": "budget",
+    "reason": "Pomegranate arils are a fresh produce item costing a few dollars per fruit or small container.",
+    "needsCheck": false
+  },
+  {
+    "id": "2c50d2a4-2e60-4dad-ae2c-456fc048c9c1",
+    "name": "Star Anise Pods",
+    "category": null,
+    "tier": "budget",
+    "reason": "A small jar of star anise pods typically costs under $10 in the spice aisle.",
+    "needsCheck": false
+  },
+  {
+    "id": "228a8061-dd53-42f8-95b3-bbbcc91cb927",
+    "name": "Stirrings Blood Orange Cocktail Bitters",
+    "category": null,
+    "tier": "budget",
+    "reason": "Stirrings bitters bottle, typically about 5 oz, costs roughly $10-$15.",
+    "needsCheck": false
+  },
+  {
+    "id": "2e07bab3-e9e5-40e7-8bba-676609461c0f",
+    "name": "Vida Mezcal",
+    "category": null,
+    "tier": "mid",
+    "reason": "Vida mezcal 750 ml is typically around $25-30.",
+    "needsCheck": false
+  },
+  {
+    "id": "62ffe936-2167-4049-930f-6fa7cf64ddcb",
+    "name": "Warm Water",
+    "category": null,
+    "tier": "budget",
+    "reason": "Warm water costs essentially nothing.",
+    "needsCheck": false
+  }
+]

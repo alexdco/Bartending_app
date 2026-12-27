@@ -1415,7 +1415,11 @@
     "glossaryAiNoSamples": "没有示例配方，请仔细检查写法",
     "glossaryAiForbidden": "只有管理员可以起草翻译。",
     "glossaryAiInvalid": "起草请求被拒绝。请检查英文名称、释义和写法。",
-    "glossaryAiFailed": "无法起草翻译，未做任何更改。请重试。"
+    "glossaryAiFailed": "无法起草翻译，未做任何更改。请重试。",
+    "priceTier": "价格区间",
+    "priceTierFor": "{name} 的价格区间",
+    "priceTierNotSet": "未设置",
+    "priceTierUnsetOnly": "价格区间：未设置"
   },
   "ageGate": {
     "title": "进入之前",
@@ -1770,7 +1774,19 @@
     "moreDrinks": "{count, plural, other {另有 # 款}}",
     "sizeValue": "{count, plural, other {# 瓶}}",
     "sizeValueItems": "{count, plural, other {# 种}}",
-    "addedAll": "{count, plural, other {已将 # 种原料加入购物清单}}"
+    "addedAll": "{count, plural, other {已将 # 种原料加入购物清单}}",
+    "budgetLabel": "价格区间",
+    "budgetAny": "不限价格",
+    "budgetMid": "中档及以下",
+    "budgetBudget": "仅限平价",
+    "tierBudget": "平价",
+    "tierMid": "中档",
+    "tierPremium": "高档",
+    "budgetNote": "价格档位是美国常见一瓶的大致参考：平价低于 {low}，中档 {low} 至 {high}，高档高于 {high}。",
+    "budgetStopped": "这个价格档位里没有能再增加饮品的酒了。",
+    "raiseToMid": "也显示中档",
+    "raiseToAny": "显示所有价格",
+    "kitUpdated": "酒柜清单已更新：{range}"
   },
   "recipeJournal": {
     "title": "我的笔记",

@@ -8,6 +8,7 @@ import type { RecipeVersionOrigin, SaveRecipeVersionInput } from "./recipeVersio
 import type { Locale } from "./locale";
 import type { DrinkIdeaVersion } from "./drinkIdeas";
 import type { GuidedSource, GuidedTimer } from "./guidedMode";
+import type { StarterKitBudget } from "./priceTier";
 
 export const ANALYTICS_EVENT_NAMES = {
   searchPerformed: "search_performed",
@@ -49,6 +50,7 @@ export const ANALYTICS_EVENT_NAMES = {
   starterKitViewed: "starter_kit_viewed",
   starterKitSizeChanged: "starter_kit_size_changed",
   starterKitAddedToList: "starter_kit_added_to_list",
+  starterKitBudgetChanged: "starter_kit_budget_changed",
   starterBottlesCtaClicked: "starter_bottles_cta_clicked",
   strengthInfoOpened: "strength_info_opened",
   recipeNoteSaved: "recipe_note_saved",
@@ -725,6 +727,8 @@ export interface StarterKitViewedProperties {
   owned_count: number;
   /** Rows shown; 0 in the "every drink" and "no drinks" states. */
   row_count: number;
+  /** Spec 0106 AC-15: the price range choice; always `any` in the mocktail kit. */
+  budget: StarterKitBudget;
   platform: StarterKitPlatform;
 }
 
@@ -732,6 +736,7 @@ export interface StarterKitSizeChangedProperties {
   from_size: number;
   to_size: number;
   mode: StarterKitMode;
+  budget: StarterKitBudget;
   platform: StarterKitPlatform;
 }
 
@@ -743,6 +748,7 @@ export interface StarterKitAddedToListProperties {
   /** Ingredient ids sent. */
   count: number;
   mode: StarterKitMode;
+  budget: StarterKitBudget;
   platform: StarterKitPlatform;
 }
 
@@ -751,11 +757,12 @@ export function buildStarterKitViewedEvent({
   mode,
   owned_count,
   row_count,
+  budget,
   platform,
 }: StarterKitViewedProperties): AnalyticsEvent<StarterKitViewedProperties> {
   return {
     name: ANALYTICS_EVENT_NAMES.starterKitViewed,
-    properties: { kit_size, mode, owned_count, row_count, platform },
+    properties: { kit_size, mode, owned_count, row_count, budget, platform },
   };
 }
 
@@ -763,11 +770,12 @@ export function buildStarterKitSizeChangedEvent({
   from_size,
   to_size,
   mode,
+  budget,
   platform,
 }: StarterKitSizeChangedProperties): AnalyticsEvent<StarterKitSizeChangedProperties> {
   return {
     name: ANALYTICS_EVENT_NAMES.starterKitSizeChanged,
-    properties: { from_size, to_size, mode, platform },
+    properties: { from_size, to_size, mode, budget, platform },
   };
 }
 
@@ -777,6 +785,7 @@ export function buildStarterKitAddedToListEvent({
   rank,
   count,
   mode,
+  budget,
   platform,
 }: StarterKitAddedToListProperties): AnalyticsEvent<StarterKitAddedToListProperties> {
   return {
@@ -787,8 +796,34 @@ export function buildStarterKitAddedToListEvent({
       rank: scope === "one" ? rank : null,
       count,
       mode,
+      budget,
       platform,
     },
+  };
+}
+
+// Spec 0106 AC-15: a press of the price range choice or the raise button only,
+// never a hand edited URL. The choice exists only in the bar kit.
+export interface StarterKitBudgetChangedProperties {
+  from_budget: StarterKitBudget;
+  to_budget: StarterKitBudget;
+  source: "control" | "raise";
+  mode: "bar";
+  platform: StarterKitPlatform;
+}
+
+export function buildStarterKitBudgetChangedEvent({
+  from_budget,
+  to_budget,
+  source,
+  platform,
+}: Omit<
+  StarterKitBudgetChangedProperties,
+  "mode"
+>): AnalyticsEvent<StarterKitBudgetChangedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.starterKitBudgetChanged,
+    properties: { from_budget, to_budget, source, mode: "bar", platform },
   };
 }
 

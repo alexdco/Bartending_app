@@ -1415,7 +1415,11 @@
     "glossaryAiNoSamples": "No hay recetas de ejemplo, revisa bien las formas",
     "glossaryAiForbidden": "Solo los administradores pueden redactar traducciones.",
     "glossaryAiInvalid": "Se rechazó la solicitud de borrador. Revisa el nombre, la definición y las formas en inglés.",
-    "glossaryAiFailed": "No se pudieron redactar las traducciones. No se cambió nada. Inténtalo de nuevo."
+    "glossaryAiFailed": "No se pudieron redactar las traducciones. No se cambió nada. Inténtalo de nuevo.",
+    "priceTier": "Rango de precio",
+    "priceTierFor": "Rango de precio de {name}",
+    "priceTierNotSet": "Sin definir",
+    "priceTierUnsetOnly": "Rango de precio: sin definir"
   },
   "ageGate": {
     "title": "Antes de entrar",
@@ -1770,7 +1774,19 @@
     "moreDrinks": "{count, plural, one {y # más} other {y # más}}",
     "sizeValue": "{count, plural, one {# botella} other {# botellas}}",
     "sizeValueItems": "{count, plural, one {# ingrediente} other {# ingredientes}}",
-    "addedAll": "{count, plural, one {Se añadió # ingrediente a tu lista de compras} other {Se añadieron # ingredientes a tu lista de compras}}"
+    "addedAll": "{count, plural, one {Se añadió # ingrediente a tu lista de compras} other {Se añadieron # ingredientes a tu lista de compras}}",
+    "budgetLabel": "Rango de precio",
+    "budgetAny": "Cualquier precio",
+    "budgetMid": "Hasta gama media",
+    "budgetBudget": "Solo económico",
+    "tierBudget": "Económico",
+    "tierMid": "Gama media",
+    "tierPremium": "Premium",
+    "budgetNote": "Los rangos de precio son una guía aproximada para una botella típica en EE. UU.: económico por debajo de {low}, gama media de {low} a {high}, premium por encima de {high}.",
+    "budgetStopped": "Ninguna otra botella de este rango de precio suma bebidas.",
+    "raiseToMid": "Mostrar también gama media",
+    "raiseToAny": "Mostrar cualquier precio",
+    "kitUpdated": "Kit actualizado: {range}"
   },
   "recipeJournal": {
     "title": "Mis notas",

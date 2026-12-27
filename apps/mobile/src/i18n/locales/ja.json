@@ -817,7 +817,19 @@
     "moreDrinks_other": "ほか{{value}}杯",
     "sizeValue_other": "{{value}}本",
     "sizeValueItems_other": "{{value}}品",
-    "addedAll_other": "{{value}}品を買い物リストに追加しました"
+    "addedAll_other": "{{value}}品を買い物リストに追加しました",
+    "budgetLabel": "価格帯",
+    "budgetAny": "価格を問わない",
+    "budgetMid": "中価格帯まで",
+    "budgetBudget": "手頃な価格のみ",
+    "tierBudget": "手頃",
+    "tierMid": "中価格帯",
+    "tierPremium": "高価格帯",
+    "budgetNote": "価格帯は米国での一般的なボトルのおおよその目安です：手頃は{{low}}未満、中価格帯は{{low}}〜{{high}}、高価格帯は{{high}}超。",
+    "budgetStopped": "この価格帯で、さらにドリンクを増やせるボトルはありません。",
+    "raiseToMid": "中価格帯も表示",
+    "raiseToAny": "すべての価格を表示",
+    "kitUpdated": "キットを更新しました：{{range}}"
   },
   "recipeJournal": {
     "title": "マイメモ",

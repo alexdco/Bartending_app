@@ -34,6 +34,7 @@ export * from "./tasteAnalytics";
 export * from "./unlockIngredients";
 export * from "./unlockDismissals";
 export * from "./starterKit";
+export * from "./priceTier";
 export * from "./generateDrinkIdea";
 export * from "./shelfScan";
 export * from "./drinkIdeaLimitMessage";

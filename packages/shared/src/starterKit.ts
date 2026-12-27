@@ -1,6 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import { DEFAULT_LOCALE, type Locale } from "./locale";
+import {
+  budgetCap,
+  isPriceTier,
+  isWithinBudget,
+  type PriceTier,
+  type StarterKitBudget,
+} from "./priceTier";
 
 /** Spec 0077 AC-9: the kit size range and default. */
 export const STARTER_KIT_MIN_SIZE = 3;
@@ -23,6 +30,8 @@ export interface StarterKitIngredient {
   readonly id: string;
   readonly name: string;
   readonly baseName: string;
+  /** Spec 0106 AC-5: null when not reviewed yet (or the payload's value is invalid). */
+  readonly priceTier: PriceTier | null;
 }
 
 export interface StarterKitCatalog {
@@ -41,6 +50,8 @@ export interface StarterKitRow {
   readonly rank: number;
   readonly ingredientId: string;
   readonly name: string;
+  /** Spec 0106 AC-7: the bottle's tier, shown as a word; null shows none. */
+  readonly priceTier: PriceTier | null;
   /** Counted recipes this pick made makeable (AC-7). */
   readonly addedCount: number;
   /** Makeable counted recipes after this pick: baseline plus every completion so far. */
@@ -63,6 +74,12 @@ export interface StarterKit {
   readonly complete: boolean;
   /** Up to STARTER_KIT_MAX_SIZE rows; the UI shows rows.slice(0, size). */
   readonly rows: readonly StarterKitRow[];
+  /**
+   * Spec 0106 AC-12: why the pick ended. `allCovered` when every counted
+   * recipe is makeable, `budget` when every recipe reachable under the cap is,
+   * else null (the list reached STARTER_KIT_MAX_SIZE rows).
+   */
+  readonly stoppedBy: "allCovered" | "budget" | null;
 }
 
 export interface StarterKitCatalogParams {
@@ -89,7 +106,12 @@ function parseIngredient(value: unknown): StarterKitIngredient | null {
   ) {
     return null;
   }
-  return { id: value.id, name: value.name, baseName: value.base_name };
+  return {
+    id: value.id,
+    name: value.name,
+    baseName: value.base_name,
+    priceTier: isPriceTier(value.price_tier) ? value.price_tier : null,
+  };
 }
 
 function parseRecipe(value: unknown): StarterKitRecipe | null {
@@ -184,6 +206,8 @@ export interface BuildStarterKitInput {
   readonly catalog: StarterKitCatalog;
   readonly pantryIngredientIds: readonly string[];
   readonly locale: Locale;
+  /** Spec 0106 AC-9: the price range choice; `any` (the default) is the spec 0077 kit. */
+  readonly budget?: StarterKitBudget;
 }
 
 interface Score {
@@ -238,13 +262,20 @@ const best = <T>(items: readonly T[], compare: (a: T, b: T) => number): T | unde
 
 /**
  * Greedy set cover over the counted recipes, seeded with the pantry. Pure and
- * deterministic for the same catalog, pantry, and locale. Always computes up
- * to STARTER_KIT_MAX_SIZE rows; the size never enters here (AC-9).
+ * deterministic for the same catalog, pantry, locale, and budget. Always
+ * computes up to STARTER_KIT_MAX_SIZE rows; the size never enters here (AC-9).
+ *
+ * Spec 0106 AC-9: under a cap, only within budget bottles are candidates and
+ * only reachable recipes (every line owned or within budget) are open, so the
+ * pick never chases a drink it cannot finish. The baseline, running totals,
+ * and totalCount still count every counted recipe. With no cap the tier is
+ * never read and the result is the spec 0077 kit (AC-10).
  */
 export function buildStarterKit({
   catalog,
   pantryIngredientIds,
   locale,
+  budget = "any",
 }: BuildStarterKitInput): StarterKit {
   const { recipes, ingredients } = catalog;
   const catalogIds = new Set(ingredients.map((ingredient) => ingredient.id));
@@ -271,6 +302,27 @@ export function buildStarterKit({
     recipes.flatMap((recipe, index) => (isMakeable(recipe, owned) ? [index] : [])),
   );
 
+  const cap = budgetCap(budget);
+  // Null means no cap: every ingredient is allowed and every recipe reachable.
+  const allowed: ReadonlySet<string> | null =
+    cap === null
+      ? null
+      : new Set(
+          ingredients
+            .filter((ingredient) => isWithinBudget(ingredient.priceTier, cap))
+            .map((ingredient) => ingredient.id),
+        );
+  const reachable: ReadonlySet<number> | null =
+    allowed === null
+      ? null
+      : new Set(
+          recipes.flatMap((recipe, index) =>
+            recipe.ingredientIds.every((id) => owned.has(id) || allowed.has(id)) ? [index] : [],
+          ),
+        );
+  // Baseline and completed recipes are always reachable, so makeable stays a subset.
+  const reachableCount = reachable?.size ?? recipes.length;
+
   const byScore = compareScores(locale);
   const byPreview = comparePreview(locale);
 
@@ -281,12 +333,17 @@ export function buildStarterKit({
   });
 
   const step = (state: StepState): StepState | null => {
-    if (state.makeable.size === recipes.length) {
+    if (state.makeable.size === reachableCount) {
       return null;
     }
-    const candidates = ingredients.filter((ingredient) => !state.covered.has(ingredient.id));
+    const candidates = ingredients.filter(
+      (ingredient) =>
+        !state.covered.has(ingredient.id) && (allowed === null || allowed.has(ingredient.id)),
+    );
     const open = (ingredient: StarterKitIngredient): readonly number[] =>
-      (recipesByIngredient.get(ingredient.id) ?? []).filter((index) => !state.makeable.has(index));
+      (recipesByIngredient.get(ingredient.id) ?? []).filter(
+        (index) => !state.makeable.has(index) && (reachable === null || reachable.has(index)),
+      );
 
     const completing = candidates.map((ingredient) =>
       scoreFor(
@@ -303,7 +360,11 @@ export function buildStarterKit({
     const pick =
       gain ??
       best(
-        candidates.map((ingredient) => scoreFor(ingredient, open(ingredient))),
+        // AC-9: never a bottle in no open recipe. With no cap the best always
+        // has one (an open recipe has an uncovered line), so AC-10 holds.
+        candidates
+          .map((ingredient) => scoreFor(ingredient, open(ingredient)))
+          .filter((score) => score.recipeIndexes.length > 0),
         byScore,
       );
     if (pick === undefined) {
@@ -316,6 +377,7 @@ export function buildStarterKit({
       rank: state.rows.length + 1,
       ingredientId: pick.ingredient.id,
       name: pick.ingredient.name,
+      priceTier: pick.ingredient.priceTier,
       addedCount: completed.length,
       runningTotal: makeable.size,
       closerCount: gain === undefined ? pick.recipeIndexes.length : null,
@@ -342,12 +404,21 @@ export function buildStarterKit({
 
   const final = run({ covered: owned, makeable: baseline, rows: [] });
 
+  // AC-12: from the final state, after the loop.
+  const stoppedBy: StarterKit["stoppedBy"] =
+    final.makeable.size === recipes.length
+      ? "allCovered"
+      : final.makeable.size === reachableCount
+        ? "budget"
+        : null;
+
   return {
     ownedCount: owned.size,
     baselineCount: baseline.size,
     totalCount: recipes.length,
     complete: baseline.size === recipes.length,
     rows: final.rows,
+    stoppedBy,
   };
 }
 

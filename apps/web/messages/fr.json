@@ -1415,7 +1415,11 @@
     "glossaryAiNoSamples": "Aucune recette d’exemple, vérifiez bien les formes",
     "glossaryAiForbidden": "Seuls les administrateurs peuvent rédiger des traductions.",
     "glossaryAiInvalid": "La demande de brouillon a été refusée. Vérifiez le nom, la définition et les formes en anglais.",
-    "glossaryAiFailed": "Impossible de rédiger les traductions. Rien n’a été modifié. Réessayez."
+    "glossaryAiFailed": "Impossible de rédiger les traductions. Rien n’a été modifié. Réessayez.",
+    "priceTier": "Gamme de prix",
+    "priceTierFor": "Gamme de prix pour {name}",
+    "priceTierNotSet": "Non définie",
+    "priceTierUnsetOnly": "Gamme de prix : non définie"
   },
   "ageGate": {
     "title": "Avant d’entrer",
@@ -1770,7 +1774,19 @@
     "moreDrinks": "{count, plural, one {et # de plus} other {et # de plus}}",
     "sizeValue": "{count, plural, one {# bouteille} other {# bouteilles}}",
     "sizeValueItems": "{count, plural, one {# ingrédient} other {# ingrédients}}",
-    "addedAll": "{count, plural, one {# ingrédient ajouté à votre liste de courses} other {# ingrédients ajoutés à votre liste de courses}}"
+    "addedAll": "{count, plural, one {# ingrédient ajouté à votre liste de courses} other {# ingrédients ajoutés à votre liste de courses}}",
+    "budgetLabel": "Gamme de prix",
+    "budgetAny": "Tous les prix",
+    "budgetMid": "Jusqu'au milieu de gamme",
+    "budgetBudget": "Petit budget uniquement",
+    "tierBudget": "Petit budget",
+    "tierMid": "Milieu de gamme",
+    "tierPremium": "Haut de gamme",
+    "budgetNote": "Les gammes de prix sont des repères approximatifs pour une bouteille courante aux États-Unis : petit budget sous {low}, milieu de gamme de {low} à {high}, haut de gamme au-delà de {high}.",
+    "budgetStopped": "Aucune autre bouteille de cette gamme de prix n'ajoute de boissons.",
+    "raiseToMid": "Afficher aussi le milieu de gamme",
+    "raiseToAny": "Afficher tous les prix",
+    "kitUpdated": "Kit mis à jour : {range}"
   },
   "recipeJournal": {
     "title": "Mes notes",
