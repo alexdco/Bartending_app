@@ -10,9 +10,11 @@ import {
   type AllergenSelection,
   type IngredientStrengthValue,
   type PriceTier,
+  type SetIngredientPriceTierResult,
   type SyrupKind,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
+import { isBrowserOffline, offlineGuarded } from "@/offline/offline-guard";
 
 const ADMIN_INGREDIENTS_KEY = ["ingredients", "admin-list"] as const;
 
@@ -91,7 +93,13 @@ export function useSetIngredientPriceTier(ingredientId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (tier: PriceTier | null) => setIngredientPriceTier(supabase, ingredientId, tier),
+    // Offline, fail at once with the `network` reason (the row reverts and
+    // shows it) instead of pausing and replaying the save on reconnect.
+    ...offlineGuarded,
+    mutationFn: (tier: PriceTier | null): Promise<SetIngredientPriceTierResult> =>
+      isBrowserOffline()
+        ? Promise.resolve({ ok: false, reason: "network" })
+        : setIngredientPriceTier(supabase, ingredientId, tier),
     onSuccess: (result) => {
       if (result.ok) {
         return queryClient.invalidateQueries({ queryKey: ADMIN_INGREDIENTS_KEY });

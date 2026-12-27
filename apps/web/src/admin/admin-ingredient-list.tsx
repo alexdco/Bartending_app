@@ -112,7 +112,9 @@ export function AdminIngredientList() {
           <ul className={`flex flex-col gap-three ${isPlaceholderData ? "opacity-60" : ""}`}>
             {data.ingredients.map((ingredient) => (
               // Keyed by the stored values too, so fresh data (a new category
-              // included) resets the row's state and its Strength field.
+              // included) resets the row's state and its Strength field. The
+              // price tier is left out: its save refetches the list, and a new
+              // key would remount the row and wipe "Saved" (spec 0106 AC-13).
               <li
                 key={[
                   ingredient.id,
@@ -121,7 +123,6 @@ export function AdminIngredientList() {
                   ingredient.abv ?? "null",
                   ingredient.volumeRole ?? "null",
                   ingredient.syrupKind ?? "null",
-                  ingredient.priceTier ?? "null",
                   String(ingredient.isStaple),
                 ].join(":")}
                 className="flex flex-col gap-three rounded-medium border border-border p-three"
