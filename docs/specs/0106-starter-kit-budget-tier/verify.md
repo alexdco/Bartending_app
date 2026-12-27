@@ -21,7 +21,7 @@ _Steps derived from spec 0106 acceptance criteria. `/check verify` runs these; `
 - [x] `pnpm exec vitest run packages/shared/src/starterKit packages/shared/src/priceTier` → all pass, including the Any regression snapshot → AC-9, AC-10, AC-11, AC-12
 - [x] SQL: `select count(*) from jsonb_array_elements(public.starter_kit_catalog('en', false)->'ingredients') e where e ? 'price_tier'` → equals the ingredient count; same for `('en', true)` → AC-5
 - [x] SQL: execute privilege on `apply_ingredient_price_tiers(jsonb)` → `service_role` only, not `anon` or `authenticated` → AC-3
-- [ ] SQL: `apply_ingredient_price_tiers('[{"id":"<a staple id>","price_tier":"budget"}]')` as service role → raises `22023`, nothing written → AC-3
+- [x] SQL: `apply_ingredient_price_tiers('[{"id":"<a staple id>","price_tier":"budget"}]')` as service role → raises `22023`, nothing written → AC-3
 
 ### Value sourcing
 
@@ -34,12 +34,12 @@ _Steps derived from spec 0106 acceptance criteria. `/check verify` runs these; `
 
 ### Commands
 
-- [ ] `pnpm --filter @bartendingapp/shared propose-ingredient-price-tiers` with the review file present → refuses and exits non zero; with `--force` → proposes only rows still unpriced (0 after the apply), never priced ones → AC-2
+- [x] `pnpm --filter @bartendingapp/shared propose-ingredient-price-tiers` with the review file present → refuses and exits non zero; with `--force` → proposes only rows still unpriced (0 after the apply), never priced ones → AC-2
 - [x] Open `packages/shared/scripts/ingredient-price-tier-proposals.json` → needsCheck rows first, then by category, then English name; each row has `id`, `name`, `category`, `tier`, `reason`, `needsCheck` → AC-2
 - [x] Edit one row's `tier` to `cheap`, run `apply-ingredient-price-tiers` → exits non zero listing the error, nothing written; restore it → AC-3
 - [x] Run `apply-ingredient-price-tiers` again on the applied file → prints `0 written, 482 skipped` (every row already priced) → AC-3
 - [x] Paste `supabase/tests/starter_kit_budget_tier_check.sql` Part 1 → `unpriced_count` 0; Part 2 → no rows → AC-4
-- [ ] Paste Part 3 → the report ends in `ALL PASS` (staple, non alcoholic, unknown id, and unknown tier rejected with `22023`; a priced row skipped; service role only) → AC-3
+- [x] Paste Part 3 → the report ends in `ALL PASS` (staple, non alcoholic, unknown id, and unknown tier rejected with `22023`; a priced row skipped; service role only) → AC-3
 
 ### Value sourcing
 
@@ -51,19 +51,19 @@ _Steps derived from spec 0106 acceptance criteria. `/check verify` runs these; `
 
 ### UI / manual
 
-- [ ] Sign in as the test admin, open the admin ingredient list → Gin shows a "Price tier" select at Mid range; a citrus row (Lime) and a staple (Ice, Water) show no select → AC-13
-- [ ] Change Gin to Premium → Saving, then Saved; the list refetches and the select shows Premium; set it back to Mid range → AC-13
-- [ ] Tick "Price tier: Not set" → empty (every bottle priced); set one bottle to Not set → it appears under the filter; price it again → it leaves the filter after the refetch → AC-13
-- [ ] Go offline (DevTools), change a tier → the select returns to its previous value with "Couldn't save. Check your connection and try again." → AC-13
+- [x] Sign in as the test admin, open the admin ingredient list → Gin shows a "Price tier" select at Mid range; a citrus row (Lime) and a staple (Ice, Water) show no select → AC-13
+- [x] Change Gin to Premium → Saving, then Saved; the list refetches and the select shows Premium; set it back to Mid range → AC-13
+- [x] Tick "Price tier: Not set" → empty (every bottle priced); set one bottle to Not set → it appears under the filter; price it again → it leaves the filter after the refetch → AC-13
+- [x] Go offline (DevTools), change a tier → the select returns to its previous value with "Couldn't save. Check your connection and try again." → AC-13
 
 ### Commands
 
-- [ ] Paste Part 4 of `supabase/tests/starter_kit_budget_tier_check.sql` on its own (never in the same paste as a migration: the raised report rolls the whole paste back) → ends in `ALL PASS` → AC-13
+- [x] Paste Part 4 of `supabase/tests/starter_kit_budget_tier_check.sql` on its own (never in the same paste as a migration: the raised report rolls the whole paste back) → ends in `ALL PASS` → AC-13
 
 ### Value sourcing
 
-- [ ] Select value: `ingredients.price_tier`; whether it shows: `is_staple` and `category` (`showsPriceTierSelect`); a null category row still shows the select → AC-13
-- [ ] Not set filter: the local checkbox passes `priceTierUnsetOnly` to `fetchAdminIngredients` (not a URL param; a reload clears it) → AC-13
+- [x] Select value: `ingredients.price_tier`; whether it shows: `is_staple` and `category` (`showsPriceTierSelect`); a null category row still shows the select → AC-13
+- [x] Not set filter: the local checkbox passes `priceTierUnsetOnly` to `fetchAdminIngredients` (not a URL param; a reload clears it) → AC-13
 
 ## Web thicken and mobile parity (tasks 4, 5)
 
@@ -84,7 +84,7 @@ _Steps derived from spec 0106 acceptance criteria. `/check verify` runs these; `
 - [x] Choose "Up to mid range", then press + → the size grows and Up to mid range stays checked; choose Any price → the kit is the spec 0077 kit → AC-14, AC-6
 - [ ] With TalkBack on, change the choice → TalkBack says "Kit updated: <range>" → AC-17
 - [ ] Early end and zero rows on mobile (a pantry, or a temporary local tier override) → the same note, raise button, and hidden Add all as web → AC-14, AC-12
-- [ ] Mocktails mode (answer No at the age gate) with `budget=budget` → no choice, no note, no tier words → AC-6, AC-14
+- [x] Mocktails mode (answer No at the age gate) with `budget=budget` → no choice, no note, no tier words → AC-6, AC-14
 
 ### Commands
 
