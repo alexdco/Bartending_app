@@ -1927,7 +1927,7 @@ Per ingredient price tiers (seeded by a propose and review script) so the kit ca
   - [x] Web thicken and mobile parity: the note, the early end note and raise button, mocktail hiding, the radio group, then the mobile screen, satisfies AC-6, AC-8, AC-12, AC-14, AC-17 (tasks 4 and 5 done 2026-12-26: web driven live with real tiers, plus intercepted tiers for the early end and zero row states; mobile checked on the Android emulator, radios expose their checked state)
   - [x] Finish: analytics, strings in all nine locales on both apps, accessibility pass, satisfies AC-15, AC-16, AC-17 (task 6 done 2026-12-26: `budget` on the three kit events and `starter_kit_budget_changed` on both apps; every new string translated in all nine locales on both apps; keyboard, focus ring, and contrast checked, mobile tier word moved to accentSoft for 4.5:1 in dark mode)
 - [ ] Verify it: `/check verify starter kit budget tier`
-- [ ] Test it: `/test starter kit budget tier`
+- [x] Test it: `/test starter kit budget tier` (mobile screen parity, AC-14, rests on the mobile verify steps; the mobile app has no screen render tests)
 Spec [0107](../specs/0107-starter-kit-budget-tier/index.md) · code in `supabase/migrations`, `packages/shared/src/priceTier.ts`, `packages/shared/src/starterKit.ts`, `packages/shared/src/adminIngredients.ts`, `packages/shared/src/analytics.ts`, `packages/shared/scripts`, `apps/web/src/starter-kit`, `apps/web/src/admin`, `apps/mobile/src/starter-kit`
 
 ### 146. Strength data upkeep · in-progress
