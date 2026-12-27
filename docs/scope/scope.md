@@ -21,7 +21,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 8 | AI generated pantry drink ideas | Slice 4 | in-progress |
 | 9 | Sign in and cross device sync | Slice 5 | in-progress |
 | 10 | Recipe recommendations | Slice 6 | in-progress |
-| 11 | Popular drinks by region | Slice 7 | in-progress |
+| 11 | Popular drinks by region | Slice 7 | done |
 | 12 | SEO for public recipe pages | Slice 8 | in-progress |
 | 13 | Privacy policy and cookie consent | Slice 9 | in-progress |
 | 14 | Basic product analytics | Slice 10 | in-progress |
@@ -331,7 +331,7 @@ Spec [0009](../specs/0009-recipe-recommendations/index.md) · code in `packages/
 
 ## Slice 7: Popular drinks by region
 
-### 11. Popular drinks by region
+### 11. Popular drinks by region · done
 A browsable section of popular drinks, curated per region using recipe source data and tagging, with a region filter.
 **Done when:** a user can browse a popular drinks list and filter it by region, and results are real curated recipes with images.
 - [x] Design it (spec): `/architect popular drinks by region`
@@ -342,8 +342,8 @@ A browsable section of popular drinks, curated per region using recipe source da
   - [x] Web `/popular` page and mobile `Popular` tab (region picker, ranked list reusing `RecipeCard`, loading/error/empty states), satisfies AC-1 through AC-5
   - [x] Cross platform parity check, satisfies AC-6
   - [x] Web fixes from the first verify run: `"use client"` on `RecipeCard` (every region page returned 500) and a `/popular` error boundary with Retry, satisfies AC-1, AC-5
-- [ ] Verify it: `/check verify popular drinks by region`
-- [ ] Test it: `/test popular drinks by region`
+- [x] Verify it: `/check verify popular drinks by region`
+- [x] Test it: `/test popular drinks by region`
 Spec [0010](../specs/0010-popular-drinks-by-region/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web`, `apps/mobile`
 
 ## Slice 8: SEO for public recipe pages
