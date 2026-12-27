@@ -27,3 +27,9 @@ _Steps derived from spec 0010 acceptance criteria. `/check verify` runs these; `
 - AC-5 (failed query shows error + retry) · covered by the simulated network failure command
 - AC-6 (identical web/mobile behavior, guest and signed in) · covered by the guest user UI step and both apps' typecheck/lint
 - AC-7 (review before apply, never a direct write) · covered by the rerun and invalid-region validation command steps
+
+## Live data steps · added 2026-12-27
+_The tagging and apply run is live on `BartendingAppWeb`: 9 regions, 10 ranked recipes each._
+- [ ] The "Before tagging" empty state step above can no longer run against live data. Check the empty state through the fetch layer (an empty `list_popular_regions` result) or the unit level instead → AC-2
+- [ ] On web (`/popular`) and the mobile Popular tab, step through all 9 regions (American, Asian, British, Caribbean, Cuban, French, International/Global, Italian, Mexican) → each shows exactly 10 cards, rank 1 first, the same order on both platforms → AC-1, AC-2, AC-3, AC-6
+- [ ] Open Mexican → House Margarita (rank 2) has no `image_url`. Check that the card shows the shared placeholder rather than a broken image, then decide whether it should stay ranked, given the Done when line says "real curated recipes with images" → AC-1, Done when
