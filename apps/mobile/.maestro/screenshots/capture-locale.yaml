@@ -42,8 +42,10 @@ name: Store screenshots, ${LOCALE}
 # Pick the language last: signed in, this also writes it to the demo profile.
 - scrollUntilVisible:
     element:
-      id: language-option-${LOCALE}
+      id: language
     direction: DOWN
+- tapOn:
+    id: language
 - tapOn:
     id: language-option-${LOCALE}
 - extendedWaitUntil:

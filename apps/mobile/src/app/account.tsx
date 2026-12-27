@@ -15,6 +15,7 @@ import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { SegmentedControl } from "@/components/segmented-control";
+import { Select } from "@/components/select";
 import { useTheme } from "@/hooks/use-theme";
 import { goToTab } from "@/navigation/go-to-tab";
 import { THEME_OPTIONS } from "@/appearance/theme-preference";
@@ -86,18 +87,16 @@ function LanguageCard() {
   return (
     <Card style={styles.card}>
       <Text variant="heading">{t("menu.language")}</Text>
-      <View style={styles.languageRow}>
-        {selectableLocales.map((value) => (
-          <Button
-            key={value}
-            testID={`language-option-${value}`}
-            variant={value === activeLocale ? "primary" : "secondary"}
-            onPress={() => switchLocale(value)}
-          >
-            {LOCALE_NATIVE_NAME[value]}
-          </Button>
-        ))}
-      </View>
+      <Select
+        testID="language"
+        label={t("menu.language")}
+        options={selectableLocales.map((value) => ({
+          value,
+          label: LOCALE_NATIVE_NAME[value],
+        }))}
+        value={activeLocale}
+        onValueChange={switchLocale}
+      />
     </Card>
   );
 }
@@ -491,10 +490,6 @@ const styles = StyleSheet.create({
   },
   badgePreviewInput: {
     flex: 1,
-  },
-  languageRow: {
-    flexDirection: "row",
-    gap: Spacing.two,
   },
   badge: {
     borderRadius: 9999,
