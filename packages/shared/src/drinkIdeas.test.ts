@@ -11,7 +11,7 @@ const row = {
   missing_ratio: 0,
   missing_ingredients: [],
   base_name: "Mojito",
-  missing_tool: "blender",
+  missing_tools: ["blender", "muddler"],
   missing_glass_family: "tall",
   hidden_by_gear: 3,
 };
@@ -41,7 +41,7 @@ describe("fetchDrinkIdeaMatches gear (spec 0075)", () => {
       expect.objectContaining({ use_gear: true, mocktails_only: true }),
     );
     expect(match).toMatchObject({
-      missingTools: ["blender"],
+      missingTools: ["blender", "muddler"],
       missingGlassFamily: "tall",
       hiddenByGear: 3,
     });

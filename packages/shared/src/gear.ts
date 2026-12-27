@@ -182,17 +182,12 @@ const isGlassFamily = (value: string): value is GlassFamily =>
 
 /**
  * Spec 0094 AC-7: a list row's missing tools, in the function's order
- * (method tool, strainer, muddler); null when nothing is missing. Reads both
- * shapes while a list function may still return the old `missing_tool`
- * column (migration plan, phase 1); the fallback goes once both list
- * functions return `missing_tools`.
+ * (method tool, strainer, muddler); null when nothing is missing.
  */
 export function missingToolsFromRow(row: {
   readonly missing_tools?: readonly string[] | null;
-  readonly missing_tool?: string | null;
 }): readonly GearTool[] | null {
-  const raw = row.missing_tools ?? (row.missing_tool ? [row.missing_tool] : null);
-  const tools = (raw ?? []).filter(isGearTool);
+  const tools = (row.missing_tools ?? []).filter(isGearTool);
   return tools.length > 0 ? tools : null;
 }
 

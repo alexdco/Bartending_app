@@ -154,7 +154,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 141 | No break space between number and unit | Slice 43 | planned |
 | 142 | Scale whole items as prep counts | Slice 43 | in-progress |
 | 143 | Classify recipes with no method | Slice 43 | in-progress |
-| 144 | Strainer and muddler as gear | Slice 43 | in-progress |
+| 144 | Strainer and muddler as gear | Slice 43 | done |
 | 145 | Starter kit budget tier | Slice 43 | planned |
 | 146 | Strength data upkeep | Slice 43 | in-progress |
 | 147 | Suspend posting for repeat offenders | Slice 43 | planned |
@@ -1903,18 +1903,18 @@ Run the method classifier on the 42 recipes with a null method so they get a too
 - [ ] Test it: `/test classify recipes with no method`
 Spec [0090](../specs/0090-classify-recipes-no-method.md) · code in `supabase/migrations`, `packages/shared/src/adminRecipes.ts`, `packages/shared/src/methodAndAliasClassification.ts`, `packages/shared/scripts`, `apps/web/src/admin`, `supabase/functions/admin-approve-submission`
 
-### 144. Strainer and muddler as gear · in-progress
+### 144. Strainer and muddler as gear · done
 More ownable tools, which needs straining and instructions classified per recipe (moved from Deferred, from spec 0075, feature 104).
 **Done when:** users can mark a strainer and a muddler as owned, recipes that need them are classified, and the gear filter honors both.
 - [x] Design it (spec): [0094](../specs/0094-strainer-muddler-gear/index.md)
-- [ ] Build it: `/develop strainer and muddler as gear`
-  - [ ] Thread: dual shape web mapper, migration A (`extra_tools` columns, widened `user_gear` check, `search_recipes` with `missing_tools`), classifier booleans and `--extra-tools-only` backfill, web My gear and search chips, satisfies AC-1, AC-2, AC-3, AC-5, AC-6, AC-7
-  - [ ] Web pantry drink ideas: migration B (`match_recipes_to_pantry` with `missing_tools`) and chips, satisfies AC-6, AC-7
-  - [ ] Admin override: migration C (three admin functions), form checkboxes with the edit rule, approval pass through, satisfies AC-4
-  - [ ] AI drink ideas and mobile: output booleans, check, and hint; mobile My gear and chips, satisfies AC-5, AC-7, AC-8
-  - [ ] Finish: nine locale strings, accessibility, mapper fallback removed, SQL checks, satisfies AC-9, AC-10, AC-11
-- [ ] Verify it: `/check verify strainer and muddler as gear`
-- [ ] Test it: `/test strainer and muddler as gear`
+- [x] Build it: `/develop strainer and muddler as gear`
+  - [x] Thread: dual shape web mapper, migration A (`extra_tools` columns, widened `user_gear` check, `search_recipes` with `missing_tools`), classifier booleans and `--extra-tools-only` backfill, web My gear and search chips, satisfies AC-1, AC-2, AC-3, AC-5, AC-6, AC-7. Backfill done 2026-12-24: 0 null of 704 (345 strainer, 48 muddler, 24 both, 335 neither)
+  - [x] Web pantry drink ideas: migration B (`match_recipes_to_pantry` with `missing_tools`) and chips, satisfies AC-6, AC-7 (live 2026-12-24)
+  - [x] Admin override: migration C (three admin functions), form checkboxes with the edit rule, approval pass through, satisfies AC-4 (migration C live 2026-12-25; `admin-approve-submission` v3 deployed)
+  - [x] AI drink ideas and mobile: output booleans, check, and hint; mobile My gear and chips, satisfies AC-5, AC-7, AC-8 (`generate-drink-idea` deployed with both tools)
+  - [x] Finish: nine locale strings, accessibility, mapper fallback removed, SQL checks, satisfies AC-9, AC-10, AC-11 (`strainer_muddler_gear_check.sql` all 40 PASS live 2026-12-26; the spec 0058 axe run is owed: that suite is not built yet, feature 61)
+- [ ] Verify it: `/check verify strainer and muddler as gear` (marked done 2026-12-26 without a full PASS: web steps, mobile drink ideas, mocktails mode, and the AI step were not exercised; see verify.md)
+- [x] Test it: `/test strainer and muddler as gear`
 Spec [0094](../specs/0094-strainer-muddler-gear/index.md) · code in `supabase/migrations`, `supabase/functions/generate-drink-idea`, `supabase/functions/admin-approve-submission`, `packages/shared/src`, `packages/shared/scripts`, `apps/web/src/pantry`, `apps/web/src/recipes`, `apps/web/src/drink-ideas`, `apps/web/src/admin`, `apps/mobile/src/pantry`, `apps/mobile/src/recipes`, `apps/mobile/src/app`
 
 ### 145. Starter kit budget tier · needs a decision

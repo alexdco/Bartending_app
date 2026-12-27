@@ -7,6 +7,7 @@ import {
   ADMIN_ALCOHOLIC_STATUSES,
   ADMIN_NO_METHOD,
   DRINK_STYLES,
+  EXTRA_TOOLS,
   FOOD_GROUPS,
   NON_DEFAULT_LOCALES,
   RECIPE_METHODS,
@@ -16,6 +17,7 @@ import {
   normalizeTagName,
   saveAdminRecipe,
   setRecipeImage,
+  shouldSetExtraTools,
   shouldSetMethod,
   splitIngredientLines,
   splitNameList,
@@ -28,6 +30,7 @@ import {
   type AdminRecipeFormIngredient,
   type AdminRecipeFormTag,
   type AdminRecipeFormValues,
+  type ExtraTool,
   type AdminRecipeValidationError,
   type DrinkStyle,
   type FoodGroup,
@@ -206,6 +209,10 @@ export function AdminRecipeForm({
   // or marked "No method" opens on that pick.
   const loadedMethod = existingRecipe ? loadedMethodPick(existingRecipe) : null;
   const [method, setMethod] = useState<AdminMethodPick | null>(loadedMethod);
+  // Spec 0094 AC-4: the boxes open on the stored extra tools; a null (not
+  // classified) value opens unticked and is always sent.
+  const loadedExtraTools = existingRecipe?.extraTools ?? null;
+  const [extraTools, setExtraTools] = useState<readonly ExtraTool[]>(loadedExtraTools ?? []);
   const [fameScore, setFameScore] = useState(
     existingRecipe?.fameScore == null ? "" : String(existingRecipe.fameScore),
   );
@@ -333,6 +340,8 @@ export function AdminRecipeForm({
         : flavorProfile.map(flavorToSend),
       method,
       setMethod: shouldSetMethod(method, loadedMethod),
+      extraTools,
+      setExtraTools: shouldSetExtraTools(extraTools, loadedExtraTools),
       fameScore,
       drinkStyle,
       drinkStyleNote,
@@ -570,6 +579,29 @@ export function AdminRecipeForm({
             {errorFor(t, errors, "method")}
           </span>
         )}
+      </div>
+
+      <div className="flex flex-col gap-one">
+        {EXTRA_TOOLS.map((tool) => (
+          <label key={tool} className="flex items-center gap-two text-body text-text">
+            <input
+              type="checkbox"
+              aria-describedby="extra-tools-hint"
+              checked={extraTools.includes(tool)}
+              onChange={(event) =>
+                setExtraTools((current) =>
+                  EXTRA_TOOLS.filter((value) =>
+                    value === tool ? event.target.checked : current.includes(value),
+                  ),
+                )
+              }
+            />
+            {tool === "strainer" ? t("needsStrainer") : t("needsMuddler")}
+          </label>
+        ))}
+        <Text id="extra-tools-hint" variant="bodySmall" muted>
+          {t("extraToolsHint")}
+        </Text>
       </div>
 
       <div className="flex flex-col gap-two">

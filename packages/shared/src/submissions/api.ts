@@ -1,6 +1,7 @@
 import { FunctionsHttpError, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "../database.types";
 import {
+  orderExtraTools,
   parseFameScore,
   toAdminIngredientPayload,
   toFlavorProfilePayload,
@@ -814,6 +815,8 @@ export async function approveRecipeSubmission(
         tags: tags.map((tag) => ({ name: tag.name.trim() })),
         flavor_profile: toFlavorProfilePayload(values.flavorProfile),
         method: values.method,
+        // Spec 0094 AC-4: an approval always sets the extra tools ([] is neither).
+        extra_tools: orderExtraTools(values.extraTools),
         fame_score: parseFameScore(values.fameScore).data,
         bartender_tip: values.bartenderTip.trim() || null,
       },

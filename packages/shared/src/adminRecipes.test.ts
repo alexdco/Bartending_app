@@ -3,11 +3,15 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "./database.types";
 import {
   canOpenAdminRecipe,
+  fetchAdminRecipeDetail,
   isChangedUpstream,
   loadedMethodPick,
   parseAdminMethodFilter,
   parseFameScore,
+  orderExtraTools,
+  shouldSetExtraTools,
   shouldSetMethod,
+  toExtraTools,
   saveAdminRecipe,
   compactPairingSlots,
   pairingsChanged,
@@ -123,6 +127,8 @@ const formValues: AdminRecipeFormValues = {
   flavorProfile: null,
   method: "shake",
   setMethod: true,
+  extraTools: [],
+  setExtraTools: true,
   fameScore: "",
   drinkStyle: "sour",
   drinkStyleNote: "A tequila sour.",
@@ -619,6 +625,140 @@ describe("saveAdminRecipe fame score (spec 0056 AC-10)", () => {
       data: null,
       error: { reason: "validation", errors: [{ field: "fameScore", reason: "invalid" }] },
     });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+});
+
+describe("extra tools (spec 0094 AC-4)", () => {
+  function upsertArgs(rpc: ReturnType<typeof vi.fn>) {
+    const call = (rpc.mock.calls as unknown[][]).find(([name]) => name === "admin_upsert_recipe");
+    return call?.[1] as Record<string, unknown>;
+  }
+
+  function client() {
+    const rpc = vi.fn((name: string) =>
+      Promise.resolve(
+        name === "admin_upsert_recipe" ? { data: "id", error: null } : { data: null, error: null },
+      ),
+    );
+    return { rpc, client: { rpc } as unknown as SupabaseClient<Database> };
+  }
+
+  it("orders and dedupes in the fixed order strainer, muddler", () => {
+    expect(orderExtraTools(["muddler", "strainer", "muddler"])).toEqual(["strainer", "muddler"]);
+    expect(orderExtraTools(["spoon", "muddler"])).toEqual(["muddler"]);
+    expect(orderExtraTools([])).toEqual([]);
+  });
+
+  it("keeps a stored null as not classified", () => {
+    expect(toExtraTools(null)).toBeNull();
+    expect(toExtraTools([])).toEqual([]);
+    expect(toExtraTools(["muddler", "strainer"])).toEqual(["strainer", "muddler"]);
+  });
+
+  it("sets the extra tools unless both boxes match a loaded value", () => {
+    expect(shouldSetExtraTools([], null)).toBe(true);
+    expect(shouldSetExtraTools(["strainer"], null)).toBe(true);
+    expect(shouldSetExtraTools(["strainer"], ["strainer"])).toBe(false);
+    expect(shouldSetExtraTools([], [])).toBe(false);
+    expect(shouldSetExtraTools(["strainer", "muddler"], ["strainer"])).toBe(true);
+    expect(shouldSetExtraTools([], ["muddler"])).toBe(true);
+  });
+
+  it("sends the ticked tools in order with p_set_extra_tools", async () => {
+    const { rpc, client: c } = client();
+    await saveAdminRecipe(c, { ...formValues, extraTools: ["muddler", "strainer"] });
+    expect(upsertArgs(rpc)).toMatchObject({
+      p_set_extra_tools: true,
+      p_extra_tools: ["strainer", "muddler"],
+    });
+  });
+
+  it("sends unticked boxes as [] on create, and p_set_extra_tools = false when unchanged", async () => {
+    const created = client();
+    await saveAdminRecipe(created.client, formValues);
+    expect(upsertArgs(created.rpc)).toMatchObject({ p_set_extra_tools: true, p_extra_tools: [] });
+
+    const edited = client();
+    await saveAdminRecipe(edited.client, {
+      ...formValues,
+      recipeId: "r1",
+      extraTools: ["strainer"],
+      setExtraTools: false,
+    });
+    expect(upsertArgs(edited.rpc)).toMatchObject({ p_set_extra_tools: false });
+  });
+
+  describe("fetchAdminRecipeDetail loads extra_tools for the form", () => {
+    function detailClient(extraTools: string[] | null) {
+      const row = {
+        id: "r1",
+        name: "Mojito",
+        instructions: "Muddle the mint.",
+        image_url: null,
+        glass: null,
+        alcoholic_status: "alcoholic",
+        region: null,
+        source: "catalog",
+        method: "build",
+        method_source: "classifier",
+        extra_tools: extraTools,
+        fame_score: null,
+        admin_locked_at: null,
+        source_hash: null,
+        latest_source_hash: null,
+        deleted_at: null,
+        drink_style: null,
+        drink_style_note: null,
+        bartender_tip: null,
+        presentation_tip: null,
+        recipe_ingredients: [],
+        recipe_tags: [],
+        recipe_translations: [],
+        recipe_food_pairings: [],
+      };
+      const select = vi.fn(() => ({
+        eq: () => ({ maybeSingle: () => Promise.resolve({ data: row, error: null }) }),
+      }));
+      return {
+        select,
+        client: { from: () => ({ select }) } as unknown as SupabaseClient<Database>,
+      };
+    }
+
+    it("covers AC-4: selects extra_tools so the form has the loaded value", async () => {
+      const { select, client: c } = detailClient(["muddler"]);
+
+      await fetchAdminRecipeDetail(c, "r1");
+
+      expect((select.mock.calls[0] as unknown as [string])[0]).toMatch(/\bextra_tools\b/);
+    });
+
+    it("covers AC-4: keeps a stored null as null (not classified), so a save always sends it", async () => {
+      const { client: c } = detailClient(null);
+
+      const detail = await fetchAdminRecipeDetail(c, "r1");
+
+      expect(detail?.extraTools).toBeNull();
+    });
+
+    it("covers AC-4: keeps {} as a real pick, and returns stored tools in the order strainer, muddler", async () => {
+      expect((await fetchAdminRecipeDetail(detailClient([]).client, "r1"))?.extraTools).toEqual([]);
+      expect(
+        (await fetchAdminRecipeDetail(detailClient(["muddler", "strainer"]).client, "r1"))
+          ?.extraTools,
+      ).toEqual(["strainer", "muddler"]);
+    });
+  });
+
+  it("rejects an unknown tool before the round trip", async () => {
+    const { rpc, client: c } = client();
+    const values = {
+      ...formValues,
+      extraTools: ["spoon"] as unknown as AdminRecipeFormValues["extraTools"],
+    };
+    expect(validateAdminRecipeForm(values)).toEqual([{ field: "extraTools", reason: "invalid" }]);
+    expect((await saveAdminRecipe(c, values)).error?.reason).toBe("validation");
     expect(rpc).not.toHaveBeenCalled();
   });
 });

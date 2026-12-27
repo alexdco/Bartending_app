@@ -166,7 +166,7 @@ begin
   set tools = '{}', glass_families = null, only_my_gear = true;
   v_n := pg_temp.count_as('authenticated', pg_temp.claims(v_admin), format(
     $q$select count(*)::int from public.search_recipes('Methodcheck Fixture', null, 20, 0, 'en', 'popular', false, true) sr
-       where sr.id = %L::uuid and sr.missing_tool is null$q$, v_recipe));
+       where sr.id = %L::uuid and sr.missing_tools is null$q$, v_recipe));
   v_report := v_report || format(E'\n%s gear filter keeps a No method recipe with no tools (%s)',
     case when v_n = 1 then 'PASS' else 'FAIL' end, v_n);
 

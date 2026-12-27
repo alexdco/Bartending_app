@@ -113,11 +113,6 @@ describe("missingToolsFromRow (spec 0094 AC-7)", () => {
     expect(missingToolsFromRow({})).toBeNull();
   });
 
-  it("falls back to the old missing_tool column while it is still live", () => {
-    expect(missingToolsFromRow({ missing_tool: "blender" })).toEqual(["blender"]);
-    expect(missingToolsFromRow({ missing_tool: null })).toBeNull();
-  });
-
   it("drops unknown keys", () => {
     expect(missingToolsFromRow({ missing_tools: ["spoon", "muddler"] })).toEqual(["muddler"]);
   });

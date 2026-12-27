@@ -13,6 +13,7 @@ import { NON_DEFAULT_LOCALES, type NonDefaultLocale } from "./locale";
 import { RECIPE_METHODS, isRecipeMethod, toRecipeMethod, type RecipeMethod } from "./recipes";
 import { isTasteAxis, type TasteAxis } from "./tasteProfile";
 import { validatePairingSelection } from "./foodPairings";
+import { EXTRA_TOOLS, type ExtraTool } from "./gear";
 
 export const ADMIN_RECIPE_NAME_MAX_LENGTH = 200;
 export const ADMIN_RECIPE_INSTRUCTIONS_MAX_LENGTH = 10000;
@@ -241,6 +242,11 @@ export interface AdminRecipeDetail {
    * admin with a null method is an admin's "No method" mark.
    */
   methodSource: AdminMethodSource | null;
+  /**
+   * Tools beyond the method's own (spec 0094 AC-4), in the order strainer,
+   * muddler. Null means not classified yet; [] means the drink needs neither.
+   */
+  extraTools: readonly ExtraTool[] | null;
   /** 0 to 100; null means the next import scores it (spec 0056 AC-10). */
   fameScore: number | null;
   ingredients: AdminRecipeIngredient[];
@@ -307,6 +313,38 @@ export function shouldSetMethod(
   return loaded === null || pick !== loaded;
 }
 
+const isExtraTool = (value: unknown): value is ExtraTool =>
+  (EXTRA_TOOLS as readonly unknown[]).includes(value);
+
+/**
+ * A set of extra tools in the fixed order strainer, muddler, deduplicated
+ * (spec 0094 AC-4). Unknown entries are dropped. Pure.
+ */
+export function orderExtraTools(tools: readonly unknown[]): ExtraTool[] {
+  return EXTRA_TOOLS.filter((tool) => tools.includes(tool));
+}
+
+/** Narrows a stored extra_tools: null stays null (not classified). Pure. */
+export function toExtraTools(raw: readonly string[] | null): ExtraTool[] | null {
+  return raw === null ? null : orderExtraTools(raw);
+}
+
+/**
+ * Whether a save sends p_set_extra_tools = true (spec 0094 AC-4): always on
+ * create or when the loaded value is null; on edit, only when the boxes
+ * differ from what was loaded, so an unrelated edit never turns a classifier
+ * pick into an admin pick. Pure.
+ */
+export function shouldSetExtraTools(
+  picked: readonly ExtraTool[],
+  loaded: readonly ExtraTool[] | null,
+): boolean {
+  if (loaded === null) return true;
+  const a = orderExtraTools(picked);
+  const b = orderExtraTools(loaded);
+  return a.length !== b.length || a.some((tool, index) => tool !== b[index]);
+}
+
 export interface AdminTranslationNotes {
   drink_style_note: string | null;
   bartender_tip: string | null;
@@ -349,7 +387,7 @@ export async function fetchAdminRecipeDetail(
   const { data, error } = await client
     .from("recipes")
     .select(
-      `id, name, instructions, image_url, glass, alcoholic_status, region, source, method, method_source, fame_score, admin_locked_at,
+      `id, name, instructions, image_url, glass, alcoholic_status, region, source, method, method_source, extra_tools, fame_score, admin_locked_at,
        source_hash, latest_source_hash, deleted_at,
        drink_style, drink_style_note, bartender_tip, presentation_tip,
        recipe_ingredients ( measure, sort_order, ingredients ( name, allergens ) ),
@@ -395,6 +433,7 @@ export async function fetchAdminRecipeDetail(
     deletedAt: data.deleted_at,
     method: toRecipeMethod(data.method),
     methodSource: toAdminMethodSource(data.method_source),
+    extraTools: toExtraTools(data.extra_tools),
     fameScore: data.fame_score,
     ingredients,
     tags,
@@ -452,6 +491,17 @@ export interface AdminRecipeFormValues {
    */
   setMethod: boolean;
   /**
+   * The "Needs a strainer" and "Needs a muddler" boxes (spec 0094 AC-4), as
+   * the ticked tools. Stored in the fixed order as an admin pick.
+   */
+  extraTools: readonly ExtraTool[];
+  /**
+   * Sent as p_set_extra_tools (`shouldSetExtraTools`): false only when
+   * editing, the loaded value is not null, and both boxes are unchanged.
+   * Submission approval always sets the extra tools.
+   */
+  setExtraTools: boolean;
+  /**
    * The fame score field's raw text (spec 0056 AC-10). Always sent with
    * p_set_fame_score = true: a whole number 0 to 100 is saved, blank saves
    * null (the next import scores it), anything else is a form error.
@@ -477,6 +527,7 @@ export type AdminRecipeValidationError =
   | { field: "instructions"; reason: "required" | "too_long" }
   | { field: "alcoholicStatus"; reason: "invalid" }
   | { field: "method"; reason: "required" | "invalid" }
+  | { field: "extraTools"; reason: "invalid" }
   | { field: "fameScore"; reason: "invalid" }
   | { field: "ingredients"; reason: "required" }
   | { field: "drinkStyle"; reason: "invalid" }
@@ -545,6 +596,11 @@ export function validateAdminRecipeForm(
     errors.push({ field: "method", reason: "required" });
   } else if (!isAdminMethodPick(values.method)) {
     errors.push({ field: "method", reason: "invalid" });
+  }
+
+  // Spec 0094 AC-4: mirrors the core's 'extra tools must be strainer or muddler'.
+  if (!values.extraTools.every(isExtraTool)) {
+    errors.push({ field: "extraTools", reason: "invalid" });
   }
 
   if (parseFameScore(values.fameScore).error !== null) {
@@ -727,6 +783,8 @@ export async function saveAdminRecipe(
     p_flavor_profile: toFlavorProfilePayload(values.flavorProfile),
     p_set_method: values.setMethod,
     p_method: values.method,
+    p_set_extra_tools: values.setExtraTools,
+    p_extra_tools: orderExtraTools(values.extraTools),
     // Validated above, so data is the score or null.
     p_set_fame_score: true,
     p_fame_score: parseFameScore(values.fameScore).data,

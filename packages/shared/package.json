@@ -31,7 +31,7 @@
     "check-comment-photo-sign-batch": "tsx --env-file-if-exists=.env scripts/check-comment-photo-sign-batch.ts",
     "check-collection-races": "tsx --env-file-if-exists=.env scripts/check-collection-races.ts",
     "classify-recipes": "tsx scripts/classify-recipes.ts",
-    "classify-method-and-aliases": "tsx scripts/classify-method-and-aliases.ts",
+    "classify-method-and-aliases": "tsx --env-file-if-exists=.env scripts/classify-method-and-aliases.ts",
     "generate-learn-category-quiz": "tsx scripts/generate-learn-category-quiz.ts",
     "generate-recipe-quiz": "tsx scripts/generate-recipe-quiz.ts",
     "backfill-quiz-sources": "tsx scripts/backfill-quiz-sources.ts",

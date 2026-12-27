@@ -20,6 +20,8 @@ const values: AdminRecipeFormValues = {
   flavorProfile: null,
   method: "build",
   setMethod: true,
+  extraTools: [],
+  setExtraTools: false,
   fameScore: "",
   drinkStyle: null,
   drinkStyleNote: "",
@@ -51,6 +53,79 @@ describe("approveRecipeSubmission (spec 0075 AC-1)", () => {
         }),
       }),
     );
+  });
+});
+
+describe("approveRecipeSubmission extra tools (spec 0094 AC-4)", () => {
+  function approvalClient() {
+    const invoke = vi.fn(() => Promise.resolve({ data: { recipe_id: "r1" }, error: null }));
+    const rpc = vi.fn(() => Promise.resolve({ data: null, error: null }));
+    return {
+      invoke,
+      client: { functions: { invoke }, rpc } as unknown as SupabaseClient<Database>,
+    };
+  }
+
+  function sentRecipe(invoke: ReturnType<typeof vi.fn>) {
+    const call = invoke.mock.calls[0] as unknown as [
+      string,
+      { body: { recipe: Record<string, unknown> } },
+    ];
+    return call[1].body.recipe;
+  }
+
+  const approve = (
+    client: SupabaseClient<Database>,
+    extraTools: AdminRecipeFormValues["extraTools"],
+  ) =>
+    approveRecipeSubmission(client, {
+      submissionId: "s1",
+      expectedUpdatedAt: "2026-12-01T00:00:00Z",
+      keepPhoto: false,
+      values: { ...values, extraTools },
+    });
+
+  it("covers AC-4: sends the ticked tools deduplicated in the order strainer, muddler", async () => {
+    const { invoke, client } = approvalClient();
+
+    await approve(client, ["muddler", "strainer", "muddler"]);
+
+    expect(sentRecipe(invoke).extra_tools).toEqual(["strainer", "muddler"]);
+  });
+
+  it("covers AC-4: sends [] when both boxes are unticked, so no new null arrives", async () => {
+    const { invoke, client } = approvalClient();
+
+    await approve(client, []);
+
+    expect(sentRecipe(invoke).extra_tools).toEqual([]);
+  });
+
+  it("covers AC-4: sends the tools even when setExtraTools is false, since an approval always sets them", async () => {
+    const { invoke, client } = approvalClient();
+
+    await approveRecipeSubmission(client, {
+      submissionId: "s1",
+      expectedUpdatedAt: "2026-12-01T00:00:00Z",
+      keepPhoto: false,
+      values: { ...values, extraTools: ["strainer"], setExtraTools: false },
+    });
+
+    expect(sentRecipe(invoke).extra_tools).toEqual(["strainer"]);
+  });
+
+  it("covers AC-4: rejects an unknown tool before calling the Edge Function", async () => {
+    const { invoke, client } = approvalClient();
+
+    const result = await approve(client, [
+      "shaker",
+    ] as unknown as AdminRecipeFormValues["extraTools"]);
+
+    expect(result.error).toEqual({
+      reason: "validation",
+      errors: [{ field: "extraTools", reason: "invalid" }],
+    });
+    expect(invoke).not.toHaveBeenCalled();
   });
 });
 
@@ -97,7 +172,7 @@ describe("checkDuplicateRecipeNamesBeforeSubmit", () => {
     image_url: null,
     alcoholic_status: "alcoholic",
     base_name: null,
-    missing_tool: null,
+    missing_tools: null,
     missing_glass_family: null,
     hidden_by_gear: 0,
   };
@@ -131,5 +206,30 @@ describe("checkDuplicateRecipeNamesBeforeSubmit", () => {
     const client = clientWith(() => Promise.resolve({ data: null, error: new Error("offline") }));
 
     await expect(checkDuplicateRecipeNamesBeforeSubmit(client, args)).resolves.toEqual([]);
+  });
+});
+
+describe("approveRecipeSubmission extra tools (spec 0094 AC-4)", () => {
+  it("always sends the ticked tools in order, [] when none", async () => {
+    const invoke = vi.fn(() => Promise.resolve({ data: { recipe_id: "r1" }, error: null }));
+    const rpc = vi.fn(() => Promise.resolve({ data: null, error: null }));
+    const client = { functions: { invoke }, rpc } as unknown as SupabaseClient<Database>;
+    const input = {
+      submissionId: "s1",
+      expectedUpdatedAt: "2026-12-01T00:00:00Z",
+      keepPhoto: false,
+    };
+
+    await approveRecipeSubmission(client, { ...input, values });
+    await approveRecipeSubmission(client, {
+      ...input,
+      values: { ...values, extraTools: ["muddler", "strainer"] },
+    });
+
+    const recipes = (invoke.mock.calls as unknown as [string, { body: { recipe: unknown } }][]).map(
+      ([, options]) => options.body.recipe,
+    );
+    expect(recipes[0]).toMatchObject({ extra_tools: [] });
+    expect(recipes[1]).toMatchObject({ extra_tools: ["strainer", "muddler"] });
   });
 });
