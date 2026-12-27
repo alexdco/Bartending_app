@@ -1,4 +1,4 @@
--- Spec 0106 task 1 (migration A): ingredient price tiers for the starter kit budget choice.
+-- Spec 0107 task 1 (migration A): ingredient price tiers for the starter kit budget choice.
 --
 -- 1. ingredients.price_tier: budget, mid, or premium; null means not reviewed.
 --    The bands (AC-1): typical US shelf price of the common retail bottle,
@@ -15,7 +15,7 @@
 --    confirmed by the engineer). The propose script skips them (not null).
 --
 -- Rollback: supabase/rollbacks/20261226140000_starter_kit_budget_tier_down.sql
--- Spec: docs/specs/0106-starter-kit-budget-tier/index.md
+-- Spec: docs/specs/0107-starter-kit-budget-tier/index.md
 
 begin;
 
@@ -26,7 +26,7 @@ alter table public.ingredients
     constraint ingredients_price_tier_check check (price_tier in ('budget', 'mid', 'premium'));
 
 comment on column public.ingredients.price_tier is
-  'Spec 0106: reviewed typical US price of the common retail bottle (750 ml for spirits, '
+  'Spec 0107: reviewed typical US price of the common retail bottle (750 ml for spirits, '
   'liqueurs, and wine): budget under $20, mid $20 to $40, premium above $40. Null means not '
   'reviewed. Written only by apply_ingredient_price_tiers and admins, so non null means reviewed.';
 
@@ -155,7 +155,7 @@ comment on function public.starter_kit_catalog(text, boolean) is
   'mocktail safe recipes and visible ingredients. Read only, security invoker. '
   'Spec 0095: callable with no session, for the public best starter bottles page. '
   'Each kit has its own lines query, so neither plans the other''s filters. '
-  'Spec 0106: each ingredient carries price_tier (null when not reviewed).';
+  'Spec 0107: each ingredient carries price_tier (null when not reviewed).';
 
 -- 3. apply_ingredient_price_tiers ------------------------------------------------
 
@@ -238,7 +238,7 @@ end;
 $$;
 
 comment on function public.apply_ingredient_price_tiers(jsonb) is
-  'Spec 0106 AC-3: writes reviewed price tiers to unpriced non staple alcoholic ingredients. '
+  'Spec 0107 AC-3: writes reviewed price tiers to unpriced non staple alcoholic ingredients. '
   'All or nothing; returns { written, skipped }. Service role only.';
 
 revoke all on function public.apply_ingredient_price_tiers(jsonb) from public, anon, authenticated;

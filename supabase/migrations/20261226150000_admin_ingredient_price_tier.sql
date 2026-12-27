@@ -1,4 +1,4 @@
--- Spec 0106 task 3 (migration B): the admin price tier edit.
+-- Spec 0107 task 3 (migration B): the admin price tier edit.
 --
 -- admin_set_ingredient_price_tier(p_id, p_tier): sets or clears (null) one
 -- ingredient's price tier from the web admin ingredient list. Checked against
@@ -8,7 +8,7 @@
 -- split is public.is_alcoholic_category (spec 0066), so a null category counts.
 --
 -- Rollback: supabase/rollbacks/20261226150000_admin_ingredient_price_tier_down.sql
--- Spec: docs/specs/0106-starter-kit-budget-tier/index.md
+-- Spec: docs/specs/0107-starter-kit-budget-tier/index.md
 
 begin;
 
@@ -57,7 +57,7 @@ end;
 $$;
 
 comment on function public.admin_set_ingredient_price_tier(uuid, text) is
-  'Spec 0106 AC-13: an admin sets or clears (null) a non staple alcoholic ingredient''s price tier.';
+  'Spec 0107 AC-13: an admin sets or clears (null) a non staple alcoholic ingredient''s price tier.';
 
 revoke all on function public.admin_set_ingredient_price_tier(uuid, text) from public, anon;
 grant execute on function public.admin_set_ingredient_price_tier(uuid, text) to authenticated;

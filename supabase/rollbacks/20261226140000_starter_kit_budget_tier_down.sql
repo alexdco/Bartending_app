@@ -1,4 +1,4 @@
--- Rollback for 20261226140000_starter_kit_budget_tier.sql (spec 0106 migration A).
+-- Rollback for 20261226140000_starter_kit_budget_tier.sql (spec 0107 migration A).
 -- Drops the apply function, restores the split branches starter_kit_catalog
 -- body from 20261225120000_starter_kit_catalog_split_branches.sql (no
 -- price_tier), then drops the column, and with it every tier.

@@ -1,8 +1,8 @@
--- Hand run check for spec 0106 (starter kit budget tier), AC-3, AC-4, and AC-13.
+-- Hand run check for spec 0107 (starter kit budget tier), AC-3, AC-4, and AC-13.
 -- Paste into the Supabase SQL editor after running apply-ingredient-price-tiers.
 -- Parts 1 and 2 are read only selects. Parts 3 and 4 run inside begin and rollback,
 -- so nothing it writes persists.
--- Spec: docs/specs/0106-starter-kit-budget-tier/index.md
+-- Spec: docs/specs/0107-starter-kit-budget-tier/index.md
 --
 -- Run each part on its own (select it, then run) to see its rows.
 

@@ -22,7 +22,7 @@ const proposal = (
   ...overrides,
 });
 
-describe("validateIngredientPriceTierProposals (spec 0106 AC-3)", () => {
+describe("validateIngredientPriceTierProposals (spec 0107 AC-3)", () => {
   it("accepts a valid file, a null category included", () => {
     const rows = [proposal(), proposal({ id: ID_B, category: null, tier: "premium" })];
     expect(validateIngredientPriceTierProposals(rows)).toEqual({ ok: true, proposals: rows });
@@ -55,7 +55,7 @@ describe("validateIngredientPriceTierProposals (spec 0106 AC-3)", () => {
   });
 });
 
-describe("toIngredientPriceTierPayload (spec 0106 AC-3)", () => {
+describe("toIngredientPriceTierPayload (spec 0107 AC-3)", () => {
   it("sends only id and price_tier", () => {
     expect(toIngredientPriceTierPayload([proposal({ tier: "mid" })])).toEqual([
       { id: ID_A, price_tier: "mid" },
@@ -63,7 +63,7 @@ describe("toIngredientPriceTierPayload (spec 0106 AC-3)", () => {
   });
 });
 
-describe("sortForReview (spec 0106 AC-2)", () => {
+describe("sortForReview (spec 0107 AC-2)", () => {
   it("puts needsCheck rows first, then category with unclassified last, then English name", () => {
     const rows = [
       proposal({ id: ID_A, name: "Gin", category: "spirit" }),

@@ -56,7 +56,7 @@ function paramValue(
   return values.length === 0 ? undefined : values.length === 1 ? values[0] : values;
 }
 
-/** Spec 0106 AC-6 and AC-7: the message key per choice and per tier. */
+/** Spec 0107 AC-6 and AC-7: the message key per choice and per tier. */
 const BUDGET_LABEL_KEYS = {
   any: "budgetAny",
   mid: "budgetMid",
@@ -81,7 +81,7 @@ export function StarterKitPageClient() {
 
   const { mocktailsOnly, ready } = useMocktailsQuery();
   const mode: StarterKitMode = mocktailsOnly ? "mocktail" : "bar";
-  // Spec 0106 AC-6: the mocktail kit ignores ?budget (but keeps it in the URL).
+  // Spec 0107 AC-6: the mocktail kit ignores ?budget (but keeps it in the URL).
   const urlBudget = parseStarterKitBudget(paramValue(searchParams, "budget"));
   const budget: StarterKitBudget = mode === "mocktail" ? "any" : urlBudget;
   const { session } = useSession();
@@ -99,7 +99,7 @@ export function StarterKitPageClient() {
             budget,
           })
         : null,
-    // Spec 0106 AC-11: the choice recomputes locally; the size never does.
+    // Spec 0107 AC-11: the choice recomputes locally; the size never does.
     [catalog.data, pantry.data, locale, budget],
   );
 
@@ -141,7 +141,7 @@ export function StarterKitPageClient() {
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  // Spec 0106 AC-6: Any price removes the param; every other param (size) is kept.
+  // Spec 0107 AC-6: Any price removes the param; every other param (size) is kept.
   const setBudget = (to: StarterKitBudget) => {
     if (to === budget) {
       return;
@@ -235,7 +235,7 @@ type Announcement =
   | { readonly kind: "all"; readonly count: number }
   | { readonly kind: "budget"; readonly budget: StarterKitBudget };
 
-/** Spec 0106 AC-12: the raise button label per current choice. */
+/** Spec 0107 AC-12: the raise button label per current choice. */
 const RAISE_LABEL_KEYS = {
   budget: "raiseToMid",
   mid: "raiseToAny",
@@ -256,7 +256,7 @@ function StarterKitBody({
   const mocktail = mode === "mocktail";
 
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
-  // Spec 0106 AC-11: a choice change clears the expanded rows (adjusted during
+  // Spec 0107 AC-11: a choice change clears the expanded rows (adjusted during
   // render, not in an effect); pending states stay keyed by ingredient id.
   const [expandedFor, setExpandedFor] = useState(budget);
   if (expandedFor !== budget) {
@@ -284,7 +284,7 @@ function StarterKitBody({
     lastPressed.current = null;
   }, [size]);
 
-  // Spec 0106 AC-17: the raise button can vanish once the looser kit fills the
+  // Spec 0107 AC-17: the raise button can vanish once the looser kit fills the
   // list, so focus moves to the newly checked choice instead of the page body.
   const choiceRef = useRef<HTMLFieldSetElement>(null);
   const raised = useRef(false);
@@ -381,13 +381,13 @@ function StarterKitBody({
       current.has(ingredientId) ? withoutId(current, ingredientId) : withId(current, ingredientId),
     );
 
-  // Spec 0106 AC-17: a press of the choice or the raise button is announced.
+  // Spec 0107 AC-17: a press of the choice or the raise button is announced.
   const chooseBudget = (to: StarterKitBudget, source: "control" | "raise") => {
     if (to === budget) {
       return;
     }
     raised.current = source === "raise";
-    // Spec 0106 AC-15: presses only; a hand edited URL never reaches here.
+    // Spec 0107 AC-15: presses only; a hand edited URL never reaches here.
     const event = buildStarterKitBudgetChangedEvent({
       from_budget: budget,
       to_budget: to,
@@ -452,7 +452,7 @@ function StarterKitBody({
             +
           </Button>
         </div>
-        {/* Spec 0106 AC-12: no Add all when a cap leaves no rows. */}
+        {/* Spec 0107 AC-12: no Add all when a cap leaves no rows. */}
         {rows.length > 0 && (
           <div className="flex flex-col items-end gap-one">
             <Button disabled={allPending || listLoading || notOnList.length === 0} onClick={addAll}>
@@ -467,7 +467,7 @@ function StarterKitBody({
         )}
       </div>
 
-      {/* Spec 0106 AC-6: the price range choice, bar kit only, with the size control. */}
+      {/* Spec 0107 AC-6: the price range choice, bar kit only, with the size control. */}
       {!mocktail && (
         <fieldset ref={choiceRef} className="flex flex-col gap-two">
           <legend className="mb-one">
@@ -526,7 +526,7 @@ function StarterKitBody({
                     </Text>
                     <div className="flex min-w-0 flex-col">
                       <Text variant="body">{row.name}</Text>
-                      {/* Spec 0106 AC-7: the tier as a word, under any choice; none when unset. */}
+                      {/* Spec 0107 AC-7: the tier as a word, under any choice; none when unset. */}
                       {!mocktail && row.priceTier !== null && (
                         <Text variant="bodySmall" className="text-accent-soft">
                           {t(TIER_LABEL_KEYS[row.priceTier])}
@@ -604,7 +604,7 @@ function StarterKitBody({
         </Text>
       )}
 
-      {/* Spec 0106 AC-12: the cap ran out of drinks; offer one step looser. */}
+      {/* Spec 0107 AC-12: the cap ran out of drinks; offer one step looser. */}
       {endedEarly === "budget" && !mocktail && (
         <div className="flex flex-col items-start gap-two">
           <Text variant="bodySmall" muted>

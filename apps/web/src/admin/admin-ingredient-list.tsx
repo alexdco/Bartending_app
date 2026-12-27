@@ -38,13 +38,13 @@ import {
  * Ingredient allergen editor (spec 0043 AC-11): search, "not reviewed" filter,
  * pages of 50. Each row also carries the Strength field (spec 0078 AC-11),
  * the Syrup kind select (spec 0082 AC-12), and, on non staple alcoholic rows,
- * the Price tier select (spec 0106 AC-13).
+ * the Price tier select (spec 0107 AC-13).
  */
 export function AdminIngredientList() {
   const t = useTranslations("admin");
   const [query, setQuery] = useState("");
   const [notReviewedOnly, setNotReviewedOnly] = useState(false);
-  // Spec 0106 AC-13: local state like "not reviewed", not a URL param.
+  // Spec 0107 AC-13: local state like "not reviewed", not a URL param.
   const [priceTierUnsetOnly, setPriceTierUnsetOnly] = useState(false);
   const [page, setPage] = useState(0);
   const { data, error, isPending, isPlaceholderData } = useAdminIngredients(
@@ -114,7 +114,7 @@ export function AdminIngredientList() {
               // Keyed by the stored values too, so fresh data (a new category
               // included) resets the row's state and its Strength field. The
               // price tier is left out: its save refetches the list, and a new
-              // key would remount the row and wipe "Saved" (spec 0106 AC-13).
+              // key would remount the row and wipe "Saved" (spec 0107 AC-13).
               <li
                 key={[
                   ingredient.id,
@@ -410,7 +410,7 @@ function AdminIngredientSyrupKind({ ingredient }: { ingredient: AdminIngredient 
   );
 }
 
-/** Spec 0106 AC-7 tier words, shared with the starter kit page. */
+/** Spec 0107 AC-7 tier words, shared with the starter kit page. */
 const TIER_LABEL_KEYS = {
   budget: "tierBudget",
   mid: "tierMid",
@@ -418,7 +418,7 @@ const TIER_LABEL_KEYS = {
 } as const satisfies Record<PriceTier, string>;
 
 /**
- * The Price tier select (spec 0106 AC-13): Budget, Mid range, Premium, or Not
+ * The Price tier select (spec 0107 AC-13): Budget, Mid range, Premium, or Not
  * set (null). Saves on change; a success refetches the list, a failure puts
  * the select back to its previous value and shows the reason inline.
  */

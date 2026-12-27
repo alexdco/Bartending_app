@@ -1,4 +1,4 @@
-// Apply step for spec 0106 (starter kit budget tier), AC-3.
+// Apply step for spec 0107 (starter kit budget tier), AC-3.
 // Reads the reviewed price tier file, validates all of it again, and sends
 // only { id, price_tier } to apply_ingredient_price_tiers in one all or
 // nothing call. The function writes only rows still unpriced, so an admin

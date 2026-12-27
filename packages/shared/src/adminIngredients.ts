@@ -23,16 +23,16 @@ export interface AdminIngredient {
   volumeRole: VolumeRole | null;
   /** Spec 0082 AC-12: the homemade syrup kind; null = not trackable. */
   syrupKind: SyrupKind | null;
-  /** Spec 0106 AC-13: staples never get a price tier select. */
+  /** Spec 0107 AC-13: staples never get a price tier select. */
   isStaple: boolean;
-  /** Spec 0106 AC-1: null = not set. */
+  /** Spec 0107 AC-1: null = not set. */
   priceTier: PriceTier | null;
 }
 
 export interface FetchAdminIngredientsParams {
   query?: string;
   notReviewedOnly?: boolean;
-  /** Spec 0106 AC-13: only non staple alcoholic rows with no price tier (a null category counts). */
+  /** Spec 0107 AC-13: only non staple alcoholic rows with no price tier (a null category counts). */
   priceTierUnsetOnly?: boolean;
   /** Zero based. */
   page?: number;
@@ -233,7 +233,7 @@ export async function setIngredientStrength(
   return error ? { ok: false, reason: strengthErrorReason(error.code) } : { ok: true };
 }
 
-// Admin price tier select (spec 0106 AC-13): non staple alcoholic rows only.
+// Admin price tier select (spec 0107 AC-13): non staple alcoholic rows only.
 
 /** Whether a row shows the price tier select; a null category counts as alcoholic, as in SQL. */
 export function showsPriceTierSelect(

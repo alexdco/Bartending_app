@@ -1,5 +1,5 @@
 /**
- * Spec 0106: ingredient price tiers and the starter kit budget choice.
+ * Spec 0107: ingredient price tiers and the starter kit budget choice.
  * Pure values and helpers only, so tsx scripts can import them through the
  * `@bartendingapp/shared/price-tier` subpath.
  */

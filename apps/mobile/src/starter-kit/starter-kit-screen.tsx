@@ -57,14 +57,14 @@ const withId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> => ne
 const withoutId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> =>
   new Set([...set].filter((item) => item !== id));
 
-/** Spec 0106 AC-7: the message key per tier. */
+/** Spec 0107 AC-7: the message key per tier. */
 const TIER_LABEL_KEYS = {
   budget: "starterKit.tierBudget",
   mid: "starterKit.tierMid",
   premium: "starterKit.tierPremium",
 } as const satisfies Record<PriceTier, string>;
 
-/** Spec 0106 AC-12: the raise button label per current choice. */
+/** Spec 0107 AC-12: the raise button label per current choice. */
 const RAISE_LABEL_KEYS = {
   budget: "starterKit.raiseToMid",
   mid: "starterKit.raiseToAny",
@@ -89,7 +89,7 @@ export function StarterKitScreen() {
   const { mocktailsOnly, ready } = useMocktailsQuery();
   const mode: StarterKitMode = mocktailsOnly ? "mocktail" : "bar";
   const mocktail = mode === "mocktail";
-  // Spec 0106 AC-6: the mocktail kit ignores the budget param (but keeps it).
+  // Spec 0107 AC-6: the mocktail kit ignores the budget param (but keeps it).
   const budget: StarterKitBudget = mocktail ? "any" : parseStarterKitBudget(params.budget);
   const { session } = useSession();
   const guestSession = useGuestSessionFailure();
@@ -106,7 +106,7 @@ export function StarterKitScreen() {
             budget,
           })
         : null,
-    // Spec 0106 AC-11: the choice recomputes locally; the size never does.
+    // Spec 0107 AC-11: the choice recomputes locally; the size never does.
     [catalog.data, pantry.data, locale, budget],
   );
 
@@ -146,7 +146,7 @@ export function StarterKitScreen() {
     router.setParams({ size: String(to) });
   };
 
-  // Spec 0106 AC-6: the budget route param, not persisted; Any price clears it.
+  // Spec 0107 AC-6: the budget route param, not persisted; Any price clears it.
   const setBudget = (to: StarterKitBudget) => {
     if (to === budget) {
       return;
@@ -242,7 +242,7 @@ function StarterKitBody({
   const mocktail = mode === "mocktail";
 
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(new Set());
-  // Spec 0106 AC-11: a choice change clears the expanded rows (adjusted during
+  // Spec 0107 AC-11: a choice change clears the expanded rows (adjusted during
   // render, not in an effect); pending states stay keyed by ingredient id.
   const [expandedFor, setExpandedFor] = useState(budget);
   if (expandedFor !== budget) {
@@ -279,7 +279,7 @@ function StarterKitBody({
     lastPressed.current = null;
   }, [size, sizeText]);
 
-  // Spec 0106 AC-17: the raise button can vanish once the looser kit fills the
+  // Spec 0107 AC-17: the raise button can vanish once the looser kit fills the
   // list, so focus moves to the newly checked choice.
   const radioRefs = useRef<Partial<Record<StarterKitBudget, View | null>>>({});
   const raisedTo = useRef<StarterKitBudget | null>(null);
@@ -382,13 +382,13 @@ function StarterKitBody({
       current.has(ingredientId) ? withoutId(current, ingredientId) : withId(current, ingredientId),
     );
 
-  // Spec 0106 AC-17: a press of the choice or the raise button is announced.
+  // Spec 0107 AC-17: a press of the choice or the raise button is announced.
   const chooseBudget = (to: StarterKitBudget, source: "control" | "raise") => {
     if (to === budget) {
       return;
     }
     raisedTo.current = source === "raise" ? to : null;
-    // Spec 0106 AC-15: presses only; a hand edited URL never reaches here.
+    // Spec 0107 AC-15: presses only; a hand edited URL never reaches here.
     const event = buildStarterKitBudgetChangedEvent({
       from_budget: budget,
       to_budget: to,
@@ -452,7 +452,7 @@ function StarterKitBody({
         </Button>
       </View>
 
-      {/* Spec 0106 AC-6, AC-8: the price range choice, bar kit only, with the size control. */}
+      {/* Spec 0107 AC-6, AC-8: the price range choice, bar kit only, with the size control. */}
       {!mocktail && (
         <BudgetChoice
           value={budget}
@@ -462,7 +462,7 @@ function StarterKitBody({
         />
       )}
 
-      {/* Spec 0106 AC-12: no Add all when a cap leaves no rows. */}
+      {/* Spec 0107 AC-12: no Add all when a cap leaves no rows. */}
       {rows.length > 0 && (
         <Button
           disabled={addAllDisabled}
@@ -499,7 +499,7 @@ function StarterKitBody({
                   </Text>
                   <View style={styles.rowText}>
                     <Text variant="body">{row.name}</Text>
-                    {/* Spec 0106 AC-7: the tier as a word, under any choice; none when unset.
+                    {/* Spec 0107 AC-7: the tier as a word, under any choice; none when unset.
                         accentSoft, not accent: small text needs 4.5:1 on the dark surface. */}
                     {!mocktail && row.priceTier !== null && (
                       <Text variant="bodySmall" style={{ color: theme.accentSoft }}>
@@ -584,7 +584,7 @@ function StarterKitBody({
         </Text>
       )}
 
-      {/* Spec 0106 AC-12: the cap ran out of drinks; offer one step looser. */}
+      {/* Spec 0107 AC-12: the cap ran out of drinks; offer one step looser. */}
       {endedEarly === "budget" && !mocktail && (
         <View style={styles.stopped}>
           <Text variant="bodySmall" muted>

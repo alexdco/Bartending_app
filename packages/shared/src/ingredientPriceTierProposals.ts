@@ -1,9 +1,9 @@
-// Pure validation for the reviewed ingredient price tier file (spec 0106,
+// Pure validation for the reviewed ingredient price tier file (spec 0107,
 // AC-2 and AC-3). propose-ingredient-price-tiers.ts checks Haiku's output with
 // it, and apply-ingredient-price-tiers.ts checks the reviewed file again
 // before the RPC. Server only: kept out of the index barrel and exposed as
 // the `@bartendingapp/shared/ingredient-price-tier-proposals` subpath.
-// Spec: docs/specs/0106-starter-kit-budget-tier/index.md
+// Spec: docs/specs/0107-starter-kit-budget-tier/index.md
 import { z } from "zod/v4";
 import { PRICE_TIERS, type PriceTier } from "./priceTier";
 

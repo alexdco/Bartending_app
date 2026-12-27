@@ -7,7 +7,7 @@ import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
-/** Spec 0106 AC-6: the message key per choice. */
+/** Spec 0107 AC-6: the message key per choice. */
 export const BUDGET_LABEL_KEYS = {
   any: "starterKit.budgetAny",
   mid: "starterKit.budgetMid",
@@ -25,7 +25,7 @@ interface BudgetChoiceProps {
 }
 
 /**
- * Spec 0106 AC-6, AC-8, AC-17: the "Price range" radio group and its note.
+ * Spec 0107 AC-6, AC-8, AC-17: the "Price range" radio group and its note.
  * Stacked, one option per line, so long translated labels wrap instead of
  * overflowing a narrow phone.
  */

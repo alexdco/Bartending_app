@@ -85,7 +85,7 @@ export function useSetIngredientSyrupKind(ingredientId: string) {
 }
 
 /**
- * Spec 0106 AC-13: the price tier select; is_admin is checked in the RPC.
+ * Spec 0107 AC-13: the price tier select; is_admin is checked in the RPC.
  * Unlike the edits above, a successful save refetches the list, so the row
  * shows the stored tier (and leaves the "Price tier: Not set" filter).
  */
