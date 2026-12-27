@@ -345,8 +345,8 @@ describe("starter kit events (spec 0077 AC-14)", () => {
   });
 });
 
-// covers: AC-15 (spec 0106)
-describe("starter kit budget event (spec 0106 AC-15)", () => {
+// covers: AC-15 (spec 0107)
+describe("starter kit budget event (spec 0107 AC-15)", () => {
   it.each(["control", "raise"] as const)(
     "starter_kit_budget_changed carries exactly from_budget, to_budget, source, mode, platform (%s)",
     (source) => {

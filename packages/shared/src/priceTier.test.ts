@@ -10,7 +10,7 @@ import {
   raiseBudget,
 } from "./priceTier";
 
-describe("price tiers (spec 0106)", () => {
+describe("price tiers (spec 0107)", () => {
   it("orders budget, then mid, then premium (AC-9)", () => {
     expect([priceTierRank("budget"), priceTierRank("mid"), priceTierRank("premium")]).toEqual([
       0, 1, 2,
@@ -27,7 +27,7 @@ describe("price tiers (spec 0106)", () => {
   });
 });
 
-describe("parseStarterKitBudget (spec 0106 AC-6)", () => {
+describe("parseStarterKitBudget (spec 0107 AC-6)", () => {
   it("reads a single exact mid or budget", () => {
     expect(parseStarterKitBudget("mid")).toBe("mid");
     expect(parseStarterKitBudget("budget")).toBe("budget");
@@ -44,7 +44,7 @@ describe("parseStarterKitBudget (spec 0106 AC-6)", () => {
   });
 });
 
-describe("budget cap and raise (spec 0106 AC-9, AC-12)", () => {
+describe("budget cap and raise (spec 0107 AC-9, AC-12)", () => {
   it("maps each choice to its cap", () => {
     expect(budgetCap("any")).toBeNull();
     expect(budgetCap("mid")).toBe("mid");
@@ -68,7 +68,7 @@ describe("budget cap and raise (spec 0106 AC-9, AC-12)", () => {
   });
 });
 
-describe("formatPriceTierBands (spec 0106 AC-8)", () => {
+describe("formatPriceTierBands (spec 0107 AC-8)", () => {
   it("formats the band edges as whole US dollars", () => {
     expect(formatPriceTierBands("en")).toEqual({ low: "$20", high: "$40" });
   });

@@ -1,5 +1,5 @@
 /**
- * A deterministic fixture catalog for the spec 0106 AC-10 regression test.
+ * A deterministic fixture catalog for the spec 0107 AC-10 regression test.
  * Test data only: never imported by app code.
  */
 import type { StarterKitCatalog, StarterKitRecipe } from "./starterKit";

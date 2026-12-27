@@ -21,10 +21,10 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "recipe.strength.under": ["value"],
   "recipe.strength.range": ["high", "low"],
   "recipe.strength.percent": ["value"],
-  // Spec 0106 AC-8: the band edges, already formatted amounts that stand alone
+  // Spec 0107 AC-8: the band edges, already formatted amounts that stand alone
   // ("дешевле {{low}}", "от {{low}} до {{high}}").
   "starterKit.budgetNote": ["high", "low"],
-  // Spec 0106 AC-17: label plus the localized range name ("Набор обновлён: {{range}}").
+  // Spec 0107 AC-17: label plus the localized range name ("Набор обновлён: {{range}}").
   "starterKit.kitUpdated": ["range"],
   "recipe.strength.dilutionStir": ["percent"],
   "recipe.strength.dilutionShake": ["percent"],

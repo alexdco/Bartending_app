@@ -1,4 +1,4 @@
-# 0106. Starter kit budget tier: rationale
+# 0107. Starter kit budget tier: rationale
 
 The decision record behind [index.md](index.md). `/develop` builds from `index.md` and skips this file.
 

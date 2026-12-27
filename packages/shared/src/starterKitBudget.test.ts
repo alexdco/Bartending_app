@@ -39,7 +39,7 @@ const build = (
 
 const picks = (kit: StarterKit): readonly string[] => kit.rows.map((row) => row.ingredientId);
 
-/** Drops the spec 0106 fields so an output compares with a spec 0077 one. */
+/** Drops the spec 0107 fields so an output compares with a spec 0077 one. */
 const withoutBudgetFields = (kit: StarterKit) => ({
   ownedCount: kit.ownedCount,
   baselineCount: kit.baselineCount,
@@ -83,7 +83,7 @@ const mixedCatalog = catalogOf(
 
 // --- tests ------------------------------------------------------------------
 
-describe("buildStarterKit budget cap (spec 0106)", () => {
+describe("buildStarterKit budget cap (spec 0107)", () => {
   it("keeps only budget bottles under Budget only, with totals that match the Any baseline (AC-9)", () => {
     const any = build(mixedCatalog);
     const cheap = build(mixedCatalog, "budget");
@@ -192,7 +192,7 @@ describe("buildStarterKit budget cap (spec 0106)", () => {
   });
 });
 
-describe("buildStarterKit Any regression (spec 0106 AC-10)", () => {
+describe("buildStarterKit Any regression (spec 0107 AC-10)", () => {
   const catalog = regressionCatalog();
 
   it("matches the pre change output with an empty pantry", () => {

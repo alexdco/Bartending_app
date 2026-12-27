@@ -17,7 +17,7 @@ import {
 
 // --- fixtures ---------------------------------------------------------------
 
-/** Spec 0106: the existing fixtures carry an unset tier; nothing else changes. */
+/** Spec 0107: the existing fixtures carry an unset tier; nothing else changes. */
 const withTier = (
   ingredient: Omit<StarterKitIngredient, "priceTier">,
   priceTier: StarterKitIngredient["priceTier"] = null,
@@ -206,7 +206,7 @@ describe("buildStarterKit (spec 0077)", () => {
       totalCount: 0,
       complete: true,
       rows: [],
-      // Spec 0106 AC-12: the complete state ends as allCovered.
+      // Spec 0107 AC-12: the complete state ends as allCovered.
       stoppedBy: "allCovered",
     });
   });

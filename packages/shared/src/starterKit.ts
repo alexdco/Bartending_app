@@ -30,7 +30,7 @@ export interface StarterKitIngredient {
   readonly id: string;
   readonly name: string;
   readonly baseName: string;
-  /** Spec 0106 AC-5: null when not reviewed yet (or the payload's value is invalid). */
+  /** Spec 0107 AC-5: null when not reviewed yet (or the payload's value is invalid). */
   readonly priceTier: PriceTier | null;
 }
 
@@ -50,7 +50,7 @@ export interface StarterKitRow {
   readonly rank: number;
   readonly ingredientId: string;
   readonly name: string;
-  /** Spec 0106 AC-7: the bottle's tier, shown as a word; null shows none. */
+  /** Spec 0107 AC-7: the bottle's tier, shown as a word; null shows none. */
   readonly priceTier: PriceTier | null;
   /** Counted recipes this pick made makeable (AC-7). */
   readonly addedCount: number;
@@ -75,7 +75,7 @@ export interface StarterKit {
   /** Up to STARTER_KIT_MAX_SIZE rows; the UI shows rows.slice(0, size). */
   readonly rows: readonly StarterKitRow[];
   /**
-   * Spec 0106 AC-12: why the pick ended. `allCovered` when every counted
+   * Spec 0107 AC-12: why the pick ended. `allCovered` when every counted
    * recipe is makeable, `budget` when every recipe reachable under the cap is,
    * else null (the list reached STARTER_KIT_MAX_SIZE rows).
    */
@@ -206,7 +206,7 @@ export interface BuildStarterKitInput {
   readonly catalog: StarterKitCatalog;
   readonly pantryIngredientIds: readonly string[];
   readonly locale: Locale;
-  /** Spec 0106 AC-9: the price range choice; `any` (the default) is the spec 0077 kit. */
+  /** Spec 0107 AC-9: the price range choice; `any` (the default) is the spec 0077 kit. */
   readonly budget?: StarterKitBudget;
 }
 
@@ -265,7 +265,7 @@ const best = <T>(items: readonly T[], compare: (a: T, b: T) => number): T | unde
  * deterministic for the same catalog, pantry, locale, and budget. Always
  * computes up to STARTER_KIT_MAX_SIZE rows; the size never enters here (AC-9).
  *
- * Spec 0106 AC-9: under a cap, only within budget bottles are candidates and
+ * Spec 0107 AC-9: under a cap, only within budget bottles are candidates and
  * only reachable recipes (every line owned or within budget) are open, so the
  * pick never chases a drink it cannot finish. The baseline, running totals,
  * and totalCount still count every counted recipe. With no cap the tier is

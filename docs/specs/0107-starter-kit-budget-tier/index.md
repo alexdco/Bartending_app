@@ -1,4 +1,4 @@
-# 0106. Starter kit budget tier
+# 0107. Starter kit budget tier
 
 **Date**: 2026-12-26
 **Status**: In Progress

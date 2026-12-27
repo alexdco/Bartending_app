@@ -38,10 +38,10 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "recipe.strength.under": ["value"],
   "recipe.strength.range": ["high", "low"],
   "recipe.strength.percent": ["value"],
-  // Spec 0106 AC-8: the band edges, already formatted amounts that stand alone
+  // Spec 0107 AC-8: the band edges, already formatted amounts that stand alone
   // ("дешевле {low}", "от {low} до {high}").
   "starterKit.budgetNote": ["high", "low"],
-  // Spec 0106 AC-17: label plus the localized range name ("Набор обновлён: {range}").
+  // Spec 0107 AC-17: label plus the localized range name ("Набор обновлён: {range}").
   "starterKit.kitUpdated": ["range"],
   "recipe.strength.drinksOnly": ["drinks", "grams"],
   "recipe.strength.dilutionStir": ["percent"],
@@ -244,7 +244,7 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "homemadeSyrup.banner.removeLabel": ["name"],
   // Spec 0082 AC-12: the admin select's accessible name, label plus name.
   "admin.syrupKindFor": ["name"],
-  // Spec 0106 AC-13: the admin price tier select label; ru.json phrases it as
+  // Spec 0107 AC-13: the admin price tier select label; ru.json phrases it as
   // label plus name ("Ценовой уровень: {name}").
   "admin.priceTierFor": ["name"],
   // Spec 0083: recipe and ingredient names, version names, and line numbers in

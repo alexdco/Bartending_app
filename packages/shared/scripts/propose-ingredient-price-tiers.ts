@@ -1,4 +1,4 @@
-// Propose step for spec 0106 (starter kit budget tier), AC-2.
+// Propose step for spec 0107 (starter kit budget tier), AC-2.
 // Asks Claude Haiku for a price tier (budget, mid, or premium) for every non
 // staple alcoholic ingredient that has none yet, with a one line reason and a
 // needsCheck flag. Writes the committed review file with the needsCheck rows

@@ -727,7 +727,7 @@ export interface StarterKitViewedProperties {
   owned_count: number;
   /** Rows shown; 0 in the "every drink" and "no drinks" states. */
   row_count: number;
-  /** Spec 0106 AC-15: the price range choice; always `any` in the mocktail kit. */
+  /** Spec 0107 AC-15: the price range choice; always `any` in the mocktail kit. */
   budget: StarterKitBudget;
   platform: StarterKitPlatform;
 }
@@ -802,7 +802,7 @@ export function buildStarterKitAddedToListEvent({
   };
 }
 
-// Spec 0106 AC-15: a press of the price range choice or the raise button only,
+// Spec 0107 AC-15: a press of the price range choice or the raise button only,
 // never a hand edited URL. The choice exists only in the bar kit.
 export interface StarterKitBudgetChangedProperties {
   from_budget: StarterKitBudget;

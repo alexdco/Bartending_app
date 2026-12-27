@@ -1,6 +1,6 @@
-# Verify: starter kit budget tier · spec 0106 · updated 2026-12-26
+# Verify: starter kit budget tier · spec 0107 · updated 2026-12-26
 
-_Steps derived from spec 0106 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
+_Steps derived from spec 0107 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones._
 
 ## Thread (task 1)
 

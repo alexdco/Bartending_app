@@ -4,7 +4,7 @@ import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Spec 0106 AC-13: a price tier save made offline fails at once with the
+// Spec 0107 AC-13: a price tier save made offline fails at once with the
 // `network` reason (so the row reverts and shows the inline error), and is
 // never paused and replayed on reconnect. The Supabase call is the mocked
 // boundary; the query cache is real.

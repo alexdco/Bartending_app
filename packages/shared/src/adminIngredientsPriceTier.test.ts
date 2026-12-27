@@ -36,7 +36,7 @@ const row = {
   price_tier: "mid",
 };
 
-describe("fetchAdminIngredients price tier (spec 0106 AC-13)", () => {
+describe("fetchAdminIngredients price tier (spec 0107 AC-13)", () => {
   it("reads is_staple and price_tier, mapping an unknown tier to null", async () => {
     const { client, calls } = queryClient({
       data: [row, { ...row, id: "x", price_tier: "cheap" }, { ...row, id: "y", price_tier: null }],
@@ -68,7 +68,7 @@ describe("fetchAdminIngredients price tier (spec 0106 AC-13)", () => {
   });
 });
 
-describe("showsPriceTierSelect (spec 0106 AC-13)", () => {
+describe("showsPriceTierSelect (spec 0107 AC-13)", () => {
   it("shows for non staple alcoholic rows, a null category included", () => {
     expect(showsPriceTierSelect({ isStaple: false, category: "spirit" })).toBe(true);
     expect(showsPriceTierSelect({ isStaple: false, category: null })).toBe(true);
@@ -81,7 +81,7 @@ describe("showsPriceTierSelect (spec 0106 AC-13)", () => {
   });
 });
 
-describe("setIngredientPriceTier (spec 0106 AC-13)", () => {
+describe("setIngredientPriceTier (spec 0107 AC-13)", () => {
   function clientReturning(error: { code?: string; message: string } | null) {
     const rpc = vi.fn().mockResolvedValue({ data: null, error });
     return { client: { rpc } as unknown as SupabaseClient<Database>, rpc };
