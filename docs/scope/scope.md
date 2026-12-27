@@ -341,6 +341,7 @@ A browsable section of popular drinks, curated per region using recipe source da
   - [x] Shared `packages/shared/src/popularByRegion.ts` fetch layer and per app TanStack Query hooks, satisfies AC-1, AC-5, AC-6
   - [x] Web `/popular` page and mobile `Popular` tab (region picker, ranked list reusing `RecipeCard`, loading/error/empty states), satisfies AC-1 through AC-5
   - [x] Cross platform parity check, satisfies AC-6
+  - [x] Web fixes from the first verify run: `"use client"` on `RecipeCard` (every region page returned 500) and a `/popular` error boundary with Retry, satisfies AC-1, AC-5
 - [ ] Verify it: `/check verify popular drinks by region`
 - [ ] Test it: `/test popular drinks by region`
 Spec [0010](../specs/0010-popular-drinks-by-region/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web`, `apps/mobile`

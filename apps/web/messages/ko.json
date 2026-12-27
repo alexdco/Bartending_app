@@ -603,6 +603,7 @@
     "emptyDescription": "지역별 인기 드링크를 고르고 있어요. 그동안 전체 레시피를 둘러보세요.",
     "regionEmptyTitle": "이 지역의 인기 드링크가 아직 없어요",
     "regionEmptyDescription": "이 지역의 드링크가 아직 없어요. 대신 전체 레시피를 둘러보세요.",
+    "errorDescription": "이 지역의 인기 드링크를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.",
     "browseAll": "전체 레시피 둘러보기",
     "takeTheQuiz": "퀴즈 풀기: {title}",
     "indexMetaDescription": "지역별로 어떤 칵테일과 목테일이 인기 있는지 알아보세요."

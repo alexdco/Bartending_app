@@ -603,6 +603,7 @@
     "emptyDescription": "Nous choisissons encore les favoris de chaque région. En attendant, parcourez toutes les recettes.",
     "regionEmptyTitle": "Pas encore de cocktails populaires pour cette région",
     "regionEmptyDescription": "Pas encore de cocktails pour cette région. Parcourez plutôt toutes les recettes.",
+    "errorDescription": "Nous n’avons pas pu charger les cocktails populaires de cette région. Vérifiez votre connexion et réessayez.",
     "browseAll": "Parcourir toutes les recettes",
     "takeTheQuiz": "Faire le quiz : {title}",
     "indexMetaDescription": "Découvrez les cocktails et mocktails populaires dans chaque région."

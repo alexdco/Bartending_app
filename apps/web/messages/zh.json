@@ -603,6 +603,7 @@
     "emptyDescription": "我们正在整理各地最受欢迎的饮品。你可以先浏览全部配方。",
     "regionEmptyTitle": "该地区暂无热门饮品",
     "regionEmptyDescription": "该地区暂无饮品，先浏览全部配方吧。",
+    "errorDescription": "无法加载该地区的热门饮品。请检查网络后重试。",
     "browseAll": "浏览全部配方",
     "takeTheQuiz": "参加测验：{title}",
     "indexMetaDescription": "看看各地都流行哪些鸡尾酒和无酒精鸡尾酒。"

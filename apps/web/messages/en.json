@@ -603,6 +603,7 @@
     "emptyDescription": "We're still picking the favorites for each region. In the meantime, browse every recipe.",
     "regionEmptyTitle": "No popular drinks for this region yet",
     "regionEmptyDescription": "No drinks for this region yet. Browse every recipe instead.",
+    "errorDescription": "We couldn't load this region's popular drinks. Check your connection and try again.",
     "browseAll": "Browse all recipes",
     "takeTheQuiz": "Take the quiz: {title}",
     "indexMetaDescription": "See which cocktails and mocktails are popular in each region."

@@ -603,6 +603,7 @@
     "emptyDescription": "各地域の人気ドリンクを選んでいるところです。その間に、すべてのレシピをご覧ください。",
     "regionEmptyTitle": "この地域の人気ドリンクはまだありません",
     "regionEmptyDescription": "この地域のドリンクはまだありません。代わりにすべてのレシピをご覧ください。",
+    "errorDescription": "この地域の人気ドリンクを読み込めませんでした。接続を確認して、もう一度お試しください。",
     "browseAll": "すべてのレシピを見る",
     "takeTheQuiz": "クイズに挑戦：{title}",
     "indexMetaDescription": "各地域で人気のカクテルとモクテルをチェックしましょう。"
