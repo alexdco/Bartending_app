@@ -11,7 +11,7 @@ const router = vi.hoisted(() => ({
 
 vi.mock("expo-router", () => ({ router }));
 
-const popular = { pathname: "/popular", params: { region: "latin-america" } } as const;
+const pantry = { pathname: "/my-bar", params: { section: "pantry" } } as const;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -28,14 +28,14 @@ describe("tabMethod (spec 0102 AC-9, AC-12)", () => {
 });
 
 describe("goToTab", () => {
-  it.each(["/pantry", popular] as const)("from a stack screen, dismisses to %o", (href) => {
+  it.each(["/search", pantry] as const)("from a stack screen, dismisses to %o", (href) => {
     router.canDismiss.mockReturnValue(true);
     goToTab(href);
     expect(router.dismissTo).toHaveBeenCalledExactlyOnceWith(href);
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it.each(["/pantry", popular] as const)("from a tab, navigates to %o", (href) => {
+  it.each(["/search", pantry] as const)("from a tab, navigates to %o", (href) => {
     router.canDismiss.mockReturnValue(false);
     goToTab(href);
     expect(router.navigate).toHaveBeenCalledExactlyOnceWith(href);
@@ -44,7 +44,7 @@ describe("goToTab", () => {
 });
 
 describe("dismissToTab", () => {
-  it.each(["/", popular] as const)("always dismisses to %o", (href) => {
+  it.each(["/", pantry] as const)("always dismisses to %o", (href) => {
     router.canDismiss.mockReturnValue(false);
     dismissToTab(href);
     expect(router.dismissTo).toHaveBeenCalledExactlyOnceWith(href);

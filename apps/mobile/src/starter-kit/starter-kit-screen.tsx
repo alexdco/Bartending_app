@@ -164,7 +164,11 @@ export function StarterKitScreen() {
         <Text variant="body" muted>
           {mocktail ? t("starterKit.mocktailIntro") : t("starterKit.intro")}
         </Text>
-        <Pressable accessibilityRole="link" hitSlop={8} onPress={() => goToTab("/pantry")}>
+        <Pressable
+          accessibilityRole="link"
+          hitSlop={8}
+          onPress={() => goToTab({ pathname: "/my-bar", params: { section: "pantry" } })}
+        >
           <Text variant="bodySmall" style={{ color: theme.accent }}>
             {t("starterKit.pantryLink")}
           </Text>

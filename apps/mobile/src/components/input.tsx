@@ -30,7 +30,7 @@ export function Input({ label, error, trailing, style, ...rest }: InputProps) {
             {
               minHeight: 44,
               color: theme.text,
-              backgroundColor: theme.surface,
+              backgroundColor: theme.surfaceControl,
               borderColor: error ? theme.danger : theme.border,
             },
             trailing ? styles.inputWithTrailing : null,

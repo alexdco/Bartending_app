@@ -1,7 +1,7 @@
 # 0102. Root stack over native tabs for mobile navigation
 
 **Date**: 2026-12-21
-**Status**: In Progress
+**Status**: In Progress (the six tab set in AC-1, AC-7, AC-9 and AC-12 is replaced by the four tabs of [spec 0106](../0106-mobile-bolder-look/index.md))
 
 ## Summary
 

@@ -23,7 +23,8 @@
     "popular": "Popular",
     "service": "Service",
     "learn": "Learn",
-    "quizzes": "Quizzes"
+    "quizzes": "Quizzes",
+    "myBar": "My bar"
   },
   "menu": {
     "account": "Account",
@@ -114,7 +115,10 @@
     "drinkOfTheDay": "Drink of the day",
     "learnTitle": "Learn the bar",
     "learnDescription": "Short articles on bar tools, spirits, and more, plus quizzes to test yourself.",
-    "learnAction": "Start learning"
+    "learnAction": "Start learning",
+    "heroTitle": "What are you drinking tonight?",
+    "canMakeNow": "What you can make now",
+    "popularByRegion": "Popular by region"
   },
   "popular": {
     "emptyTitle": "No popular drinks yet",
@@ -300,7 +304,11 @@
     "sortForYou": "For you",
     "forYouNote": "Sorted by your taste profile ·",
     "forYouNoteEdit": "Edit",
-    "mocktailVersionsChip": "Mocktail versions"
+    "mocktailVersionsChip": "Mocktail versions",
+    "title": "Find a recipe",
+    "inputLabel": "Search by name or ingredient",
+    "inputPlaceholder": "Margarita, lime, gin...",
+    "clear": "Clear search"
   },
   "mocktails": {
     "badge": "Mocktails only",

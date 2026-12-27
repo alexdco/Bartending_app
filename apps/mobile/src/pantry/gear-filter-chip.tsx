@@ -14,7 +14,14 @@ import { useGearEditor, useUserGear } from "./use-gear";
  * nothing). Reads and writes the one stored only_my_gear, and works in
  * mocktails mode too (AC-15).
  */
-export function GearFilterChip({ surface }: { readonly surface: OnlyMyGearSurface }) {
+export function GearFilterChip({
+  surface,
+  short = false,
+}: {
+  readonly surface: OnlyMyGearSurface;
+  /** "My gear" on screen, for a row of chips; screen readers get the full label. */
+  readonly short?: boolean;
+}) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { data: gear } = useUserGear();
@@ -26,10 +33,11 @@ export function GearFilterChip({ surface }: { readonly surface: OnlyMyGearSurfac
     <View style={styles.container}>
       <View style={styles.row}>
         <Chip
+          accessibilityLabel={t("gear.onlyMyGear")}
           selected={gear.onlyMyGear}
           onSelectedChange={(selected) => editor.setOnlyMyGear(selected, surface)}
         >
-          {t("gear.onlyMyGear")}
+          {short ? t("gear.title") : t("gear.onlyMyGear")}
         </Chip>
       </View>
       {editor.failed && (

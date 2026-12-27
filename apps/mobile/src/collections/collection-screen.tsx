@@ -1,6 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { useRouter } from "expo-router";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { RecipeSearchResult } from "@bartendingapp/shared";
@@ -13,6 +12,7 @@ import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import { goToTab } from "@/navigation/go-to-tab";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { CollectionNameForm } from "./collection-name-form";
 import { CollectionSharing } from "./collection-sharing";
@@ -30,7 +30,6 @@ import {
 
 export function CollectionScreen({ id }: { id: string }) {
   const { t } = useTranslation();
-  const router = useRouter();
   const collection = useCollection(id);
 
   if (collection.error) {
@@ -60,7 +59,7 @@ export function CollectionScreen({ id }: { id: string }) {
       <Shell>
         <EmptyState
           title={t("saved.notAvailable")}
-          action={<Button onPress={() => router.replace("/saved")}>{t("saved.goToSaved")}</Button>}
+          action={<Button onPress={() => goToTab("/saved")}>{t("saved.goToSaved")}</Button>}
         />
       </Shell>
     );
@@ -94,7 +93,6 @@ function CollectionView({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const router = useRouter();
   const rename = useRenameCollection(id);
   const remove = useDeleteCollection(id);
   const [renaming, setRenaming] = useState(false);
@@ -105,7 +103,7 @@ function CollectionView({
     try {
       const result = await remove.mutateAsync();
       if (result.ok) {
-        router.replace("/saved");
+        goToTab("/saved");
       } else {
         setDeleteFailed(true);
       }

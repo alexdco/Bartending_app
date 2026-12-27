@@ -51,7 +51,7 @@ name: Store screenshots, ${LOCALE}
     timeout: 10000
 
 # 01 make-now: drink ideas, top of the screen.
-- openLink: cocktailist://drink-ideas
+- openLink: cocktailist://my-bar?section=ideas
 - extendedWaitUntil:
     visible: ${MAKE_NOW_LABEL}
     timeout: 30000

@@ -1,11 +1,7 @@
-import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-import { Radii, Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
-import { Card } from "@/components/card";
-import { Chip } from "@/components/chip";
+import { Spacing } from "@/constants/theme";
 import { Text } from "@/components/text";
 import { FavoriteToggle } from "@/favorites/favorite-toggle";
 import { useFavoriteRecipeIds } from "@/favorites/use-favorites";
@@ -16,8 +12,9 @@ import {
   type RecipeGearLabels,
   type RecipeSearchResult,
 } from "@bartendingapp/shared";
+import { ArchImage } from "./arch-image";
 import { alcoholicStatusLabel } from "./format";
-import { RecipeImage } from "./recipe-image";
+import { useOpenRecipe } from "./use-open-recipe";
 
 export interface RecipeCardProps {
   /** Spec 0075: the gear labels come only from search and drink ideas. */
@@ -27,7 +24,7 @@ export interface RecipeCardProps {
   onOpen?: () => void;
   /**
    * Spec 0097 AC-6, AC-9: the card stands for the drink's mocktail version:
-   * a "Mocktail version" badge, and opening it passes `mocktail=1`.
+   * a "Mocktail version" note, and opening it passes `mocktail=1`.
    */
   mocktailVersion?: boolean;
 }
@@ -38,129 +35,100 @@ export function RecipeCard({
   onOpen,
   mocktailVersion = false,
 }: RecipeCardProps) {
-  const router = useRouter();
   const { t } = useTranslation();
-  const theme = useTheme();
+  const openRecipe = useOpenRecipe();
   const { data: favoriteIds } = useFavoriteRecipeIds();
   const { toggle, isPending } = useToggleFavorite();
   const isFavorited = favoriteIds?.includes(recipe.id) ?? false;
 
-  // Spec 0038 AC-10: the favorite toggle is a sibling of the card pressable,
-  // never nested in it, so each is its own screen reader element and touch
-  // target; the toggle floats over the image corner.
+  const open = () => {
+    onOpen?.();
+    openRecipe(recipe.id, { mocktailVersion });
+  };
+
+  // Plain lines, never pills, so nothing on a card looks like a filter (spec
+  // 0106 AC-5). "Alcoholic" is the norm and goes unsaid here.
+  const notes = [
+    ...(mocktailVersion ? [t("mocktail.mocktailVersion")] : []),
+    ...(!mocktailVersion && recipe.alcoholicStatus !== "alcoholic"
+      ? [alcoholicStatusLabel(recipe.alcoholicStatus)]
+      : []),
+    ...(recipe.missingTools ?? []).map((tool) => t(`gear.needs.${tool}`)),
+    ...(recipe.missingGlassFamily ? [t(`gear.bestIn.${recipe.missingGlassFamily}`)] : []),
+    ...(missingIngredientNames && missingIngredientNames.length > 0
+      ? [`Missing: ${formatMissingIngredients(missingIngredientNames)}`]
+      : []),
+  ];
+
+  // Spec 0038 AC-10: the favorite toggle is a sibling of the card pressables,
+  // never nested in one, so each is its own screen reader element. The photo
+  // repeats the text's link, so screen readers skip it.
   return (
-    <View style={styles.pressable}>
+    <View style={styles.card}>
       <Pressable
-        onPress={() => {
-          onOpen?.();
-          router.push({
-            pathname: "/recipe/[id]",
-            params: mocktailVersion ? { id: recipe.id, mocktail: "1" } : { id: recipe.id },
-          });
-        }}
-        accessibilityRole="button"
-        // Spec 0097 AC-18: the label replaces the children for screen
-        // readers, so the badge text joins it.
-        accessibilityLabel={
-          mocktailVersion ? `${recipe.name}, ${t("mocktail.mocktailVersion")}` : recipe.name
-        }
-        style={styles.pressable}
+        accessible={false}
+        importantForAccessibility="no-hide-descendants"
+        onPress={open}
+        style={pressedStyle}
       >
-        <Card style={styles.card}>
-          <View style={styles.imageWrapper}>
-            <RecipeImage uri={recipeImageUrl(recipe.imageUrl, "card")} style={styles.image} />
-          </View>
-          <Text variant="subheading" numberOfLines={1}>
+        <ArchImage uri={recipeImageUrl(recipe.imageUrl, "card")} style={styles.image} />
+      </Pressable>
+      <View style={styles.caption}>
+        <Pressable
+          onPress={open}
+          accessibilityRole="button"
+          // The label replaces the children for screen readers, so the notes
+          // join it (spec 0097 AC-18).
+          accessibilityLabel={[recipe.name, ...notes].join(", ")}
+          style={(state) => [styles.text, pressedStyle(state)]}
+        >
+          <Text variant="subheading" numberOfLines={2}>
             {recipe.name}
           </Text>
-          <Chip>{alcoholicStatusLabel(recipe.alcoholicStatus)}</Chip>
-          {mocktailVersion && (
-            // Spec 0097 AC-18: real text, read with the card by screen readers.
-            <View
-              style={[
-                styles.gearChip,
-                { borderColor: theme.accent, backgroundColor: theme.surface },
-              ]}
-            >
-              <Text variant="label" style={{ color: theme.accent }}>
-                {t("mocktail.mocktailVersion")}
-              </Text>
-            </View>
-          )}
-          {recipe.missingTools && (
-            // Spec 0075 AC-6, spec 0094 AC-7: one static text label (not a
-            // toggle) per missing tool, in the function's order, so each
-            // reads as a label and is never only color.
-            <View style={styles.gearChips}>
-              {recipe.missingTools.map((tool) => (
-                <View
-                  key={tool}
-                  style={[
-                    styles.gearChip,
-                    { borderColor: theme.border, backgroundColor: theme.surface },
-                  ]}
-                >
-                  <Text variant="label">{t(`gear.needs.${tool}`)}</Text>
-                </View>
-              ))}
-            </View>
-          )}
-          {recipe.missingGlassFamily && (
-            // Spec 0075 AC-6: the quieter glass note; glass never hides a drink.
-            <Text variant="bodySmall" muted>
-              {t(`gear.bestIn.${recipe.missingGlassFamily}`)}
+          {notes.map((note) => (
+            <Text key={note} variant="bodySmall" muted numberOfLines={2}>
+              {note}
             </Text>
-          )}
-          {missingIngredientNames && missingIngredientNames.length > 0 && (
-            <Text variant="bodySmall" muted numberOfLines={1}>
-              Missing: {formatMissingIngredients(missingIngredientNames)}
-            </Text>
-          )}
-        </Card>
-      </Pressable>
-      <View style={styles.toggleOverlay}>
-        <FavoriteToggle
-          recipeName={recipe.name}
-          isFavorited={isFavorited}
-          disabled={isPending}
-          onToggle={() => toggle(recipe.id, isFavorited)}
-        />
+          ))}
+        </Pressable>
+        <View style={styles.toggle}>
+          <FavoriteToggle
+            plain
+            recipeName={recipe.name}
+            isFavorited={isFavorited}
+            disabled={isPending}
+            onToggle={() => toggle(recipe.id, isFavorited)}
+          />
+        </View>
       </View>
     </View>
   );
 }
 
+const pressedStyle = ({ pressed }: { readonly pressed: boolean }) => ({
+  opacity: pressed ? 0.85 : 1,
+});
+
 const styles = StyleSheet.create({
-  pressable: {
-    flex: 1,
-  },
   card: {
-    gap: Spacing.two,
-  },
-  gearChips: {
-    flexDirection: "row",
-    flexWrap: "wrap",
+    flex: 1,
     gap: Spacing.one,
-  },
-  gearChip: {
-    alignSelf: "flex-start",
-    borderWidth: 1,
-    borderRadius: Radii.full,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.one,
-  },
-  imageWrapper: {
-    width: "100%",
-    aspectRatio: 1,
   },
   image: {
     width: "100%",
-    aspectRatio: 1,
+    aspectRatio: 4 / 5,
   },
-  // Card padding (Spacing.four) plus the old inset over the image (Spacing.two).
-  toggleOverlay: {
-    position: "absolute",
-    top: Spacing.five,
-    right: Spacing.five,
+  caption: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+  },
+  text: {
+    flex: 1,
+    gap: Spacing.half,
+    paddingTop: Spacing.two,
+  },
+  // Lines the glyph, not its 44 point target, up with the photo's edge.
+  toggle: {
+    marginRight: -Spacing.two,
   },
 });

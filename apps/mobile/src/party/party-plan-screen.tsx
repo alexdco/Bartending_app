@@ -279,7 +279,10 @@ function PlanSheetView({ plan }: { plan: PartyPlan }) {
                     value: formatNumber(sentCount, locale, 0),
                   })}
                 </Text>
-                <Button variant="secondary" onPress={() => goToTab("/shopping-list")}>
+                <Button
+                  variant="secondary"
+                  onPress={() => goToTab({ pathname: "/my-bar", params: { section: "shopping" } })}
+                >
                   {t("nav.shoppingList")}
                 </Button>
               </View>

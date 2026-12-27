@@ -2,14 +2,14 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter, type Href } from "expo-router";
 import { FlatList, Pressable, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { formatNumber, recipeImageUrl, type CollectionSummary } from "@bartendingapp/shared";
 
-import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
+import { PanelHeader } from "@/components/panel-header";
 import { Spinner } from "@/components/spinner";
+import { useTabBarSpace } from "@/components/tab-bar-space";
 import { Text } from "@/components/text";
 import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
@@ -21,13 +21,14 @@ import { useMyRecipeVersions } from "@/recipe-versions/use-recipe-versions";
 import { useCollections, useCreateCollection, useFavoritesSummary } from "./use-collections";
 
 // Spec 0073 AC-1 and AC-2: Favorites pinned first, then the user's
-// collections, most recently updated first, plus New collection. Opened from
-// the Account screen's "Saved" button. Spec 0079 AC-7: Made it is pinned
+// collections, most recently updated first, plus New collection. The
+// Saved tab (spec 0106). Spec 0079 AC-7: Made it is pinned
 // directly under Favorites and always shows.
 
 export function SavedScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const collections = useCollections();
   const favorites = useFavoritesSummary();
@@ -44,27 +45,20 @@ export function SavedScreen() {
     void versions.refetch();
   };
 
-  const title = (
-    <View style={styles.titleBlock}>
-      <BackButton />
-      <Text variant="display" accessibilityRole="header">
-        {t("saved.title")}
-      </Text>
-    </View>
-  );
+  const title = <PanelHeader title={t("saved.title")} />;
 
   if (error) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+      <View style={[styles.container, { backgroundColor: theme.bg }]}>
+        {title}
         <View style={styles.list}>
-          {title}
           <EmptyState
             title={t("common.somethingWentWrong")}
             description={t("saved.loadError")}
             action={<Button onPress={retry}>{t("common.retry")}</Button>}
           />
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -75,14 +69,14 @@ export function SavedScreen() {
     versions.data === undefined
   ) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+      <View style={[styles.container, { backgroundColor: theme.bg }]}>
+        {title}
         <View style={styles.list}>
-          {title}
           <View style={styles.centered}>
             <Spinner label={t("saved.loading")} />
           </View>
         </View>
-      </SafeAreaView>
+      </View>
     );
   }
 
@@ -93,7 +87,6 @@ export function SavedScreen() {
 
   const header = (
     <View style={styles.header}>
-      {title}
       {creating ? (
         <Card style={styles.form}>
           <Text variant="heading">{t("saved.newCollection")}</Text>
@@ -147,13 +140,14 @@ export function SavedScreen() {
   );
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+    <View style={[styles.container, { backgroundColor: theme.bg }]}>
+      {title}
       <FlatList<CollectionSummary>
         data={collections.data}
         keyExtractor={(collection) => collection.id}
         ListHeaderComponent={header}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: tabBarSpace }]}
         renderItem={({ item: collection }) => (
           <SavedRow
             href={{ pathname: "/saved/[id]", params: { id: collection.id } }}
@@ -164,7 +158,7 @@ export function SavedScreen() {
           />
         )}
       />
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -216,9 +210,6 @@ function SavedRow({ href, name, count, countKey, coverImageUrl }: SavedRowProps)
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  titleBlock: {
-    gap: Spacing.three,
   },
   header: {
     gap: Spacing.three,

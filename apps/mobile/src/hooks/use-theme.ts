@@ -25,6 +25,11 @@ export function InverseSurface({ children }: { children: ReactNode }) {
   return createElement(InverseSurfaceContext.Provider, { value: true }, children);
 }
 
+/** Whether the caller sits on a dark panel (inside an InverseSurface). */
+export function useOnPanel(): boolean {
+  return useContext(InverseSurfaceContext);
+}
+
 export function useThemeName(): "dark" | "light" {
   return resolveScheme(useColorScheme());
 }
@@ -38,4 +43,20 @@ export function useTheme(): ColorTokens {
 export function useLegacyTheme() {
   const scheme = useColorScheme();
   return LegacyColors[resolveScheme(scheme)];
+}
+
+export interface SelectedFill {
+  readonly background: string;
+  readonly text: string;
+}
+
+/**
+ * The fill of a selected chip or segment: the accent on the page, pale sage on
+ * a dark panel, where it matches the selected tab (spec 0106).
+ */
+export function useSelectedFill(): SelectedFill {
+  const theme = useTheme();
+  return useOnPanel()
+    ? { background: theme.inverseAccent, text: theme.surfaceNav }
+    : { background: theme.accent, text: theme.accentText };
 }

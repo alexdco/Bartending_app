@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { StyleSheet, Text as RNText, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ScrollView, StyleSheet, Text as RNText, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Spinner } from "@/components/spinner";
+import { useTabBarSpace } from "@/components/tab-bar-space";
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { usePantry } from "@/pantry/use-pantry";
 import {
@@ -89,8 +88,9 @@ function generateErrorDescription(
   );
 }
 
-export default function DrinkIdeasScreen() {
-  const theme = useTheme();
+/** The Drink ideas section of My bar (spec 0106 AC-4). */
+export function DrinkIdeasSection() {
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const mocktailsOnly = useMocktailsOnly();
 
@@ -156,13 +156,8 @@ export default function DrinkIdeasScreen() {
   );
 
   return (
-    // The header badge bar and the tab bar already clear the system bars.
-    <SafeAreaView
-      edges={["left", "right"]}
-      style={[styles.container, { backgroundColor: theme.bg }]}
-    >
+    <ScrollView contentContainerStyle={{ paddingBottom: tabBarSpace }}>
       <View style={styles.header}>
-        <Text variant="display">Drink ideas</Text>
         {pantry.isSuccess && pantry.data.length > 0 && <GearFilterChip surface="drink_ideas" />}
       </View>
 
@@ -181,7 +176,11 @@ export default function DrinkIdeasScreen() {
             title={t("drinkIdeas.emptyPantryTitle")}
             description={t("drinkIdeas.emptyPantryDescription")}
             action={
-              <Button onPress={() => goToTab("/pantry")}>{t("drinkIdeas.addIngredients")}</Button>
+              <Button
+                onPress={() => goToTab({ pathname: "/my-bar", params: { section: "pantry" } })}
+              >
+                {t("drinkIdeas.addIngredients")}
+              </Button>
             }
           />
         </View>
@@ -199,7 +198,13 @@ export default function DrinkIdeasScreen() {
           <EmptyState
             title="No drink ideas yet"
             description="Add a few ingredients to your pantry and we'll show you what you can make."
-            action={<Button onPress={() => goToTab("/pantry")}>Go to pantry</Button>}
+            action={
+              <Button
+                onPress={() => goToTab({ pathname: "/my-bar", params: { section: "pantry" } })}
+              >
+                Go to pantry
+              </Button>
+            }
           />
           {generateSection}
         </View>
@@ -273,21 +278,17 @@ export default function DrinkIdeasScreen() {
           )}
         </View>
       )}
-    </SafeAreaView>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
   header: {
-    gap: Spacing.three,
-    padding: Spacing.four,
+    paddingHorizontal: Spacing.four,
+    paddingVertical: Spacing.three,
   },
   list: {
     paddingHorizontal: Spacing.four,
-    paddingBottom: Spacing.four,
     gap: Spacing.four,
   },
   section: {

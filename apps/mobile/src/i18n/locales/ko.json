@@ -23,7 +23,8 @@
     "popular": "인기",
     "service": "서비스",
     "learn": "배우기",
-    "quizzes": "퀴즈"
+    "quizzes": "퀴즈",
+    "myBar": "내 바"
   },
   "menu": {
     "account": "계정",
@@ -114,7 +115,10 @@
     "drinkOfTheDay": "오늘의 드링크",
     "learnTitle": "바에 대해 배우기",
     "learnDescription": "바 도구, 증류주 등에 관한 짧은 글과 실력을 확인할 수 있는 퀴즈.",
-    "learnAction": "배우기 시작"
+    "learnAction": "배우기 시작",
+    "heroTitle": "오늘 밤엔 뭘 마실까요?",
+    "canMakeNow": "지금 만들 수 있는 드링크",
+    "popularByRegion": "지역별 인기"
   },
   "popular": {
     "emptyTitle": "아직 인기 드링크가 없어요",
@@ -288,7 +292,11 @@
     "sortForYou": "추천",
     "forYouNote": "내 취향 프로필 순으로 정렬 ·",
     "forYouNoteEdit": "수정",
-    "mocktailVersionsChip": "목테일 버전"
+    "mocktailVersionsChip": "목테일 버전",
+    "title": "레시피 찾기",
+    "inputLabel": "이름이나 재료로 검색",
+    "inputPlaceholder": "마가리타, 라임, 진...",
+    "clear": "검색어 지우기"
   },
   "mocktails": {
     "badge": "목테일 전용",

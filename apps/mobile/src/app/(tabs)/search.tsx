@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, Pressable, StyleSheet, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/button";
 import { Chip } from "@/components/chip";
 import { EmptyState } from "@/components/empty-state";
-import { Input } from "@/components/input";
-import { SegmentedControl } from "@/components/segmented-control";
+import { PanelHeader } from "@/components/panel-header";
 import { Spinner } from "@/components/spinner";
+import { useTabBarSpace } from "@/components/tab-bar-space";
 import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
@@ -22,7 +21,9 @@ import {
   type SearchSort,
 } from "@bartendingapp/shared";
 import { track } from "@/analytics/posthog-client";
-import { RecipeCard } from "@/recipes/recipe-card";
+import { RecipeRow } from "@/recipes/recipe-row";
+import { SearchField } from "@/recipes/search-field";
+import { SortTabs } from "@/recipes/sort-tabs";
 import { useSearchSort, useSearchSortDefaults } from "@/recipes/search-sort-context";
 import { useGearHiddenProbe, useRecipeSearch } from "@/recipes/use-recipe-search";
 import { useMocktailVersionAvailable } from "@/recipes/use-mocktail-version-available";
@@ -43,6 +44,7 @@ const DEBOUNCE_MS = 300;
 
 export default function SearchScreen() {
   const theme = useTheme();
+  const tabBarSpace = useTabBarSpace();
   const router = useRouter();
   const { t } = useTranslation();
   // Spec 0061 AC-10: the sort lives above the navigator, so it survives back.
@@ -191,22 +193,21 @@ export default function SearchScreen() {
   }, [debouncedQuery, effectiveSort, data, isPending, isFetchingNextPage]);
 
   return (
-    // The header badge bar and the tab bar already clear the system bars.
-    <SafeAreaView
-      edges={["left", "right"]}
-      style={[styles.container, { backgroundColor: theme.bg }]}
-    >
-      <View style={styles.header}>
-        <Text variant="display">Find a recipe</Text>
-        <Input
-          label="Search by name or ingredient"
-          placeholder="Margarita, lime, gin..."
-          value={inputValue}
-          onChangeText={setInputValue}
-        />
-        {!mocktailsOnly && (
-          <View style={styles.filters}>
-            {STATUS_FILTERS.map((filter) => (
+    <View style={[styles.container, { backgroundColor: theme.bg }]}>
+      <PanelHeader title={t("search.title")}>
+        <View style={styles.field}>
+          <SearchField value={inputValue} onChangeText={setInputValue} />
+        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.filters}
+        >
+          {/* Spec 0075 AC-8: shown once tools are set; works in mocktails mode too (AC-15). */}
+          <GearFilterChip short surface="search" />
+          {!mocktailsOnly &&
+            STATUS_FILTERS.map((filter) => (
               <Chip
                 key={filter.value}
                 selected={statusFilter === filter.value}
@@ -215,15 +216,17 @@ export default function SearchScreen() {
                 {filter.label}
               </Chip>
             ))}
-            {/* Spec 0097 AC-3: next to the status filter and "Only my gear". */}
-            {showMocktailVersionChip && (
-              <Chip selected={mocktailVersionOnly} onSelectedChange={handleMocktailVersionChange}>
-                {t("search.mocktailVersionsChip")}
-              </Chip>
-            )}
-          </View>
-        )}
-        <SegmentedControl
+          {/* Spec 0097 AC-3: next to the status filter; never in mocktails mode. */}
+          {showMocktailVersionChip && (
+            <Chip selected={mocktailVersionOnly} onSelectedChange={handleMocktailVersionChange}>
+              {t("search.mocktailVersionsChip")}
+            </Chip>
+          )}
+        </ScrollView>
+      </PanelHeader>
+
+      <View style={styles.sort}>
+        <SortTabs
           label={t("search.sortLabel")}
           options={[
             { value: "popular", label: t("search.sortPopular") },
@@ -251,8 +254,6 @@ export default function SearchScreen() {
             </Pressable>
           </View>
         )}
-        {/* Spec 0075 AC-8: shown once tools are set; works in mocktails mode too (AC-15). */}
-        <GearFilterChip surface="search" />
       </View>
 
       {error ? (
@@ -273,11 +274,10 @@ export default function SearchScreen() {
           ref={listRef}
           data={results}
           keyExtractor={(item) => item.id}
-          numColumns={2}
-          columnWrapperStyle={styles.row}
-          contentContainerStyle={styles.list}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[styles.list, { paddingBottom: tabBarSpace }]}
           renderItem={({ item }) => (
-            <RecipeCard recipe={item} mocktailVersion={mocktailVersionOnly} />
+            <RecipeRow recipe={item} mocktailVersion={mocktailVersionOnly} />
           )}
           onEndReachedThreshold={0.5}
           onEndReached={() => {
@@ -308,7 +308,7 @@ export default function SearchScreen() {
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -316,9 +316,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  header: {
-    gap: Spacing.three,
-    padding: Spacing.four,
+  field: {
+    paddingHorizontal: Spacing.four,
+  },
+  sort: {
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.two,
   },
   note: {
     flexDirection: "row",
@@ -330,17 +333,11 @@ const styles = StyleSheet.create({
     textDecorationLine: "underline",
   },
   filters: {
-    flexDirection: "row",
-    flexWrap: "wrap",
     gap: Spacing.two,
+    paddingHorizontal: Spacing.four,
   },
   list: {
     paddingHorizontal: Spacing.four,
-    paddingBottom: Spacing.four,
-    gap: Spacing.three,
-  },
-  row: {
-    gap: Spacing.three,
   },
   centered: {
     alignItems: "center",

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BackButton } from "@/components/back-button";
@@ -47,7 +47,7 @@ export default function FavoritesScreen() {
           />
         </View>
       ) : (
-        <View style={styles.list}>
+        <ScrollView contentContainerStyle={styles.list}>
           <View style={styles.grid}>
             {recipes.map((recipe) => (
               <View key={recipe.id} style={styles.gridItem}>
@@ -67,7 +67,7 @@ export default function FavoritesScreen() {
               )}
             </View>
           )}
-        </View>
+        </ScrollView>
       )}
     </SafeAreaView>
   );

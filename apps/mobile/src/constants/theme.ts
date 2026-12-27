@@ -34,16 +34,30 @@ export function panelBackground(theme: "dark" | "light", panel: Panel): string |
 
 export const Spacing = sharedSpacing;
 export const Radii = sharedRadii;
-export const TypeScale = sharedTypeScale;
+/** The shared scale plus the two mobile only display sizes (spec 0106). */
+export const TypeScale = {
+  /** The drink of the day's name on Home; see heroNameSize for long names. */
+  hero: { size: 56, lineHeight: 1.05 },
+  /** The title in a tab screen's top panel. */
+  title: { size: 38, lineHeight: 1.15 },
+  ...sharedTypeScale,
+} as const;
+
+/**
+ * The one display face the app ships, loaded in the root layout. A static
+ * semibold file, so text set in it must not ask for a weight: Android would
+ * fake a bolder one. Scripts it has no letters for fall back to the system.
+ */
+export const DISPLAY_FONT = "Fraunces_600SemiBold";
 
 export const Fonts = Platform.select({
   ios: {
-    display: sharedFonts.display,
+    display: DISPLAY_FONT,
     body: sharedFonts.body,
     mono: "ui-monospace",
   },
   default: {
-    display: sharedFonts.display,
+    display: DISPLAY_FONT,
     body: sharedFonts.body,
     mono: "monospace",
   },
