@@ -23,7 +23,8 @@
     "popular": "热门",
     "service": "出品",
     "learn": "学习",
-    "quizzes": "测验"
+    "quizzes": "测验",
+    "myBar": "我的吧台"
   },
   "menu": {
     "account": "账号",
@@ -114,7 +115,10 @@
     "drinkOfTheDay": "每日一杯",
     "learnTitle": "了解调酒",
     "learnDescription": "关于调酒工具、烈酒等内容的简短文章，以及检验所学的测验。",
-    "learnAction": "开始学习"
+    "learnAction": "开始学习",
+    "heroTitle": "今晚喝什么？",
+    "canMakeNow": "现在就能调的饮品",
+    "popularByRegion": "各地热门饮品"
   },
   "popular": {
     "emptyTitle": "暂无热门饮品",
@@ -288,7 +292,11 @@
     "sortForYou": "为你推荐",
     "forYouNote": "按你的口味偏好排序 ·",
     "forYouNoteEdit": "编辑",
-    "mocktailVersionsChip": "无酒精版"
+    "mocktailVersionsChip": "无酒精版",
+    "title": "寻找配方",
+    "inputLabel": "按名称或原料搜索",
+    "inputPlaceholder": "玛格丽特、青柠、金酒…",
+    "clear": "清除搜索"
   },
   "mocktails": {
     "badge": "仅限无酒精饮品",

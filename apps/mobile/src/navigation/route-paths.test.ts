@@ -22,12 +22,8 @@ vi.mock("expo-router", () => ({ router: {} }));
 const SRC = fileURLToPath(new URL("..", import.meta.url));
 const APP = join(SRC, "app");
 
-// The stale web starter (spec 0018), not part of the native app, and the
-// helper module itself, the one place allowed a raw router call to a tab.
-const EXCLUDED: ReadonlySet<string> = new Set([
-  "components/app-tabs.web.tsx",
-  "navigation/go-to-tab.ts",
-]);
+// The helper module itself, the one place allowed a raw router call to a tab.
+const EXCLUDED: ReadonlySet<string> = new Set(["navigation/go-to-tab.ts"]);
 
 const ROUTER_METHODS: ReadonlySet<string> = new Set(["push", "navigate", "replace", "dismissTo"]);
 const TAB_HELPERS: ReadonlySet<string> = new Set(["goToTab", "dismissToTab"]);
@@ -354,9 +350,9 @@ const scanFixture = (text: string) =>
 // --- Tests ----------------------------------------------------------------
 
 describe("route set (spec 0102)", () => {
-  it("derives the six tab paths from the (tabs) group, matching TAB_PATHS in go-to-tab", () => {
+  it("derives the four tab paths from the (tabs) group, matching TAB_PATHS in go-to-tab", () => {
     expect([...TAB_PATHS].sort()).toEqual([...DECLARED_TAB_PATHS].sort());
-    expect(TAB_PATHS.size).toBe(6);
+    expect(TAB_PATHS.size).toBe(4);
   });
 
   it("strips groups and a trailing index, and keeps dynamic segments", () => {
@@ -375,14 +371,14 @@ describe("checker fixtures (spec 0102 AC-10)", () => {
   });
 
   it("rejects a push to a tab path", () => {
-    expect(format(scanFixture(`router.push("/pantry");`))).toEqual([
-      'fixture.tsx:1 push("/pantry") targets a tab: use goToTab',
+    expect(format(scanFixture(`router.push("/search");`))).toEqual([
+      'fixture.tsx:1 push("/search") targets a tab: use goToTab',
     ]);
   });
 
   it("rejects a raw dismissTo to a tab path", () => {
-    expect(format(scanFixture(`router.dismissTo("/pantry");`))).toEqual([
-      'fixture.tsx:1 dismissTo("/pantry") targets a tab: use goToTab',
+    expect(format(scanFixture(`router.dismissTo("/search");`))).toEqual([
+      'fixture.tsx:1 dismissTo("/search") targets a tab: use goToTab',
     ]);
   });
 
@@ -391,7 +387,7 @@ describe("checker fixtures (spec 0102 AC-10)", () => {
       [
         `router.replace("/");`,
         `router.navigate(ok ? "/search" : "/learn");`,
-        `router.push({ pathname: "/popular", params: { region } });`,
+        `router.push({ pathname: "/my-bar", params: { section } });`,
       ].join("\n"),
     );
     expect(problems.map((problem) => problem.line)).toEqual([1, 2, 3]);
@@ -425,7 +421,7 @@ describe("checker fixtures (spec 0102 AC-10)", () => {
     const problems = scanFixture(
       [
         `import { dismissToTab, goToTab } from "@/navigation/go-to-tab";`,
-        `goToTab({ pathname: "/popular", params: { region } });`,
+        `goToTab({ pathname: "/my-bar", params: { section } });`,
         `dismissToTab("/");`,
         `router.dismissTo("/recipe/1");`,
         "router.push(`/recipe/${id}`);",

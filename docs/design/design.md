@@ -61,7 +61,7 @@ Semantic name, then its dark and light hex value. Every text/background pair lis
 | `color.backdropGlow` | `#1E3025` | `#D9E6D7` | The tinted start of the hero and sign in gradients |
 | `color.backdropMid` | `#18231C` | `#F0F2E8` | The hero gradient's middle stop |
 
-**Dark panels** (Emerald Speakeasy light): the nav bar, footer, featured cards and the pantry empty state are dark panels in both themes. Inside one, every page token points at its inverse partner, so text, chips, links, borders, hover, selected and focus all read on the dark fill with the same components. Web does this with the `surface-inverse` utility in `apps/web/src/app/globals.css`, paired with the panel's fill (`bg-surface-nav`, `bg-surface-feature`, `bg-surface-empty`). Mobile wraps the panel's contents in `InverseSurface` (`apps/mobile/src/hooks/use-theme.ts`), which makes `useTheme()` return `inverseColorTokens(theme)` from `tokens.ts`; the two mappings must stay in step. Menus and dialogs open outside the panel (a portal on web, a modal on mobile), so they keep the page tokens. In dark every inverse token equals its page partner, so dark is unchanged. Mobile dark keeps its flat layout (the top bar and tab bar on the page, a plain surface card, no empty state panel), so mobile shows the dark panels in light only (`panelBackground` in `apps/mobile/src/constants/theme.ts`).
+**Dark panels** (Emerald Speakeasy light): the nav bar, footer, featured cards and the pantry empty state are dark panels in both themes. Inside one, every page token points at its inverse partner, so text, chips, links, borders, hover, selected and focus all read on the dark fill with the same components. Web does this with the `surface-inverse` utility in `apps/web/src/app/globals.css`, paired with the panel's fill (`bg-surface-nav`, `bg-surface-feature`, `bg-surface-empty`). Mobile wraps the panel's contents in `InverseSurface` (`apps/mobile/src/hooks/use-theme.ts`), which makes `useTheme()` return `inverseColorTokens(theme)` from `tokens.ts`; the two mappings must stay in step. Menus and dialogs open outside the panel (a portal on web, a modal on mobile), so they keep the page tokens. In dark every inverse token equals its page partner, so dark is unchanged. On mobile the tab screens open with a forest panel and the tab bar floats as a dark pill (spec 0106); in dark both use the raised surface color.
 
 **Verified pairs** (enforced by `packages/shared/src/tokens.test.ts`, run via `pnpm test`; values below are the actual computed ratios, not estimates):
 - `color.text` on `color.bg` — both themes ≥ 4.5:1 (normal text)
@@ -82,6 +82,8 @@ Semantic name, then its dark and light hex value. Every text/background pair lis
 |---|---|---|---|
 | Display / heading | Fraunces (a warm, slightly serif display face, evokes bar signage without being a novelty font) | `Georgia, "Times New Roman", serif` | Loaded via `next/font/google` (web) and `expo-font` (mobile); `font-display: swap` |
 | Body | Inter (a highly legible, widely available grotesque sans) | `ui-sans-serif, system-ui, -apple-system, sans-serif` | Loaded the same way; `font-display: swap` |
+
+On mobile only Fraunces SemiBold is bundled (spec 0106); body text uses the system font. Mobile also has two larger heading sizes of its own, `hero` and `title`, in `apps/mobile/src/constants/theme.ts`.
 
 Both faces are open source (SIL Open Font License), no licensing friction on either platform.
 

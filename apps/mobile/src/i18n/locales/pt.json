@@ -23,7 +23,8 @@
     "popular": "Populares",
     "service": "Serviço",
     "learn": "Aprender",
-    "quizzes": "Quizzes"
+    "quizzes": "Quizzes",
+    "myBar": "Meu bar"
   },
   "menu": {
     "account": "Conta",
@@ -114,7 +115,10 @@
     "drinkOfTheDay": "Drink do dia",
     "learnTitle": "Aprenda sobre o bar",
     "learnDescription": "Artigos curtos sobre utensílios de bar, destilados e mais, além de quizzes para se testar.",
-    "learnAction": "Começar a aprender"
+    "learnAction": "Começar a aprender",
+    "heroTitle": "O que você vai beber hoje?",
+    "canMakeNow": "O que dá para fazer agora",
+    "popularByRegion": "Populares por região"
   },
   "popular": {
     "emptyTitle": "Ainda não há drinks populares",
@@ -300,7 +304,11 @@
     "sortForYou": "Para você",
     "forYouNote": "Ordenado pelo seu perfil de gosto ·",
     "forYouNoteEdit": "Editar",
-    "mocktailVersionsChip": "Versões mocktail"
+    "mocktailVersionsChip": "Versões mocktail",
+    "title": "Encontre uma receita",
+    "inputLabel": "Buscar por nome ou ingrediente",
+    "inputPlaceholder": "Margarita, limão, gim...",
+    "clear": "Limpar busca"
   },
   "mocktails": {
     "badge": "Só mocktails",

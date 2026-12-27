@@ -16,7 +16,7 @@ export function Card({ selected = false, style, ...rest }: CardProps) {
         styles.base,
         {
           backgroundColor: selected ? theme.surfaceSelected : theme.surface,
-          borderColor: theme.border,
+          borderColor: theme.borderSubtle,
         },
         style,
       ]}

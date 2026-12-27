@@ -9,6 +9,8 @@ export interface FavoriteToggleProps {
   isFavorited: boolean;
   onToggle: () => void;
   disabled?: boolean;
+  /** No disc behind the heart: for a heart beside text, not over a photo. */
+  plain?: boolean;
 }
 
 export function FavoriteToggle({
@@ -16,6 +18,7 @@ export function FavoriteToggle({
   isFavorited,
   onToggle,
   disabled,
+  plain = false,
 }: FavoriteToggleProps) {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -32,12 +35,18 @@ export function FavoriteToggle({
       style={(state) => [
         styles.base,
         {
-          backgroundColor: theme.surface,
+          backgroundColor: plain ? "transparent" : theme.surface,
           opacity: disabled ? 0.5 : state.pressed ? 0.85 : 1,
         },
       ]}
     >
-      <Text style={[styles.glyph, { color: isFavorited ? theme.danger : theme.text }]}>
+      <Text
+        style={[
+          styles.glyph,
+          plain && styles.plainGlyph,
+          { color: isFavorited ? theme.danger : theme.text },
+        ]}
+      >
         {isFavorited ? "♥" : "♡"}
       </Text>
     </Pressable>
@@ -54,5 +63,9 @@ const styles = StyleSheet.create({
   },
   glyph: {
     fontSize: 20,
+  },
+  plainGlyph: {
+    fontSize: 26,
+    lineHeight: 30,
   },
 });

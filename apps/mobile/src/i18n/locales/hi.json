@@ -23,7 +23,8 @@
     "popular": "लोकप्रिय",
     "service": "सर्विस",
     "learn": "सीखें",
-    "quizzes": "क्विज़"
+    "quizzes": "क्विज़",
+    "myBar": "मेरा बार"
   },
   "menu": {
     "account": "खाता",
@@ -114,7 +115,10 @@
     "drinkOfTheDay": "आज की ड्रिंक",
     "learnTitle": "बार के बारे में सीखें",
     "learnDescription": "बार टूल्स, स्पिरिट्स और बहुत कुछ पर छोटे लेख, साथ ही खुद को परखने के लिए क्विज़।",
-    "learnAction": "सीखना शुरू करें"
+    "learnAction": "सीखना शुरू करें",
+    "heroTitle": "आज रात आप क्या पी रहे हैं?",
+    "canMakeNow": "अभी क्या बना सकते हैं",
+    "popularByRegion": "क्षेत्र के हिसाब से लोकप्रिय"
   },
   "popular": {
     "emptyTitle": "अभी कोई लोकप्रिय ड्रिंक नहीं",
@@ -300,7 +304,11 @@
     "sortForYou": "आपके लिए",
     "forYouNote": "आपकी स्वाद प्रोफ़ाइल के अनुसार क्रमबद्ध ·",
     "forYouNoteEdit": "बदलें",
-    "mocktailVersionsChip": "मॉकटेल वर्शन"
+    "mocktailVersionsChip": "मॉकटेल वर्शन",
+    "title": "रेसिपी ढूँढें",
+    "inputLabel": "नाम या सामग्री से खोजें",
+    "inputPlaceholder": "मार्गरीटा, हरा नींबू, जिन...",
+    "clear": "खोज साफ़ करें"
   },
   "mocktails": {
     "badge": "सिर्फ़ मॉकटेल",

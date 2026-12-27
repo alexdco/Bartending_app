@@ -4,7 +4,16 @@ import { Text as RNText, type TextProps as RNTextProps } from "react-native";
 import { Fonts, TypeScale } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 
-type Variant = "display" | "heading" | "subheading" | "body" | "bodySmall" | "label";
+type Variant =
+  "hero" | "title" | "display" | "heading" | "subheading" | "body" | "bodySmall" | "label";
+
+const DISPLAY_VARIANTS: ReadonlySet<Variant> = new Set([
+  "hero",
+  "title",
+  "display",
+  "heading",
+  "subheading",
+]);
 
 export interface TextProps extends RNTextProps {
   ref?: Ref<RNText>;
@@ -15,7 +24,7 @@ export interface TextProps extends RNTextProps {
 export function Text({ variant = "body", muted = false, style, ...rest }: TextProps) {
   const theme = useTheme();
   const scale = TypeScale[variant];
-  const isDisplay = variant === "display" || variant === "heading" || variant === "subheading";
+  const isDisplay = DISPLAY_VARIANTS.has(variant);
 
   return (
     <RNText
@@ -24,7 +33,8 @@ export function Text({ variant = "body", muted = false, style, ...rest }: TextPr
           fontSize: scale.size,
           lineHeight: scale.size * scale.lineHeight,
           fontFamily: isDisplay ? Fonts?.display : Fonts?.body,
-          fontWeight: isDisplay ? "600" : "400",
+          // The display face is already semibold (see DISPLAY_FONT).
+          fontWeight: isDisplay ? "normal" : "400",
           color: muted ? theme.textMuted : theme.text,
         },
         style,

@@ -23,7 +23,8 @@
     "popular": "Populaires",
     "service": "Service",
     "learn": "Apprendre",
-    "quizzes": "Quiz"
+    "quizzes": "Quiz",
+    "myBar": "Mon bar"
   },
   "menu": {
     "account": "Compte",
@@ -114,7 +115,10 @@
     "drinkOfTheDay": "La boisson du jour",
     "learnTitle": "Apprenez le bar",
     "learnDescription": "De courts articles sur les outils du bar, les spiritueux et plus encore, et des quiz pour vous tester.",
-    "learnAction": "Commencer"
+    "learnAction": "Commencer",
+    "heroTitle": "Qu’est-ce qu’on boit ce soir ?",
+    "canMakeNow": "À préparer tout de suite",
+    "popularByRegion": "Populaires par région"
   },
   "popular": {
     "emptyTitle": "Pas encore de cocktails populaires",
@@ -300,7 +304,11 @@
     "sortForYou": "Pour vous",
     "forYouNote": "Trié selon votre profil de goûts ·",
     "forYouNoteEdit": "Modifier",
-    "mocktailVersionsChip": "Versions mocktail"
+    "mocktailVersionsChip": "Versions mocktail",
+    "title": "Trouver une recette",
+    "inputLabel": "Rechercher par nom ou par ingrédient",
+    "inputPlaceholder": "Margarita, citron vert, gin...",
+    "clear": "Effacer la recherche"
   },
   "mocktails": {
     "badge": "Mocktails uniquement",

@@ -23,7 +23,8 @@
     "popular": "人気",
     "service": "サービス",
     "learn": "学ぶ",
-    "quizzes": "クイズ"
+    "quizzes": "クイズ",
+    "myBar": "マイバー"
   },
   "menu": {
     "account": "アカウント",
@@ -114,7 +115,10 @@
     "drinkOfTheDay": "今日の一杯",
     "learnTitle": "バーについて学ぶ",
     "learnDescription": "バーツールやスピリッツなどの短い記事と、知識を試せるクイズ。",
-    "learnAction": "学び始める"
+    "learnAction": "学び始める",
+    "heroTitle": "今夜は何を飲みますか？",
+    "canMakeNow": "今すぐ作れるドリンク",
+    "popularByRegion": "地域ごとの人気"
   },
   "popular": {
     "emptyTitle": "人気のドリンクはまだありません",
@@ -288,7 +292,11 @@
     "sortForYou": "あなた向け",
     "forYouNote": "あなたの味の好み順 ·",
     "forYouNoteEdit": "編集",
-    "mocktailVersionsChip": "モクテル版"
+    "mocktailVersionsChip": "モクテル版",
+    "title": "レシピを探す",
+    "inputLabel": "名前または材料で検索",
+    "inputPlaceholder": "マルガリータ、ライム、ジン...",
+    "clear": "検索をクリア"
   },
   "mocktails": {
     "badge": "モクテルのみ",

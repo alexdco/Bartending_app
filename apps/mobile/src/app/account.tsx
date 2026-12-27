@@ -16,6 +16,7 @@ import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { SegmentedControl } from "@/components/segmented-control";
 import { useTheme } from "@/hooks/use-theme";
+import { goToTab } from "@/navigation/go-to-tab";
 import { THEME_OPTIONS } from "@/appearance/theme-preference";
 import {
   AuthError,
@@ -406,7 +407,7 @@ function AccountScreen() {
 
         <Card style={styles.card}>
           {/* Spec 0073 AC-1: Saved replaces the favorites button; Favorites is pinned inside it. */}
-          <Button variant="secondary" onPress={() => router.push("/saved")}>
+          <Button variant="secondary" onPress={() => goToTab("/saved")}>
             {t("saved.title")}
           </Button>
           {/* Spec 0081 AC-8: guests and signed in users alike. */}

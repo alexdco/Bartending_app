@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { Radii, Spacing, TypeScale } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
+import { useSelectedFill, useTheme } from "@/hooks/use-theme";
 
 export interface SegmentedControlOption<Value extends string> {
   value: Value;
@@ -14,6 +14,8 @@ export interface SegmentedControlProps<Value extends string> {
   options: readonly SegmentedControlOption<Value>[];
   value: Value;
   onValueChange: (value: Value) => void;
+  /** Fills the width, with every option the same size. */
+  stretch?: boolean;
 }
 
 /**
@@ -26,14 +28,20 @@ export function SegmentedControl<Value extends string>({
   options,
   value,
   onValueChange,
+  stretch = false,
 }: SegmentedControlProps<Value>) {
   const theme = useTheme();
+  const selectedFill = useSelectedFill();
 
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      style={[styles.group, { backgroundColor: theme.surface, borderColor: theme.border }]}
+      style={[
+        styles.group,
+        stretch && styles.stretch,
+        { backgroundColor: theme.surfaceControl, borderColor: theme.border },
+      ]}
     >
       {options.map((option) => {
         const checked = option.value === value;
@@ -50,13 +58,18 @@ export function SegmentedControl<Value extends string>({
             }}
             style={(state) => [
               styles.option,
+              stretch && styles.stretchOption,
               {
-                backgroundColor: checked ? theme.accent : "transparent",
+                backgroundColor: checked ? selectedFill.background : "transparent",
                 opacity: state.pressed && !checked ? 0.85 : 1,
               },
             ]}
           >
-            <Text style={[styles.label, { color: checked ? theme.accentText : theme.text }]}>
+            <Text
+              numberOfLines={stretch ? 2 : undefined}
+              adjustsFontSizeToFit={stretch}
+              style={[styles.label, { color: checked ? selectedFill.text : theme.text }]}
+            >
               {option.label}
             </Text>
           </Pressable>
@@ -74,6 +87,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: Spacing.half,
   },
+  stretch: {
+    alignSelf: "stretch",
+  },
+  stretchOption: {
+    flex: 1,
+    paddingHorizontal: Spacing.one,
+  },
   option: {
     minHeight: 44,
     minWidth: 44,
@@ -86,5 +106,6 @@ const styles = StyleSheet.create({
     fontSize: TypeScale.label.size,
     lineHeight: TypeScale.label.size * TypeScale.label.lineHeight,
     fontWeight: "500",
+    textAlign: "center",
   },
 });

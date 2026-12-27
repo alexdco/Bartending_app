@@ -14,9 +14,6 @@ import { describe, expect, it } from "vitest";
 
 const SRC = fileURLToPath(new URL("..", import.meta.url));
 
-// The stale web starter (spec 0018), not part of the native app.
-const EXCLUDED: ReadonlySet<string> = new Set(["components/app-tabs.web.tsx"]);
-
 type Problem = { readonly file: string; readonly line: number; readonly message: string };
 
 const walk = (dir: string): readonly string[] =>
@@ -86,8 +83,7 @@ describe("imports in apps/mobile/src (spec 0102)", () => {
   it("never pulls SafeAreaView from react-native or hooks from @react-navigation", () => {
     const files = walk(SRC)
       .map((file) => relative(SRC, file).split(sep).join("/"))
-      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
-      .filter((file) => !EXCLUDED.has(file));
+      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file));
     const problems = files.flatMap((file) => scan(file, readFileSync(join(SRC, file), "utf8")));
     expect(format(problems)).toEqual([]);
   });

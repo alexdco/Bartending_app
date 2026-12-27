@@ -13,10 +13,12 @@ The native iOS and Android app, built with React Native via Expo (managed, custo
 | File | Owns |
 |---|---|
 | `src/app/_layout.tsx` | Root layout / navigation shell |
-| `src/app/index.tsx` | Home screen |
+| `src/app/(tabs)/index.tsx` | Home screen |
 | `src/lib/supabase.ts` | Supabase client for mobile |
 | `src/constants/theme.ts` | Theme tokens |
-| `src/components/app-tabs.tsx` | Native tab bar; hidden routes are declared here with `hidden` |
+| `src/components/app-tabs.tsx` | The four tabs (Home, Search, My bar, Saved; spec 0106) |
+| `src/components/floating-tab-bar.tsx`, `tab-bar-space.ts` | The floating tab bar, and `useTabBarSpace()`, the bottom padding every tab screen needs |
+| `src/app/(tabs)/my-bar.tsx` | Drink ideas, Pantry and Shopping list, picked by the `section` route parameter |
 | `src/i18n/index.ts`, `src/i18n/locales/` | i18next setup and UI strings per locale (`en.json`, `es.json`) |
 
 ## Commands
@@ -40,6 +42,7 @@ pnpm --filter mobile lint
 - Non UI logic (types, Supabase client, pantry matching) comes from `@bartendingapp/shared`, never duplicated here.
 - Queries for owner scoped rows (pantry, shopping list) pass `enabled: session !== null` from `useSession()`, so the first visit waits for the guest session bootstrap instead of failing and retrying.
 - Navigation (specs 0102, 0104): reach a tab only through `goToTab` / `dismissToTab` in `src/navigation/go-to-tab.ts`. The capture screens that open as modals are listed once in `src/navigation/modal-routes.ts`; each guards closing with `useCloseGuard`, and every exit from a stack or modal screen goes through `goBackOrHome` (`src/components/back-button.tsx`), never a bare `router.back()`, so a screen with nothing behind it still lands on Home.
+- Look (spec 0106): tab screens open with `PanelHeader`, recipe photos go through `ArchImage`, and headings use the bundled Fraunces through the `Text` variants.
 - Native module access goes through Expo config plugins (managed workflow with a custom dev client), not bare React Native ejection.
 - Pantry local cache uses Expo SQLite (or AsyncStorage) as a thin cache; Postgres via Supabase remains the source of truth.
 

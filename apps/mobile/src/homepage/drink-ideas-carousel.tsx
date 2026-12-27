@@ -34,7 +34,9 @@ export function DrinkIdeasCarousel({ onSessionError }: { onSessionError: () => v
           <Text variant="body" muted>
             Add a few ingredients to your pantry and we&apos;ll show you what you can make.
           </Text>
-          <Button onPress={() => goToTab("/pantry")}>Go to pantry</Button>
+          <Button onPress={() => goToTab({ pathname: "/my-bar", params: { section: "pantry" } })}>
+            Go to pantry
+          </Button>
         </View>
       </View>
     );
@@ -45,7 +47,7 @@ export function DrinkIdeasCarousel({ onSessionError }: { onSessionError: () => v
       title="Drink ideas from your pantry"
       data={matches}
       keyExtractor={(match) => match.id}
-      onSeeMore={() => goToTab("/drink-ideas")}
+      onSeeMore={() => goToTab({ pathname: "/my-bar", params: { section: "ideas" } })}
       renderItem={(match) => (
         <RecipeCard
           recipe={{

@@ -3,13 +3,16 @@ import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persi
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { ensureAnonymousSession, isMocktailsOnly } from "@bartendingapp/shared";
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { useFonts } from "expo-font";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { Platform, useColorScheme } from "react-native";
 import { I18nextProvider } from "react-i18next";
 
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
+import { DISPLAY_FONT } from "@/constants/theme";
 import { supabase } from "@/lib/supabase";
 import { useSession } from "@/auth/use-session";
 import { identify, initAnalytics } from "@/analytics/posthog-client";
@@ -100,6 +103,10 @@ export default function RootLayout() {
   const { session } = useSession();
   const [i18nReady, setI18nReady] = useState(false);
   const ageGate = useAgeGate();
+  const [fontLoaded, fontError] = useFonts({
+    [DISPLAY_FONT]: require("@/assets/fonts/Fraunces_600SemiBold.ttf"),
+  });
+  const onTab = useSegments()[0] === "(tabs)";
   const ageConfirmed = ageGate.state === "confirmed";
 
   useEffect(() => {
@@ -147,8 +154,9 @@ export default function RootLayout() {
     return () => subscription.subscription.unsubscribe();
   }, []);
 
-  // The gate read runs alongside i18n setup, so it adds no splash time.
-  if (!i18nReady || !ageGate.ready) {
+  // These all run side by side, so they add little splash time. A font that
+  // fails to load must not hold the app: headings fall back to the system face.
+  if (!i18nReady || !ageGate.ready || (!fontLoaded && fontError === null)) {
     return null;
   }
 
@@ -163,6 +171,8 @@ export default function RootLayout() {
               {/* Both overlays sit outside the Stack so they draw above any
                   stack screen, including one opened by a cold start link (AC-11). */}
               <AnimatedSplashOverlay />
+              {/* Spec 0106 AC-3: every tab opens on a dark panel, in light too. */}
+              <StatusBar style={onTab && ageConfirmed ? "light" : "auto"} />
               <Stack screenOptions={{ headerShown: false }}>
                 {/* Declared screens are ordered ahead of the rest, and a cold
                     start with no initial state opens the first one, so the

@@ -3,6 +3,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 
+import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
@@ -25,9 +26,8 @@ export default function PopularScreen() {
   const regionsQuery = usePopularRegions();
   const regions = regionsQuery.data ?? [];
 
-  // The route param is the one source of the region: this tab stays mounted,
-  // so a later goToTab with a new region must win over an earlier pick, and a
-  // chip writes the param instead of local state (spec 0102 AC-12).
+  // The route param is the one source of the region; a chip writes the param
+  // instead of local state (spec 0102 AC-12). A stack screen since spec 0106.
   const requestedRegion = params.region ?? null;
   const selectedRegion =
     requestedRegion && regions.includes(requestedRegion) ? requestedRegion : (regions[0] ?? null);
@@ -42,13 +42,10 @@ export default function PopularScreen() {
   const browseAll = () => goToTab("/search");
 
   return (
-    // The header badge bar and the tab bar already clear the system bars.
-    <SafeAreaView
-      edges={["left", "right"]}
-      style={[styles.container, { backgroundColor: theme.bg }]}
-    >
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <ScrollView contentContainerStyle={styles.list}>
         <View style={styles.header}>
+          <BackButton />
           <Text variant="display">Popular drinks by region</Text>
         </View>
 
@@ -140,7 +137,7 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: Spacing.three,
-    padding: Spacing.four,
+    paddingTop: Spacing.four,
   },
   list: {
     paddingHorizontal: Spacing.four,
