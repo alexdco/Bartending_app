@@ -1,7 +1,7 @@
 # 0010. Popular drinks by region
 
 **Date**: 2026-09-07
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
@@ -231,15 +231,16 @@ Key points a builder must not deviate from:
 ## Build plan
 
 1. [x] Write the migration (`region` check constraint, `fame_score` column, `popularity_rank` column, the partial unique index), satisfies **AC-3**. Applied live as part of `supabase/migrations` (`popular_drinks_by_region`, `popular_recipes_by_region_function`, `apply_region_proposals_function`, `revoke_apply_region_proposals_client_access`), confirmed via live schema introspection; `apply_region_proposals` is `security definer` and its execute grant to `anon`/`authenticated` was explicitly revoked (confirmed live) since it is only ever called with the service role key from `apply-regions.ts`, never a client.
-2. [ ] Write and run the tagging script (batched Claude Haiku calls, one region + fame score per recipe, incremental review file per the format in Key invariants), satisfies **AC-7**. Code written at `packages/shared/scripts/tag-regions.ts` (`pnpm --filter @bartendingapp/shared tag-regions`), typechecks clean; not yet run against the live catalog (needs `ANTHROPIC_API_KEY` and the Supabase service role key, which the engineer runs locally).
-3. [ ] Engineer reviews and edits the review file as needed (a manual step, not code). Pending task 2's run.
-4. [ ] Write and run the apply step (validate, then the one transaction: null then rewrite `region`/`fame_score`, recompute `popularity_rank` via `row_number()`, under an advisory lock), satisfies **AC-3**, **AC-7**. Code written at `packages/shared/scripts/apply-regions.ts` (`pnpm --filter @bartendingapp/shared apply-regions`) plus the `apply_region_proposals` Postgres function (task 1), typechecks clean; not yet run (depends on task 3).
+2. [x] Write and run the tagging script (batched Claude Haiku calls, one region + fame score per recipe, incremental review file per the format in Key invariants), satisfies **AC-7**. Code written at `packages/shared/scripts/tag-regions.ts` (`pnpm --filter @bartendingapp/shared tag-regions`), typechecks clean; run by the engineer against the live catalog, review file `packages/shared/scripts/tagging/popular-by-region-proposals.json` (gitignored), last updated 2026-12-27.
+3. [x] Engineer reviews and edits the review file as needed (a manual step, not code). Done, with hand fixes after the spot check.
+4. [x] Write and run the apply step (validate, then the one transaction: null then rewrite `region`/`fame_score`, recompute `popularity_rank` via `row_number()`, under an advisory lock), satisfies **AC-3**, **AC-7**. Code written at `packages/shared/scripts/apply-regions.ts` (`pnpm --filter @bartendingapp/shared apply-regions`) plus the `apply_region_proposals` Postgres function (task 1), typechecks clean; run live. Confirmed 2026-12-27: 9 regions, exactly 10 ranked recipes each, ranks contiguous 1..10.
 5. [x] Write `popular_recipes_by_region` and `list_popular_regions` Postgres functions, satisfies **AC-1**, **AC-2**, **AC-3**. Applied live, `EXECUTE` granted to `anon`/`authenticated` only, confirmed callable and returning the expected (currently empty, pre tagging) shape.
 6. [x] Regenerate `packages/shared/src/database.types.ts` for the new columns and RPCs, satisfies **AC-1**. Regenerated via the Supabase MCP type generator, includes `fame_score`, `popularity_rank`, and all three new functions.
 7. [x] Build `packages/shared/src/popularByRegion.ts` (`listPopularRegions`/`fetchPopularByRegion`), satisfies **AC-1**, **AC-5**, **AC-6**. Exported from `packages/shared/src/index.ts`; typechecks clean.
 8. [x] Build the web page at `/popular` (region query param, region picker, ranked list reusing `RecipeCard`, loading/error/empty states), satisfies **AC-1** through **AC-5**. `apps/web/src/app/popular/page.tsx` + `apps/web/src/popular/{popular-page-client.tsx,use-popular-by-region.ts}`, nav link added to `site-nav.tsx`; typechecks and lints clean.
 9. [x] Build the mobile `Popular` tab, satisfies **AC-1** through **AC-5**. `apps/mobile/src/app/popular.tsx` + `apps/mobile/src/popular/use-popular-by-region.ts`, tab registered in `app-tabs.tsx` (reusing `explore.png` as a placeholder icon per the existing convention); typechecks and lints clean.
 10. [x] Verify parity: both platforms call the identical `packages/shared` functions against the same live data, satisfies **AC-6**. Both apps' `use-popular-by-region.ts` are near identical thin wrappers around the same `listPopularRegions`/`fetchPopularByRegion`, identical cache key shapes (`['popular-regions']`, `['popular-recipes', region]`), and both reuse the same `RecipeCard` component.
+11. [x] Restore the web error state after the server rendered move (spec 0011 replaced the client page, which had carried the AC-5 error state, with server components that had no error boundary), satisfies **AC-5**. `apps/web/src/app/[locale]/popular/error.tsx` (wraps `/popular` and `/popular/[region]`, `retry` renders the segment again) renders `apps/web/src/popular/popular-error-state.tsx` (shared `EmptyState` plus Retry, new `popular.errorDescription` string in all 9 locales). Also `"use client"` on `apps/web/src/recipes/recipe-card.tsx`, whose favorite hooks made every region page return 500, guarded by `apps/web/src/app/client-boundary.test.ts`. Checked live 2026-12-27 against an unreachable Supabase URL: both pages show the error state, Retry requests the segment again.
 
 ## Follow-up
 
