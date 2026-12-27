@@ -335,8 +335,8 @@ Spec [0009](../specs/0009-recipe-recommendations/index.md) · code in `packages/
 A browsable section of popular drinks, curated per region using recipe source data and tagging, with a region filter.
 **Done when:** a user can browse a popular drinks list and filter it by region, and results are real curated recipes with images.
 - [x] Design it (spec): `/architect popular drinks by region`
-- [ ] Build it: `/develop popular drinks by region`
-  - [ ] Migration applied live (`region` check constraint, `fame_score`, `popularity_rank`, the partial unique index); the one time tagging + apply scripts are written (`packages/shared/scripts/{tag-regions,apply-regions}.ts`) but not yet run against the live catalog, needs `ANTHROPIC_API_KEY` run locally by the engineer, satisfies AC-3, AC-7
+- [x] Build it: `/develop popular drinks by region`
+  - [x] Migration applied live (`region` check constraint, `fame_score`, `popularity_rank`, the partial unique index) and the one time tagging + apply run (`packages/shared/scripts/{tag-regions,apply-regions}.ts`), satisfies AC-3, AC-7. Confirmed live on `BartendingAppWeb` 2026-12-27: `recipes_region_check` and the partial unique index `recipes_region_popularity_rank_key` exist; 624 of 729 live recipes carry a region, 724 a fame score; `list_popular_regions()` returns 9 regions, each with exactly 10 ranked recipes, ranks contiguous 1..10. One ranked recipe has no image (House Margarita, Mexican rank 2), worth a look in verify against the Done when's "with images"
   - [x] `popular_recipes_by_region` and `list_popular_regions` Postgres functions plus regenerated shared types, satisfies AC-1, AC-2, AC-3
   - [x] Shared `packages/shared/src/popularByRegion.ts` fetch layer and per app TanStack Query hooks, satisfies AC-1, AC-5, AC-6
   - [x] Web `/popular` page and mobile `Popular` tab (region picker, ranked list reusing `RecipeCard`, loading/error/empty states), satisfies AC-1 through AC-5
