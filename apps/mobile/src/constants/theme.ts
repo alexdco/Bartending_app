@@ -36,10 +36,11 @@ export const Spacing = sharedSpacing;
 export const Radii = sharedRadii;
 /** The shared scale plus the two mobile only display sizes (spec 0106). */
 export const TypeScale = {
+  // Fraunces needs 1.24 or the tails of g, p and y are clipped.
   /** The drink of the day's name on Home; see heroNameSize for long names. */
-  hero: { size: 56, lineHeight: 1.05 },
+  hero: { size: 56, lineHeight: 1.24 },
   /** The title in a tab screen's top panel. */
-  title: { size: 38, lineHeight: 1.15 },
+  title: { size: 38, lineHeight: 1.24 },
   ...sharedTypeScale,
 } as const;
 

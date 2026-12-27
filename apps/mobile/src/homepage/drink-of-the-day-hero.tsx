@@ -77,7 +77,7 @@ function DailyDrink({ recipe }: { readonly recipe: RecipeSearchResult }) {
           maxFontSizeMultiplier={1.2}
           style={[
             styles.name,
-            { fontSize: nameSize, lineHeight: nameSize * TypeScale.hero.lineHeight * 1.05 },
+            { fontSize: nameSize, lineHeight: nameSize * TypeScale.hero.lineHeight },
           ]}
         >
           {recipe.name}
