@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@bartendingapp/shared";
 import { GLASS_MAP } from "@bartendingapp/shared/catalog-names";
+import { fetchAllRows } from "@bartendingapp/shared/fetch-all-rows";
 import { parseCatalogOverrides } from "./catalogOverridesSchema";
 import { findUnlistedIngredients, type ReportRecipe } from "./unlistedIngredients";
 
@@ -28,23 +29,30 @@ async function main(): Promise<void> {
 
   const overrides = parseCatalogOverrides(JSON.parse(readFileSync(OVERRIDES_PATH, "utf-8")));
 
+  // Both reads page past PostgREST's 1,000 row cap (the catalog has over
+  // 1,000 ingredients), so no name silently drops out of the report.
   const [recipesResult, ingredientsResult] = await Promise.all([
-    supabase
-      .from("recipes")
-      .select("source_id, name, instructions, recipe_ingredients ( ingredients ( name ) )")
-      .eq("source", "catalog")
-      .not("source_id", "like", "custom:%")
-      .is("deleted_at", null),
-    supabase.from("ingredients").select("name"),
+    fetchAllRows((from, to) =>
+      supabase
+        .from("recipes")
+        .select("source_id, name, instructions, recipe_ingredients ( ingredients ( name ) )")
+        .eq("source", "catalog")
+        .not("source_id", "like", "custom:%")
+        .is("deleted_at", null)
+        .order("source_id")
+        .range(from, to),
+    ),
+    fetchAllRows((from, to) =>
+      supabase.from("ingredients").select("name").order("id").range(from, to),
+    ),
   ]);
 
-  if (recipesResult.error)
-    throw new Error(`Could not read recipes: ${recipesResult.error.message}`);
-  if (ingredientsResult.error) {
-    throw new Error(`Could not read ingredients: ${ingredientsResult.error.message}`);
+  if (!recipesResult.ok) throw new Error(`Could not read recipes: ${recipesResult.message}`);
+  if (!ingredientsResult.ok) {
+    throw new Error(`Could not read ingredients: ${ingredientsResult.message}`);
   }
 
-  const recipes: ReportRecipe[] = recipesResult.data
+  const recipes: ReportRecipe[] = recipesResult.rows
     .filter((row) => overrides.recipes[row.source_id]?.reviewed !== true)
     .map((row) => ({
       sourceId: row.source_id,
@@ -57,7 +65,7 @@ async function main(): Promise<void> {
 
   const findings = findUnlistedIngredients(
     recipes,
-    ingredientsResult.data.map((row) => row.name),
+    ingredientsResult.rows.map((row) => row.name),
     overrides.unlistedIngredientSynonyms,
     overrides.staples,
     // Glass names ("whiskey sour glass", "coffee mug") aren't ingredients.

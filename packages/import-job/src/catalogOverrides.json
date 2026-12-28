@@ -13,7 +13,9 @@
   "recipes": {
     "15941": {
       "name": "Americano",
-      "addIngredients": [{ "ingredientName": "Soda Water", "measure": "Splash" }]
+      "addIngredients": [{ "ingredientName": "Soda Water", "measure": "Splash" }],
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Orange Slice, garnish, ice, or name forms of listed items."
     },
     "15266": {
       "name": "Avalon",
@@ -24,11 +26,15 @@
     },
     "17180": {
       "name": "Aviation",
-      "addIngredients": [{ "ingredientName": "Cherry", "measure": "1, to garnish" }]
+      "addIngredients": [{ "ingredientName": "Cherry", "measure": "1, to garnish" }],
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Luxardo Maraschino Liqueur, garnish, ice, or name forms of listed items."
     },
     "17210": {
       "name": "Bramble",
-      "addIngredients": [{ "ingredientName": "Blackberries", "measure": "2, to garnish" }]
+      "addIngredients": [{ "ingredientName": "Blackberries", "measure": "2, to garnish" }],
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Blackberry Liqueur, Crushed Ice, Lemon Slice, garnish, ice, or name forms of listed items."
     },
     "12572": {
       "name": "Bora Bora",
@@ -51,7 +57,9 @@
     },
     "178344": {
       "name": "Figgy Thyme",
-      "addIngredients": [{ "ingredientName": "Lemon Juice", "measure": null }]
+      "addIngredients": [{ "ingredientName": "Lemon Juice", "measure": null }],
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Large Ice Cube, garnish, ice, or name forms of listed items."
     },
     "17213": {
       "name": "French Martini",
@@ -63,7 +71,9 @@
     },
     "178313": {
       "name": "Halloween Punch",
-      "addIngredients": [{ "ingredientName": "Cinnamon", "measure": "Sticks" }]
+      "addIngredients": [{ "ingredientName": "Cinnamon", "measure": "Sticks" }],
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Cinnamon Sticks, garnish, ice, or name forms of listed items."
     },
     "11580": {
       "name": "John Collins",
@@ -85,7 +95,9 @@
     },
     "178358": {
       "name": "Mango Mojito",
-      "addIngredients": [{ "ingredientName": "Sugar", "measure": "1 tsp per glass" }]
+      "addIngredients": [{ "ingredientName": "Sugar", "measure": "1 tsp per glass" }],
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Crushed Ice, garnish, ice, or name forms of listed items."
     },
     "13204": {
       "name": "New York Lemonade",
@@ -138,7 +150,9 @@
     },
     "17211": {
       "name": "Dark and Stormy",
-      "addIngredients": [{ "ingredientName": "Lime", "measure": "1 wedge, to garnish" }]
+      "addIngredients": [{ "ingredientName": "Lime", "measure": "1 wedge, to garnish" }],
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lime Wedge, garnish, ice, or name forms of listed items."
     },
     "178327": {
       "name": "Pineapple Paloma",
@@ -148,7 +162,9 @@
     },
     "17245": {
       "name": "Rosemary Blue",
-      "addIngredients": [{ "ingredientName": "Lemon", "measure": "1 wedge" }]
+      "addIngredients": [{ "ingredientName": "Lemon", "measure": "1 wedge" }],
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lemon Wedge, garnish, ice, or name forms of listed items."
     },
     "17214": {
       "name": "Russian Spring Punch",
@@ -158,15 +174,21 @@
     },
     "13377": {
       "name": "Sea breeze",
-      "addIngredients": [{ "ingredientName": "Lime", "measure": "1 wedge, to garnish" }]
+      "addIngredients": [{ "ingredientName": "Lime", "measure": "1 wedge, to garnish" }],
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lime Wedge, garnish, ice, or name forms of listed items."
     },
     "17828": {
       "name": "Tipperary",
-      "addIngredients": [{ "ingredientName": "Orange Peel", "measure": "1 wide strip" }]
+      "addIngredients": [{ "ingredientName": "Orange Peel", "measure": "1 wide strip" }],
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Orange Twist, garnish, ice, or name forms of listed items."
     },
     "12420": {
       "name": "Tuxedo Cocktail",
-      "addIngredients": [{ "ingredientName": "Lemon Peel", "measure": "Twist, to garnish" }]
+      "addIngredients": [{ "ingredientName": "Lemon Peel", "measure": "Twist, to garnish" }],
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lemon Zest, garnish, ice, or name forms of listed items."
     },
     "17826": {
       "name": "The Jimmy Conway",
@@ -178,7 +200,9 @@
     },
     "17217": {
       "name": "Vampiro",
-      "addIngredients": [{ "ingredientName": "Lemon-Lime Soda", "measure": "To fill" }]
+      "addIngredients": [{ "ingredientName": "Lemon-Lime Soda", "measure": "To fill" }],
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Kosher Salt, garnish, ice, or name forms of listed items."
     },
     "15801": {
       "name": "Zimadori Zinger",
@@ -459,11 +483,271 @@
       "name": "Zombie",
       "reviewed": true,
       "note": "Donn's mix (grapefruit juice, cinnamon syrup) is missing from the source list entirely; needs a fuller recipe rewrite than this file supports."
-    }
+    },
+    "17833": {
+      "name": "A. J.",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Grapefruit Twist, garnish, ice, or name forms of listed items."
+    },
+    "17222": {
+      "name": "A1",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lemon Twist, garnish, ice, or name forms of listed items."
+    },
+    "17835": {
+      "name": "Abilene",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Orange Slice, garnish, ice, or name forms of listed items."
+    },
+    "17836": {
+      "name": "Acapulco",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lime Wheel, garnish, ice, or name forms of listed items."
+    },
+    "11120": {
+      "name": "Bluebird",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Crushed Ice, Lemon Twist, garnish, ice, or name forms of listed items."
+    },
+    "178310": {
+      "name": "Brooklyn",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Luxardo Maraschino Liqueur, garnish, ice, or name forms of listed items."
+    },
+    "17108": {
+      "name": "Coke and Drops",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lemon Slice, garnish, ice, or name forms of listed items."
+    },
+    "17196": {
+      "name": "Cosmopolitan",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lime Wheel, garnish, ice, or name forms of listed items."
+    },
+    "11288": {
+      "name": "Cuba Libre",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lime Wedge, garnish, ice, or name forms of listed items."
+    },
+    "17177": {
+      "name": "Dark Caipirinha",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lime Wedge, garnish, ice, or name forms of listed items."
+    },
+    "17187": {
+      "name": "Derby",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Fresh Mint, garnish, ice, or name forms of listed items."
+    },
+    "11320": {
+      "name": "Dragonfly",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lime Wedge, garnish, ice, or name forms of listed items."
+    },
+    "178346": {
+      "name": "Elderflower Caipirinha",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Crushed Ice, garnish, ice, or name forms of listed items."
+    },
+    "17197": {
+      "name": "French 75",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lemon Twist, Lemon Wedge, garnish, ice, or name forms of listed items."
+    },
+    "17248": {
+      "name": "French Negroni",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Orange Twist, garnish, ice, or name forms of listed items."
+    },
+    "178352": {
+      "name": "Frosé",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Crushed Ice, garnish, ice, or name forms of listed items."
+    },
+    "11390": {
+      "name": "Frozen Mint Daiquiri",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Crushed Ice, garnish, ice, or name forms of listed items."
+    },
+    "11391": {
+      "name": "Frozen Pineapple Daiquiri",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Crushed Ice, garnish, ice, or name forms of listed items."
+    },
+    "17255": {
+      "name": "Gimlet",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lime Wheel, garnish, ice, or name forms of listed items."
+    },
+    "178342": {
+      "name": "Gin and Soda",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lime Wedge, garnish, ice, or name forms of listed items."
+    },
+    "11408": {
+      "name": "Gin Daisy",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Orange Slice, garnish, ice, or name forms of listed items."
+    },
+    "11416": {
+      "name": "Gin Smash",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Orange Slice, garnish, ice, or name forms of listed items."
+    },
+    "11417": {
+      "name": "Gin Sour",
+      "reviewed": true,
+      "note": "Powdered sugar is the listed Sugar; the rest are garnish forms of listed items."
+    },
+    "178365": {
+      "name": "Gin Tonic",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lemon Wedge, garnish, ice, or name forms of listed items."
+    },
+    "17044": {
+      "name": "Homemade Kahlua",
+      "reviewed": true,
+      "note": "Instant coffee is the listed Coffee; boiling water is the listed Water."
+    },
+    "12734": {
+      "name": "Chocolate Drink",
+      "reviewed": true,
+      "note": "Boiling water is the listed Water."
+    },
+    "12786": {
+      "name": "Thai Iced Tea",
+      "reviewed": true,
+      "note": "Boiling water is the listed Water."
+    },
+    "178316": {
+      "name": "Honey Bee",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Crushed Ice, garnish, ice, or name forms of listed items."
+    },
+    "17202": {
+      "name": "Horse's Neck",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lemon Zest, garnish, ice, or name forms of listed items."
+    },
+    "11528": {
+      "name": "Irish Spring",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Orange Slice, garnish, ice, or name forms of listed items."
+    },
+    "11604": {
+      "name": "Kentucky Colonel",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lemon Twist, garnish, ice, or name forms of listed items."
+    },
+    "12720": {
+      "name": "Kill the cold Smoothie",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Hot Water, garnish, ice, or name forms of listed items."
+    },
+    "11658": {
+      "name": "Loch Lomond",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lemon Twist, garnish, ice, or name forms of listed items."
+    },
+    "11007": {
+      "name": "Margarita",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lime Slice, garnish, ice, or name forms of listed items."
+    },
+    "17206": {
+      "name": "Mint Julep",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Fresh Mint Leaves, Crushed Ice, Fresh Mint, garnish, ice, or name forms of listed items."
+    },
+    "178315": {
+      "name": "Munich Mule",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lime Slice, garnish, ice, or name forms of listed items."
+    },
+    "178341": {
+      "name": "Orange Rosemary Collins",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Orange Slice, garnish, ice, or name forms of listed items."
+    },
+    "17829": {
+      "name": "Penicillin",
+      "reviewed": true,
+      "note": "\"whisky\" is the listed Blended Scotch."
+    },
+    "17207": {
+      "name": "Pina Colada",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Crushed Ice, garnish, ice, or name forms of listed items."
+    },
+    "178338": {
+      "name": "Pure Passion",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Crushed Ice, garnish, ice, or name forms of listed items."
+    },
+    "178333": {
+      "name": "Raspberry Julep",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Crushed Ice, garnish, ice, or name forms of listed items."
+    },
+    "12067": {
+      "name": "Rum Cobbler",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Crushed Ice, Lemon Slice, garnish, ice, or name forms of listed items."
+    },
+    "12071": {
+      "name": "Rum Cooler",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lemon Wedge, garnish, ice, or name forms of listed items."
+    },
+    "12093": {
+      "name": "Rum Sour",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Orange Slice, garnish, ice, or name forms of listed items."
+    },
+    "12101": {
+      "name": "Rusty Nail",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Lemon Twist, garnish, ice, or name forms of listed items."
+    },
+    "13020": {
+      "name": "Sangria",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Cinnamon Sticks, garnish, ice, or name forms of listed items."
+    },
+    "16273": {
+      "name": "Shark Attack",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Crushed Ice, garnish, ice, or name forms of listed items."
+    },
+    "12452": {
+      "name": "Victory Collins",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Orange Slice, garnish, ice, or name forms of listed items."
+    },
+    "11004": {
+      "name": "Whiskey Sour",
+      "reviewed": true,
+      "note": "Fresh lemon juice comes from the listed Lemon; maraschino cherry is the listed Cherry."
+    },
+    "17194": {
+      "name": "White Lady",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Fresh Lemon Juice, garnish, ice, or name forms of listed items."
+    },
+    "178348": {
+      "name": "Winter Paloma",
+      "reviewed": true,
+      "note": "2026-12-27 report: the steps name Fresh Grapefruit Juice, garnish, ice, or name forms of listed items."
+    },
+    "14888": { "name": "Zinger", "reviewed": true, "note": "\"cola\" is the listed Surge." }
   },
   "unlistedIngredientSynonyms": {
     "soda": "Soda Water",
-    "simple syrup": "Sugar Syrup"
+    "simple syrup": "Sugar Syrup",
+    "blackberry liqueur": "Creme de Mure",
+    "kosher salt": "Salt",
+    "luxardo maraschino liqueur": "Maraschino Liqueur",
+    "scotch whisky": "Scotch"
   },
   "staples": ["Ice", "Water"],
   "ingredientCategories": {
