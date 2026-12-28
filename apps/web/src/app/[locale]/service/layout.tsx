@@ -10,6 +10,7 @@ import { usePathname, useRouter } from "@/i18n/navigation";
 import { MocktailsHiddenArea } from "@/mocktails/mocktails-hidden-area";
 
 const INVITE_ACCEPT_PATH = "/service/invite";
+const PROFILE_RETRY = 1;
 
 // Spec 0063 AC-11: every /service route shows the notice in mocktails only
 // mode (the invite accept page too).
@@ -29,9 +30,15 @@ function ServiceGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const t = useTranslations("service");
   const tCommon = useTranslations("common");
-  const profileQuery = useProfile({ retry: 1 });
+  const profileQuery = useProfile({ retry: PROFILE_RETRY });
   const profile = profileQuery.data;
   const isInviteAccept = pathname === INVITE_ACCEPT_PATH;
+  // The nav's own `useProfile()` usually starts this shared query first, and
+  // TanStack keeps the retry count of whichever observer started the fetch
+  // (the default 3, about 7 seconds). So fail fast here from the failure
+  // count instead of waiting for `isError`.
+  const profileFailed =
+    profileQuery.isError || (profileQuery.isPending && profileQuery.failureCount > PROFILE_RETRY);
 
   useEffect(() => {
     if (isInviteAccept || profileQuery.isPending) {
@@ -46,7 +53,7 @@ function ServiceGate({ children }: { children: React.ReactNode }) {
     return children;
   }
 
-  if (profileQuery.isError) {
+  if (profileFailed) {
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col px-four py-six">
         <EmptyState

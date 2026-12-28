@@ -20,6 +20,13 @@ export function useBartenderModeGuardState({
 }: { retry?: number } = {}): BartenderModeGuardState {
   const profileQuery = useProfile({ retry });
   const profile = profileQuery.data;
+  // Other screens (the header account badge) observe the same profile query
+  // without a retry, and TanStack keeps the retry count of whichever observer
+  // started the fetch (the default 3, about 7 seconds). So a caller that asks
+  // for a smaller retry fails fast from the failure count instead.
+  const failed =
+    profileQuery.isError ||
+    (retry !== undefined && profileQuery.isPending && profileQuery.failureCount > retry);
 
   useEffect(() => {
     if (!profileQuery.isPending && profile && !profile.bartenderModeEnabled) {
@@ -33,10 +40,9 @@ export function useBartenderModeGuardState({
   }, [profileQuery.isPending, profile]);
 
   return {
-    allowed:
-      !profileQuery.isPending && !profileQuery.isError && (profile?.bartenderModeEnabled ?? true),
-    isPending: profileQuery.isPending,
-    isError: profileQuery.isError,
+    allowed: !profileQuery.isPending && !failed && (profile?.bartenderModeEnabled ?? true),
+    isPending: profileQuery.isPending && !failed,
+    isError: failed,
     refetch: () => void profileQuery.refetch(),
   };
 }
