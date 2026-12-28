@@ -9,10 +9,10 @@ Run these after the live rollout: migration `20261012120000_catalog_cleanup.sql`
 - [x] Web: open an old Orgasm URL → 404 → AC-3
 - [x] Web: search "cuba", "planter", "long island", "vodka tonic", "halloween" → one result each, the kept recipe → AC-1
 - [x] Web: search "orgasm", "dirty nipple" → no results; sitemap has none of the 9 hidden ids → AC-1, AC-3
-- [ ] Mobile: open the old Cuba Libra id → the screen is replaced by Cuba Libre (Back doesn't return to a blank page) → AC-2
-- [ ] Mobile: open an old Orgasm id → "Recipe not found" → AC-3
-- [ ] Web and mobile: a recipe with Ice (e.g. Mojito) → no "Add to pantry" or "Add to shopping list" on the Ice line; other lines still have them → AC-10
-- [ ] Web and mobile: pantry and shopping list ingredient search for "ice" and "water" → neither offered (Soda Water, Tonic Water still are) → AC-10
+- [x] Mobile: open the old Cuba Libra id → the screen is replaced by Cuba Libre (Back doesn't return to a blank page) → AC-2
+- [x] Mobile: open an old Orgasm id → "Recipe not found" → AC-3
+- [x] Web and mobile: a recipe with Ice (e.g. Mojito) → no "Add to pantry" or "Add to shopping list" on the Ice line; other lines still have them → AC-10
+- [x] Web and mobile: pantry and shopping list ingredient search for "ice" and "water" → neither offered (Soda Water, Tonic Water still are) → AC-10
 - [ ] Web and mobile: house recipe form ingredient search for "ice" → Ice offered; web admin recipe form suggestions → Ice offered; bartender 86 list still lists Ice → AC-13
 - [ ] Web: pantry with only Light Rum, Lime, Coca-Cola → Cuba Libre is a full match (Ice not in missing) → AC-11
 - [ ] Web: Americano lists Soda Water; Old Fashioned lists Orange Peel and Cherry; Broadside instructions say "bitters" → AC-9
