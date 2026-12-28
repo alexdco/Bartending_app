@@ -85,20 +85,6 @@
     "tags": ["Stirred"]
   },
   {
-    "slug": "mind-eraser",
-    "name": "Mind Eraser",
-    "instructions": "Layer in a double shot glass and drink through a straw.",
-    "imageUrl": null,
-    "glass": "Double shot glass",
-    "alcoholicStatus": "alcoholic",
-    "ingredients": [
-      { "ingredientName": "Coffee Liqueur", "measure": "3/4 oz" },
-      { "ingredientName": "Vodka", "measure": "3/4 ox" },
-      { "ingredientName": "Tonic Water", "measure": "3/4 oz" }
-    ],
-    "tags": ["Stirred"]
-  },
-  {
     "slug": "purest-vodka-martini",
     "name": "Purest's Vodka Martini",
     "instructions": "Place the vermouth into a cocktail shaker filled with ice and add the vodka. Stir or shake. Strain into a chilled cocktail glass and garnish with the olive.",
@@ -389,35 +375,6 @@
       "Shaken",
       "Cocktail Glass",
       "Fruit Garnish",
-      "Easy"
-    ]
-  },
-  {
-    "slug": "pickled-martini",
-    "name": "Pickled Martini",
-    "instructions": "Add the vodka, dry vermouth, and pickle juice to a mixing glass filled with ice. Stir for 20–30 seconds until thoroughly chilled. Strain into a chilled martini or cocktail glass. Skewer 1–2 cornichons on a cocktail pick and garnish.",
-    "imageUrl": null,
-    "glass": "Cocktail glass",
-    "alcoholicStatus": "alcoholic",
-    "ingredients": [
-      { "ingredientName": "Vodka", "measure": "2 oz" },
-      { "ingredientName": "Dry Vermouth", "measure": "1 1/2 oz" },
-      { "ingredientName": "Cornichons", "measure": "1-2" },
-      { "ingredientName": "Pickle Juice", "measure": "1 splash" }
-    ],
-    "tags": [
-      "Vodka",
-      "Martini",
-      "Pickle",
-      "Pickle Juice",
-      "Cornichon",
-      "Savory",
-      "Briny",
-      "Dry",
-      "Spirit-Forward",
-      "Stirred",
-      "Cocktail Glass",
-      "Pickle Garnish",
       "Easy"
     ]
   },
