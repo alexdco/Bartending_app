@@ -18,7 +18,26 @@ import {
 } from "./submissions/credit";
 import { missingToolsFromRow, type GearTool, type GlassFamily } from "./gear";
 
-export type AlcoholicStatusFilter = "alcoholic" | "non_alcoholic" | "optional";
+/**
+ * The search page's status chips. "cocktail": alcoholic or optional alcohol.
+ * "mocktail": non alcoholic, or a drink with a full mocktail version (shown as
+ * that version, see isMocktailVersionResult). search_recipes still accepts the
+ * older raw statuses for shipped mobile builds.
+ */
+export type AlcoholicStatusFilter = "cocktail" | "mocktail";
+
+export const ALCOHOLIC_STATUS_FILTERS: readonly AlcoholicStatusFilter[] = ["cocktail", "mocktail"];
+
+/**
+ * Under the Mocktail filter, a result that is not itself non alcoholic is
+ * there for its full mocktail version, so its card shows and opens that.
+ */
+export function isMocktailVersionResult(
+  statusFilter: AlcoholicStatusFilter | null,
+  alcoholicStatus: string,
+): boolean {
+  return statusFilter === "mocktail" && alcoholicStatus !== "non_alcoholic";
+}
 
 /** The values recipes.method may hold (spec 0054 AC-8, enforced by recipes_method_check). */
 export const RECIPE_METHODS = ["shake", "stir", "build", "blend", "layer"] as const;

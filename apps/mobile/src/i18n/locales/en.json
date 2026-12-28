@@ -304,7 +304,8 @@
     "sortForYou": "For you",
     "forYouNote": "Sorted by your taste profile ·",
     "forYouNoteEdit": "Edit",
-    "mocktailVersionsChip": "Mocktail versions",
+    "filterCocktails": "Cocktails",
+    "filterMocktails": "Mocktails",
     "title": "Find a recipe",
     "inputLabel": "Search by name or ingredient",
     "inputPlaceholder": "Margarita, lime, gin...",
@@ -485,9 +486,8 @@
     "photoThumbnailAlt": "Recipe photo"
   },
   "alcoholicStatus": {
-    "alcoholic": "Alcoholic",
-    "nonAlcoholic": "Non alcoholic",
-    "optional": "Optional alcohol",
+    "alcoholic": "Cocktail",
+    "nonAlcoholic": "Mocktail",
     "unknown": "Unknown"
   },
   "substitutes": {

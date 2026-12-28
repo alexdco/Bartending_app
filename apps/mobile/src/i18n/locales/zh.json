@@ -292,7 +292,8 @@
     "sortForYou": "为你推荐",
     "forYouNote": "按你的口味偏好排序 ·",
     "forYouNoteEdit": "编辑",
-    "mocktailVersionsChip": "无酒精版",
+    "filterCocktails": "鸡尾酒",
+    "filterMocktails": "无酒精饮品",
     "title": "寻找配方",
     "inputLabel": "按名称或原料搜索",
     "inputPlaceholder": "玛格丽特、青柠、金酒…",
@@ -472,9 +473,8 @@
     "photoThumbnailAlt": "配方照片"
   },
   "alcoholicStatus": {
-    "alcoholic": "含酒精",
-    "nonAlcoholic": "无酒精",
-    "optional": "酒精可选",
+    "alcoholic": "鸡尾酒",
+    "nonAlcoholic": "无酒精饮品",
     "unknown": "未知"
   },
   "substitutes": {

@@ -4,7 +4,7 @@ import { useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  ADMIN_ALCOHOLIC_STATUSES,
+  ALCOHOLIC_STATUS_CHOICES,
   ADMIN_NO_METHOD,
   DRINK_STYLES,
   EXTRA_TOOLS,
@@ -505,7 +505,7 @@ export function AdminRecipeForm({
             errorFor(t, errors, "alcoholicStatus") ? "border-danger" : "border-border"
           }`}
         >
-          {ADMIN_ALCOHOLIC_STATUSES.map((status) => (
+          {ALCOHOLIC_STATUS_CHOICES.map((status) => (
             <option key={status} value={status}>
               {tStatus(alcoholicStatusKey(status))}
             </option>

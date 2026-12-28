@@ -28,6 +28,17 @@ export const ADMIN_ALCOHOLIC_STATUSES = [
 
 export type AdminAlcoholicStatus = (typeof ADMIN_ALCOHOLIC_STATUSES)[number];
 
+/**
+ * The statuses the admin and submission forms offer. "optional" stays a valid
+ * stored value (TheCocktailDB imports, older rows) but is no longer offered:
+ * it reads as a cocktail everywhere.
+ */
+export const ALCOHOLIC_STATUS_CHOICES = [
+  "alcoholic",
+  "non_alcoholic",
+  "unknown",
+] as const satisfies readonly AdminAlcoholicStatus[];
+
 export interface AdminRecipeSummary {
   id: string;
   name: string;

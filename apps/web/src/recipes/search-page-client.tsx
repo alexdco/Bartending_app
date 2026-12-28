@@ -13,9 +13,10 @@ import { Input } from "@/components/input";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import {
-  buildMocktailVersionFilterToggledEvent,
+  ALCOHOLIC_STATUS_FILTERS,
   buildSearchPerformedEvent,
   buildSearchSortChangedEvent,
+  isMocktailVersionResult,
   parseSearchSort,
   type AlcoholicStatusFilter,
   type RecipeSearchResult,
@@ -27,7 +28,6 @@ import { GearFilterChip } from "@/pantry/gear-filter-chip";
 import { track } from "@/analytics/posthog-client";
 import { useMocktailsState } from "@/age-gate/age-gate-store";
 import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
-import { alcoholicStatusKey } from "./format";
 import { RecipeCard } from "./recipe-card";
 import {
   buildSearchUrl,
@@ -36,11 +36,8 @@ import {
   writeStoredSearchSort,
 } from "./search-url";
 import { useGearHiddenProbe, useRecipeSearch } from "./use-recipe-search";
-import { useMocktailVersionAvailable } from "./use-mocktail-version-available";
 import { SubmitRecipePrompt } from "@/submissions/submit-recipe-prompt";
 import { useTasteProfileState } from "@/taste-profile/use-taste-profile";
-
-const STATUS_FILTERS: readonly AlcoholicStatusFilter[] = ["alcoholic", "non_alcoholic", "optional"];
 
 const DEBOUNCE_MS = 300;
 
@@ -52,7 +49,6 @@ export interface SearchPageClientProps {
 
 export function SearchPageClient({ initialResults, initialSort }: SearchPageClientProps) {
   const t = useTranslations("search");
-  const tStatus = useTranslations("alcoholicStatus");
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") ?? "";
@@ -69,31 +65,11 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
   const mocktailsState = useMocktailsState();
   const { mocktailsOnly, ready: mocktailsReady } = useMocktailsQuery();
   const statusFilter = mocktailsOnly ? null : chosenStatusFilter;
-  // Spec 0097 AC-3 to AC-5: the "Mocktail versions" chip. Local state only
-  // (never the URL), so it resets when you leave search. It renders, and its
-  // parameter is sent, only when the availability call returned true, and
-  // never in mocktails only mode or under the adult mocktails filter (AC-2).
-  const [chosenMocktailVersion, setChosenMocktailVersion] = useState(false);
-  const mocktailVersionAvailable = useMocktailVersionAvailable({
-    enabled: mocktailsReady && !mocktailsOnly,
-  });
-  const showMocktailVersionChip = mocktailsReady && !mocktailsOnly && mocktailVersionAvailable;
-  const mocktailVersionOnly = showMocktailVersionChip && chosenMocktailVersion;
-  // AC-4: the chip and a status filter are never on together.
-  const handleMocktailVersionChange = (selected: boolean) => {
-    // AC-17: a flip of the chip itself; a status pick turning it off is not one.
-    const event = buildMocktailVersionFilterToggledEvent({ enabled: selected, platform: "web" });
-    track(event.name, event.properties);
-    setChosenMocktailVersion(selected);
-    if (selected) {
-      setStatusFilter(null);
-    }
-  };
+  // The "Mocktails" chip also brings in drinks with a full mocktail version
+  // (spec 0097), each shown as that version; it replaced the separate
+  // "Mocktail versions" chip.
   const handleStatusChange = (filter: AlcoholicStatusFilter, selected: boolean) => {
     setStatusFilter(selected ? filter : null);
-    if (selected) {
-      setChosenMocktailVersion(false);
-    }
   };
   // Until the filter is known on, the server rendered list may be the full
   // catalog, so it is marked for the CSS to hide in the mode (AC-14) and
@@ -167,8 +143,7 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
     window.scrollTo({ top: 0 });
   };
 
-  const isDefaultQuery =
-    debouncedQuery === "" && statusFilter === null && sort === initialSort && !mocktailVersionOnly;
+  const isDefaultQuery = debouncedQuery === "" && statusFilter === null && sort === initialSort;
 
   // Spec 0075 AC-12: the server list renders first; once gear loads and is
   // set, the key moves off "off" and the labelled list replaces it.
@@ -182,7 +157,6 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
       statusFilter,
       sort,
       mocktailsOnly,
-      mocktailVersionOnly,
       useGear: gear.useGear,
       gearKey: gear.gearKey,
       // Spec 0081 AC-21: only For you reads the profile.
@@ -203,7 +177,6 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
     statusFilter,
     sort,
     mocktailsOnly,
-    mocktailVersionOnly,
     gearKey: gear.gearKey,
     enabled: mocktailsReady && firstPageEmpty && gear.useGear && gear.filterOn,
   });
@@ -277,13 +250,13 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
           data-mocktails="hide"
           data-drink-list="full"
         >
-          {STATUS_FILTERS.map((filter) => (
+          {ALCOHOLIC_STATUS_FILTERS.map((filter) => (
             <Chip
               key={filter}
               selected={statusFilter === filter}
               onSelectedChange={(selected) => handleStatusChange(filter, selected)}
             >
-              {tStatus(alcoholicStatusKey(filter))}
+              {filter === "cocktail" ? t("filterCocktails") : t("filterMocktails")}
             </Chip>
           ))}
         </div>
@@ -312,14 +285,6 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
             {t("forYouNoteEdit")}
           </Link>
         </Text>
-      )}
-      {/* Spec 0097 AC-3: next to the status filter and "Only my gear". */}
-      {showMocktailVersionChip && (
-        <div className="flex flex-wrap gap-two" data-mocktails="hide" data-drink-list="full">
-          <Chip selected={mocktailVersionOnly} onSelectedChange={handleMocktailVersionChange}>
-            {t("mocktailVersionsChip")}
-          </Chip>
-        </div>
       )}
       {/* Spec 0075 AC-8: shown once tools are set; works in mocktails mode too (AC-15). */}
       <GearFilterChip surface="search" />
@@ -354,7 +319,11 @@ export function SearchPageClient({ initialResults, initialSort }: SearchPageClie
           <>
             <div className="grid grid-cols-2 gap-three sm:grid-cols-3 md:grid-cols-4">
               {results.map((recipe) => (
-                <RecipeCard key={recipe.id} recipe={recipe} mocktailVersion={mocktailVersionOnly} />
+                <RecipeCard
+                  key={recipe.id}
+                  recipe={recipe}
+                  mocktailVersion={isMocktailVersionResult(statusFilter, recipe.alcoholicStatus)}
+                />
               ))}
             </div>
             <div ref={sentinelRef} className="flex justify-center py-four">

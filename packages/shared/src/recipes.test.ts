@@ -4,6 +4,7 @@ import type { Database } from "./database.types";
 import {
   DEFAULT_SEARCH_SORT,
   SEARCH_SORTS,
+  isMocktailVersionResult,
   parseSearchSort,
   searchHiddenByGear,
   searchRecipes,
@@ -61,10 +62,10 @@ describe("searchRecipes sort (spec 0061 AC-3, AC-14)", () => {
 
   it("passes A to Z through as 'az'", async () => {
     const { rpc, client } = fakeClient();
-    await searchRecipes(client, { sort: "az", statusFilter: "alcoholic" });
+    await searchRecipes(client, { sort: "az", statusFilter: "cocktail" });
     expect(rpc).toHaveBeenCalledWith(
       "search_recipes",
-      expect.objectContaining({ sort_order: "az", status_filter: "alcoholic" }),
+      expect.objectContaining({ sort_order: "az", status_filter: "cocktail" }),
     );
   });
 
@@ -148,5 +149,21 @@ describe("searchRecipes mocktail version chip (spec 0097 AC-3, AC-5)", () => {
       "search_recipes",
       expect.objectContaining({ mocktail_version_only: true, page_limit: 1 }),
     );
+  });
+});
+
+describe("isMocktailVersionResult (Cocktail and Mocktail chips)", () => {
+  it("marks a drink that is not non alcoholic as its mocktail version under Mocktails", () => {
+    expect(isMocktailVersionResult("mocktail", "alcoholic")).toBe(true);
+    expect(isMocktailVersionResult("mocktail", "optional")).toBe(true);
+  });
+
+  it("shows an already non alcoholic drink as itself", () => {
+    expect(isMocktailVersionResult("mocktail", "non_alcoholic")).toBe(false);
+  });
+
+  it("never marks a version under Cocktails or with no filter", () => {
+    expect(isMocktailVersionResult("cocktail", "alcoholic")).toBe(false);
+    expect(isMocktailVersionResult(null, "alcoholic")).toBe(false);
   });
 });

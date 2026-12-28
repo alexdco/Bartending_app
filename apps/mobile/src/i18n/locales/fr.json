@@ -304,7 +304,8 @@
     "sortForYou": "Pour vous",
     "forYouNote": "Trié selon votre profil de goûts ·",
     "forYouNoteEdit": "Modifier",
-    "mocktailVersionsChip": "Versions mocktail",
+    "filterCocktails": "Cocktails",
+    "filterMocktails": "Mocktails",
     "title": "Trouver une recette",
     "inputLabel": "Rechercher par nom ou par ingrédient",
     "inputPlaceholder": "Margarita, citron vert, gin...",
@@ -485,9 +486,8 @@
     "photoThumbnailAlt": "Photo de la recette"
   },
   "alcoholicStatus": {
-    "alcoholic": "Alcoolisé",
-    "nonAlcoholic": "Sans alcool",
-    "optional": "Alcool facultatif",
+    "alcoholic": "Cocktail",
+    "nonAlcoholic": "Mocktail",
     "unknown": "Inconnu"
   },
   "substitutes": {

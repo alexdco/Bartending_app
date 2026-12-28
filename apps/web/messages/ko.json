@@ -199,9 +199,8 @@
     "ogTagline": "칵테일 레시피와 내 재료 아이디어"
   },
   "alcoholicStatus": {
-    "alcoholic": "알코올",
-    "nonAlcoholic": "무알코올",
-    "optional": "알코올 선택",
+    "alcoholic": "칵테일",
+    "nonAlcoholic": "목테일",
     "unknown": "알 수 없음"
   },
   "methods": {
@@ -317,7 +316,8 @@
     "emptyTitle": "레시피를 찾지 못했어요",
     "emptyDescription": "다른 검색어나 필터로 시도해 보세요.",
     "mocktailsEmpty": "검색과 일치하는 목테일이 없습니다.",
-    "mocktailVersionsChip": "목테일 버전"
+    "filterCocktails": "칵테일",
+    "filterMocktails": "목테일"
   },
   "batch": {
     "title": "배치로 만들기",

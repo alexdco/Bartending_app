@@ -304,7 +304,8 @@
     "sortForYou": "Para você",
     "forYouNote": "Ordenado pelo seu perfil de gosto ·",
     "forYouNoteEdit": "Editar",
-    "mocktailVersionsChip": "Versões mocktail",
+    "filterCocktails": "Coquetéis",
+    "filterMocktails": "Mocktails",
     "title": "Encontre uma receita",
     "inputLabel": "Buscar por nome ou ingrediente",
     "inputPlaceholder": "Margarita, limão, gim...",
@@ -485,9 +486,8 @@
     "photoThumbnailAlt": "Foto da receita"
   },
   "alcoholicStatus": {
-    "alcoholic": "Alcoólico",
-    "nonAlcoholic": "Sem álcool",
-    "optional": "Álcool opcional",
+    "alcoholic": "Coquetel",
+    "nonAlcoholic": "Mocktail",
     "unknown": "Desconhecido"
   },
   "substitutes": {

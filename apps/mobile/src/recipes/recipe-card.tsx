@@ -47,10 +47,10 @@ export function RecipeCard({
   };
 
   // Plain lines, never pills, so nothing on a card looks like a filter (spec
-  // 0106 AC-5). "Alcoholic" is the norm and goes unsaid here.
+  // 0106 AC-5). "Cocktail" (alcoholic or optional) is the norm and goes unsaid here.
   const notes = [
     ...(mocktailVersion ? [t("mocktail.mocktailVersion")] : []),
-    ...(!mocktailVersion && recipe.alcoholicStatus !== "alcoholic"
+    ...(!mocktailVersion && alcoholicStatusLabel(recipe.alcoholicStatus) !== "Cocktail"
       ? [alcoholicStatusLabel(recipe.alcoholicStatus)]
       : []),
     ...(recipe.missingTools ?? []).map((tool) => t(`gear.needs.${tool}`)),

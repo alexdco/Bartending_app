@@ -199,9 +199,8 @@
     "ogTagline": "Recetas de cócteles e ideas con tu despensa"
   },
   "alcoholicStatus": {
-    "alcoholic": "Con alcohol",
-    "nonAlcoholic": "Sin alcohol",
-    "optional": "Alcohol opcional",
+    "alcoholic": "Cóctel",
+    "nonAlcoholic": "Mocktail",
     "unknown": "Desconocido"
   },
   "methods": {
@@ -317,7 +316,8 @@
     "emptyTitle": "No encontramos recetas",
     "emptyDescription": "Prueba con otra búsqueda o filtro.",
     "mocktailsEmpty": "Ningún mocktail coincide con tu búsqueda.",
-    "mocktailVersionsChip": "Versiones mocktail"
+    "filterCocktails": "Cócteles",
+    "filterMocktails": "Mocktails"
   },
   "batch": {
     "title": "Prepara esta receta en lote",

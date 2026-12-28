@@ -199,9 +199,8 @@
     "ogTagline": "Рецепты коктейлей и идеи из вашего бара"
   },
   "alcoholicStatus": {
-    "alcoholic": "Алкогольный",
-    "nonAlcoholic": "Безалкогольный",
-    "optional": "Алкоголь по желанию",
+    "alcoholic": "Коктейль",
+    "nonAlcoholic": "Моктейль",
     "unknown": "Неизвестно"
   },
   "methods": {
@@ -317,7 +316,8 @@
     "emptyTitle": "Рецепты не найдены",
     "emptyDescription": "Попробуйте другой запрос или фильтр.",
     "mocktailsEmpty": "Нет моктейлей по вашему запросу.",
-    "mocktailVersionsChip": "Версии моктейлей"
+    "filterCocktails": "Коктейли",
+    "filterMocktails": "Моктейли"
   },
   "batch": {
     "title": "Приготовить на компанию",
