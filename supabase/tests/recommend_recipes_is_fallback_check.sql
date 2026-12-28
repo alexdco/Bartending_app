@@ -4,7 +4,8 @@
 -- 20261228130000_recommend_recipes_is_fallback.sql (in its own paste first).
 --
 -- A user with no signals gets only fallback rows (is_fallback true). The user
--- with the most pantry items gets only scored rows (false).
+-- with the most pantry items gets only scored rows (false); that check reports
+-- SKIP when no one has pantry items yet.
 --
 -- Runs inside begin ... rollback. The DO block always ends by raising an
 -- exception, so nothing persists. The exception message IS the report: a
@@ -40,19 +41,31 @@ $$;
 do $$
 declare
   v_stranger text;
+  v_stocked_user uuid;
   v_stocked text;
   v_report text := '';
 begin
   v_stranger := pg_temp.fallback_flags_as('00000000-0000-0000-0000-0000000000aa');
-  v_stocked := pg_temp.fallback_flags_as(
-    (select pi.user_id from public.pantry_items pi group by pi.user_id order by count(*) desc limit 1)
-  );
 
   v_report := v_report
     || case when v_stranger = '20 rows, 20 fallback' then 'PASS' else 'FAIL' end
-    || format(' a user with no signals gets only fallback rows (got %s)', v_stranger) || E'\n'
-    || case when v_stocked ~ '^[1-9][0-9]* rows, 0 fallback$' then 'PASS' else 'FAIL' end
-    || format(' a user with a stocked pantry gets only scored rows (got %s)', v_stocked) || E'\n';
+    || format(' a user with no signals gets only fallback rows (got %s)', v_stranger) || E'\n';
+
+  select pi.user_id
+    into v_stocked_user
+    from public.pantry_items pi
+    group by pi.user_id
+    order by count(*) desc
+    limit 1;
+
+  if v_stocked_user is null then
+    v_report := v_report || 'SKIP a user with a stocked pantry gets only scored rows (no pantry items yet)' || E'\n';
+  else
+    v_stocked := pg_temp.fallback_flags_as(v_stocked_user);
+    v_report := v_report
+      || case when v_stocked ~ '^[1-9][0-9]* rows, 0 fallback$' then 'PASS' else 'FAIL' end
+      || format(' a user with a stocked pantry gets only scored rows (got %s)', v_stocked) || E'\n';
+  end if;
 
   raise exception E'recommend_recipes is_fallback check:\n%', v_report;
 end;

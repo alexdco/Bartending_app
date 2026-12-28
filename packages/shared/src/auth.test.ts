@@ -358,6 +358,23 @@ describe("signInWithPassword", () => {
     });
     expect(signOut).not.toHaveBeenCalled();
   });
+
+  // The client sends a failed read once (no built in retry), so the profile
+  // read behind the guest locale sync can fail right after a good sign in.
+  it("still succeeds when the guest locale sync cannot read the profile", async () => {
+    const signIn = vi.fn(async () => ({ data: {}, error: null }));
+    const maybeSingle = vi.fn(async () => ({
+      data: null,
+      error: { message: "TypeError: Failed to fetch", code: "" },
+    }));
+    const client = asClient({
+      auth: { signInWithPassword: signIn },
+      from: vi.fn(() => ({ select: vi.fn(() => ({ maybeSingle })) })),
+    });
+
+    await expect(signInWithPassword(client, "a@b.co", "secret", "es")).resolves.toBeUndefined();
+    expect(maybeSingle).toHaveBeenCalled();
+  });
 });
 
 describe("signOutToAnonymous", () => {
