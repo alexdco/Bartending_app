@@ -8,6 +8,7 @@ import type { Database, Json } from "@bartendingapp/shared";
 import { uploadRecipeImagePair, type RecipeImageOrigin } from "@bartendingapp/shared/recipe-images";
 import { translateCatalog } from "@bartendingapp/shared/catalog-translation";
 import { classifyIngredients } from "@bartendingapp/shared/ingredient-classification";
+import { fetchAllRows } from "@bartendingapp/shared/fetch-all-rows";
 import { fetchAllDrinks } from "./theCocktailDb";
 import { transformDrink } from "./transform";
 import {
@@ -284,14 +285,15 @@ async function main(): Promise<void> {
 
   const applied = applyOverrides(transformed, overrides);
 
-  const { data: liveIngredients, error: ingredientsError } = await supabase
-    .from("ingredients")
-    .select("name");
-  if (ingredientsError) {
-    throw new Error(`Could not read ingredients to check staples: ${ingredientsError.message}`);
+  // Paged: the catalog has over 1,000 ingredients, past PostgREST's row cap.
+  const liveIngredients = await fetchAllRows((from, to) =>
+    supabase.from("ingredients").select("name").order("id").range(from, to),
+  );
+  if (!liveIngredients.ok) {
+    throw new Error(`Could not read ingredients to check staples: ${liveIngredients.message}`);
   }
   const unknownStaples = findUnknownStaples(applied.stapleNames, [
-    ...(liveIngredients ?? []).map((row) => row.name),
+    ...liveIngredients.rows.map((row) => row.name),
     ...applied.drinks.flatMap((drink) => drink.ingredients.map((i) => i.ingredientName)),
   ]);
   if (unknownStaples.length > 0) {

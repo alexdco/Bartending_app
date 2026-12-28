@@ -17,6 +17,7 @@
     "./ingredient-category": "./src/ingredientCategory.ts",
     "./units": "./src/units.ts",
     "./catalog-names": "./src/catalogNames.ts",
+    "./fetch-all-rows": "./src/fetchAllRows.ts",
     "./recipe-images": "./src/recipeImages.ts",
     "./quiz-generation": "./src/quizGeneration.ts",
     "./claude-model": "./src/claudeModel.ts",
