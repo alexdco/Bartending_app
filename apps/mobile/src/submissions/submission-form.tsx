@@ -13,7 +13,7 @@ import {
   submissionIngredientRowMessage,
   submissionIngredientsMessage,
   submissionSaveMessage,
-  SUBMISSION_ALCOHOLIC_STATUSES,
+  ALCOHOLIC_STATUS_CHOICES,
   SUBMISSION_GLASS_MAX_LENGTH,
   SUBMISSION_INGREDIENT_NAME_MAX_LENGTH,
   SUBMISSION_INSTRUCTIONS_MAX_LENGTH,
@@ -62,7 +62,7 @@ import {
 const ALCOHOLIC_STATUS_KEY: Record<string, string> = {
   alcoholic: "alcoholicStatus.alcoholic",
   non_alcoholic: "alcoholicStatus.nonAlcoholic",
-  optional: "alcoholicStatus.optional",
+  optional: "alcoholicStatus.alcoholic",
 };
 
 /** A shared submission message (spec 0064), in this locale. */
@@ -531,7 +531,7 @@ function SubmissionForm({
       <View style={styles.group}>
         <Text variant="label">{t("submissions.alcoholicStatus")}</Text>
         <View style={styles.chips}>
-          {SUBMISSION_ALCOHOLIC_STATUSES.map((status) => (
+          {ALCOHOLIC_STATUS_CHOICES.map((status) => (
             <Chip
               key={status}
               selected={alcoholicStatus === status}

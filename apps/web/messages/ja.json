@@ -199,9 +199,8 @@
     "ogTagline": "カクテルレシピとパントリーのアイデア"
   },
   "alcoholicStatus": {
-    "alcoholic": "アルコール入り",
-    "nonAlcoholic": "ノンアルコール",
-    "optional": "アルコールは任意",
+    "alcoholic": "カクテル",
+    "nonAlcoholic": "モクテル",
     "unknown": "不明"
   },
   "methods": {
@@ -317,7 +316,8 @@
     "emptyTitle": "レシピが見つかりません",
     "emptyDescription": "別のキーワードや絞り込みをお試しください。",
     "mocktailsEmpty": "検索に一致するモクテルはありません。",
-    "mocktailVersionsChip": "モクテル版"
+    "filterCocktails": "カクテル",
+    "filterMocktails": "モクテル"
   },
   "batch": {
     "title": "このレシピをまとめて作る",

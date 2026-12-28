@@ -1,7 +1,7 @@
 import type { RecipeDetail } from "@bartendingapp/shared";
 
 function recipeCategory(alcoholicStatus: string): string {
-  if (alcoholicStatus === "alcoholic") {
+  if (alcoholicStatus === "alcoholic" || alcoholicStatus === "optional") {
     return "Cocktail";
   }
   if (alcoholicStatus === "non_alcoholic") {

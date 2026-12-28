@@ -13,9 +13,10 @@ import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import {
-  buildMocktailVersionFilterToggledEvent,
+  ALCOHOLIC_STATUS_FILTERS,
   buildSearchPerformedEvent,
   buildSearchSortChangedEvent,
+  isMocktailVersionResult,
   type AlcoholicStatusFilter,
   type RecipeSearchResult,
   type SearchSort,
@@ -26,19 +27,12 @@ import { SearchField } from "@/recipes/search-field";
 import { SortTabs } from "@/recipes/sort-tabs";
 import { useSearchSort, useSearchSortDefaults } from "@/recipes/search-sort-context";
 import { useGearHiddenProbe, useRecipeSearch } from "@/recipes/use-recipe-search";
-import { useMocktailVersionAvailable } from "@/recipes/use-mocktail-version-available";
 import { useGearListState } from "@/pantry/use-gear";
 import { GearEmptyState } from "@/pantry/gear-empty-state";
 import { GearFilterChip } from "@/pantry/gear-filter-chip";
 import { useMocktailsOnly, useMocktailsQuery } from "@/mocktails/mocktails-context";
 import { SubmitRecipePrompt } from "@/submissions/submission-prompts";
 import { useTasteProfileState } from "@/taste-profile/use-taste-profile";
-
-const STATUS_FILTERS: { value: AlcoholicStatusFilter; label: string }[] = [
-  { value: "alcoholic", label: "Alcoholic" },
-  { value: "non_alcoholic", label: "Non alcoholic" },
-  { value: "optional", label: "Optional alcohol" },
-];
 
 const DEBOUNCE_MS = 300;
 
@@ -60,33 +54,13 @@ export default function SearchScreen() {
   // Spec 0063 AC-5: no status chips in mocktails only mode or with the adult
   // "Mocktails only" toggle on; useRecipeSearch
   // also ignores any status left in state.
-  const { mocktailsOnly, ready: mocktailsReady } = useMocktailsQuery();
+  const { mocktailsOnly } = useMocktailsQuery();
   const mocktailsMode = useMocktailsOnly();
-  // Spec 0097 AC-3 to AC-5: the "Mocktail versions" chip. Local state only,
-  // so it resets when you leave search. It renders, and its parameter is
-  // sent, only when the availability call returned true, and never in
-  // mocktails only mode or under the adult mocktails filter (AC-2).
-  const [chosenMocktailVersion, setChosenMocktailVersion] = useState(false);
-  const mocktailVersionAvailable = useMocktailVersionAvailable({
-    enabled: mocktailsReady && !mocktailsOnly,
-  });
-  const showMocktailVersionChip = mocktailsReady && !mocktailsOnly && mocktailVersionAvailable;
-  const mocktailVersionOnly = showMocktailVersionChip && chosenMocktailVersion;
-  // AC-4: the chip and a status filter are never on together.
-  const handleMocktailVersionChange = (selected: boolean) => {
-    // AC-17: a flip of the chip itself; a status pick turning it off is not one.
-    const event = buildMocktailVersionFilterToggledEvent({ enabled: selected, platform: "mobile" });
-    track(event.name, event.properties);
-    setChosenMocktailVersion(selected);
-    if (selected) {
-      setStatusFilter(null);
-    }
-  };
+  // The "Mocktails" chip also brings in drinks with a full mocktail version
+  // (spec 0097), each shown as that version; it replaced the separate
+  // "Mocktail versions" chip.
   const handleStatusChange = (filter: AlcoholicStatusFilter, selected: boolean) => {
     setStatusFilter(selected ? filter : null);
-    if (selected) {
-      setChosenMocktailVersion(false);
-    }
   };
 
   useEffect(() => {
@@ -129,7 +103,6 @@ export default function SearchScreen() {
       query: debouncedQuery,
       statusFilter,
       sort: effectiveSort,
-      mocktailVersionOnly,
       useGear: gear.useGear,
       gearKey: gear.gearKey,
       // Spec 0081 AC-21: only For you reads the profile.
@@ -159,7 +132,6 @@ export default function SearchScreen() {
     query: debouncedQuery,
     statusFilter,
     sort: effectiveSort,
-    mocktailVersionOnly,
     gearKey: gear.gearKey,
     enabled: firstPageEmpty && gear.useGear && gear.filterOn,
   });
@@ -207,21 +179,15 @@ export default function SearchScreen() {
           {/* Spec 0075 AC-8: shown once tools are set; works in mocktails mode too (AC-15). */}
           <GearFilterChip short surface="search" />
           {!mocktailsOnly &&
-            STATUS_FILTERS.map((filter) => (
+            ALCOHOLIC_STATUS_FILTERS.map((filter) => (
               <Chip
-                key={filter.value}
-                selected={statusFilter === filter.value}
-                onSelectedChange={(selected) => handleStatusChange(filter.value, selected)}
+                key={filter}
+                selected={statusFilter === filter}
+                onSelectedChange={(selected) => handleStatusChange(filter, selected)}
               >
-                {filter.label}
+                {filter === "cocktail" ? t("search.filterCocktails") : t("search.filterMocktails")}
               </Chip>
             ))}
-          {/* Spec 0097 AC-3: next to the status filter; never in mocktails mode. */}
-          {showMocktailVersionChip && (
-            <Chip selected={mocktailVersionOnly} onSelectedChange={handleMocktailVersionChange}>
-              {t("search.mocktailVersionsChip")}
-            </Chip>
-          )}
         </ScrollView>
       </PanelHeader>
 
@@ -277,7 +243,13 @@ export default function SearchScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.list, { paddingBottom: tabBarSpace }]}
           renderItem={({ item }) => (
-            <RecipeRow recipe={item} mocktailVersion={mocktailVersionOnly} />
+            <RecipeRow
+              recipe={item}
+              mocktailVersion={isMocktailVersionResult(
+                mocktailsOnly ? null : statusFilter,
+                item.alcoholicStatus,
+              )}
+            />
           )}
           onEndReachedThreshold={0.5}
           onEndReached={() => {

@@ -292,7 +292,8 @@
     "sortForYou": "あなた向け",
     "forYouNote": "あなたの味の好み順 ·",
     "forYouNoteEdit": "編集",
-    "mocktailVersionsChip": "モクテル版",
+    "filterCocktails": "カクテル",
+    "filterMocktails": "モクテル",
     "title": "レシピを探す",
     "inputLabel": "名前または材料で検索",
     "inputPlaceholder": "マルガリータ、ライム、ジン...",
@@ -472,9 +473,8 @@
     "photoThumbnailAlt": "レシピの写真"
   },
   "alcoholicStatus": {
-    "alcoholic": "アルコール入り",
-    "nonAlcoholic": "ノンアルコール",
-    "optional": "アルコールは任意",
+    "alcoholic": "カクテル",
+    "nonAlcoholic": "モクテル",
     "unknown": "不明"
   },
   "substitutes": {

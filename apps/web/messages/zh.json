@@ -199,9 +199,8 @@
     "ogTagline": "鸡尾酒配方与原料柜灵感"
   },
   "alcoholicStatus": {
-    "alcoholic": "含酒精",
-    "nonAlcoholic": "无酒精",
-    "optional": "酒精可选",
+    "alcoholic": "鸡尾酒",
+    "nonAlcoholic": "无酒精饮品",
     "unknown": "未知"
   },
   "methods": {
@@ -317,7 +316,8 @@
     "emptyTitle": "没有找到配方",
     "emptyDescription": "试试其他关键词或筛选条件。",
     "mocktailsEmpty": "没有符合搜索的无酒精饮品。",
-    "mocktailVersionsChip": "无酒精版"
+    "filterCocktails": "鸡尾酒",
+    "filterMocktails": "无酒精饮品"
   },
   "batch": {
     "title": "批量调制",

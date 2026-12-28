@@ -15,7 +15,7 @@ import {
   submissionSaveMessage,
   type SubmissionMessage,
   normalizeRecipeNameForMatch,
-  SUBMISSION_ALCOHOLIC_STATUSES,
+  ALCOHOLIC_STATUS_CHOICES,
   SUBMISSION_GLASS_MAX_LENGTH,
   SUBMISSION_INGREDIENT_NAME_MAX_LENGTH,
   SUBMISSION_INSTRUCTIONS_MAX_LENGTH,
@@ -478,7 +478,7 @@ function SubmissionForm({
           onChange={(event) => setAlcoholicStatus(event.target.value)}
           className="rounded-small border border-border bg-surface-control px-three py-two text-body text-text"
         >
-          {SUBMISSION_ALCOHOLIC_STATUSES.map((status) => (
+          {ALCOHOLIC_STATUS_CHOICES.map((status) => (
             <option key={status} value={status}>
               {tStatus(alcoholicStatusKey(status))}
             </option>

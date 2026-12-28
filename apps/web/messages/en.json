@@ -199,9 +199,8 @@
     "ogTagline": "Cocktail recipes and pantry ideas"
   },
   "alcoholicStatus": {
-    "alcoholic": "Alcoholic",
-    "nonAlcoholic": "Non alcoholic",
-    "optional": "Optional alcohol",
+    "alcoholic": "Cocktail",
+    "nonAlcoholic": "Mocktail",
     "unknown": "Unknown"
   },
   "methods": {
@@ -317,7 +316,8 @@
     "emptyTitle": "No recipes found",
     "emptyDescription": "Try a different search or filter.",
     "mocktailsEmpty": "No mocktails match your search.",
-    "mocktailVersionsChip": "Mocktail versions"
+    "filterCocktails": "Cocktails",
+    "filterMocktails": "Mocktails"
   },
   "batch": {
     "title": "Batch this recipe",

@@ -304,7 +304,8 @@
     "sortForYou": "आपके लिए",
     "forYouNote": "आपकी स्वाद प्रोफ़ाइल के अनुसार क्रमबद्ध ·",
     "forYouNoteEdit": "बदलें",
-    "mocktailVersionsChip": "मॉकटेल वर्शन",
+    "filterCocktails": "कॉकटेल",
+    "filterMocktails": "मॉकटेल",
     "title": "रेसिपी ढूँढें",
     "inputLabel": "नाम या सामग्री से खोजें",
     "inputPlaceholder": "मार्गरीटा, हरा नींबू, जिन...",
@@ -485,9 +486,8 @@
     "photoThumbnailAlt": "रेसिपी की फ़ोटो"
   },
   "alcoholicStatus": {
-    "alcoholic": "अल्कोहल वाला",
-    "nonAlcoholic": "बिना अल्कोहल",
-    "optional": "अल्कोहल वैकल्पिक",
+    "alcoholic": "कॉकटेल",
+    "nonAlcoholic": "मॉकटेल",
     "unknown": "पता नहीं"
   },
   "substitutes": {

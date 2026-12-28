@@ -328,7 +328,8 @@
     "sortForYou": "Для вас",
     "forYouNote": "Отсортировано по вашему вкусовому профилю ·",
     "forYouNoteEdit": "Изменить",
-    "mocktailVersionsChip": "Версии моктейлей",
+    "filterCocktails": "Коктейли",
+    "filterMocktails": "Моктейли",
     "title": "Найти рецепт",
     "inputLabel": "Поиск по названию или ингредиенту",
     "inputPlaceholder": "Маргарита, лайм, джин…",
@@ -511,9 +512,8 @@
     "photoThumbnailAlt": "Фото рецепта"
   },
   "alcoholicStatus": {
-    "alcoholic": "Алкогольный",
-    "nonAlcoholic": "Безалкогольный",
-    "optional": "Алкоголь по желанию",
+    "alcoholic": "Коктейль",
+    "nonAlcoholic": "Моктейль",
     "unknown": "Неизвестно"
   },
   "substitutes": {
