@@ -87,7 +87,11 @@ export async function signInWithPassword(
     throw toAuthError(error);
   }
 
-  await applyGuestLocale(client, guestLocale);
+  // Non blocking, like the OAuth callback: the sign in already succeeded, so
+  // a failed locale read or write must not report it as failed. The client
+  // no longer retries reads on its own (TanStack Query owns retries), so one
+  // network blip here would otherwise surface as a sign in error.
+  await applyGuestLocale(client, guestLocale).catch(() => undefined);
 }
 
 /**

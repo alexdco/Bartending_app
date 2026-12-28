@@ -31,6 +31,12 @@ import {
 } from "./offline-prefetch";
 
 const CONCURRENCY = 4;
+/**
+ * `fetchQuery` doesn't retry by default, and the Supabase client no longer
+ * retries reads itself (spec 0038 AC-6), so one brief network error would
+ * sink the whole run. Three retries, the same as a `useQuery`.
+ */
+const PREFETCH_RETRY = 3;
 /** Where `requestIdleCallback` doesn't exist (Safari), wait this long instead. */
 const IDLE_FALLBACK_MS = 2000;
 
@@ -91,7 +97,10 @@ async function prefetchFavorites(
   locale: Locale,
   mocktailsOnly: boolean,
 ): Promise<boolean> {
-  const favoriteIds = await queryClient.fetchQuery(favoriteRecipeIdsQueryOptions());
+  const favoriteIds = await queryClient.fetchQuery({
+    ...favoriteRecipeIdsQueryOptions(),
+    retry: PREFETCH_RETRY,
+  });
   const ids = prefetchedFavoriteIds(favoriteIds);
   if (ids.length === 0) return false;
 
@@ -101,6 +110,7 @@ async function prefetchFavorites(
   await queryClient.fetchInfiniteQuery({
     ...favoriteRecipesQueryOptions(locale, mocktailsOnly),
     pages: favoritesPagesToCover(ids.length, FAVORITES_PAGE_SIZE, loadedPages),
+    retry: PREFETCH_RETRY,
   });
 
   const missing = idsMissingDetail(
@@ -108,7 +118,7 @@ async function prefetchFavorites(
     (id) => queryClient.getQueryData(recipeDetailQueryKey(id, locale)) !== undefined,
   );
   await inBatches(missing, CONCURRENCY, (id) =>
-    queryClient.fetchQuery(recipeDetailQueryOptions(id, locale)),
+    queryClient.fetchQuery({ ...recipeDetailQueryOptions(id, locale), retry: PREFETCH_RETRY }),
   );
 
   // Photos only help when a worker is there to keep them.

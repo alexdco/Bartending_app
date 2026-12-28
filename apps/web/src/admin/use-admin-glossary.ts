@@ -103,5 +103,8 @@ export function useReloadGlossaryTerm(id: string) {
       queryKey: termKey(id),
       queryFn: () => fetchAdminGlossaryTerm(supabase, id),
       staleTime: 0,
+      // fetchQuery doesn't retry by default, and the Supabase client no
+      // longer retries reads itself (spec 0038 AC-6).
+      retry: 3,
     });
 }

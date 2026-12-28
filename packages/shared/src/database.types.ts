@@ -4022,6 +4022,7 @@ export type Database = {
           base_name: string;
           id: string;
           image_url: string;
+          is_fallback: boolean;
           name: string;
           score: number;
         }[];

@@ -10,7 +10,20 @@ export interface RecommendedRecipe {
   imageUrl: string | null;
   alcoholicStatus: string;
   score: number;
+  /**
+   * True for the A to Z rows recommend_recipes returns when the caller has no
+   * signals at all, so home can treat an all fallback page as empty (spec 0038
+   * AC-4). A database without the column yet reads as false.
+   */
+  isFallback: boolean;
 }
+
+/**
+ * Home's "no recommendations" test (spec 0038 AC-4): nothing came back, or
+ * only the A to Z fallback, which is not a recommendation.
+ */
+export const hasNoRealRecommendations = (recipes: readonly RecommendedRecipe[]): boolean =>
+  recipes.every((recipe) => recipe.isFallback);
 
 export interface RecipeRecommendationsParams {
   recentRecipeIds?: string[];
@@ -56,5 +69,6 @@ export async function fetchRecipeRecommendations(
     alcoholicStatus: row.alcoholic_status,
     baseName: row.base_name,
     score: row.score,
+    isFallback: row.is_fallback === true,
   }));
 }

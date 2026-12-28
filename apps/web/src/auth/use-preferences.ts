@@ -14,6 +14,7 @@ import {
   type Theme,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
+import { useSession } from "./use-session";
 
 export const preferencesQueryKey = ["preferences"] as const;
 export const profileQueryKey = ["profile"] as const;
@@ -26,11 +27,16 @@ export function usePreferences() {
 }
 
 // `retry` lets a page fail fast (Service uses 1, spec 0038 AC-6); unset keeps
-// the client default.
+// the client default. The profile is owner scoped, so it waits for the guest
+// session like the pantry does: fetched earlier, it runs with no user, and the
+// sign in cache clear in Providers drops it mid flight, leaving its observers
+// pending for good.
 export function useProfile({ retry }: { retry?: number } = {}) {
+  const { session } = useSession();
   return useQuery({
     queryKey: profileQueryKey,
     queryFn: () => fetchProfile(supabase),
+    enabled: session !== null,
     ...(retry === undefined ? {} : { retry }),
   });
 }
