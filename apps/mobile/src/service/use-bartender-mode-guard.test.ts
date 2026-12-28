@@ -126,4 +126,25 @@ describe("useBartenderModeGuardState fail fast", () => {
 
     expect(state).toMatchObject({ isError: false, isPending: true });
   });
+
+  it("keeps the screen when a background refetch fails but the profile is cached", () => {
+    fake.profile = {
+      isPending: false,
+      isError: true,
+      failureCount: 2,
+      data: { bartenderModeEnabled: true },
+    };
+
+    renderWithRetry(1);
+
+    expect(state).toMatchObject({ isError: false, isPending: false, allowed: true });
+  });
+
+  it("reports an error when the first load fails with nothing cached", () => {
+    fake.profile = { isPending: false, isError: true, failureCount: 2, data: undefined };
+
+    renderWithRetry(1);
+
+    expect(state).toMatchObject({ isError: true, allowed: false });
+  });
 });

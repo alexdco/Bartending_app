@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createElement, type ComponentType, type ReactNode } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { NextIntlClientProvider } from "next-intl";
@@ -32,12 +32,16 @@ vi.mock("@/i18n/navigation", () => ({
   usePathname: () => nav.pathname,
   useRouter: () => ({ replace: nav.replace, push: vi.fn(), back: vi.fn() }),
 }));
+const guestSession = vi.hoisted(() => ({ failed: false, retry: vi.fn() }));
+vi.mock("@/starter-kit/use-guest-session-failure", () => ({
+  useGuestSessionFailure: () => guestSession,
+}));
 vi.mock("@/mocktails/mocktails-hidden-area", () => ({
   MocktailsHiddenArea: ({ children }: { children: ReactNode }) => children,
 }));
 
 const { default: ServiceLayout } = await import("./layout");
-const { useProfile } = await import("@/auth/use-preferences");
+const { profileQueryKey, useProfile } = await import("@/auth/use-preferences");
 
 const profile = (bartenderModeEnabled: boolean): Profile => ({
   theme: "system",
@@ -85,6 +89,8 @@ beforeEach(() => {
   fetchProfile.mockReset();
   nav.pathname = "/service";
   nav.replace.mockReset();
+  guestSession.failed = false;
+  guestSession.retry.mockReset();
 });
 
 afterEach(() => {
@@ -150,6 +156,37 @@ describe("Service layout profile gate", () => {
     await user.click(retry);
 
     expect(await screen.findByText("Service content")).toBeTruthy();
+    expect(screen.queryByText(en.service.loadFailed)).toBeNull();
+  });
+
+  it("shows the error and Retry, not an endless spinner, when no guest session can be created (AC-6)", async () => {
+    const user = userEvent.setup();
+    guestSession.failed = true;
+    fetchProfile.mockReturnValue(new Promise(() => {}));
+
+    render(tree(serviceLayout()));
+
+    expect(screen.getByText(en.service.loadFailed)).toBeTruthy();
+    expect(screen.queryByRole("status", { name: en.service.loading })).toBeNull();
+    await user.click(screen.getByRole("button", { name: en.common.retry }));
+    expect(guestSession.retry).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the Service page when a background refetch fails but the profile is cached", async () => {
+    queryClient = new QueryClient({ defaultOptions: { queries: { retryDelay: 0 } } });
+    fetchProfile.mockResolvedValue(profile(true));
+    render(tree(serviceLayout()));
+    expect(await screen.findByText("Service content")).toBeTruthy();
+
+    fetchProfile.mockRejectedValue(new Error("offline"));
+    await act(async () => {
+      await queryClient.refetchQueries({ queryKey: profileQueryKey });
+    });
+    // TanStack notifies observers on a timer; let the gate render the new state.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
+
+    expect(queryClient.getQueryState(profileQueryKey)?.status).toBe("error");
+    expect(screen.getByText("Service content")).toBeTruthy();
     expect(screen.queryByText(en.service.loadFailed)).toBeNull();
   });
 
