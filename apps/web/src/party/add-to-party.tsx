@@ -35,7 +35,7 @@ import { useAddPartyPlanDrink, useCreatePartyPlan, usePartyPlans } from "./use-p
 const L = PARTY_PLAN_LIMITS;
 
 const itemClass =
-  "flex items-center justify-between gap-three px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected data-[disabled]:opacity-50 data-[disabled]:cursor-not-allowed focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
+  "flex items-center justify-between gap-three px-four py-two text-label outline-none data-[highlighted]:bg-surface-selected data-[disabled]:opacity-50 data-[disabled]:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
 type Outcome =
   | { kind: "added"; planId: string; result: AddToPartyOutcome }
