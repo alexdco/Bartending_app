@@ -9,6 +9,10 @@ export function createSupabaseClient(
   storage?: SupportedStorage,
 ): SupabaseClient<Database> {
   return createClient<Database>(url, anonKey, {
+    // TanStack Query owns retries for app reads; the built in PostgREST retry
+    // (1s, 2s, 4s per call) stacked under it and slowed every error state
+    // (spec 0038 AC-6).
+    db: { retry: false },
     auth: {
       persistSession: true,
       autoRefreshToken: true,

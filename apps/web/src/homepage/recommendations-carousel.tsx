@@ -1,7 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { HOMEPAGE_CAROUSEL_LIMIT, isSessionError } from "@bartendingapp/shared";
+import {
+  HOMEPAGE_CAROUSEL_LIMIT,
+  hasNoRealRecommendations,
+  isSessionError,
+} from "@bartendingapp/shared";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { Carousel, CarouselItem, CarouselSkeleton } from "./carousel";
 import { ClassicsCarousel } from "./classics-carousel";
@@ -24,8 +28,9 @@ export function RecommendationsCarousel({ onSessionError }: { onSessionError: ()
 
   const recipes = (data ?? []).slice(0, HOMEPAGE_CAROUSEL_LIMIT);
 
-  // Spec 0038 AC-4: succeeded with zero results, so offer classics instead.
-  if (recipes.length === 0) {
+  // Spec 0038 AC-4: succeeded with nothing but the A to Z fallback (a guest
+  // with no signals) or zero rows, so offer classics instead.
+  if (hasNoRealRecommendations(recipes)) {
     return <ClassicsCarousel />;
   }
 

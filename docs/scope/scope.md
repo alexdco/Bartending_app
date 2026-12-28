@@ -862,7 +862,7 @@ New visitors hit thin pages: Popular says regions "haven't been tagged yet", Dri
   - [x] Back fallback on web (depth counter of real history pushes, per page parent routes) and the mobile Bartender build fallback, satisfies AC-8
   - [x] Labels, card structure, and keyboard: hero alt, favorite beside the card link with a fixed name, mobile row labels, skip link, nav focus styles, jsx-a11y lint, satisfies AC-9, AC-10, AC-11, AC-12, AC-13, AC-14, AC-15
 - [ ] Verify it: `/check verify empty states, UX polish, and accessibility`
-- [ ] Test it: `/test empty states, UX polish, and accessibility`
+- [x] Test it: `/test empty states, UX polish, and accessibility`
 Spec [0038](../specs/0038-empty-states-ux-accessibility/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web`, `apps/mobile`
 
 ### 47. Recipe page performance · in-progress

@@ -14,6 +14,31 @@ describe("createSupabaseClient", () => {
   it("throws when the URL is empty", () => {
     expect(() => createSupabaseClient("", "anon-key")).toThrow();
   });
+
+  // Spec 0038 AC-6: TanStack Query owns retries, so a failed read is one
+  // request, not four (the built in 1s, 2s, 4s PostgREST retry).
+  it("sends a failed read once, leaving retries to the caller", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn<typeof fetch>(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const client = createSupabaseClient("https://example.supabase.co", "anon-key");
+      const read = client.from("user_preferences").select("theme").maybeSingle();
+      await vi.advanceTimersByTimeAsync(10_000);
+      const { error } = await read;
+
+      expect(error).not.toBeNull();
+      const restCalls = fetchMock.mock.calls.filter(([url]) =>
+        String(url).includes("/rest/v1/user_preferences"),
+      );
+      expect(restCalls).toHaveLength(1);
+    } finally {
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
+  });
 });
 
 // A fake auth client whose session only appears once the anonymous sign in
