@@ -13,7 +13,7 @@ Run these after the live rollout: migration `20261012120000_catalog_cleanup.sql`
 - [x] Mobile: open an old Orgasm id → "Recipe not found" → AC-3
 - [x] Web and mobile: a recipe with Ice (e.g. Mojito) → no "Add to pantry" or "Add to shopping list" on the Ice line; other lines still have them → AC-10
 - [x] Web and mobile: pantry and shopping list ingredient search for "ice" and "water" → neither offered (Soda Water, Tonic Water still are) → AC-10
-- [ ] Web and mobile: house recipe form ingredient search for "ice" → Ice offered; web admin recipe form suggestions → Ice offered; bartender 86 list still lists Ice → AC-13
+- [x] Web and mobile: house recipe form ingredient search for "ice" → Ice offered; web admin recipe form suggestions → Ice offered; bartender 86 list still lists Ice → AC-13
 - [ ] Web: pantry with only Light Rum, Lime, Coca-Cola → Cuba Libre is a full match (Ice not in missing) → AC-11
 - [ ] Web: Americano lists Soda Water; Old Fashioned lists Orange Peel and Cherry; Broadside instructions say "bitters" → AC-9
 - [ ] Web: glass on a former "Highball Glass" recipe reads "Highball glass"; a former "Coupe Glass" reads "Coupe" → AC-6
