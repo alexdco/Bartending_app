@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { SymbolView } from "expo-symbols";
 import { useRouter } from "expo-router";
@@ -43,6 +43,8 @@ const withoutId = (set: ReadonlySet<string>, id: string): ReadonlySet<string> =>
 
 export interface UnlockIngredientsSectionProps {
   readonly hasPantryItems: boolean;
+  /** Shown when there is nothing to suggest, so its tab is never blank (spec 0108 AC-3). */
+  readonly empty: ReactNode;
   /** AC-7: the screen owns the "Unlocked N drinks" line so it outlives the section. */
   readonly onUnlocked: (unlockCount: number) => void;
   /** Spec 0093 AC-3: the "Campari hidden · Undo" line, set after the write lands. */
@@ -53,9 +55,10 @@ export interface UnlockIngredientsSectionProps {
   readonly onAction: () => void;
 }
 
-// Spec 0070: "One more ingredient", the pantry list footer on mobile (AC-1).
+// Spec 0070: "One more ingredient", a tab of Pantry on mobile (AC-1, spec 0108 AC-3).
 export function UnlockIngredientsSection({
   hasPantryItems,
+  empty,
   onUnlocked,
   onHidden,
   onRestored,
@@ -87,7 +90,7 @@ export function UnlockIngredientsSection({
   }
 
   if (!hasPantryItems) {
-    return null;
+    return empty;
   }
 
   const rows = unlock.data ?? [];
@@ -190,11 +193,11 @@ export function UnlockIngredientsSection({
 
   if (rows.length === 0) {
     // Spec 0093 AC-10: everything that would rank is hidden, so a slim form
-    // keeps those entries restorable. Otherwise, 0070 AC-1: no section.
+    // keeps those entries restorable. Otherwise, the empty state.
     const someHiddenWouldRank =
       dismissals.isSuccess && dismissals.data.some((entry) => entry.unlockCount !== null);
     if (!someHiddenWouldRank) {
-      return null;
+      return empty;
     }
     return (
       <View style={styles.section}>
@@ -320,7 +323,6 @@ export function UnlockIngredientsSection({
 const styles = StyleSheet.create({
   section: {
     gap: Spacing.two,
-    paddingTop: Spacing.four,
   },
   row: {
     gap: Spacing.two,

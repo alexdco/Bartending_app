@@ -16,9 +16,10 @@ The native iOS and Android app, built with React Native via Expo (managed, custo
 | `src/app/(tabs)/index.tsx` | Home screen |
 | `src/lib/supabase.ts` | Supabase client for mobile |
 | `src/constants/theme.ts` | Theme tokens |
-| `src/components/app-tabs.tsx` | The four tabs (Home, Search, My bar, Saved; spec 0106) |
+| `src/components/app-tabs.tsx` | The five tabs (Home, Search, My bar, Saved, Menu; specs 0106, 0108) |
 | `src/components/floating-tab-bar.tsx`, `tab-bar-space.ts` | The floating tab bar, and `useTabBarSpace()`, the bottom padding every tab screen needs |
-| `src/app/(tabs)/my-bar.tsx` | Drink ideas, Pantry and Shopping list, picked by the `section` route parameter |
+| `src/app/(tabs)/my-bar.tsx` | The My bar overview and its sections (Drink ideas, Invent a drink, Pantry, Shopping list), picked by the `section` route parameter; `tab` picks a Pantry tab |
+| `src/menu/menu-groups.ts` | What the Menu tab lists, and for whom. A new feature that is not a tab goes here (spec 0108) |
 | `src/i18n/index.ts`, `src/i18n/locales/` | i18next setup and UI strings per locale (`en.json`, `es.json`) |
 
 ## Commands

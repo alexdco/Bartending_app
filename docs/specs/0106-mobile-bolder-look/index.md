@@ -1,7 +1,7 @@
 # 0106. A bolder mobile look
 
 **Date**: 2026-12-27
-**Status**: In Progress
+**Status**: In Progress (the four tabs in AC-1, the account button in AC-3 and the segmented control in AC-4 are replaced by [spec 0108](../0108-mobile-feature-access/index.md))
 
 ## Summary
 

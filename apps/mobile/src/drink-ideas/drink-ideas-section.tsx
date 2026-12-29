@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { ScrollView, StyleSheet, Text as RNText, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useEffect, useMemo, useRef } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/button";
@@ -11,88 +10,21 @@ import { Text } from "@/components/text";
 import { Spacing } from "@/constants/theme";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { usePantry } from "@/pantry/use-pantry";
-import {
-  buildDrinkIdeaGeneratedEvent,
-  drinkIdeaLimitMessage,
-  GenerateDrinkIdeaError,
-  type Locale,
-} from "@bartendingapp/shared";
-import { useActiveLocale } from "@/i18n";
+import { buildDrinkIdeaGeneratedEvent } from "@bartendingapp/shared";
 import { track } from "@/analytics/posthog-client";
 import { useDrinkIdeas, useDrinkIdeasGearEmpty } from "@/drink-ideas/use-drink-ideas";
 import { GearEmptyState } from "@/pantry/gear-empty-state";
 import { GearFilterChip } from "@/pantry/gear-filter-chip";
-import { useGenerateDrinkIdea } from "@/drink-ideas/use-generate-drink-idea";
-import { GeneratedRecipeCard } from "@/drink-ideas/generated-recipe-card";
-import { useMocktailsOnly } from "@/mocktails/mocktails-context";
+import {
+  DrinkIdeaGenerator,
+  MIN_PANTRY_INGREDIENTS_FOR_GENERATION,
+} from "@/drink-ideas/drink-idea-generator";
 import { openDrinkIdea } from "@/drink-ideas/drink-idea-opened";
 import { goToTab } from "@/navigation/go-to-tab";
 
-const MIN_PANTRY_INGREDIENTS_FOR_GENERATION = 2;
-
-function generateErrorMessage(reason: GenerateDrinkIdeaError["reason"], resetsAt?: string): string {
-  switch (reason) {
-    case "no_session":
-      return "We couldn't verify your session. Check your connection and try again.";
-    case "quota_exceeded":
-      return resetsAt
-        ? `You've reached today's generation limit. Try again after ${new Date(resetsAt).toLocaleString()}.`
-        : "You've reached today's generation limit. Try again tomorrow.";
-    case "pantry_too_small":
-      return "Add a couple more pantry ingredients to generate an idea.";
-    default:
-      return "We couldn't generate a drink idea. Try again.";
-  }
-}
-
-// This screen has no translation support yet (feature 41), so its copy stays
-// English; the reset time still follows the app's locale (spec 0034 AC-6).
-const SCREEN_COPY_LOCALE: Locale = "en";
-
-function generateErrorDescription(
-  error: unknown,
-  formatLocale: Locale,
-  onSignIn: () => void,
-  mocktailsOnly: boolean,
-): ReactNode {
-  if (!(error instanceof GenerateDrinkIdeaError)) {
-    return generateErrorMessage("generation_failed");
-  }
-
-  const limitMessage =
-    error.reason === "quota_exceeded"
-      ? drinkIdeaLimitMessage(
-          // Spec 0063 AC-12: the visitor stays a guest in mocktails only mode,
-          // so the copy without the sign in offer is chosen.
-          mocktailsOnly
-            ? { resetsAt: error.resetsAt, limitReason: error.limitReason, signInHelps: false }
-            : error,
-          { copyLocale: SCREEN_COPY_LOCALE, formatLocale },
-        )
-      : null;
-
-  if (!limitMessage) {
-    return generateErrorMessage(error.reason, error.resetsAt);
-  }
-
-  return (
-    <>
-      {limitMessage.before}
-      {limitMessage.signInText && (
-        <RNText accessibilityRole="link" onPress={onSignIn} style={styles.inlineLink}>
-          {limitMessage.signInText}
-        </RNText>
-      )}
-      {limitMessage.after}
-    </>
-  );
-}
-
-/** The Drink ideas section of My bar (spec 0106 AC-4). */
+/** The Drink ideas section of My bar (specs 0106 AC-4, 0108 AC-1). */
 export function DrinkIdeasSection() {
   const tabBarSpace = useTabBarSpace();
-  const router = useRouter();
-  const mocktailsOnly = useMocktailsOnly();
 
   const { t } = useTranslation();
   const pantry = usePantry();
@@ -100,8 +32,6 @@ export function DrinkIdeasSection() {
   const pantryIsEmpty = pantry.isSuccess && pantry.data.length === 0;
   const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } =
     useDrinkIdeas({ enabled: pantry.isSuccess && pantry.data.length > 0 });
-  const generateDrinkIdea = useGenerateDrinkIdea();
-  const locale = useActiveLocale();
 
   const matches = useMemo(() => data?.pages.flat() ?? [], [data]);
   const canMakeNow = useMemo(() => matches.filter((match) => match.missingRatio === 0), [matches]);
@@ -130,28 +60,7 @@ export function DrinkIdeasSection() {
   const generateSection = canGenerate && (
     <View style={styles.section}>
       <Text variant="heading">Something new</Text>
-      {generateDrinkIdea.data ? (
-        <GeneratedRecipeCard idea={generateDrinkIdea.data} />
-      ) : generateDrinkIdea.error ? (
-        <EmptyState
-          title="Couldn't generate an idea"
-          description={generateErrorDescription(
-            generateDrinkIdea.error,
-            locale,
-            () => router.push("/account"),
-            mocktailsOnly,
-          )}
-          action={<Button onPress={() => generateDrinkIdea.mutate()}>Retry</Button>}
-        />
-      ) : (
-        <Button
-          variant="secondary"
-          onPress={() => generateDrinkIdea.mutate()}
-          disabled={generateDrinkIdea.isPending}
-        >
-          {generateDrinkIdea.isPending ? "Generating…" : "Generate a new idea"}
-        </Button>
-      )}
+      <DrinkIdeaGenerator />
     </View>
   );
 
@@ -306,8 +215,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: Spacing.four,
-  },
-  inlineLink: {
-    textDecorationLine: "underline",
   },
 });

@@ -24,7 +24,8 @@
     "service": "Servicio",
     "learn": "Aprender",
     "quizzes": "Cuestionarios",
-    "myBar": "Mi bar"
+    "myBar": "Mi bar",
+    "menu": "Menú"
   },
   "menu": {
     "account": "Cuenta",
@@ -1098,5 +1099,38 @@
     "timerPill": "Temporizador {{seconds}} s",
     "timerPillPaused": "Temporizador en pausa, {{seconds}} s",
     "timerPillLabel": "{{status}}, ir al paso del temporizador"
+  },
+  "myBar": {
+    "seeAll": "Ver todo",
+    "scan": "Escanear",
+    "ideasHint": "Según tu despensa",
+    "gearHint": "Utensilios y cristalería",
+    "invent": "Inventa un trago",
+    "inventHint": "Una idea nueva con tu despensa",
+    "inventIntro": "Recibe una receta nueva hecha con lo que tienes.",
+    "inventNeedsMore": "Agrega un par de ingredientes más a tu despensa para inventar un trago.",
+    "starterKit": "Kit de inicio",
+    "starterKitHint": "Qué comprar primero",
+    "tabBottles": "Botellas",
+    "tabNext": "Comprar",
+    "nextEmptyTitle": "Aún no hay sugerencias",
+    "nextEmptyBody": "Agrega más botellas a tu despensa y te diremos cuál comprar después.",
+    "pantryCount_zero": "Nada agregado aún",
+    "pantryCount_one": "{{value}} ingrediente",
+    "pantryCount_other": "{{value}} ingredientes",
+    "shoppingCount_zero": "Nada por comprar",
+    "shoppingCount_one": "{{value}} por comprar",
+    "shoppingCount_other": "{{value}} por comprar",
+    "partyCount_zero": "Aún no hay planes",
+    "partyCount_one": "{{value}} plan",
+    "partyCount_other": "{{value}} planes"
+  },
+  "menuTab": {
+    "account": "Cuenta y ajustes",
+    "accountHint": "Idioma, tema, cerrar sesión",
+    "guestHint": "Tu cuenta, idioma y tema",
+    "plan": "Planea y abastécete",
+    "discover": "Descubre",
+    "create": "Crea y sirve"
   }
 }

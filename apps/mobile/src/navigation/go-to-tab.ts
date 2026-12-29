@@ -7,10 +7,10 @@ import { router } from "expo-router";
 // right. `canDismiss()` is true exactly when a stack screen sits above
 // (tabs), because no tab nests its own stack (spec 0102 Key invariants).
 
-// The four tabs (spec 0106), one source for these types and the route test, which asserts
+// The five tabs (specs 0106, 0108), one source for these types and the route test, which asserts
 // it equals the files in src/app/(tabs)/. Written by hand: typed routes only
 // exist after the dev server generates them.
-export const TAB_PATHS = ["/", "/search", "/my-bar", "/saved"] as const;
+export const TAB_PATHS = ["/", "/search", "/my-bar", "/saved", "/menu"] as const;
 
 export type TabPath = (typeof TAB_PATHS)[number];
 

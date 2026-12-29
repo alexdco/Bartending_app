@@ -13,6 +13,7 @@ const ICONS: Readonly<Record<string, SymbolViewProps["name"]>> = {
   search: { ios: "magnifyingglass", android: "search", web: "search" },
   "my-bar": { ios: "wineglass", android: "liquor", web: "liquor" },
   saved: { ios: "heart", android: "favorite", web: "favorite" },
+  menu: { ios: "square.grid.2x2", android: "grid_view", web: "grid_view" },
 };
 
 /** The bar would otherwise ride up over the results while someone types. */

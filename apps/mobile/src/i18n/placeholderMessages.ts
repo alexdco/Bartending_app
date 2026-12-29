@@ -115,6 +115,9 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // Copied from web's reviewed spec 0074 shelf scan strings: the ingredient,
   // the reset time, and the label text the model read; ru phrases each as
   // label plus value.
+  "myBar.pantryCount": ["value"],
+  "myBar.partyCount": ["value"],
+  "myBar.shoppingCount": ["value"],
   "pantry.scan.checkboxLabel": ["ingredient"],
   "pantry.scan.limit": ["time"],
   "pantry.scan.notInCatalog": ["label"],

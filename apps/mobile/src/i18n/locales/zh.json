@@ -24,7 +24,8 @@
     "service": "出品",
     "learn": "学习",
     "quizzes": "测验",
-    "myBar": "我的吧台"
+    "myBar": "我的吧台",
+    "menu": "菜单"
   },
   "menu": {
     "account": "账号",
@@ -1057,5 +1058,35 @@
     "timerPill": "计时 {{seconds}} 秒",
     "timerPillPaused": "计时已暂停，{{seconds}} 秒",
     "timerPillLabel": "{{status}}，前往计时步骤"
+  },
+  "myBar": {
+    "seeAll": "查看全部",
+    "scan": "扫描",
+    "ideasHint": "根据你的原料推荐",
+    "gearHint": "工具和酒杯",
+    "invent": "创作饮品",
+    "inventHint": "用你的原料想出新点子",
+    "inventIntro": "用你现有的原料生成一份全新配方。",
+    "inventNeedsMore": "再添加几种原料即可创作饮品。",
+    "starterKit": "入门套装",
+    "starterKitHint": "先买什么",
+    "tabBottles": "酒瓶",
+    "tabNext": "下一瓶",
+    "nextEmptyTitle": "暂无推荐",
+    "nextEmptyBody": "添加更多原料后，我们会告诉你下一瓶该买什么。",
+    "pantryCount_zero": "尚未添加",
+    "pantryCount_other": "{{value}} 种原料",
+    "shoppingCount_zero": "没有要买的",
+    "shoppingCount_other": "{{value}} 件待购",
+    "partyCount_zero": "还没有计划",
+    "partyCount_other": "{{value}} 个计划"
+  },
+  "menuTab": {
+    "account": "账号与设置",
+    "accountHint": "语言、主题、退出登录",
+    "guestHint": "账号、语言和主题",
+    "plan": "计划与备料",
+    "discover": "发现",
+    "create": "创作与出品"
   }
 }

@@ -24,7 +24,8 @@
     "service": "Service",
     "learn": "Learn",
     "quizzes": "Quizzes",
-    "myBar": "My bar"
+    "myBar": "My bar",
+    "menu": "Menu"
   },
   "menu": {
     "account": "Account",
@@ -1098,5 +1099,38 @@
     "timerPill": "Timer {{seconds}} s",
     "timerPillPaused": "Timer paused, {{seconds}} s",
     "timerPillLabel": "{{status}}, go to the timer step"
+  },
+  "myBar": {
+    "seeAll": "See all",
+    "scan": "Scan",
+    "ideasHint": "Matched to your pantry",
+    "gearHint": "Tools and glassware",
+    "invent": "Invent a drink",
+    "inventHint": "A new idea from your pantry",
+    "inventIntro": "Get a brand new recipe made from what you have.",
+    "inventNeedsMore": "Add a couple more ingredients to your pantry to invent a drink.",
+    "starterKit": "Starter kit",
+    "starterKitHint": "What to buy first",
+    "tabBottles": "Bottles",
+    "tabNext": "Buy next",
+    "nextEmptyTitle": "Nothing to suggest yet",
+    "nextEmptyBody": "Add more bottles to your pantry and we'll show which one to buy next.",
+    "pantryCount_zero": "Nothing added yet",
+    "pantryCount_one": "{{value}} ingredient",
+    "pantryCount_other": "{{value}} ingredients",
+    "shoppingCount_zero": "Nothing to buy",
+    "shoppingCount_one": "{{value}} to buy",
+    "shoppingCount_other": "{{value}} to buy",
+    "partyCount_zero": "No plans yet",
+    "partyCount_one": "{{value}} plan",
+    "partyCount_other": "{{value}} plans"
+  },
+  "menuTab": {
+    "account": "Account and settings",
+    "accountHint": "Language, theme, sign out",
+    "guestHint": "Your account, language and theme",
+    "plan": "Plan and stock up",
+    "discover": "Discover",
+    "create": "Create and serve"
   }
 }

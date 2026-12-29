@@ -350,9 +350,9 @@ const scanFixture = (text: string) =>
 // --- Tests ----------------------------------------------------------------
 
 describe("route set (spec 0102)", () => {
-  it("derives the four tab paths from the (tabs) group, matching TAB_PATHS in go-to-tab", () => {
+  it("derives the five tab paths from the (tabs) group, matching TAB_PATHS in go-to-tab", () => {
     expect([...TAB_PATHS].sort()).toEqual([...DECLARED_TAB_PATHS].sort());
-    expect(TAB_PATHS.size).toBe(4);
+    expect(TAB_PATHS.size).toBe(5);
   });
 
   it("strips groups and a trailing index, and keeps dynamic segments", () => {
