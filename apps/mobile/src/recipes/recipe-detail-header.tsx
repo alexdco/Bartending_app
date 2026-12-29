@@ -10,7 +10,12 @@ import { SaveToCollection } from "@/collections/save-to-collection";
 import { FavoriteToggle } from "@/favorites/favorite-toggle";
 import { useAddFavorite, useRemoveFavorite } from "@/favorites/use-favorite-mutations";
 import { RecipeRating } from "@/ratings/recipe-rating";
-import { THECOCKTAILDB_CREDIT_URL, type RecipeDetail } from "@bartendingapp/shared";
+import {
+  buildCreatorCreditTappedEvent,
+  THECOCKTAILDB_CREDIT_URL,
+  type RecipeDetail,
+} from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 import { ExternalLink } from "@/components/external-link";
 import { alcoholicStatusLabel } from "./format";
 import { RecipeImage } from "./recipe-image";
@@ -28,6 +33,7 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
   const [isFavorited, setIsFavorited] = useState(recipe.isFavorited);
   const router = useRouter();
   const basedOn = recipe.basedOn;
+  const creatorPublicId = recipe.creatorPublicId;
 
   const handleToggle = () => {
     const nextIsFavorited = !isFavorited;
@@ -62,14 +68,37 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
         <StrengthLine key={recipe.id} recipe={recipe} />
       </View>
       <RecipeRating recipeId={recipe.id} />
-      {/* Spec 0064 AC-16: the name is plain text, read live from the author's profile. */}
-      {recipe.credit && (
-        <Text variant="bodySmall" muted>
-          {recipe.credit.kind === "named"
-            ? t("recipe.submittedBy", { name: recipe.credit.name })
-            : t("recipe.submittedByCommunity")}
-        </Text>
-      )}
+      {/* Spec 0064 AC-16: the name is read live from the author's profile.
+          Spec 0110 AC-4, AC-11: it opens their creator page while that page is
+          shown to this reader (the detail is fetched with their session). */}
+      {recipe.credit &&
+        (recipe.credit.kind === "named" && creatorPublicId ? (
+          <Text
+            variant="bodySmall"
+            muted
+            accessibilityRole="link"
+            style={styles.credit}
+            onPress={() => {
+              const event = buildCreatorCreditTappedEvent({
+                recipe_id: recipe.id,
+                public_id: creatorPublicId,
+              });
+              track(event.name, event.properties);
+              router.push({
+                pathname: "/creator/[publicId]",
+                params: { publicId: creatorPublicId },
+              });
+            }}
+          >
+            {t("recipe.submittedBy", { name: recipe.credit.name })}
+          </Text>
+        ) : (
+          <Text variant="bodySmall" muted>
+            {recipe.credit.kind === "named"
+              ? t("recipe.submittedBy", { name: recipe.credit.name })
+              : t("recipe.submittedByCommunity")}
+          </Text>
+        ))}
       {/* Spec 0083 AC-17: present only while the original is visible to this reader. */}
       {basedOn && (
         <Text

@@ -1132,5 +1132,38 @@
     "plan": "Planeje e abasteça",
     "discover": "Descubra",
     "create": "Crie e sirva"
+  },
+  "creators": {
+    "contributorSince": "Colaborador desde {{date}}",
+    "recipeCount_one": "{{count}} receita",
+    "recipeCount_other": "{{count}} receitas",
+    "commentCount_one": "{{count}} comentário",
+    "commentCount_other": "{{count}} comentários",
+    "notEnoughRatings": "Ainda não há avaliações suficientes",
+    "recipesHeading": "Receitas",
+    "noRatings": "Sem avaliações",
+    "loadMore": "Carregar mais",
+    "loadError": "Não foi possível carregar esta página",
+    "loadMoreError": "Não foi possível carregar mais receitas",
+    "loading": "Carregando",
+    "loadingRecipes": "Carregando receitas",
+    "nameNotApproved": "Seu nome ainda não foi aprovado",
+    "notFoundTitle": "Página não encontrada",
+    "notFoundBody": "Esta página de criador não existe ou não está disponível.",
+    "retry": "Tentar de novo",
+    "noMocktails": "Ainda não há mocktails de {{name}}",
+    "shareLabel": "Compartilhar esta página",
+    "sectionHeading": "Página de criador",
+    "showSwitch": "Mostrar minha página de criador",
+    "viewMyPage": "Ver minha página",
+    "saveError": "Não foi possível salvar. Tente de novo.",
+    "loadMineError": "Não foi possível carregar sua página de criador.",
+    "status": {
+      "submissions_blocked": "Sua página não está disponível no momento.",
+      "name_pending": "Sua página aparece quando seu nome de exibição for aprovado.",
+      "no_live_recipe": "Sua página aparece quando uma das suas receitas for publicada.",
+      "hidden": "Sua página está oculta. Só você pode vê-la.",
+      "live": "Sua página é pública."
+    }
   }
 }
