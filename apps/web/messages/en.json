@@ -2096,5 +2096,18 @@
     "timerPill": "Timer {seconds} s",
     "timerPillPaused": "Timer paused, {seconds} s",
     "timerPillLabel": "{status}, go to the timer step"
+  },
+  "creators": {
+    "contributorSince": "Contributor since {date}",
+    "recipeCount": "{count, plural, one {# recipe} other {# recipes}}",
+    "commentCount": "{count, plural, one {# comment} other {# comments}}",
+    "notEnoughRatings": "Not enough ratings yet",
+    "recipesHeading": "Recipes",
+    "noRatings": "No ratings yet",
+    "loadMore": "Load more",
+    "loadError": "Couldn't load this page",
+    "loadMoreError": "Couldn't load more recipes",
+    "loadingRecipes": "Loading recipes",
+    "nameNotApproved": "Your name isn't approved yet"
   }
 }

@@ -16,6 +16,7 @@ import {
   type RecipeBasedOn,
   type RecipeCredit,
 } from "./submissions/credit";
+import { isCreatorPublicId } from "./creatorPublicId";
 import { missingToolsFromRow, type GearTool, type GlassFamily } from "./gear";
 
 /**
@@ -363,6 +364,11 @@ export interface RecipeDetail {
   mocktailSafe: boolean;
   /** Community recipes credit their author; null for catalog and admin recipes (spec 0064 AC-16). */
   credit: RecipeCredit | null;
+  /**
+   * The author's creator page id while that page is shown to this reader;
+   * null keeps the credit plain text (spec 0110 AC-4, AC-11).
+   */
+  creatorPublicId: string | null;
   /** The original a community recipe riffs on, while the reader can see it (spec 0083 AC-17). */
   basedOn: RecipeBasedOn | null;
   /**
@@ -456,6 +462,7 @@ export async function fetchRecipeDetail(
     // Fails closed: a missing column reads as not safe.
     mocktailSafe: data.mocktail_safe === true,
     credit: toRecipeCredit(data.is_community, data.submitted_by_name),
+    creatorPublicId: isCreatorPublicId(data.creator_public_id) ? data.creator_public_id : null,
     basedOn: toRecipeBasedOn(data.based_on),
     // An unknown or missing value reads as en, the fallback text language.
     instructionsLocale: isSupportedLocale(data.instructions_locale)

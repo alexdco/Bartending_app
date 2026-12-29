@@ -124,7 +124,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 111 | Weekly drink idea digest | Slice 40 | planned |
 | 112 | Pour cost and menu pricing | Slice 40 | planned |
 | 113 | Guest menu with QR code | Slice 40 | planned |
-| 114 | Community creator pages | Slice 40 | planned |
+| 114 | Community creator pages | Slice 40 | in-progress |
 | 115 | Admin Learn article management | Slice 41 | in-progress |
 | 116 | Emerald Speakeasy palette | Foundation | in-progress |
 | 117 | Mobile stack navigation | Slice 42 | in-progress |
@@ -1632,10 +1632,19 @@ Publish the bar's current menu as a public, read only page with a printable QR c
 
 **For the community (114)**
 
-### 114. Community creator pages · needs a decision
+### 114. Community creator pages · in-progress
 A public page per contributor listing their approved recipes, ratings, and comment count, with a privacy option to hide the page. Needs feature 86 first so display names are screened (N-22, feature 68).
 **Done when:** each contributor with an approved recipe has a public page they can hide, showing only screened names.
-- [ ] Design it (spec): `/architect community creator pages`
+- [x] Design it (spec): [0110](../specs/0110-community-creator-pages/index.md)
+- [ ] Build it: `/develop community creator pages`
+  - [x] Thin thread on web: `creator_pages` with its trigger and backfill, `screened_at` in the two spec 0068 functions, the status, visibility, and guest comment helpers, `get_creator_page`, `fetch_creator_recipes`, `fetch_recipe_detail` with `creator_public_id`, the SQL check script, shared `creatorPages.ts`, the web page, and the linked credit, satisfies AC-1 to AC-4, AC-8, AC-9, AC-11 to AC-13, AC-18, AC-19
+  - [ ] Owner controls on web: `get_my_creator_page`, `set_creator_page_hidden`, the account section, and the owner preview banner, satisfies AC-5 to AC-7, AC-18, AC-19
+  - [ ] Discovery on web: metadata, JSON-LD, sitemap via `list_live_creator_pages`, share card and share action, the mocktails client filter, and analytics, satisfies AC-10, AC-14, AC-15, AC-17
+  - [ ] Mobile: creator screen, pressable credit, account section, share, mocktails, analytics, as an EAS Update checked on the emulator, satisfies AC-1 to AC-7, AC-10, AC-15, AC-17, AC-18
+  - [ ] App links: `/<locale>/creators/` claims, parser, `+native-intent.tsx`, the extended spec 0105 guard, amend spec 0105 AC-5, then a store build, satisfies AC-16
+- [ ] Verify it: `/check verify community creator pages`
+- [ ] Test it: `/test community creator pages`
+Spec [0110](../specs/0110-community-creator-pages/index.md) · code in `supabase/migrations`, `supabase/tests`, `packages/shared/src/creatorPages.ts`, `packages/shared/src/appLinks.ts`, `apps/web/src/creators/`, `apps/web/src/app/[locale]/creators/`, `apps/mobile/src/creators/`, `apps/mobile/src/app/creator/`
 
 ## Slice 41: Admin Learn article management
 
@@ -2064,6 +2073,8 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Promote the app on shared web pages**: an iOS Smart App Banner or an Open in app button on the web recipe page, once the store listings exist and the App Store app id is known (feature 120) · needs a decision · from spec 0105
 - **Share links on cocktailist.bar**: move `EXPO_PUBLIC_SITE_URL` and `NEXT_PUBLIC_SITE_URL` to the custom domain, which also moves canonical URLs, the sitemap, and OG images (feature 120) · needs a decision · from spec 0105
 - **Open more shared links in the app**: learn articles, quizzes, and shared collections (`/<locale>/c/...`), if usage shows people sharing them (feature 120) · from spec 0105
+- **Reset my creator page link**: an owner action that rotates `creator_pages.public_id`, if anyone asks for it (feature 114) · from spec 0110
+- **Creator page bio or avatar**: a short bio or a photo on the creator page, each needing its own screening pipeline (feature 114) · from spec 0110
 
 ## Legend
 

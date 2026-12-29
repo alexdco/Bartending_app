@@ -2096,5 +2096,18 @@
     "timerPill": "Таймер {seconds} с",
     "timerPillPaused": "Таймер на паузе, {seconds} с",
     "timerPillLabel": "{status}, перейти к шагу с таймером"
+  },
+  "creators": {
+    "contributorSince": "Участник с: {date}",
+    "recipeCount": "{count, plural, one {# рецепт} few {# рецепта} many {# рецептов} other {# рецепта}}",
+    "commentCount": "{count, plural, one {# комментарий} few {# комментария} many {# комментариев} other {# комментария}}",
+    "notEnoughRatings": "Пока мало оценок",
+    "recipesHeading": "Рецепты",
+    "noRatings": "Оценок пока нет",
+    "loadMore": "Показать ещё",
+    "loadError": "Не удалось загрузить страницу",
+    "loadMoreError": "Не удалось загрузить ещё рецепты",
+    "loadingRecipes": "Загрузка рецептов",
+    "nameNotApproved": "Ваше имя ещё не одобрено"
   }
 }

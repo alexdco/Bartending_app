@@ -2096,5 +2096,18 @@
     "timerPill": "Timer {seconds} s",
     "timerPillPaused": "Timer pausado, {seconds} s",
     "timerPillLabel": "{status}, ir para o passo do timer"
+  },
+  "creators": {
+    "contributorSince": "Colaborador desde {date}",
+    "recipeCount": "{count, plural, one {# receita} other {# receitas}}",
+    "commentCount": "{count, plural, one {# comentário} other {# comentários}}",
+    "notEnoughRatings": "Ainda não há avaliações suficientes",
+    "recipesHeading": "Receitas",
+    "noRatings": "Sem avaliações",
+    "loadMore": "Carregar mais",
+    "loadError": "Não foi possível carregar esta página",
+    "loadMoreError": "Não foi possível carregar mais receitas",
+    "loadingRecipes": "Carregando receitas",
+    "nameNotApproved": "Seu nome ainda não foi aprovado"
   }
 }

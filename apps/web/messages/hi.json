@@ -2096,5 +2096,18 @@
     "timerPill": "टाइमर {seconds} सेकंड",
     "timerPillPaused": "टाइमर रुका हुआ, {seconds} सेकंड",
     "timerPillLabel": "{status}, टाइमर वाले चरण पर जाएं"
+  },
+  "creators": {
+    "contributorSince": "{date} से योगदानकर्ता",
+    "recipeCount": "{count, plural, one {# रेसिपी} other {# रेसिपी}}",
+    "commentCount": "{count, plural, one {# टिप्पणी} other {# टिप्पणियाँ}}",
+    "notEnoughRatings": "अभी पर्याप्त रेटिंग नहीं हैं",
+    "recipesHeading": "रेसिपी",
+    "noRatings": "अभी कोई रेटिंग नहीं",
+    "loadMore": "और देखें",
+    "loadError": "यह पेज लोड नहीं हो सका",
+    "loadMoreError": "और रेसिपी लोड नहीं हो सकीं",
+    "loadingRecipes": "रेसिपी लोड हो रही हैं",
+    "nameNotApproved": "आपका नाम अभी स्वीकृत नहीं हुआ है"
   }
 }

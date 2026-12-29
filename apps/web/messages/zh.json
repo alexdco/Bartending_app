@@ -2096,5 +2096,18 @@
     "timerPill": "计时 {seconds} 秒",
     "timerPillPaused": "计时已暂停，{seconds} 秒",
     "timerPillLabel": "{status}，前往计时步骤"
+  },
+  "creators": {
+    "contributorSince": "{date}起投稿",
+    "recipeCount": "{count, plural, other {# 个配方}}",
+    "commentCount": "{count, plural, other {# 条评论}}",
+    "notEnoughRatings": "评分还不够",
+    "recipesHeading": "配方",
+    "noRatings": "暂无评分",
+    "loadMore": "加载更多",
+    "loadError": "无法加载此页面",
+    "loadMoreError": "无法加载更多配方",
+    "loadingRecipes": "正在加载配方",
+    "nameNotApproved": "你的名字尚未通过审核"
   }
 }

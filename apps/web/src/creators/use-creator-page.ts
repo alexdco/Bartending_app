@@ -1,0 +1,98 @@
+"use client";
+
+import { useInfiniteQuery, useQuery, type InfiniteData } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
+import {
+  CREATOR_RECIPES_PAGE_SIZE,
+  creatorPageQueryKey,
+  creatorRecipesQueryKey,
+  fetchCreatorPage,
+  fetchCreatorRecipes,
+  fetchRecipeCreatorPublicId,
+  type CreatorPage,
+  type CreatorPageError,
+  type CreatorRecipe,
+  type Locale,
+} from "@bartendingapp/shared";
+import { supabase } from "@/lib/supabase";
+
+// Spec 0110: the creator page reads, with the viewer's browser session so a
+// block or the owner's preview applies. A failed load throws (TanStack keeps
+// the error and offers Retry); not found is data, `null`, never an error.
+
+export class CreatorLoadError extends Error {
+  constructor(readonly kind: Exclude<CreatorPageError, "not_found">) {
+    super(`creator page load failed: ${kind}`);
+  }
+}
+
+export function useCreatorPage(publicId: string, initialPage: CreatorPage | null | undefined) {
+  return useQuery({
+    queryKey: creatorPageQueryKey(publicId, false),
+    queryFn: async (): Promise<CreatorPage | null> => {
+      const result = await fetchCreatorPage(supabase, publicId);
+      if (result.ok) return result.value;
+      if (result.error === "not_found") return null;
+      throw new CreatorLoadError(result.error);
+    },
+    initialData: initialPage,
+    // The server copy is fresh; refetch on the client only when it is stale.
+    staleTime: 30_000,
+  });
+}
+
+export function useCreatorRecipes(
+  publicId: string,
+  initialRecipes: readonly CreatorRecipe[] | undefined,
+  enabled: boolean,
+) {
+  const locale = useLocale() as Locale;
+  return useInfiniteQuery({
+    queryKey: creatorRecipesQueryKey(publicId, locale, false),
+    queryFn: async ({ pageParam }): Promise<readonly CreatorRecipe[]> => {
+      const result = await fetchCreatorRecipes(supabase, {
+        publicId,
+        locale,
+        offset: pageParam,
+      });
+      if (result.ok) return result.value;
+      throw new CreatorLoadError(result.error === "not_found" ? "unknown" : result.error);
+    },
+    initialPageParam: 0,
+    // AC-2: Load more hides once a page comes back short.
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.length < CREATOR_RECIPES_PAGE_SIZE
+        ? undefined
+        : allPages.reduce((total, page) => total + page.length, 0),
+    initialData: initialRecipes
+      ? ({ pages: [initialRecipes], pageParams: [0] } satisfies InfiniteData<
+          readonly CreatorRecipe[],
+          number
+        >)
+      : undefined,
+    staleTime: 30_000,
+    enabled,
+  });
+}
+
+/**
+ * AC-4, AC-11: the credit link for this viewer. The recipe page is server
+ * rendered as a guest, so its id is the starting value and the browser asks
+ * again with the viewer's session (a block turns the link back to text).
+ */
+export function useRecipeCreatorPublicId(
+  recipeId: string,
+  serverPublicId: string | null,
+  enabled: boolean,
+) {
+  return useQuery({
+    queryKey: ["recipe-detail", recipeId, "creator"] as const,
+    queryFn: async (): Promise<string | null> => {
+      const result = await fetchRecipeCreatorPublicId(supabase, recipeId);
+      if (result.ok) return result.value;
+      throw new CreatorLoadError(result.error === "not_found" ? "unknown" : result.error);
+    },
+    placeholderData: serverPublicId,
+    enabled,
+  });
+}

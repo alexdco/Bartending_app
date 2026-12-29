@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { SaveToCollection } from "@/collections/save-to-collection";
 import { Chip } from "@/components/chip";
+import { CreatorCredit } from "@/creators/creator-credit";
 import { Text } from "@/components/text";
 import { FavoriteToggle } from "@/favorites/favorite-toggle";
 import { useAddFavorite, useRemoveFavorite } from "@/favorites/use-favorite-mutations";
@@ -80,13 +81,14 @@ export function RecipeDetailHeader({ recipe, shareUrl }: RecipeDetailHeaderProps
       <div className="print:hidden">
         <RecipeRating recipeId={recipe.id} />
       </div>
-      {/* Spec 0064 AC-16: the name is plain text, read live from the author's profile. */}
+      {/* Spec 0064 AC-16: the name is read live from the author's profile;
+          spec 0110 AC-4: it links to their creator page while it is shown. */}
       {recipe.credit && (
-        <Text variant="bodySmall" muted>
-          {recipe.credit.kind === "named"
-            ? tRecipe("submittedBy", { name: recipe.credit.name })
-            : tRecipe("submittedByCommunity")}
-        </Text>
+        <CreatorCredit
+          recipeId={recipe.id}
+          credit={recipe.credit}
+          serverPublicId={recipe.creatorPublicId}
+        />
       )}
       {/* Spec 0083 AC-17: present only while the original is visible to this reader. */}
       {recipe.basedOn && (
