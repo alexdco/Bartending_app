@@ -24,7 +24,8 @@
     "service": "Обслуживание",
     "learn": "Обучение",
     "quizzes": "Викторины",
-    "myBar": "Бар"
+    "myBar": "Бар",
+    "menu": "Меню"
   },
   "menu": {
     "account": "Аккаунт",
@@ -1183,5 +1184,44 @@
     "timerPill": "Таймер {{seconds}} с",
     "timerPillPaused": "Таймер на паузе, {{seconds}} с",
     "timerPillLabel": "{{status}}, перейти к шагу с таймером"
+  },
+  "myBar": {
+    "seeAll": "Все",
+    "scan": "Скан",
+    "ideasHint": "Из того, что у вас есть",
+    "gearHint": "Инструменты и бокалы",
+    "invent": "Придумать коктейль",
+    "inventHint": "Новая идея из ваших запасов",
+    "inventIntro": "Получите новый рецепт из того, что у вас есть.",
+    "inventNeedsMore": "Добавьте ещё пару ингредиентов, чтобы придумать коктейль.",
+    "starterKit": "Стартовый набор",
+    "starterKitHint": "Что купить сначала",
+    "tabBottles": "Бутылки",
+    "tabNext": "Купить",
+    "nextEmptyTitle": "Пока нечего предложить",
+    "nextEmptyBody": "Добавьте больше бутылок, и мы подскажем, что купить дальше.",
+    "pantryCount_zero": "Пока ничего нет",
+    "pantryCount_one": "{{value}} ингредиент",
+    "pantryCount_few": "{{value}} ингредиента",
+    "pantryCount_many": "{{value}} ингредиентов",
+    "pantryCount_other": "{{value}} ингредиента",
+    "shoppingCount_zero": "Покупать нечего",
+    "shoppingCount_one": "Купить: {{value}}",
+    "shoppingCount_few": "Купить: {{value}}",
+    "shoppingCount_many": "Купить: {{value}}",
+    "shoppingCount_other": "Купить: {{value}}",
+    "partyCount_zero": "Планов пока нет",
+    "partyCount_one": "{{value}} план",
+    "partyCount_few": "{{value}} плана",
+    "partyCount_many": "{{value}} планов",
+    "partyCount_other": "{{value}} плана"
+  },
+  "menuTab": {
+    "account": "Аккаунт и настройки",
+    "accountHint": "Язык, тема, выход",
+    "guestHint": "Аккаунт, язык и тема",
+    "plan": "Планы и запасы",
+    "discover": "Открывайте новое",
+    "create": "Создавайте и подавайте"
   }
 }

@@ -24,7 +24,8 @@
     "service": "सर्विस",
     "learn": "सीखें",
     "quizzes": "क्विज़",
-    "myBar": "मेरा बार"
+    "myBar": "मेरा बार",
+    "menu": "मेन्यू"
   },
   "menu": {
     "account": "खाता",
@@ -1098,5 +1099,38 @@
     "timerPill": "टाइमर {{seconds}} सेकंड",
     "timerPillPaused": "टाइमर रुका हुआ, {{seconds}} सेकंड",
     "timerPillLabel": "{{status}}, टाइमर वाले चरण पर जाएं"
+  },
+  "myBar": {
+    "seeAll": "सभी देखें",
+    "scan": "स्कैन करें",
+    "ideasHint": "आपकी पैंट्री के हिसाब से",
+    "gearHint": "टूल और गिलास",
+    "invent": "नई ड्रिंक बनाएं",
+    "inventHint": "आपकी पैंट्री से नया आइडिया",
+    "inventIntro": "आपके पास जो है, उससे बनी एक नई रेसिपी पाएं।",
+    "inventNeedsMore": "नई ड्रिंक बनाने के लिए अपनी पैंट्री में कुछ और सामग्री जोड़ें।",
+    "starterKit": "स्टार्टर किट",
+    "starterKitHint": "पहले क्या खरीदें",
+    "tabBottles": "बोतलें",
+    "tabNext": "आगे खरीदें",
+    "nextEmptyTitle": "अभी कोई सुझाव नहीं",
+    "nextEmptyBody": "अपनी पैंट्री में और बोतलें जोड़ें, हम बताएंगे कि आगे कौन सी खरीदें।",
+    "pantryCount_zero": "अभी कुछ नहीं जोड़ा",
+    "pantryCount_one": "{{value}} सामग्री",
+    "pantryCount_other": "{{value}} सामग्री",
+    "shoppingCount_zero": "कुछ नहीं खरीदना",
+    "shoppingCount_one": "{{value}} खरीदना है",
+    "shoppingCount_other": "{{value}} खरीदने हैं",
+    "partyCount_zero": "अभी कोई प्लान नहीं",
+    "partyCount_one": "{{value}} प्लान",
+    "partyCount_other": "{{value}} प्लान"
+  },
+  "menuTab": {
+    "account": "खाता और सेटिंग",
+    "accountHint": "भाषा, थीम, साइन आउट",
+    "guestHint": "आपका खाता, भाषा और थीम",
+    "plan": "प्लान और तैयारी",
+    "discover": "खोजें",
+    "create": "बनाएं और परोसें"
   }
 }

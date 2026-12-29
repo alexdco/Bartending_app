@@ -24,7 +24,8 @@
     "service": "서비스",
     "learn": "배우기",
     "quizzes": "퀴즈",
-    "myBar": "내 바"
+    "myBar": "내 바",
+    "menu": "메뉴"
   },
   "menu": {
     "account": "계정",
@@ -1057,5 +1058,35 @@
     "timerPill": "타이머 {{seconds}}초",
     "timerPillPaused": "타이머 일시정지, {{seconds}}초",
     "timerPillLabel": "{{status}}, 타이머 단계로 이동"
+  },
+  "myBar": {
+    "seeAll": "모두 보기",
+    "scan": "스캔",
+    "ideasHint": "내 재료에 맞춘 추천",
+    "gearHint": "도구와 잔",
+    "invent": "새 음료 만들기",
+    "inventHint": "내 재료로 만드는 새 아이디어",
+    "inventIntro": "가진 재료로 만드는 새로운 레시피를 받아 보세요.",
+    "inventNeedsMore": "새 음료를 만들려면 재료를 몇 개 더 추가하세요.",
+    "starterKit": "스타터 키트",
+    "starterKitHint": "먼저 살 것",
+    "tabBottles": "병",
+    "tabNext": "다음 구매",
+    "nextEmptyTitle": "아직 추천이 없어요",
+    "nextEmptyBody": "재료를 더 추가하면 다음에 살 것을 알려 드려요.",
+    "pantryCount_zero": "아직 추가한 재료 없음",
+    "pantryCount_other": "재료 {{value}}개",
+    "shoppingCount_zero": "살 것 없음",
+    "shoppingCount_other": "살 것 {{value}}개",
+    "partyCount_zero": "아직 플랜 없음",
+    "partyCount_other": "플랜 {{value}}개"
+  },
+  "menuTab": {
+    "account": "계정 및 설정",
+    "accountHint": "언어, 테마, 로그아웃",
+    "guestHint": "계정, 언어, 테마",
+    "plan": "계획과 준비",
+    "discover": "둘러보기",
+    "create": "만들기와 서비스"
   }
 }

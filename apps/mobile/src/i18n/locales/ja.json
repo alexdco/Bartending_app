@@ -24,7 +24,8 @@
     "service": "サービス",
     "learn": "学ぶ",
     "quizzes": "クイズ",
-    "myBar": "マイバー"
+    "myBar": "マイバー",
+    "menu": "メニュー"
   },
   "menu": {
     "account": "アカウント",
@@ -1057,5 +1058,35 @@
     "timerPill": "タイマー {{seconds}}秒",
     "timerPillPaused": "タイマー一時停止中、{{seconds}}秒",
     "timerPillLabel": "{{status}}、タイマーのステップへ移動"
+  },
+  "myBar": {
+    "seeAll": "すべて見る",
+    "scan": "スキャン",
+    "ideasHint": "パントリーに合わせて提案",
+    "gearHint": "道具とグラス",
+    "invent": "ドリンクを考案",
+    "inventHint": "パントリーから新しいアイデア",
+    "inventIntro": "手持ちの材料で作れる新しいレシピを提案します。",
+    "inventNeedsMore": "ドリンクを考案するには、パントリーに材料をもう少し追加してください。",
+    "starterKit": "スターターキット",
+    "starterKitHint": "最初に買うもの",
+    "tabBottles": "ボトル",
+    "tabNext": "次に買う",
+    "nextEmptyTitle": "まだ提案はありません",
+    "nextEmptyBody": "パントリーにボトルを追加すると、次に買うとよいものを表示します。",
+    "pantryCount_zero": "まだ追加なし",
+    "pantryCount_other": "材料{{value}}個",
+    "shoppingCount_zero": "買うものなし",
+    "shoppingCount_other": "買うもの{{value}}個",
+    "partyCount_zero": "プランはまだありません",
+    "partyCount_other": "プラン{{value}}件"
+  },
+  "menuTab": {
+    "account": "アカウントと設定",
+    "accountHint": "言語、テーマ、ログアウト",
+    "guestHint": "アカウント、言語、テーマ",
+    "plan": "計画と買い出し",
+    "discover": "見つける",
+    "create": "作る・提供する"
   }
 }

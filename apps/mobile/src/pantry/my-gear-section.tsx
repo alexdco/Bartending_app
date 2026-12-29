@@ -124,7 +124,7 @@ function GearGroup<T extends string>({
 }
 
 /**
- * Spec 0075 My gear, below the bottles on Pantry: the tool and glassware
+ * Spec 0075 My gear, a tab of Pantry (spec 0108 AC-3): the tool and glassware
  * groups and the "only my gear" switch.
  */
 export function MyGearSection() {
@@ -145,10 +145,6 @@ export function MyGearSection() {
 
   return (
     <View style={styles.section}>
-      <Text variant="heading" accessibilityRole="header">
-        {t("gear.title")}
-      </Text>
-
       <GearGroup<GearTool>
         title={t("gear.tools")}
         items={GEAR_TOOLS}
@@ -205,7 +201,6 @@ export function MyGearSection() {
 const styles = StyleSheet.create({
   section: {
     gap: Spacing.three,
-    paddingTop: Spacing.five,
   },
   group: {
     gap: Spacing.one,

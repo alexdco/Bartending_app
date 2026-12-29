@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { AccessibilityInfo, FlatList, Pressable, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, FlatList, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { localToday } from "@bartendingapp/shared";
@@ -23,6 +23,7 @@ import {
   type UnlockStatus,
 } from "@/pantry/unlock-status-line";
 import { useMocktailsQuery } from "@/mocktails/mocktails-context";
+import type { PantryTab } from "@/navigation/my-bar-section";
 import { MyGearSection } from "@/pantry/my-gear-section";
 import { HomemadeSyrupTracker } from "@/pantry/homemade-syrup-tracker";
 import { SyrupWarningBanner } from "@/pantry/syrup-warning-banner";
@@ -47,8 +48,11 @@ function PantryEmptyPanel({ children }: { children: ReactNode }) {
   );
 }
 
-/** The Pantry section of My bar (spec 0106 AC-4). */
-export function PantrySection() {
+/**
+ * The Pantry section of My bar. Bottles, My gear and Buy next each have a tab
+ * (spec 0108 AC-3), picked by the screen.
+ */
+export function PantrySection({ tab }: { readonly tab: PantryTab }) {
   const theme = useTheme();
   const tabBarSpace = useTabBarSpace();
   // Light: the pale sage link on the moss panel. Dark: the link as it was.
@@ -189,10 +193,37 @@ export function PantrySection() {
     </View>
   );
 
+  if (tab === "gear") {
+    return (
+      <ScrollView contentContainerStyle={[styles.tabContent, { paddingBottom: tabBarSpace }]}>
+        {/* Spec 0075 AC-4. */}
+        <MyGearSection />
+      </ScrollView>
+    );
+  }
+
+  if (tab === "next" && !pantry.error && !pantry.isPending) {
+    return (
+      <ScrollView contentContainerStyle={[styles.tabContent, { paddingBottom: tabBarSpace }]}>
+        <UnlockStatusLine status={unlockStatus} setStatus={setUnlockStatus} />
+        <UnlockIngredientsSection
+          hasPantryItems={hasPantryItems}
+          empty={
+            <EmptyState title={t("myBar.nextEmptyTitle")} description={t("myBar.nextEmptyBody")} />
+          }
+          onUnlocked={(count) => showUnlockStatus({ kind: "unlocked", count })}
+          onHidden={(row) => showUnlockStatus({ kind: "hidden", ...row, undoError: false })}
+          onRestored={(ingredientId) => setUnlockStatus(clearIfHidden(ingredientId))}
+          onAction={() => setUnlockStatus(null)}
+        />
+      </ScrollView>
+    );
+  }
+
   return (
     <FlatList
       data={rows}
-      ListHeaderComponent={header}
+      ListHeaderComponent={tab === "bottles" ? header : null}
       keyboardShouldPersistTaps="handled"
       keyExtractor={(item) => item.ingredientId}
       contentContainerStyle={[styles.list, { paddingBottom: tabBarSpace }]}
@@ -220,22 +251,6 @@ export function PantrySection() {
           </Button>
         </View>
       )}
-      ListFooterComponent={
-        pantry.error || pantry.isPending ? null : (
-          <View>
-            <UnlockStatusLine status={unlockStatus} setStatus={setUnlockStatus} />
-            <UnlockIngredientsSection
-              hasPantryItems={hasPantryItems}
-              onUnlocked={(count) => showUnlockStatus({ kind: "unlocked", count })}
-              onHidden={(row) => showUnlockStatus({ kind: "hidden", ...row, undoError: false })}
-              onRestored={(ingredientId) => setUnlockStatus(clearIfHidden(ingredientId))}
-              onAction={() => setUnlockStatus(null)}
-            />
-            {/* Spec 0075 AC-4: My gear, below the bottles. */}
-            <MyGearSection />
-          </View>
-        )
-      }
       ListEmptyComponent={
         pantry.error ? (
           <EmptyState
@@ -275,6 +290,10 @@ const styles = StyleSheet.create({
   emptyPanel: {
     paddingHorizontal: Spacing.four,
     borderRadius: Radii.large,
+  },
+  tabContent: {
+    paddingHorizontal: Spacing.four,
+    paddingTop: Spacing.four,
   },
   header: {
     gap: Spacing.three,

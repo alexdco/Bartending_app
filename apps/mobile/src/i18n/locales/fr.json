@@ -24,7 +24,8 @@
     "service": "Service",
     "learn": "Apprendre",
     "quizzes": "Quiz",
-    "myBar": "Mon bar"
+    "myBar": "Mon bar",
+    "menu": "Menu"
   },
   "menu": {
     "account": "Compte",
@@ -1098,5 +1099,38 @@
     "timerPill": "Minuteur {{seconds}} s",
     "timerPillPaused": "Minuteur en pause, {{seconds}} s",
     "timerPillLabel": "{{status}}, aller à l'étape du minuteur"
+  },
+  "myBar": {
+    "seeAll": "Tout voir",
+    "scan": "Scanner",
+    "ideasHint": "Selon votre garde-manger",
+    "gearHint": "Ustensiles et verres",
+    "invent": "Inventer un cocktail",
+    "inventHint": "Une idée inédite avec votre garde-manger",
+    "inventIntro": "Obtenez une recette inédite avec ce que vous avez.",
+    "inventNeedsMore": "Ajoutez encore quelques ingrédients à votre garde-manger pour inventer un cocktail.",
+    "starterKit": "Kit de départ",
+    "starterKitHint": "Quoi acheter en premier",
+    "tabBottles": "Bouteilles",
+    "tabNext": "À acheter",
+    "nextEmptyTitle": "Rien à suggérer pour l’instant",
+    "nextEmptyBody": "Ajoutez des bouteilles à votre garde-manger et nous vous dirons laquelle acheter ensuite.",
+    "pantryCount_zero": "Rien pour l’instant",
+    "pantryCount_one": "{{value}} ingrédient",
+    "pantryCount_other": "{{value}} ingrédients",
+    "shoppingCount_zero": "Rien à acheter",
+    "shoppingCount_one": "{{value}} à acheter",
+    "shoppingCount_other": "{{value}} à acheter",
+    "partyCount_zero": "Aucun plan pour l’instant",
+    "partyCount_one": "{{value}} plan",
+    "partyCount_other": "{{value}} plans"
+  },
+  "menuTab": {
+    "account": "Compte et réglages",
+    "accountHint": "Langue, thème, déconnexion",
+    "guestHint": "Votre compte, langue et thème",
+    "plan": "Prévoir et s’équiper",
+    "discover": "Découvrir",
+    "create": "Créer et servir"
   }
 }

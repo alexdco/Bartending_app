@@ -20,7 +20,8 @@ export function goBackOrHome(): void {
   }
 }
 
-export function BackButton() {
+/** Goes back, or does `onPress` where back means something else on this screen. */
+export function BackButton({ onPress = goBackOrHome }: { readonly onPress?: () => void }) {
   const theme = useTheme();
   const { t } = useTranslation();
 
@@ -30,7 +31,7 @@ export function BackButton() {
       accessibilityLabel={t("common.back")}
       hitSlop={HIT_SLOP}
       style={styles.touchTarget}
-      onPress={goBackOrHome}
+      onPress={onPress}
     >
       <SymbolView
         name={{ ios: "chevron.left", android: "arrow_back", web: "arrow_back" }}
