@@ -93,7 +93,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 80 | Traditional Chinese | Slice 39 | planned |
 | 81 | Drink idea names and garnish | Hardening | in-progress |
 | 82 | Store screenshots and preview video | Hardening | in-progress |
-| 83 | Mobile hardcoded strings sweep | Hardening | planned |
+| 83 | Mobile hardcoded strings sweep | Hardening | in-progress |
 | 84 | Wine, beer, and sake ingredient category | Hardening | in-progress |
 | 85 | Private comment photo storage | Hardening | in-progress |
 | 86 | Display name screening | Hardening | in-progress |
@@ -170,6 +170,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 157 | Fuzzy search on translated names | Slice 43 | planned |
 | 158 | Mobile ingredient list strings to i18next | Slice 43 | planned |
 | 159 | Offline recipe reading on mobile | Slice 43 | planned |
+| 160 | Web hardcoded strings guard | Slice 43 | planned |
 
 ## Foundations
 
@@ -1028,10 +1029,18 @@ Store screenshots for every required device size, in the six listing locales, pl
 - [ ] Test it: `/test store screenshots and preview video`
 Spec [0060](../specs/0060-store-screenshots/index.md) · code in `apps/mobile/.maestro`, `apps/mobile/store`, `apps/mobile/scripts`, `apps/mobile/.eas/workflows`, `apps/mobile/src`
 
-### 83. Mobile hardcoded strings sweep · planned
+### 83. Mobile hardcoded strings sweep · in-progress
 The mobile drink ideas, pantry, search, recipe detail, batch panel, and learn screens (and likely others) still render English literals ("You can make now", "Find a recipe", "Batch this recipe", "Learn", empty and loading states). Wrap them in `t()` across all nine app locales. Gates feature 82's localized captures (from spec 0060).
-**Done when:** no user visible English literal remains on mobile screens, at minimum every string visible in spec 0060's six shots, and each reads correctly in all nine locales, and a test fails when a JSX text node isn't wrapped in `t()` (mirroring the web i18n review test, from the Nov 28 review, I-06).
-- [ ] Design it (spec): `/architect mobile hardcoded strings sweep` (skippable if you already know the build: `/develop` directly)
+**Done when:** no user visible English literal remains on mobile screens, at minimum every string visible in spec 0060's six shots, and each reads correctly in all nine locales, and a test fails when a JSX text node isn't wrapped in `t()` (from the Nov 28 review, I-06; no web version of that test exists yet, so spec 0108 defines it, and the web guard is feature 160).
+- [x] Design it (spec): [0108](../specs/0108-mobile-hardcoded-strings-sweep.md)
+- [ ] Build it: `/develop mobile hardcoded strings sweep`
+  - [ ] Thin thread: the AST guard with its fixtures, prop drift check, and baseline writer, the first baseline, and the drink ideas section translated in all nine locales and shipped as an EAS Update, satisfies AC-1, AC-1a, AC-1b, AC-2, AC-3, AC-6, AC-8, AC-11
+  - [ ] Shot screens: everything on spec 0060's six shots and the capture path, checked on the emulator in all nine locales, then feature 82's locale task is unblocked, satisfies AC-6 to AC-11
+  - [ ] Heavy and remaining screens: service, bar recipe form and invites, bartender, shopping list, comments, quizzes, favorites, popular, auth, recipe versions, checked in `ru` and `ja`, baseline file deleted, satisfies AC-4, AC-6 to AC-9, AC-11
+  - [ ] Hand sweep of `.ts` strings that reach the screen, listed in the PR, satisfies AC-5, AC-6, AC-8, AC-11
+- [ ] Verify it: `/check verify mobile hardcoded strings sweep`
+- [ ] Test it: `/test mobile hardcoded strings sweep`
+Spec [0108](../specs/0108-mobile-hardcoded-strings-sweep.md) · code in `apps/mobile/src/i18n/`, `apps/mobile/src/app/`, `apps/mobile/src/components/`, and the feature folders in the spec's inventory
 
 ## Hardening: code review fixes (Nov 28, 2026)
 
@@ -1476,7 +1485,7 @@ Spec [0074](../specs/0074-snap-your-bottles/index.md) · code in `supabase/funct
 Private notes per recipe ("less syrup next time") and a dated log of drinks made, owner only RLS, separate from public comments. Can feed recommendations later (N-09).
 **Done when:** a signed in user can add a private note and log a drink on any recipe, and no one else can read either.
 - [x] Design it (spec): [0079](../specs/0079-recipe-notes-made-it-log/index.md)
-- [ ] Build it: `/develop personal recipe notes and made it log` (built 2026-12-02 on `feat/recipe-notes-made-it-log`; both migrations applied to `BartendingAppWeb` and checked live 2026-12-03 (tables, RLS, grants, trigger, functions), types regenerated, advisor shows nothing new, `recipe_journal_check.sql` all 32 PASS on 2026-12-03; mobile waits on a dev client rebuild and an EAS build for the date picker)
+- [ ] Build it: `/develop personal recipe notes and made it log` (built 2026-12-02 on `feat/recipe-notes-made-it-log`; both migrations applied to `BartendingAppWeb` and checked live 2026-12-03 (tables, RLS, grants, trigger, functions), types regenerated, advisor shows nothing new, `recipe_journal_check.sql` all 32 PASS on 2026-12-03; mobile panel, log, note, Edit with date picker, Made it screen, and Saved row checked on the Android emulator in Expo Go 2026-12-28, Android picker fixed to open imperatively on `feat/recipe-notes-made-it-log-mobile`; still waits on an EAS build for the store binary)
   - [x] Thread and web panel: tables, RLS, column grants, limit trigger, `fetch_recipe_journal`, shared `recipeJournal.ts`, web panel with note, one tap log, latest 3, edit, Remove with Undo, satisfies AC-1 to AC-6, AC-10, AC-11
   - [x] Web history: `fetch_made_it_summary` and `fetch_made_it_entries`, `/saved/made-it` page, pinned Saved row, mocktail and visibility hiding, satisfies AC-7 to AC-9
   - [ ] Mobile: date picker dependency and new build, panel, `saved/made-it` screen, Saved row, satisfies AC-1 to AC-9 on mobile
@@ -2020,6 +2029,11 @@ Keep recently opened recipes readable with no signal: persist the recipe detail 
 **Done when:** a recipe opened once still opens and reads with no network after an app restart, within a lifetime the spec sets, with its glossary terms linked.
 - [ ] Design it (spec): `/architect offline recipe reading on mobile`
 
+### 160. Web hardcoded strings guard · needs a decision
+Web has no test that fails when JSX text or a user facing prop in `apps/web/src` skips next-intl's `t()`, the same gap spec 0108 closes on mobile. Port that guard (AST finder, prop list, exemptions, shrinking baseline), then sweep what it finds. The finder could move to `packages/shared` once both apps use it (from spec 0108, feature 83).
+**Done when:** a web test fails on an untranslated JSX text node or guarded prop literal, and its baseline is empty.
+- [ ] Design it (spec): `/architect web hardcoded strings guard`
+
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
 - **Store keyword tuning**: revisit listing keywords with App Store and Play search analytics about a month after launch (feature 60) · from spec 0057
@@ -2064,6 +2078,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Promote the app on shared web pages**: an iOS Smart App Banner or an Open in app button on the web recipe page, once the store listings exist and the App Store app id is known (feature 120) · needs a decision · from spec 0105
 - **Share links on cocktailist.bar**: move `EXPO_PUBLIC_SITE_URL` and `NEXT_PUBLIC_SITE_URL` to the custom domain, which also moves canonical URLs, the sitemap, and OG images (feature 120) · needs a decision · from spec 0105
 - **Open more shared links in the app**: learn articles, quizzes, and shared collections (`/<locale>/c/...`), if usage shows people sharing them (feature 120) · from spec 0105
+- **i18n lint rule on mobile**: add `eslint-plugin-i18next` beside the spec 0108 guard, matched to its prop list, if in editor feedback turns out to matter (feature 83) · from spec 0108
 
 ## Legend
 
