@@ -2120,6 +2120,9 @@
       "no_live_recipe": "Your page appears when one of your recipes is live.",
       "hidden": "Your page is hidden. Only you can see it.",
       "live": "Your page is public."
-    }
+    },
+    "metaDescription": "Drinks submitted by {name}, with community ratings.",
+    "shareLabel": "Share this page",
+    "noMocktails": "No mocktails from {name} yet"
   }
 }

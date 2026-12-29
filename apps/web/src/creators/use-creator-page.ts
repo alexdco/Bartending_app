@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import {
+  buildCreatorPageVisibilityChangedEvent,
   CREATOR_RECIPES_PAGE_SIZE,
   creatorPageQueryKey,
   creatorQueryKeyPrefix,
@@ -26,6 +27,7 @@ import {
   type MyCreatorPage,
   type SetCreatorPageHiddenError,
 } from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 import { useSession } from "@/auth/use-session";
 import { supabase } from "@/lib/supabase";
 import { offlineGuarded, whenOnline } from "@/offline/offline-guard";
@@ -40,34 +42,56 @@ export class CreatorLoadError extends Error {
   }
 }
 
-export function useCreatorPage(publicId: string, initialPage: CreatorPage | null | undefined) {
+/**
+ * The page row. The unfiltered row (mocktailsOnly false) starts from the
+ * server copy; the filtered one (AC-10) has no initial data, so it shows its
+ * loading state instead of the unfiltered numbers.
+ */
+export function useCreatorPage(
+  publicId: string,
+  {
+    mocktailsOnly = false,
+    initialPage,
+    enabled = true,
+  }: { mocktailsOnly?: boolean; initialPage?: CreatorPage | null; enabled?: boolean } = {},
+) {
   return useQuery({
-    queryKey: creatorPageQueryKey(publicId, false),
+    queryKey: creatorPageQueryKey(publicId, mocktailsOnly),
     queryFn: async (): Promise<CreatorPage | null> => {
-      const result = await fetchCreatorPage(supabase, publicId);
+      const result = await fetchCreatorPage(supabase, publicId, mocktailsOnly);
       if (result.ok) return result.value;
       if (result.error === "not_found") return null;
       throw new CreatorLoadError(result.error);
     },
-    initialData: initialPage,
+    initialData: mocktailsOnly ? undefined : initialPage,
     // The server copy is fresh; refetch on the client only when it is stale.
     staleTime: 30_000,
+    enabled,
   });
 }
 
 export function useCreatorRecipes(
   publicId: string,
-  initialRecipes: readonly CreatorRecipe[] | undefined,
-  enabled: boolean,
+  {
+    mocktailsOnly,
+    initialRecipes,
+    enabled,
+  }: {
+    mocktailsOnly: boolean;
+    initialRecipes: readonly CreatorRecipe[] | undefined;
+    enabled: boolean;
+  },
 ) {
   const locale = useLocale() as Locale;
+  const seed = mocktailsOnly ? undefined : initialRecipes;
   return useInfiniteQuery({
-    queryKey: creatorRecipesQueryKey(publicId, locale, false),
+    queryKey: creatorRecipesQueryKey(publicId, locale, mocktailsOnly),
     queryFn: async ({ pageParam }): Promise<readonly CreatorRecipe[]> => {
       const result = await fetchCreatorRecipes(supabase, {
         publicId,
         locale,
         offset: pageParam,
+        mocktailsOnly,
       });
       if (result.ok) return result.value;
       throw new CreatorLoadError(result.error === "not_found" ? "unknown" : result.error);
@@ -78,8 +102,8 @@ export function useCreatorRecipes(
       lastPage.length < CREATOR_RECIPES_PAGE_SIZE
         ? undefined
         : allPages.reduce((total, page) => total + page.length, 0),
-    initialData: initialRecipes
-      ? ({ pages: [initialRecipes], pageParams: [0] } satisfies InfiniteData<
+    initialData: seed
+      ? ({ pages: [seed], pageParams: [0] } satisfies InfiniteData<
           readonly CreatorRecipe[],
           number
         >)
@@ -158,6 +182,11 @@ export function useSetCreatorPageHidden() {
         (current) => current && { ...current, hidden },
       );
       return { previous };
+    },
+    onSuccess: (hidden: boolean) => {
+      // AC-17: after a successful save only, with no name or id.
+      const event = buildCreatorPageVisibilityChangedEvent({ hidden });
+      track(event.name, event.properties);
     },
     onError: (_error, _hidden, context) => {
       queryClient.setQueryData(myCreatorPageQueryKey, context?.previous ?? null);

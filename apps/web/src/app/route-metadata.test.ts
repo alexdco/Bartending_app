@@ -92,9 +92,8 @@ const ROUTES: Record<string, RouteMeta> = {
   // Spec 0073 AC-8: titled by the collection's name; no description, since
   // drink counts depend on the viewer's mocktails mode.
   "c/[token]/page.tsx": { title: "data", description: null },
-  // Spec 0110: the creator's name. Its description arrives with the
-  // discovery slice (task 3), which makes this "data".
-  "creators/[publicId]/page.tsx": { title: "data", description: null },
+  // Spec 0110 AC-14: titled and described by the creator's screened name.
+  "creators/[publicId]/page.tsx": { title: "data", description: "data" },
   // Spec 0089 AC-7: titled by the plan's name; no description, since totals
   // depend on the viewer's unit and mocktails mode.
   "p/[token]/page.tsx": { title: "data", description: null },

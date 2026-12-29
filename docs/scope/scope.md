@@ -1639,7 +1639,7 @@ A public page per contributor listing their approved recipes, ratings, and comme
 - [ ] Build it: `/develop community creator pages`
   - [x] Thin thread on web: `creator_pages` with its trigger and backfill, `screened_at` in the two spec 0068 functions, the status, visibility, and guest comment helpers, `get_creator_page`, `fetch_creator_recipes`, `fetch_recipe_detail` with `creator_public_id`, the SQL check script, shared `creatorPages.ts`, the web page, and the linked credit, satisfies AC-1 to AC-4, AC-8, AC-9, AC-11 to AC-13, AC-18, AC-19
   - [x] Owner controls on web: `get_my_creator_page`, `set_creator_page_hidden`, the account section, and the owner preview banner, satisfies AC-5 to AC-7, AC-18, AC-19
-  - [ ] Discovery on web: metadata, JSON-LD, sitemap via `list_live_creator_pages`, share card and share action, the mocktails client filter, and analytics, satisfies AC-10, AC-14, AC-15, AC-17
+  - [x] Discovery on web: metadata, JSON-LD, sitemap via `list_live_creator_pages`, share card and share action, the mocktails client filter, and analytics, satisfies AC-10, AC-14, AC-15, AC-17
   - [ ] Mobile: creator screen, pressable credit, account section, share, mocktails, analytics, as an EAS Update checked on the emulator, satisfies AC-1 to AC-7, AC-10, AC-15, AC-17, AC-18
   - [ ] App links: `/<locale>/creators/` claims, parser, `+native-intent.tsx`, the extended spec 0105 guard, amend spec 0105 AC-5, then a store build, satisfies AC-16
 - [ ] Verify it: `/check verify community creator pages`

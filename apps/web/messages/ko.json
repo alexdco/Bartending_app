@@ -2120,6 +2120,9 @@
       "no_live_recipe": "레시피가 게시되면 페이지가 나타나요.",
       "hidden": "페이지가 숨겨져 있어요. 나만 볼 수 있어요.",
       "live": "페이지가 공개되어 있어요."
-    }
+    },
+    "metaDescription": "{name}님이 올린 음료와 커뮤니티 평점.",
+    "shareLabel": "이 페이지 공유",
+    "noMocktails": "아직 {name}님의 목테일이 없어요"
   }
 }

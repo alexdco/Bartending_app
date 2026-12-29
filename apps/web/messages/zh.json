@@ -2120,6 +2120,9 @@
       "no_live_recipe": "你的配方上线后，你的页面就会出现。",
       "hidden": "你的页面已隐藏，只有你能看到。",
       "live": "你的页面是公开的。"
-    }
+    },
+    "metaDescription": "{name} 投稿的饮品，附社区评分。",
+    "shareLabel": "分享此页面",
+    "noMocktails": "{name} 还没有无酒精饮品"
   }
 }

@@ -9,6 +9,7 @@ import {
   creatorRecipesQueryKey,
   fetchCreatorPage,
   fetchCreatorRecipes,
+  fetchLiveCreatorPages,
   fetchMyCreatorPage,
   fetchRecipeCreatorPublicId,
   isCreatorPublicId,
@@ -298,5 +299,21 @@ describe("owner controls", () => {
     });
     const result = await setCreatorPageHidden(client, false);
     expect(!result.ok && result.error).toBe("no_creator_page");
+  });
+});
+
+describe("fetchLiveCreatorPages", () => {
+  it("keeps patterned ids and their dates", async () => {
+    const { client } = rpcClient({
+      data: [
+        { public_id: PUBLIC_ID, last_modified: "2026-12-01T00:00:00+00:00" },
+        { public_id: "bad", last_modified: null },
+      ],
+      error: null,
+    });
+    expect(await fetchLiveCreatorPages(client)).toEqual({
+      ok: true,
+      value: [{ publicId: PUBLIC_ID, lastModified: "2026-12-01T00:00:00+00:00" }],
+    });
   });
 });

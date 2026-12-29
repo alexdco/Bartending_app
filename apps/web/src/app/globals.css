@@ -410,3 +410,10 @@ html[data-drinks="mocktails"] [data-drink-list="full"] {
 html:not([data-age="mocktails"]):not([data-drinks="mocktails"]) [data-starter-bottles-notice] {
   display: none !important;
 }
+
+/* Spec 0110 AC-10: the creator page's loading state while the mocktails
+   stores are being read. It shows only under either mocktails switch, where
+   the server's unfiltered stats and list are hidden before paint. */
+html:not([data-age="mocktails"]):not([data-drinks="mocktails"]) [data-creator-mocktails-loading] {
+  display: none !important;
+}

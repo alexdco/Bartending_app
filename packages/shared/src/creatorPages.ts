@@ -346,3 +346,33 @@ export async function setCreatorPageHidden(
     return { ok: false, error: setHiddenErrorKind(cause), cause };
   }
 }
+
+// Discovery (slice 3) ------------------------------------------------------------------
+
+export interface LiveCreatorPage {
+  readonly publicId: string;
+  /** ISO timestamp of the newest counted recipe; the sitemap's lastModified. */
+  readonly lastModified: string | null;
+}
+
+/** AC-14: every page that is live for a guest, for the sitemap. */
+export async function fetchLiveCreatorPages(
+  client: Client,
+): Promise<CreatorPageResult<readonly LiveCreatorPage[]>> {
+  try {
+    const { data, error } = await client.rpc("list_live_creator_pages");
+    if (error) return failure(error);
+    const rows = (Array.isArray(data) ? data : []).flatMap((row: unknown) => {
+      if (!isRecord(row) || !isCreatorPublicId(row.public_id)) return [];
+      return [
+        {
+          publicId: row.public_id,
+          lastModified: typeof row.last_modified === "string" ? row.last_modified : null,
+        },
+      ];
+    });
+    return { ok: true, value: rows };
+  } catch (cause) {
+    return failure(cause);
+  }
+}

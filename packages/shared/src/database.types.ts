@@ -4095,6 +4095,13 @@ export type Database = {
         Returns: boolean;
       };
       is_recipe_image_referenced: { Args: { p_name: string }; Returns: boolean };
+      list_live_creator_pages: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          last_modified: string;
+          public_id: string;
+        }[];
+      };
       list_my_pending_invites: {
         Args: Record<PropertyKey, never>;
         Returns: {
