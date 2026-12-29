@@ -1,3 +1,4 @@
+import { isCreatorPublicId } from "./creatorPublicId";
 import { extractIdFromRecipeSlug } from "./seo";
 import { isSupportedLocale, SUPPORTED_LOCALES, type Locale } from "./locale";
 
@@ -45,6 +46,24 @@ export function sharedRecipePathPrefixes(
   locales: readonly Locale[] = SUPPORTED_LOCALES,
 ): readonly string[] {
   return locales.map((locale) => `/${locale}/recipes/`);
+}
+
+/**
+ * Spec 0110 AC-16: one exact `/<locale>/creators/` prefix per locale, for the
+ * same reason as the recipe prefixes: `/en/learn/creators/x` stays in the
+ * browser.
+ */
+export function sharedCreatorPathPrefixes(
+  locales: readonly Locale[] = SUPPORTED_LOCALES,
+): readonly string[] {
+  return locales.map((locale) => `/${locale}/creators/`);
+}
+
+/** Every prefix the app claims: recipes (spec 0105) then creators (spec 0110). */
+export function sharedAppLinkPathPrefixes(
+  locales: readonly Locale[] = SUPPORTED_LOCALES,
+): readonly string[] {
+  return [...sharedRecipePathPrefixes(locales), ...sharedCreatorPathPrefixes(locales)];
 }
 
 export interface AppleAppSiteAssociation {
@@ -108,9 +127,10 @@ export function buildAssetLinks(
 
 export type SharedLinkTarget =
   | { readonly kind: "home" }
-  | { readonly kind: "recipe"; readonly id: string; readonly mocktail: boolean };
+  | { readonly kind: "recipe"; readonly id: string; readonly mocktail: boolean }
+  | { readonly kind: "creator"; readonly publicId: string };
 
-type RecipePathMatch =
+type SharedPathMatch =
   { readonly matched: false } | { readonly matched: true; readonly target: SharedLinkTarget };
 
 const URL_PATTERN = /^([a-z][a-z0-9+.-]*):\/\/([^/?#]*)([^?#]*)(\?[^#]*)?/i;
@@ -128,17 +148,40 @@ function hasMocktailParam(query: string | undefined): boolean {
  * the recipe; the right shape with a bad locale or no uuid → Home (AC-8);
  * any other shape → not matched. The locale is checked, never returned (AC-6).
  */
-function matchRecipePath(path: string, query: string | undefined): RecipePathMatch {
+function matchRecipePath(
+  locale: string,
+  slug: string,
+  query: string | undefined,
+): SharedLinkTarget {
+  const id = isSupportedLocale(locale) ? extractIdFromRecipeSlug(slug.toLowerCase()) : null;
+  return id ? { kind: "recipe", id, mocktail: hasMocktailParam(query) } : { kind: "home" };
+}
+
+/**
+ * Spec 0110 AC-16: `[locale, "creators", publicId]` with a supported locale
+ * and a well formed id → the creator screen; a bad locale or id → Home, as a
+ * bad recipe link does. The query string is ignored.
+ */
+function matchCreatorPath(locale: string, publicId: string): SharedLinkTarget {
+  return isSupportedLocale(locale) && isCreatorPublicId(publicId)
+    ? { kind: "creator", publicId }
+    : { kind: "home" };
+}
+
+/** Exactly three segments, a recipe or a creator path; any other shape → not matched. */
+function matchSharedPath(path: string, query: string | undefined): SharedPathMatch {
   const segments = path.split("/").filter((segment) => segment.length > 0);
-  if (segments.length !== 3 || segments[1] !== "recipes") {
+  if (segments.length !== 3) {
     return { matched: false };
   }
-  const [locale, , slug] = segments;
-  const id = isSupportedLocale(locale) ? extractIdFromRecipeSlug(slug.toLowerCase()) : null;
-  return {
-    matched: true,
-    target: id ? { kind: "recipe", id, mocktail: hasMocktailParam(query) } : { kind: "home" },
-  };
+  const [locale, kind, last] = segments;
+  if (kind === "recipes") {
+    return { matched: true, target: matchRecipePath(locale, last, query) };
+  }
+  if (kind === "creators") {
+    return { matched: true, target: matchCreatorPath(locale, last) };
+  }
+  return { matched: false };
 }
 
 /**
@@ -148,9 +191,10 @@ function matchRecipePath(path: string, query: string | undefined): RecipePathMat
  *
  * - `null`: not a shared link, so the caller leaves it alone. That covers
  *   `cocktailist://`, `exp://`, `http://`, any other host, and any bare path
- *   that isn't a recipe path, such as `/auth/callback` (AC-10).
+ *   that isn't a recipe or creator path, such as `/auth/callback` (AC-10).
  * - `{ kind: "home" }`: a link on one of our hosts the app can't place (AC-8).
  * - `{ kind: "recipe" }`: the lowercased uuid and the mocktail flag (AC-7, AC-8).
+ * - `{ kind: "creator" }`: the creator page id (spec 0110 AC-16).
  */
 export function parseSharedRecipeLink(
   url: string,
@@ -159,8 +203,8 @@ export function parseSharedRecipeLink(
   if (url.startsWith("/")) {
     const [beforeHash] = url.split("#");
     const [path, query] = beforeHash.split("?");
-    const match = matchRecipePath(path, query === undefined ? undefined : `?${query}`);
-    return match.matched && match.target.kind === "recipe" ? match.target : null;
+    const match = matchSharedPath(path, query === undefined ? undefined : `?${query}`);
+    return match.matched && match.target.kind !== "home" ? match.target : null;
   }
 
   const parts = URL_PATTERN.exec(url);
@@ -172,14 +216,20 @@ export function parseSharedRecipeLink(
   if (!hosts.includes(host)) {
     return null;
   }
-  const match = matchRecipePath(parts[3], parts[4]);
+  const match = matchSharedPath(parts[3], parts[4]);
   return match.matched ? match.target : { kind: "home" };
 }
 
-/** The app route for a parsed link: `/`, or `/recipe/{id}` with `?mocktail=1` when set. */
+/**
+ * The app route for a parsed link: `/`, `/recipe/{id}` with `?mocktail=1`
+ * when set, or `/creator/{publicId}`.
+ */
 export function toAppPath(target: SharedLinkTarget): string {
   if (target.kind === "home") {
     return "/";
+  }
+  if (target.kind === "creator") {
+    return `/creator/${target.publicId}`;
   }
   return target.mocktail ? `/recipe/${target.id}?mocktail=1` : `/recipe/${target.id}`;
 }

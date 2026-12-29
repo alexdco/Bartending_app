@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { SHARED_LINK_HOSTS, sharedRecipePathPrefixes } from "@bartendingapp/shared";
+import { SHARED_LINK_HOSTS, sharedAppLinkPathPrefixes } from "@bartendingapp/shared";
 
 // Spec 0105 AC-12: app.json can't import TypeScript, so it repeats the shared
 // link hosts and path prefixes as literals. This keeps them in step, and
@@ -58,12 +58,13 @@ describe("app links config (spec 0105 AC-12)", () => {
     );
   });
 
-  it("claims exactly the shared link hosts and recipe prefixes on Android", () => {
+  // Spec 0110 AC-16: the creator prefixes are claimed beside the recipe ones.
+  it("claims exactly the shared link hosts, recipe and creator prefixes on Android", () => {
     const data = appLinkFilters.flatMap((filter) => filter.data);
     const hosts = data.flatMap((entry) => (entry.host ? [entry.host] : []));
     const prefixes = data.flatMap((entry) => (entry.pathPrefix ? [entry.pathPrefix] : []));
     expect(sorted(hosts)).toEqual(sorted(SHARED_LINK_HOSTS));
-    expect(sorted(prefixes)).toEqual(sorted(sharedRecipePathPrefixes()));
+    expect(sorted(prefixes)).toEqual(sorted(sharedAppLinkPathPrefixes()));
     // No wildcard path that could over claim (AC-5).
     expect(data.some((entry) => "pathPattern" in entry || "path" in entry)).toBe(false);
   });
