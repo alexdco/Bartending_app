@@ -2108,6 +2108,18 @@
     "loadError": "无法加载此页面",
     "loadMoreError": "无法加载更多配方",
     "loadingRecipes": "正在加载配方",
-    "nameNotApproved": "你的名字尚未通过审核"
+    "nameNotApproved": "你的名字尚未通过审核",
+    "sectionHeading": "创作者页面",
+    "showSwitch": "公开我的创作者页面",
+    "viewMyPage": "查看我的页面",
+    "saveError": "无法保存，请重试。",
+    "loadMineError": "无法加载你的创作者页面。",
+    "status": {
+      "submissions_blocked": "你的页面暂时不可用。",
+      "name_pending": "显示名称通过审核后，你的页面就会出现。",
+      "no_live_recipe": "你的配方上线后，你的页面就会出现。",
+      "hidden": "你的页面已隐藏，只有你能看到。",
+      "live": "你的页面是公开的。"
+    }
   }
 }

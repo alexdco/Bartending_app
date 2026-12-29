@@ -2108,6 +2108,18 @@
     "loadError": "No se pudo cargar esta página",
     "loadMoreError": "No se pudieron cargar más recetas",
     "loadingRecipes": "Cargando recetas",
-    "nameNotApproved": "Tu nombre aún no está aprobado"
+    "nameNotApproved": "Tu nombre aún no está aprobado",
+    "sectionHeading": "Página de creador",
+    "showSwitch": "Mostrar mi página de creador",
+    "viewMyPage": "Ver mi página",
+    "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+    "loadMineError": "No se pudo cargar tu página de creador.",
+    "status": {
+      "submissions_blocked": "Tu página no está disponible en este momento.",
+      "name_pending": "Tu página aparecerá cuando se apruebe tu nombre visible.",
+      "no_live_recipe": "Tu página aparecerá cuando una de tus recetas esté publicada.",
+      "hidden": "Tu página está oculta. Solo tú puedes verla.",
+      "live": "Tu página es pública."
+    }
   }
 }

@@ -274,3 +274,75 @@ export async function fetchRecipeCreatorPublicId(
     return failure(cause);
   }
 }
+
+// Owner controls (slice 2) -----------------------------------------------------------
+
+export interface MyCreatorPage {
+  readonly publicId: string;
+  readonly hidden: boolean;
+  readonly status: CreatorPageStatus;
+}
+
+/** Null for a row that doesn't match the `get_my_creator_page` shape. */
+export function parseMyCreatorPageRow(value: unknown): MyCreatorPage | null {
+  if (!isRecord(value)) return null;
+  const { public_id: publicId, hidden, status } = value;
+  if (!isCreatorPublicId(publicId) || typeof hidden !== "boolean" || !isCreatorPageStatus(status)) {
+    return null;
+  }
+  return { publicId, hidden, status };
+}
+
+/**
+ * AC-7: the signed in person's own page, or null when they have none (the
+ * account section is then not shown). Anonymous sessions always get null.
+ */
+export async function fetchMyCreatorPage(
+  client: Client,
+): Promise<CreatorPageResult<MyCreatorPage | null>> {
+  try {
+    const { data, error } = await client.rpc("get_my_creator_page").maybeSingle();
+    if (error) return failure(error);
+    return { ok: true, value: data ? parseMyCreatorPageRow(data) : null };
+  } catch (cause) {
+    return failure(cause);
+  }
+}
+
+export type SetCreatorPageHiddenError =
+  "anonymous_not_allowed" | "no_creator_page" | "network" | "unknown";
+
+export type SetCreatorPageHiddenResult =
+  | { readonly ok: true; readonly hidden: boolean }
+  | { readonly ok: false; readonly error: SetCreatorPageHiddenError; readonly cause?: unknown };
+
+const SET_HIDDEN_ERRORS: readonly SetCreatorPageHiddenError[] = [
+  "anonymous_not_allowed",
+  "no_creator_page",
+];
+
+/** Maps the write's P0001 messages; anything else follows creatorErrorKind. */
+export function setHiddenErrorKind(error: unknown): SetCreatorPageHiddenError {
+  if (isRecord(error) && error.code === "P0001") {
+    const known = SET_HIDDEN_ERRORS.find((kind) => kind === error.message);
+    if (known) return known;
+  }
+  return creatorErrorKind(error);
+}
+
+/** AC-5, AC-19: the owner's Show or Hide switch; the server echoes the saved value. */
+export async function setCreatorPageHidden(
+  client: Client,
+  hidden: boolean,
+): Promise<SetCreatorPageHiddenResult> {
+  try {
+    const { data, error } = await client
+      .rpc("set_creator_page_hidden", { p_hidden: hidden })
+      .maybeSingle();
+    if (error) return { ok: false, error: setHiddenErrorKind(error), cause: error };
+    const saved = isRecord(data) && typeof data.hidden === "boolean" ? data.hidden : null;
+    return saved === null ? { ok: false, error: "unknown" } : { ok: true, hidden: saved };
+  } catch (cause) {
+    return { ok: false, error: setHiddenErrorKind(cause), cause };
+  }
+}

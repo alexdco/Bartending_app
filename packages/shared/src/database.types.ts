@@ -4045,6 +4045,14 @@ export type Database = {
           user_id: string;
         }[];
       };
+      get_my_creator_page: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          hidden: boolean;
+          public_id: string;
+          status: string;
+        }[];
+      };
       get_my_display_name: { Args: Record<PropertyKey, never>; Returns: Json };
       glass_family_of: { Args: { glass: string }; Returns: string };
       has_cjk: { Args: { t: string }; Returns: boolean };
@@ -4509,6 +4517,12 @@ export type Database = {
       set_collection_sharing: {
         Args: { p_action: string; p_collection_id: string };
         Returns: string;
+      };
+      set_creator_page_hidden: {
+        Args: { p_hidden: boolean };
+        Returns: {
+          hidden: boolean;
+        }[];
       };
       set_display_name: { Args: { p_name: string }; Returns: Json };
       set_party_plan_sharing: {

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   fetchCreatorPage,
   fetchCreatorRecipes,
@@ -46,7 +46,14 @@ export async function generateMetadata({
   const load = await loadCreatorPage(publicId);
   if (load.kind === "not_found") notFound();
   if (load.kind === "failed") return { robots: { index: false } };
-  return { title: load.page.displayName ?? undefined };
+  const { page } = load;
+  const t = await getTranslations("creators");
+  // AC-6: the owner's preview of a page that isn't public is never indexed.
+  const isOwnerPreview = page.isOwner && page.ownerStatus !== "live";
+  return {
+    title: page.displayName ?? t("nameNotApproved"),
+    ...(isOwnerPreview ? { robots: { index: false } } : {}),
+  };
 }
 
 export default async function CreatorPageRoute({ params }: { params: Promise<CreatorPageParams> }) {

@@ -2108,6 +2108,18 @@
     "loadError": "このページを読み込めませんでした",
     "loadMoreError": "これ以上レシピを読み込めませんでした",
     "loadingRecipes": "レシピを読み込み中",
-    "nameNotApproved": "名前はまだ承認されていません"
+    "nameNotApproved": "名前はまだ承認されていません",
+    "sectionHeading": "クリエイターページ",
+    "showSwitch": "クリエイターページを公開する",
+    "viewMyPage": "自分のページを見る",
+    "saveError": "保存できませんでした。もう一度お試しください。",
+    "loadMineError": "クリエイターページを読み込めませんでした。",
+    "status": {
+      "submissions_blocked": "現在、あなたのページは利用できません。",
+      "name_pending": "表示名が承認されるとページが表示されます。",
+      "no_live_recipe": "レシピが公開されるとページが表示されます。",
+      "hidden": "ページは非公開です。あなただけが見られます。",
+      "live": "ページは公開されています。"
+    }
   }
 }

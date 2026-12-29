@@ -2108,6 +2108,18 @@
     "loadError": "이 페이지를 불러오지 못했어요",
     "loadMoreError": "레시피를 더 불러오지 못했어요",
     "loadingRecipes": "레시피 불러오는 중",
-    "nameNotApproved": "이름이 아직 승인되지 않았어요"
+    "nameNotApproved": "이름이 아직 승인되지 않았어요",
+    "sectionHeading": "크리에이터 페이지",
+    "showSwitch": "내 크리에이터 페이지 공개",
+    "viewMyPage": "내 페이지 보기",
+    "saveError": "저장하지 못했어요. 다시 시도해 주세요.",
+    "loadMineError": "크리에이터 페이지를 불러오지 못했어요.",
+    "status": {
+      "submissions_blocked": "지금은 페이지를 이용할 수 없어요.",
+      "name_pending": "표시 이름이 승인되면 페이지가 나타나요.",
+      "no_live_recipe": "레시피가 게시되면 페이지가 나타나요.",
+      "hidden": "페이지가 숨겨져 있어요. 나만 볼 수 있어요.",
+      "live": "페이지가 공개되어 있어요."
+    }
   }
 }

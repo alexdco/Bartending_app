@@ -9,10 +9,14 @@ import {
   creatorRecipesQueryKey,
   fetchCreatorPage,
   fetchCreatorRecipes,
+  fetchMyCreatorPage,
   fetchRecipeCreatorPublicId,
   isCreatorPublicId,
   parseCreatorPageRow,
   parseCreatorRecipeRow,
+  parseMyCreatorPageRow,
+  setCreatorPageHidden,
+  setHiddenErrorKind,
   type CreatorRecipe,
 } from "./creatorPages";
 
@@ -248,5 +252,51 @@ describe("fetchRecipeCreatorPublicId", () => {
     expect(
       await fetchRecipeCreatorPublicId(rpcClient({ data: null, error: null }).client, "r1"),
     ).toEqual({ ok: true, value: null });
+  });
+});
+
+describe("owner controls", () => {
+  it("parses the owner's row and rejects a bad status", () => {
+    expect(parseMyCreatorPageRow({ public_id: PUBLIC_ID, hidden: true, status: "hidden" })).toEqual(
+      {
+        publicId: PUBLIC_ID,
+        hidden: true,
+        status: "hidden",
+      },
+    );
+    expect(
+      parseMyCreatorPageRow({ public_id: PUBLIC_ID, hidden: true, status: "nope" }),
+    ).toBeNull();
+  });
+
+  it("reads no row as no creator page", async () => {
+    const { client } = rpcClient({ data: null, error: null });
+    expect(await fetchMyCreatorPage(client)).toEqual({ ok: true, value: null });
+  });
+
+  it("saves and echoes the hidden value", async () => {
+    const { client, rpc } = rpcClient({ data: { hidden: true }, error: null });
+    expect(await setCreatorPageHidden(client, true)).toEqual({ ok: true, hidden: true });
+    expect(rpc).toHaveBeenCalledWith("set_creator_page_hidden", { p_hidden: true });
+  });
+
+  it("maps the write's expected errors", () => {
+    expect(setHiddenErrorKind({ code: "P0001", message: "anonymous_not_allowed" })).toBe(
+      "anonymous_not_allowed",
+    );
+    expect(setHiddenErrorKind({ code: "P0001", message: "no_creator_page" })).toBe(
+      "no_creator_page",
+    );
+    expect(setHiddenErrorKind({ code: "P0001", message: "other" })).toBe("unknown");
+    expect(setHiddenErrorKind(new TypeError("Failed to fetch"))).toBe("network");
+  });
+
+  it("returns a failed save with its kind", async () => {
+    const { client } = rpcClient({
+      data: null,
+      error: { code: "P0001", message: "no_creator_page" },
+    });
+    const result = await setCreatorPageHidden(client, false);
+    expect(!result.ok && result.error).toBe("no_creator_page");
   });
 });

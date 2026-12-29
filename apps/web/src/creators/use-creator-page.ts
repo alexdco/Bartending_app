@@ -1,20 +1,34 @@
 "use client";
 
-import { useInfiniteQuery, useQuery, type InfiniteData } from "@tanstack/react-query";
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type InfiniteData,
+} from "@tanstack/react-query";
 import { useLocale } from "next-intl";
 import {
   CREATOR_RECIPES_PAGE_SIZE,
   creatorPageQueryKey,
+  creatorQueryKeyPrefix,
   creatorRecipesQueryKey,
   fetchCreatorPage,
   fetchCreatorRecipes,
+  fetchMyCreatorPage,
   fetchRecipeCreatorPublicId,
+  myCreatorPageQueryKey,
+  setCreatorPageHidden,
   type CreatorPage,
   type CreatorPageError,
   type CreatorRecipe,
   type Locale,
+  type MyCreatorPage,
+  type SetCreatorPageHiddenError,
 } from "@bartendingapp/shared";
+import { useSession } from "@/auth/use-session";
 import { supabase } from "@/lib/supabase";
+import { offlineGuarded, whenOnline } from "@/offline/offline-guard";
 
 // Spec 0110: the creator page reads, with the viewer's browser session so a
 // block or the owner's preview applies. A failed load throws (TanStack keeps
@@ -94,5 +108,63 @@ export function useRecipeCreatorPublicId(
     },
     placeholderData: serverPublicId,
     enabled,
+  });
+}
+
+/** Every credit link query (spec 0110 query keys): a hide or show refreshes them. */
+const RECIPE_CREDIT_KEY = ["recipe-detail"] as const;
+
+/** AC-7: the signed in person's own page, or null when they have none. */
+export function useMyCreatorPage() {
+  const { isLinked } = useSession();
+  return useQuery({
+    queryKey: myCreatorPageQueryKey,
+    queryFn: async (): Promise<MyCreatorPage | null> => {
+      const result = await fetchMyCreatorPage(supabase);
+      if (result.ok) return result.value;
+      throw new CreatorLoadError(result.error === "not_found" ? "unknown" : result.error);
+    },
+    enabled: isLinked,
+  });
+}
+
+export class CreatorSaveError extends Error {
+  constructor(readonly kind: SetCreatorPageHiddenError) {
+    super(`creator page save failed: ${kind}`);
+  }
+}
+
+/**
+ * AC-5, AC-18: the Show or Hide switch. Flips the cached row at once and
+ * rolls it back when the save fails; once it settles, every creator query
+ * and every credit link refetches.
+ */
+export function useSetCreatorPageHidden() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    ...offlineGuarded,
+    mutationFn: (hidden: boolean) =>
+      whenOnline(async () => {
+        const result = await setCreatorPageHidden(supabase, hidden);
+        if (!result.ok) throw new CreatorSaveError(result.error);
+        return result.hidden;
+      }),
+    onMutate: async (hidden: boolean) => {
+      await queryClient.cancelQueries({ queryKey: myCreatorPageQueryKey });
+      const previous = queryClient.getQueryData<MyCreatorPage | null>(myCreatorPageQueryKey);
+      queryClient.setQueryData<MyCreatorPage | null>(
+        myCreatorPageQueryKey,
+        (current) => current && { ...current, hidden },
+      );
+      return { previous };
+    },
+    onError: (_error, _hidden, context) => {
+      queryClient.setQueryData(myCreatorPageQueryKey, context?.previous ?? null);
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: creatorQueryKeyPrefix });
+      void queryClient.invalidateQueries({ queryKey: RECIPE_CREDIT_KEY });
+    },
   });
 }

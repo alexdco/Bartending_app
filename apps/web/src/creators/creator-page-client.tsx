@@ -61,6 +61,7 @@ export function CreatorPageClient({
   return (
     <div className="flex flex-col gap-six p-six">
       <BackButton />
+      {page.data && <OwnerPreviewBanner page={page.data} />}
       {page.data ? (
         <CreatorHeader page={page.data} />
       ) : page.isError ? (
@@ -74,6 +75,20 @@ export function CreatorPageClient({
         </div>
       )}
       {page.data && <CreatorRecipes publicId={publicId} initialRecipes={initialRecipes} enabled />}
+    </div>
+  );
+}
+
+/**
+ * AC-6: the owner sees why their page isn't public, using the AC-7 status
+ * line. Nothing shows when the page is live, or for anyone else.
+ */
+function OwnerPreviewBanner({ page }: { page: CreatorPage }) {
+  const t = useTranslations("creators");
+  if (!page.isOwner || page.ownerStatus === null || page.ownerStatus === "live") return null;
+  return (
+    <div role="status" className="rounded-medium border border-border bg-surface px-four py-three">
+      <Text variant="body">{t(`status.${page.ownerStatus}`)}</Text>
     </div>
   );
 }
