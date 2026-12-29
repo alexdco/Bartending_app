@@ -232,7 +232,7 @@ Tracer Bullet: the first slice runs one live page end to end on web (schema, gat
 
 ## Follow-up
 
-- [ ] Amend spec 0105 AC-5 to list `/<locale>/creators/` alongside `/<locale>/recipes/` as a claimed prefix, once slice 5 lands.
+- [x] Amend spec 0105 AC-5 to list `/<locale>/creators/` alongside `/<locale>/recipes/` as a claimed prefix, once slice 5 lands (done 2026-12-29, with AC-4, AC-12, and its `verify.md`).
 - [ ] Feature 86's last slice (copy and backfill, spec 0068 task 9) is what lets today's creators qualify. Run it before checking slice 1 live with real authors, or test with a freshly screened account.
 - [ ] Spec 0108 (mobile hardcoded strings sweep): the new mobile creator files must pass its guard once it lands.
 - [ ] Deferred: a "reset my page link" action that rotates `public_id`, if anyone asks for it.

@@ -7,7 +7,7 @@ Run on an Android 12 or later (API 31+) emulator with a **preview or development
 For each host `cocktailist.bar`, `www.cocktailist.bar`, `cocktailist-five.vercel.app`: **AC-4**
 
 - [ ] `curl -i https://<host>/.well-known/assetlinks.json` → `200`, `content-type: application/json`, no `Location` header, package `com.cocktailist.app`, both fingerprints
-- [ ] `curl -i https://<host>/.well-known/apple-app-site-association` → `200`, `application/json`, no redirect, `appIDs` `<TEAM>.com.cocktailist.app`, one `/<locale>/recipes/*` component for each of the nine supported locales and no wildcard first segment
+- [ ] `curl -i https://<host>/.well-known/apple-app-site-association` → `200`, `application/json`, no redirect, `appIDs` `<TEAM>.com.cocktailist.app`, one `/<locale>/recipes/*` and one `/<locale>/creators/*` component for each of the nine supported locales (spec 0110) and no wildcard first segment
 
 ## Android opens the app
 
@@ -17,9 +17,13 @@ For each host `cocktailist.bar`, `www.cocktailist.bar`, `cocktailist-five.vercel
 - [ ] Send the link in Messages and tap it → the app, not Chrome **AC-1**
 - [ ] Uninstall the app, tap the same link → the web recipe page, unchanged **AC-3**
 
-## Only recipe pages
+## Only recipe and creator pages
 
-- [ ] `https://cocktailist.bar/en`, `/en/learn/<any article>`, `/en/quizzes/<any quiz>`, `/en/service/invite`, `/en/learn/recipes/x` → each opens in the browser **AC-5**
+- [ ] `https://cocktailist.bar/en`, `/en/learn/<any article>`, `/en/quizzes/<any quiz>`, `/en/service/invite`, `/en/learn/recipes/x`, `/en/learn/creators/x` → each opens in the browser **AC-5**
+- [ ] `adb shell am start -a android.intent.action.VIEW -d "https://cocktailist.bar/en/creators/<publicId>"` (a live creator page) → the app opens on that creator's screen; a malformed id lands on Home **AC-5**, **AC-8** (spec 0110 AC-16)
+- [ ] The same creator link with a trailing slash → the creator screen; with an uppercase id → Home **AC-8**
+- [ ] `/en/creators` (no id) and `/xx/creators/<publicId>` → each opens in the browser (neither matches a claimed prefix) **AC-5**
+- [ ] Cold creator link, then back → Home; warm creator link over Saved, then back → Saved **AC-9**
 
 ## Locale, mocktail, bad links
 
