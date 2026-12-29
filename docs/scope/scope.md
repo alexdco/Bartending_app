@@ -1643,7 +1643,7 @@ A public page per contributor listing their approved recipes, ratings, and comme
   - [x] Mobile: creator screen, pressable credit, account section, share, mocktails, analytics, as an EAS Update checked on the emulator, satisfies AC-1 to AC-7, AC-10, AC-15, AC-17, AC-18
   - [ ] App links: `/<locale>/creators/` claims, parser, `+native-intent.tsx`, the extended spec 0105 guard, amend spec 0105 AC-5, then a store build, satisfies AC-16
 - [ ] Verify it: `/check verify community creator pages`
-- [ ] Test it: `/test community creator pages`
+- [x] Test it: `/test community creator pages`
 Spec [0110](../specs/0110-community-creator-pages/index.md) · code in `supabase/migrations`, `supabase/tests`, `packages/shared/src/creatorPages.ts`, `packages/shared/src/appLinks.ts`, `apps/web/src/creators/`, `apps/web/src/app/[locale]/creators/`, `apps/mobile/src/creators/`, `apps/mobile/src/app/creator/`
 
 ## Slice 41: Admin Learn article management
