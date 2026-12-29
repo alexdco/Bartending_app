@@ -64,6 +64,7 @@ function recipe(
     presentationTip: null,
     mocktailSafe: false,
     credit: null,
+    creatorPublicId: null,
     basedOn: null,
     instructionsLocale: "en",
     foodPairings: [],

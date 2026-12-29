@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import {
   buildLearnArticleSlugPath,
   buildRecipeSlugPath,
+  fetchLiveCreatorPages,
   fetchSeasonalCollections,
   LEARN_CATEGORIES,
   listAllRecipesForSitemap,
@@ -15,6 +16,10 @@ import {
 } from "@bartendingapp/shared";
 import { supabasePublic } from "@/lib/supabase-public";
 import { siteAbsoluteUrl } from "@/lib/site-url";
+
+// Spec 0110 AC-14: rebuilt at most hourly, so a hidden creator page leaves
+// within an hour (a stale entry just returns 404).
+export const revalidate = 3600;
 
 /**
  * One entry per launched locale for a page, each listing every launched
@@ -38,12 +43,14 @@ function localizedEntries(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [recipes, regions, articles, seasonalCollections] = await Promise.all([
+  const [recipes, regions, articles, seasonalCollections, creators] = await Promise.all([
     listAllRecipesForSitemap(supabasePublic),
     listPopularRegions(supabasePublic),
     listPublishedLearnArticlesForSitemap(supabasePublic),
     // Spec 0080 AC-11, AC-18: only enabled collections with 8 or more drinks.
     fetchSeasonalCollections(supabasePublic),
+    // Spec 0110 AC-14: every page live for a guest.
+    fetchLiveCreatorPages(supabasePublic),
   ]);
 
   const homeEntries = localizedEntries(() => "/");
@@ -84,6 +91,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Spec 0095 AC-8: the public best starter bottles page, no lastModified.
   const starterBottlesEntries = localizedEntries(() => "/best-starter-bottles");
 
+  // A failed read throws like the other reads, so revalidation keeps the
+  // last good sitemap instead of dropping every creator page.
+  if (!creators.ok) {
+    throw new Error(`Creator pages sitemap read failed: ${creators.error}`);
+  }
+  const creatorEntries = creators.value.flatMap((creator) =>
+    localizedEntries(() => `/creators/${creator.publicId}`, creator.lastModified ?? undefined),
+  );
+
   return [
     ...homeEntries,
     ...recipeEntries,
@@ -91,5 +107,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...learnEntries,
     ...seasonalEntries,
     ...starterBottlesEntries,
+    ...creatorEntries,
   ];
 }

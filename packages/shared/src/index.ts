@@ -15,6 +15,8 @@ export * from "./favorites";
 export * from "./collections";
 export * from "./shareLinks";
 export * from "./recipeJournal";
+export * from "./creatorPages";
+export * from "./creatorAnalytics";
 export * from "./recipeVersions";
 export * from "./recipeVersionStart";
 export * from "./ratings";

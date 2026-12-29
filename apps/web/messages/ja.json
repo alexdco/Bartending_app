@@ -2096,5 +2096,33 @@
     "timerPill": "タイマー {seconds}秒",
     "timerPillPaused": "タイマー一時停止中、{seconds}秒",
     "timerPillLabel": "{status}、タイマーのステップへ移動"
+  },
+  "creators": {
+    "contributorSince": "{date}から投稿",
+    "recipeCount": "{count, plural, other {#件のレシピ}}",
+    "commentCount": "{count, plural, other {#件のコメント}}",
+    "notEnoughRatings": "まだ評価が足りません",
+    "recipesHeading": "レシピ",
+    "noRatings": "まだ評価はありません",
+    "loadMore": "さらに読み込む",
+    "loadError": "このページを読み込めませんでした",
+    "loadMoreError": "これ以上レシピを読み込めませんでした",
+    "loadingRecipes": "レシピを読み込み中",
+    "nameNotApproved": "名前はまだ承認されていません",
+    "sectionHeading": "クリエイターページ",
+    "showSwitch": "クリエイターページを公開する",
+    "viewMyPage": "自分のページを見る",
+    "saveError": "保存できませんでした。もう一度お試しください。",
+    "loadMineError": "クリエイターページを読み込めませんでした。",
+    "status": {
+      "submissions_blocked": "現在、あなたのページは利用できません。",
+      "name_pending": "表示名が承認されるとページが表示されます。",
+      "no_live_recipe": "レシピが公開されるとページが表示されます。",
+      "hidden": "ページは非公開です。あなただけが見られます。",
+      "live": "ページは公開されています。"
+    },
+    "metaDescription": "{name}さんが投稿したドリンクとコミュニティの評価。",
+    "shareLabel": "このページを共有",
+    "noMocktails": "{name}さんのモクテルはまだありません"
   }
 }

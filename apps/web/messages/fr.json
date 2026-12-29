@@ -2096,5 +2096,33 @@
     "timerPill": "Minuteur {seconds} s",
     "timerPillPaused": "Minuteur en pause, {seconds} s",
     "timerPillLabel": "{status}, aller à l'étape du minuteur"
+  },
+  "creators": {
+    "contributorSince": "Contributeur depuis {date}",
+    "recipeCount": "{count, plural, one {# recette} many {# recettes} other {# recettes}}",
+    "commentCount": "{count, plural, one {# commentaire} many {# commentaires} other {# commentaires}}",
+    "notEnoughRatings": "Pas encore assez de notes",
+    "recipesHeading": "Recettes",
+    "noRatings": "Pas encore de notes",
+    "loadMore": "Charger plus",
+    "loadError": "Impossible de charger cette page",
+    "loadMoreError": "Impossible de charger plus de recettes",
+    "loadingRecipes": "Chargement des recettes",
+    "nameNotApproved": "Votre nom n'est pas encore approuvé",
+    "sectionHeading": "Page de créateur",
+    "showSwitch": "Afficher ma page de créateur",
+    "viewMyPage": "Voir ma page",
+    "saveError": "Enregistrement impossible. Réessayez.",
+    "loadMineError": "Impossible de charger votre page de créateur.",
+    "status": {
+      "submissions_blocked": "Votre page n'est pas disponible pour le moment.",
+      "name_pending": "Votre page apparaîtra une fois votre nom d'affichage approuvé.",
+      "no_live_recipe": "Votre page apparaîtra quand l'une de vos recettes sera publiée.",
+      "hidden": "Votre page est masquée. Vous seul pouvez la voir.",
+      "live": "Votre page est publique."
+    },
+    "metaDescription": "Boissons proposées par {name}, avec les notes de la communauté.",
+    "shareLabel": "Partager cette page",
+    "noMocktails": "Pas encore de mocktails de {name}"
   }
 }

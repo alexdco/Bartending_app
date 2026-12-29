@@ -197,4 +197,8 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "guidedMode.timerStart": ["seconds"],
   "guidedMode.timerStatusPaused": ["seconds"],
   "guidedMode.timerStatusRunning": ["seconds"],
+  // Spec 0110 AC-1, AC-10: the creator page. ru.json phrases each as label
+  // plus value ("Участник с: {{date}}", "Автор: {{name}}"), as on web.
+  "creators.contributorSince": ["date"],
+  "creators.noMocktails": ["name"],
 };

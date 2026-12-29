@@ -1223,5 +1223,42 @@
     "plan": "Планы и запасы",
     "discover": "Открывайте новое",
     "create": "Создавайте и подавайте"
+  },
+  "creators": {
+    "contributorSince": "Участник с: {{date}}",
+    "recipeCount_one": "{{count}} рецепт",
+    "recipeCount_few": "{{count}} рецепта",
+    "recipeCount_many": "{{count}} рецептов",
+    "recipeCount_other": "{{count}} рецепта",
+    "commentCount_one": "{{count}} комментарий",
+    "commentCount_few": "{{count}} комментария",
+    "commentCount_many": "{{count}} комментариев",
+    "commentCount_other": "{{count}} комментария",
+    "notEnoughRatings": "Пока мало оценок",
+    "recipesHeading": "Рецепты",
+    "noRatings": "Оценок пока нет",
+    "loadMore": "Показать ещё",
+    "loadError": "Не удалось загрузить страницу",
+    "loadMoreError": "Не удалось загрузить ещё рецепты",
+    "loading": "Загрузка",
+    "loadingRecipes": "Загрузка рецептов",
+    "nameNotApproved": "Ваше имя ещё не одобрено",
+    "notFoundTitle": "Страница не найдена",
+    "notFoundBody": "Этой страницы автора нет или она недоступна.",
+    "retry": "Повторить",
+    "noMocktails": "Безалкогольных напитков пока нет. Автор: {{name}}",
+    "shareLabel": "Поделиться страницей",
+    "sectionHeading": "Страница автора",
+    "showSwitch": "Показывать мою страницу автора",
+    "viewMyPage": "Открыть мою страницу",
+    "saveError": "Не удалось сохранить. Попробуйте ещё раз.",
+    "loadMineError": "Не удалось загрузить вашу страницу автора.",
+    "status": {
+      "submissions_blocked": "Ваша страница сейчас недоступна.",
+      "name_pending": "Страница появится, когда ваше имя одобрят.",
+      "no_live_recipe": "Страница появится, когда один из ваших рецептов будет опубликован.",
+      "hidden": "Ваша страница скрыта. Её видите только вы.",
+      "live": "Ваша страница открыта для всех."
+    }
   }
 }

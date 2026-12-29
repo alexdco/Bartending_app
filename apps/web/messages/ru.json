@@ -2096,5 +2096,33 @@
     "timerPill": "Таймер {seconds} с",
     "timerPillPaused": "Таймер на паузе, {seconds} с",
     "timerPillLabel": "{status}, перейти к шагу с таймером"
+  },
+  "creators": {
+    "contributorSince": "Участник с: {date}",
+    "recipeCount": "{count, plural, one {# рецепт} few {# рецепта} many {# рецептов} other {# рецепта}}",
+    "commentCount": "{count, plural, one {# комментарий} few {# комментария} many {# комментариев} other {# комментария}}",
+    "notEnoughRatings": "Пока мало оценок",
+    "recipesHeading": "Рецепты",
+    "noRatings": "Оценок пока нет",
+    "loadMore": "Показать ещё",
+    "loadError": "Не удалось загрузить страницу",
+    "loadMoreError": "Не удалось загрузить ещё рецепты",
+    "loadingRecipes": "Загрузка рецептов",
+    "nameNotApproved": "Ваше имя ещё не одобрено",
+    "sectionHeading": "Страница автора",
+    "showSwitch": "Показывать мою страницу автора",
+    "viewMyPage": "Открыть мою страницу",
+    "saveError": "Не удалось сохранить. Попробуйте ещё раз.",
+    "loadMineError": "Не удалось загрузить вашу страницу автора.",
+    "status": {
+      "submissions_blocked": "Ваша страница сейчас недоступна.",
+      "name_pending": "Страница появится, когда ваше имя одобрят.",
+      "no_live_recipe": "Страница появится, когда один из ваших рецептов будет опубликован.",
+      "hidden": "Ваша страница скрыта. Её видите только вы.",
+      "live": "Ваша страница открыта для всех."
+    },
+    "metaDescription": "Напитки автора: {name}. С оценками сообщества.",
+    "shareLabel": "Поделиться страницей",
+    "noMocktails": "Безалкогольных напитков пока нет. Автор: {name}"
   }
 }

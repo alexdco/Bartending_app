@@ -9,6 +9,8 @@ import {
   buildAssetLinks,
   parseSharedRecipeLink,
   SHARED_LINK_HOSTS,
+  sharedAppLinkPathPrefixes,
+  sharedCreatorPathPrefixes,
   sharedRecipePathPrefixes,
   toAppPath,
 } from "./appLinks";
@@ -24,6 +26,8 @@ const FINGERPRINT = Array.from({ length: 32 }, (_, i) => i.toString(16).padStart
 
 const recipe = (mocktail = false) => ({ kind: "recipe", id: ID, mocktail }) as const;
 const home = { kind: "home" } as const;
+const PUBLIC_ID = "ab2cd3ef4g";
+const creator = { kind: "creator", publicId: PUBLIC_ID } as const;
 
 describe("parseSharedRecipeLink", () => {
   it.each([
@@ -82,7 +86,39 @@ describe("parseSharedRecipeLink", () => {
   });
 });
 
+describe("parseSharedRecipeLink creator links (spec 0110 AC-16)", () => {
+  it.each([
+    [`https://cocktailist.bar/en/creators/${PUBLIC_ID}`],
+    [`https://www.cocktailist.bar/ja/creators/${PUBLIC_ID}/`],
+    [`https://cocktailist-five.vercel.app/ru/creators/${PUBLIC_ID}?mocktail=1#top`],
+  ])("opens the creator screen for %s", (url) => {
+    expect(parseSharedRecipeLink(url, HOSTS)).toEqual(creator);
+  });
+
+  it.each([
+    "https://cocktailist.bar/en/creators/",
+    "https://cocktailist.bar/en/creators/tooshort",
+    "https://cocktailist.bar/en/creators/AB2CD3EF4G",
+    "https://cocktailist.bar/en/creators/ab2cd3ef4l",
+    `https://cocktailist.bar/xx/creators/${PUBLIC_ID}`,
+    `https://cocktailist.bar/en/learn/creators/${PUBLIC_ID}`,
+    `https://cocktailist.bar/en/creators/${PUBLIC_ID}/recipes`,
+  ])("sends a creator link it can't place to Home: %s", (url) => {
+    expect(parseSharedRecipeLink(url, HOSTS)).toEqual(home);
+  });
+
+  it("accepts a bare creator path, and leaves a bad one alone", () => {
+    expect(parseSharedRecipeLink(`/fr/creators/${PUBLIC_ID}`, HOSTS)).toEqual(creator);
+    expect(parseSharedRecipeLink("/fr/creators/nope", HOSTS)).toBeNull();
+    expect(parseSharedRecipeLink(`/creator/${PUBLIC_ID}`, HOSTS)).toBeNull();
+  });
+});
+
 describe("toAppPath", () => {
+  it("routes a creator link to the creator screen (spec 0110 AC-16)", () => {
+    expect(toAppPath(creator)).toBe(`/creator/${PUBLIC_ID}`);
+  });
+
   it("routes to Home or the recipe screen, with the mocktail flag (AC-7, AC-8)", () => {
     expect(toAppPath(home)).toBe("/");
     expect(toAppPath(recipe())).toBe(`/recipe/${ID}`);
@@ -97,6 +133,23 @@ describe("sharedRecipePathPrefixes", () => {
     expect(prefixes).toContain("/en/recipes/");
     expect(prefixes).toContain("/zh/recipes/");
     expect(prefixes.every((prefix) => !prefix.includes("*"))).toBe(true);
+  });
+});
+
+describe("sharedCreatorPathPrefixes", () => {
+  it("gives one exact prefix per supported locale, no wildcard (spec 0110 AC-16)", () => {
+    const prefixes = sharedCreatorPathPrefixes();
+    expect(prefixes).toHaveLength(SUPPORTED_LOCALES.length);
+    expect(prefixes).toContain("/en/creators/");
+    expect(prefixes).toContain("/zh/creators/");
+    expect(prefixes.every((prefix) => !prefix.includes("*"))).toBe(true);
+  });
+
+  it("is claimed alongside the recipe prefixes", () => {
+    expect(sharedAppLinkPathPrefixes()).toEqual([
+      ...sharedRecipePathPrefixes(),
+      ...sharedCreatorPathPrefixes(),
+    ]);
   });
 });
 

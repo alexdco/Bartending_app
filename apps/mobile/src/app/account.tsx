@@ -47,6 +47,7 @@ import {
 } from "@/auth/use-auth-mutations";
 import { changeLocale, selectableLocales, useActiveLocale } from "@/i18n";
 import { BlockedPeopleCard } from "@/comments/blocked-people-card";
+import { CreatorPageSection } from "@/creators/creator-page-section";
 import { withMocktailsHidden } from "@/mocktails/with-mocktails-hidden";
 
 function useAuthErrorMessage() {
@@ -312,6 +313,9 @@ function LinkedAccountPanel({ email, prefillName }: { email: string; prefillName
       <BartenderModeCard />
 
       <DisplayNameCard email={email} prefillName={prefillName} />
+
+      {/* Spec 0110 AC-7: only someone with a creator page sees this. */}
+      <CreatorPageSection />
 
       <BlockedPeopleCard />
 

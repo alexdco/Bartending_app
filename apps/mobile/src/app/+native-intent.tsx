@@ -3,7 +3,9 @@ import { parseSharedRecipeLink, SHARED_LINK_HOSTS, toAppPath } from "@bartending
 import { flushPendingLinkOpen, notePendingLinkOpen } from "@/analytics/link-open";
 
 // Spec 0105: a shared web recipe link (`https://<host>/<locale>/recipes/<slug>-<uuid>`)
-// opens the app on `/recipe/{id}`. Anything that isn't one of our links
+// opens the app on `/recipe/{id}`, and a creator link
+// (`https://<host>/<locale>/creators/<publicId>`) on `/creator/{publicId}`
+// (spec 0110 AC-16). Anything that isn't one of our links
 // (`cocktailist://`, `exp://`, the app's own paths) passes through unchanged
 // (AC-10). Expo Router may crash on a throw here; the parser is total, and the
 // analytics call is guarded so it can never block navigation.

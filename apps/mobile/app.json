@@ -67,6 +67,33 @@
             },
             {
               "pathPrefix": "/zh/recipes/"
+            },
+            {
+              "pathPrefix": "/en/creators/"
+            },
+            {
+              "pathPrefix": "/es/creators/"
+            },
+            {
+              "pathPrefix": "/pt/creators/"
+            },
+            {
+              "pathPrefix": "/fr/creators/"
+            },
+            {
+              "pathPrefix": "/ru/creators/"
+            },
+            {
+              "pathPrefix": "/hi/creators/"
+            },
+            {
+              "pathPrefix": "/ja/creators/"
+            },
+            {
+              "pathPrefix": "/ko/creators/"
+            },
+            {
+              "pathPrefix": "/zh/creators/"
             }
           ],
           "category": ["BROWSABLE", "DEFAULT"]

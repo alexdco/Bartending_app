@@ -17,6 +17,7 @@ import { PasswordInput } from "@/components/password-input";
 import { Spinner } from "@/components/spinner";
 import { Text } from "@/components/text";
 import { BlockedPeopleCard } from "@/comments/blocked-people-card";
+import { CreatorPageSection } from "@/creators/creator-page-section";
 import { ProviderButtons } from "./provider-buttons";
 import { useSession } from "./use-session";
 import { useDisplayNameState, useUpdateDisplayName } from "./use-preferences";
@@ -278,6 +279,9 @@ function LinkedAccountPanel({
       </Card>
 
       <DisplayNameCard email={email} prefillName={prefillName} />
+
+      {/* Spec 0110 AC-7: only someone with a creator page sees this. */}
+      <CreatorPageSection />
 
       <BlockedPeopleCard />
 

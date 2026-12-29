@@ -1132,5 +1132,38 @@
     "plan": "Plan and stock up",
     "discover": "Discover",
     "create": "Create and serve"
+  },
+  "creators": {
+    "contributorSince": "Contributor since {{date}}",
+    "recipeCount_one": "{{count}} recipe",
+    "recipeCount_other": "{{count}} recipes",
+    "commentCount_one": "{{count}} comment",
+    "commentCount_other": "{{count}} comments",
+    "notEnoughRatings": "Not enough ratings yet",
+    "recipesHeading": "Recipes",
+    "noRatings": "No ratings yet",
+    "loadMore": "Load more",
+    "loadError": "Couldn't load this page",
+    "loadMoreError": "Couldn't load more recipes",
+    "loading": "Loading",
+    "loadingRecipes": "Loading recipes",
+    "nameNotApproved": "Your name isn't approved yet",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This creator page doesn't exist or isn't available.",
+    "retry": "Retry",
+    "noMocktails": "No mocktails from {{name}} yet",
+    "shareLabel": "Share this page",
+    "sectionHeading": "Creator page",
+    "showSwitch": "Show my creator page",
+    "viewMyPage": "View my page",
+    "saveError": "Couldn't save. Try again.",
+    "loadMineError": "Couldn't load your creator page.",
+    "status": {
+      "submissions_blocked": "Your page isn't available right now.",
+      "name_pending": "Your page appears once your display name is approved.",
+      "no_live_recipe": "Your page appears when one of your recipes is live.",
+      "hidden": "Your page is hidden. Only you can see it.",
+      "live": "Your page is public."
+    }
   }
 }

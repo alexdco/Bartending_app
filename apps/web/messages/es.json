@@ -2096,5 +2096,33 @@
     "timerPill": "Temporizador {seconds} s",
     "timerPillPaused": "Temporizador en pausa, {seconds} s",
     "timerPillLabel": "{status}, ir al paso del temporizador"
+  },
+  "creators": {
+    "contributorSince": "Colaborador desde {date}",
+    "recipeCount": "{count, plural, one {# receta} other {# recetas}}",
+    "commentCount": "{count, plural, one {# comentario} other {# comentarios}}",
+    "notEnoughRatings": "Aún no hay suficientes valoraciones",
+    "recipesHeading": "Recetas",
+    "noRatings": "Sin valoraciones",
+    "loadMore": "Cargar más",
+    "loadError": "No se pudo cargar esta página",
+    "loadMoreError": "No se pudieron cargar más recetas",
+    "loadingRecipes": "Cargando recetas",
+    "nameNotApproved": "Tu nombre aún no está aprobado",
+    "sectionHeading": "Página de creador",
+    "showSwitch": "Mostrar mi página de creador",
+    "viewMyPage": "Ver mi página",
+    "saveError": "No se pudo guardar. Inténtalo de nuevo.",
+    "loadMineError": "No se pudo cargar tu página de creador.",
+    "status": {
+      "submissions_blocked": "Tu página no está disponible en este momento.",
+      "name_pending": "Tu página aparecerá cuando se apruebe tu nombre visible.",
+      "no_live_recipe": "Tu página aparecerá cuando una de tus recetas esté publicada.",
+      "hidden": "Tu página está oculta. Solo tú puedes verla.",
+      "live": "Tu página es pública."
+    },
+    "metaDescription": "Bebidas enviadas por {name}, con valoraciones de la comunidad.",
+    "shareLabel": "Compartir esta página",
+    "noMocktails": "Aún no hay mocktails de {name}"
   }
 }

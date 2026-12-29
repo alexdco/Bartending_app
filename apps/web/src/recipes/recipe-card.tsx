@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -30,6 +31,8 @@ export interface RecipeCardProps {
    * a "Mocktail version" badge, and the link opens it with `?mocktail=1`.
    */
   mocktailVersion?: boolean;
+  /** Extra lines under the card body, e.g. the creator page rating (spec 0110 AC-2). */
+  footer?: ReactNode;
 }
 
 export function RecipeCard({
@@ -37,6 +40,7 @@ export function RecipeCard({
   missingIngredientNames,
   onOpen,
   mocktailVersion = false,
+  footer,
 }: RecipeCardProps) {
   const t = useTranslations("recipe");
   const tMocktail = useTranslations("mocktail");
@@ -122,6 +126,7 @@ export function RecipeCard({
           {missingText(missingIngredientNames)}
         </Text>
       )}
+      {footer}
     </Card>
   );
 }
