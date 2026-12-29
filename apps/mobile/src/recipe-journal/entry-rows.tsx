@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from "react-native";
-import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
+import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useTranslation } from "react-i18next";
 import {
   COMMENT_MAX,
@@ -221,18 +221,24 @@ function EntryEditForm({ entry, drinkName, onDone }: EntryEditFormProps) {
   const [madeOn, setMadeOn] = useState(entry.madeOn);
   const [comment, setComment] = useState(entry.comment ?? "");
   const [error, setError] = useState<string | null>(null);
-  // Android shows the picker as a dialog on demand; iOS shows it inline.
-  const [pickerOpen, setPickerOpen] = useState(Platform.OS === "ios");
   const today = localDateString(new Date());
+  // MADE_ON_MIN matches the database check; today is the device's own.
+  const minimumDate = localDateFromMadeOn(MADE_ON_MIN);
+  const maximumDate = localDateFromMadeOn(today);
 
-  const onPick = (event: DateTimePickerEvent, picked?: Date) => {
-    if (Platform.OS === "android") {
-      setPickerOpen(false);
-    }
-    if (event.type === "set" && picked) {
-      setMadeOn(localDateString(picked));
-    }
-  };
+  const onPick = (_event: unknown, picked: Date) => setMadeOn(localDateString(picked));
+
+  // Android opens the dialog imperatively from the button press. The
+  // declarative component reopens its dialog whenever a callback prop changes,
+  // so a re-render while it was open dismissed it at once.
+  const openAndroidPicker = () =>
+    DateTimePickerAndroid.open({
+      value: localDateFromMadeOn(madeOn),
+      mode: "date",
+      minimumDate,
+      maximumDate,
+      onValueChange: onPick,
+    });
 
   const save = () => {
     const commentCheck = checkComment(comment);
@@ -271,21 +277,20 @@ function EntryEditForm({ entry, drinkName, onDone }: EntryEditFormProps) {
         <Button
           variant="secondary"
           accessibilityLabel={`${t("recipeJournal.dateLabel")}, ${formatMadeOn(madeOn, locale)}`}
-          onPress={() => setPickerOpen(true)}
+          onPress={openAndroidPicker}
         >
           {formatMadeOn(madeOn, locale)}
         </Button>
       )}
-      {pickerOpen && (
+      {Platform.OS === "ios" && (
         <DateTimePicker
           value={localDateFromMadeOn(madeOn)}
           mode="date"
-          display={Platform.OS === "ios" ? "compact" : "default"}
-          // MADE_ON_MIN matches the database check; today is the device's own.
-          minimumDate={localDateFromMadeOn(MADE_ON_MIN)}
-          maximumDate={localDateFromMadeOn(today)}
+          display="compact"
+          minimumDate={minimumDate}
+          maximumDate={maximumDate}
           accessibilityLabel={t("recipeJournal.dateLabel")}
-          onChange={onPick}
+          onValueChange={onPick}
         />
       )}
       <Input
