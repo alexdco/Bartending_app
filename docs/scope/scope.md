@@ -135,7 +135,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 122 | Mocktail version beyond the recipe page | Slice 43 | in-progress |
 | 123 | Shared matching CTE | Slice 43 | planned |
 | 124 | Dismiss an unlock suggestion | Slice 43 | done |
-| 125 | Swap editing admin page | Slice 43 | in-progress |
+| 125 | Swap editing admin page | Slice 43 | done |
 | 126 | Swaps for home users | Slice 43 | planned |
 | 127 | Party plan sharing with a co-host | Slice 43 | in-progress |
 | 128 | Per ingredient bottle sizes | Slice 43 | planned |
@@ -1756,7 +1756,7 @@ Let a user hide an ingredient they will never buy from the unlock ranking (moved
 - [ ] Test it: `/test dismiss an unlock suggestion` (skipped: hook tests on both apps; no component tests for the events, disabled buttons, or slim section)
 Spec [0093](../specs/0093-dismiss-unlock-suggestion/index.md) · code in `supabase/migrations`, `packages/shared/src/unlockDismissals.ts`, `apps/web/src/pantry`, `apps/mobile/src/pantry`, `apps/mobile/src/app/pantry.tsx`
 
-### 125. Swap editing admin page · in-progress
+### 125. Swap editing admin page · done
 Edit, add, and reorder ingredient swaps in the web admin instead of review files (moved from Deferred, from spec 0065, feature 65).
 **Done when:** an admin can add, edit, reorder, and remove swaps from the admin area, and changes show on the next load without a migration.
 - [x] Design it (spec): [0087](../specs/0087-swap-editing-admin-page/index.md)
