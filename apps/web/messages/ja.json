@@ -1584,7 +1584,8 @@
     "heading": "代わりに使えるもの",
     "toggle": "代用品（{count}）",
     "inYourPantry": "あなたのパントリーにあり",
-    "listLabel": "{ingredient}の代用品"
+    "listLabel": "{ingredient}の代用品",
+    "toggleLabel": "代用品（{count}）、{ingredient}"
   },
   "party": {
     "title": "パーティープラン",

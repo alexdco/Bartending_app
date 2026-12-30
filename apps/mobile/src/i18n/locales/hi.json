@@ -533,7 +533,8 @@
     "heading": "इसकी जगह इस्तेमाल कर सकते हैं",
     "toggle": "विकल्प ({{count}})",
     "inYourPantry": "आपकी पैंट्री में है",
-    "listLabel": "{{ingredient}} के विकल्प"
+    "listLabel": "{{ingredient}} के विकल्प",
+    "toggleLabel": "विकल्प ({{count}}), {{ingredient}}"
   },
   "pantry": {
     "unlockTitle": "बस एक और सामग्री",

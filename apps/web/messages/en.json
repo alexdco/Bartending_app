@@ -1584,7 +1584,8 @@
     "heading": "You could use instead",
     "toggle": "Swaps ({count})",
     "inYourPantry": "In your pantry",
-    "listLabel": "Swaps for {ingredient}"
+    "listLabel": "Swaps for {ingredient}",
+    "toggleLabel": "Swaps ({count}), {ingredient}"
   },
   "party": {
     "title": "Party plans",

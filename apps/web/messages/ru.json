@@ -1584,7 +1584,8 @@
     "heading": "Чем можно заменить",
     "toggle": "Замены ({count})",
     "inYourPantry": "Есть в вашем баре",
-    "listLabel": "{ingredient}: замены"
+    "listLabel": "{ingredient}: замены",
+    "toggleLabel": "Замены ({count}), {ingredient}"
   },
   "party": {
     "title": "Планы вечеринок",

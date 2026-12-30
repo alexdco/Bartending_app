@@ -18,6 +18,7 @@ import { RecipeNotesSections } from "@/recipes/recipe-notes-sections";
 import { RecipeJournalPanel } from "@/recipe-journal/recipe-journal-panel";
 import { AllergenSection } from "@/recipes/allergen-section";
 import { FoodPairingsSection } from "@/recipes/food-pairings-section";
+import { HomeSwapAnalyticsProvider } from "@/recipes/home-swap-analytics";
 import { isMocktailParam, MocktailProvider } from "@/recipes/mocktail-provider";
 import { useRecipeDetail } from "@/recipes/use-recipe-detail";
 import { useRecipeRedirect } from "@/recipes/use-recipe-redirect";
@@ -28,7 +29,19 @@ import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
 import { AddToParty } from "@/party/add-to-party";
 import { RecipeVersionProvider } from "@/recipe-versions/recipe-version-context";
 
+// Spec 0111 AC-11: the swap analytics state sits above the loading branch, so
+// a locale change (a refetch that remounts the list) never sends again.
+// Keyed by the route id: another recipe starts fresh.
 export default function RecipeDetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return (
+    <HomeSwapAnalyticsProvider key={id}>
+      <RecipeDetailContent />
+    </HomeSwapAnalyticsProvider>
+  );
+}
+
+function RecipeDetailContent() {
   const { id, mocktail, version } = useLocalSearchParams<{
     id: string;
     mocktail?: string | string[];

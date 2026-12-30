@@ -533,7 +533,8 @@
     "heading": "Você pode usar no lugar",
     "toggle": "Substitutos ({{count}})",
     "inYourPantry": "Na sua despensa",
-    "listLabel": "Substitutos de {{ingredient}}"
+    "listLabel": "Substitutos de {{ingredient}}",
+    "toggleLabel": "Substitutos ({{count}}), {{ingredient}}"
   },
   "pantry": {
     "unlockTitle": "Mais um ingrediente",

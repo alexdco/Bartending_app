@@ -45,11 +45,15 @@ function HomeSwapList({ line, picked, unit, locale }: HomeSwapListProps) {
   const parseable = line.amountValue !== null && line.amountUnit !== null;
 
   return (
-    <View
-      style={styles.details}
-      accessibilityLabel={t("homeSwaps.listLabel", { ingredient: line.name })}
-    >
-      <Text variant="bodySmall" muted>
+    <View style={styles.details}>
+      {/* A plain View's label is never read, so the line's name rides on the
+          heading; the swaps below stay separate announcements. */}
+      <Text
+        variant="bodySmall"
+        muted
+        accessibilityRole="header"
+        accessibilityLabel={t("homeSwaps.listLabel", { ingredient: line.name })}
+      >
         {t("homeSwaps.heading")}
       </Text>
       {picked.map((swap) => {
@@ -131,6 +135,11 @@ export function HomeSwapBlock({
     <View style={styles.details}>
       <Pressable
         accessibilityRole="button"
+        // The visible text first, then the line, so each toggle is told apart.
+        accessibilityLabel={t("homeSwaps.toggleLabel", {
+          count: picked.length,
+          ingredient: line.name,
+        })}
         accessibilityState={{ expanded: open }}
         hitSlop={8}
         onPress={() => {

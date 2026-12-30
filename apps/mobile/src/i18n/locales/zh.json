@@ -519,7 +519,8 @@
     "heading": "可以用这些代替",
     "toggle": "替代品（{{count}}）",
     "inYourPantry": "已在你的原料柜",
-    "listLabel": "{{ingredient}}的替代品"
+    "listLabel": "{{ingredient}}的替代品",
+    "toggleLabel": "替代品（{{count}}），{{ingredient}}"
   },
   "pantry": {
     "unlockTitle": "再添一种原料",

@@ -1584,7 +1584,8 @@
     "heading": "대신 쓸 수 있어요",
     "toggle": "대체 재료 ({count})",
     "inYourPantry": "내 재료에 있음",
-    "listLabel": "{ingredient} 대체 재료"
+    "listLabel": "{ingredient} 대체 재료",
+    "toggleLabel": "대체 재료 ({count}), {ingredient}"
   },
   "party": {
     "title": "파티 플랜",

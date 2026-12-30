@@ -126,7 +126,10 @@ export function HomeSwapBlock({ line, picked, unit, display, onOpened }: HomeSwa
       <button
         type="button"
         aria-expanded={open}
-        aria-controls={listId}
+        // The visible text first, then the line, so each toggle is told apart (WCAG 2.5.3).
+        aria-label={t("toggleLabel", { count: picked.length, ingredient: line.name })}
+        // Only while the list is in the DOM.
+        aria-controls={open ? listId : undefined}
         onClick={() => {
           if (!open) {
             onOpened?.();

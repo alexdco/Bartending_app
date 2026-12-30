@@ -533,7 +533,8 @@
     "heading": "Vous pouvez utiliser à la place",
     "toggle": "Substituts ({{count}})",
     "inYourPantry": "Dans votre garde-manger",
-    "listLabel": "Substituts pour {{ingredient}}"
+    "listLabel": "Substituts pour {{ingredient}}",
+    "toggleLabel": "Substituts ({{count}}), {{ingredient}}"
   },
   "pantry": {
     "unlockTitle": "Un ingrédient de plus",

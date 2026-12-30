@@ -205,6 +205,7 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // phrases each as label plus value ("{{missing}} (есть: {{swap}})",
   // "Не хватает: {{names}}", "{{ingredient}}: замены").
   "homeSwaps.listLabel": ["ingredient"],
+  "homeSwaps.toggleLabel": ["ingredient"],
   "recipe.missingWithSwap": ["missing", "swap"],
   "recipe.missingIngredients": ["names"],
   "recipe.missingIngredientsMore": ["names"],

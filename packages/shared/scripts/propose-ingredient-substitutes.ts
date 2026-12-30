@@ -195,8 +195,13 @@ async function readCurrentSubstitutes(
 
 /** `--top n`: a positive integer, alone (spec 0111 AC-12); undefined when not passed. */
 function parseTopFlag(): number | undefined {
+  if (!process.argv.includes("--top")) return undefined;
+  // A trailing `--top` has no value: stop rather than run the default (or `--all`) proposal.
   const value = flagValue("--top");
-  if (value === undefined) return undefined;
+  if (value === undefined) {
+    console.error("--top needs a number, for example --top 100.");
+    process.exit(1);
+  }
   const top = Number(value);
   if (!Number.isInteger(top) || top < 1) {
     console.error(`--top must be a positive integer, got "${value}".`);

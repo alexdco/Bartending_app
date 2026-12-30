@@ -93,6 +93,8 @@ export function OfflineRecipeView({ id, locale }: { id: string; locale: Locale }
             unit={unit}
             onUnitChange={setUnit}
             alcoholFree={recipe.alcoholicStatus === "non_alcoholic"}
+            // Spec 0111: no swaps offline. This copy reads the persisted cache,
+            // whose older entries have no swaps (homeSwapRows reads them as []).
             homeSwaps={false}
           />
         </section>
