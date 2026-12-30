@@ -201,4 +201,11 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   // plus value ("Участник с: {{date}}", "Автор: {{name}}"), as on web.
   "creators.contributorSince": ["date"],
   "creators.noMocktails": ["name"],
+  // Spec 0111 AC-9, AC-10: home swaps and the card's missing line. ru.json
+  // phrases each as label plus value ("{{missing}} (есть: {{swap}})",
+  // "Не хватает: {{names}}", "{{ingredient}}: замены").
+  "homeSwaps.listLabel": ["ingredient"],
+  "recipe.missingWithSwap": ["missing", "swap"],
+  "recipe.missingIngredients": ["names"],
+  "recipe.missingIngredientsMore": ["names"],
 };

@@ -260,9 +260,7 @@ export function DrinkIdeasPageClient() {
                     }}
                     mocktailVersion={match.version === "mocktail"}
                     onOpen={() => openDrinkIdea(match.id, match.version)}
-                    missingIngredientNames={match.missingIngredients.map(
-                      (ingredient) => ingredient.name,
-                    )}
+                    missingIngredients={match.missingIngredients}
                   />
                 ))}
               </div>

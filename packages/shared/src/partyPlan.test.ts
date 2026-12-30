@@ -31,6 +31,7 @@ function ingredient(spec: IngredientSpec): RecipeIngredientDetail {
     isStaple: false,
     allergens: null,
     swapsReviewed: false,
+    swaps: [],
     naSwaps: [],
     abv: null,
     volumeRole: null,
@@ -221,6 +222,7 @@ const mocktailNegroni = recipe("Negroni", [
     amountValue: 30,
     amountUnit: "ml",
     sortOrder: 1,
+    swaps: [],
     naSwaps: [naSwap("na-gin"), naSwap("na-gin-2")],
   }),
   ingredient({
@@ -229,6 +231,7 @@ const mocktailNegroni = recipe("Negroni", [
     amountUnit: "ml",
     category: "liqueur",
     sortOrder: 2,
+    swaps: [],
     naSwaps: [naSwap("na-bitter")],
   }),
   ingredient({

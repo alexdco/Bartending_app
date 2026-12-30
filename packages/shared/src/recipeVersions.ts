@@ -568,6 +568,8 @@ export function versionLineToDetail(line: RecipeVersionLine): RecipeIngredientDe
     allergens: line.allergens,
     swapsReviewed: false,
     naSwaps: [],
+    // Spec 0111 AC-7: version lines get no home swaps.
+    swaps: [],
     abv: line.abv,
     volumeRole: line.volumeRole,
     // Spec 0096 AC-4: the mark is a reviewed fact about a catalog line, never a version line.

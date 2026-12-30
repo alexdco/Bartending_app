@@ -262,7 +262,11 @@
       "insufficientInfo": "A estimativa só aparece quando todo ingrediente alcoólico tem uma quantidade medida e um teor revisado.",
       "noEstimate": "Sem estimativa de teor alcoólico: um ingrediente não tem quantidade fixa",
       "noEstimateInfo": "Pelo menos um ingrediente alcoólico não tem quantidade fixa, então não há base para estimar."
-    }
+    },
+    "missingWithSwap": "{{missing}} (você tem {{swap}})",
+    "missingIngredients": "Faltam: {{names}}",
+    "missingIngredientsMore_one": "Faltam: {{names}} e mais {{count}}",
+    "missingIngredientsMore_other": "Faltam: {{names}} e mais {{count}}"
   },
   "batch": {
     "dash_one": "{{value}} dash",
@@ -524,6 +528,12 @@
       "triple": "Cerca do triplo da quantidade",
       "quadruple": "Cerca de 4 vezes a quantidade"
     }
+  },
+  "homeSwaps": {
+    "heading": "Você pode usar no lugar",
+    "toggle": "Substitutos ({{count}})",
+    "inYourPantry": "Na sua despensa",
+    "listLabel": "Substitutos de {{ingredient}}"
   },
   "pantry": {
     "unlockTitle": "Mais um ingrediente",

@@ -38,6 +38,7 @@ function ingredient(sortOrder: number, naSwaps: readonly NaSwap[] = []): RecipeI
     isStaple: false,
     allergens: [],
     swapsReviewed: false,
+    swaps: [],
     naSwaps: [...naSwaps],
     abv: null,
     volumeRole: null,

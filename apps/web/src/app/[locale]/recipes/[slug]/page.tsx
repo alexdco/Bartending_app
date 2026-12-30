@@ -277,6 +277,7 @@ export default async function RecipeDetailPage({
               method={recipe.method}
               ingredients={recipe.ingredients}
               ingredientsHeading={t("ingredients")}
+              alcoholFree={recipe.alcoholicStatus === "non_alcoholic"}
               guidedRecipe={{
                 id: recipe.id,
                 name: recipe.name,

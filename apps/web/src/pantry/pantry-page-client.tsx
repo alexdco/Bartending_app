@@ -281,9 +281,7 @@ export function PantryPageClient() {
                     missingTools: match.missingTools,
                     missingGlassFamily: match.missingGlassFamily,
                   }}
-                  missingIngredientNames={match.missingIngredients.map(
-                    (ingredient) => ingredient.name,
-                  )}
+                  missingIngredients={match.missingIngredients}
                 />
               ))}
             </div>

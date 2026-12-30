@@ -81,6 +81,42 @@ export function substituteProposeTarget(
   return "target";
 }
 
+/** One recipe line of a live recipe (`recipes.deleted_at is null`), for `--top`. */
+export interface IngredientUsageRow {
+  readonly recipe_id: string;
+  readonly ingredient_id: string;
+}
+
+/**
+ * `--top n` (spec 0111 AC-12): drops staples, reviewed, and admin edited
+ * ingredients first, then keeps the `n` remaining ones used in the most live
+ * recipes (distinct recipe ids), ties broken by name, then id. Usage rows must
+ * already be limited to live recipes.
+ */
+export function topUsedSubstituteTargets<
+  T extends SubstituteTargetRow & { readonly id: string; readonly name: string },
+>(rows: readonly T[], usage: readonly IngredientUsageRow[], n: number): readonly T[] {
+  const recipesByIngredient = usage.reduce(
+    (map, line) =>
+      map.set(line.ingredient_id, new Set(map.get(line.ingredient_id)).add(line.recipe_id)),
+    new Map<string, ReadonlySet<string>>(),
+  );
+  const uses = (row: T): number => recipesByIngredient.get(row.id)?.size ?? 0;
+  const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+  return (
+    rows
+      .filter(
+        (row) =>
+          !row.is_staple &&
+          row.substitutes_reviewed_at === null &&
+          row.substitutes_source !== "admin",
+      )
+      // filter returns a fresh array, so sorting it mutates nothing shared.
+      .sort((a, b) => uses(b) - uses(a) || compareText(a.name, b.name) || compareText(a.id, b.id))
+      .slice(0, n)
+  );
+}
+
 /** Adds each admin edited ingredient's stored swaps to its entry as `current` (spec 0087 AC-11). */
 export function withCurrentSubstitutes(
   entries: readonly SubstituteReviewEntry[],

@@ -258,7 +258,10 @@
       "insufficientInfo": "推定値は、アルコールを含むすべての材料に分量と確認済みの度数がある場合にのみ表示されます。",
       "noEstimate": "度数の推定なし：分量が決まっていない材料があります",
       "noEstimateInfo": "アルコールを含む材料のうち少なくとも1つに決まった分量がないため、推定できません。"
-    }
+    },
+    "missingWithSwap": "{{missing}}（{{swap}}があります）",
+    "missingIngredients": "不足：{{names}}",
+    "missingIngredientsMore_other": "不足：{{names}} ほか{{count}}件"
   },
   "batch": {
     "dash_other": "{{value}} ダッシュ",
@@ -511,6 +514,12 @@
       "triple": "分量の約3倍",
       "quadruple": "分量の約4倍"
     }
+  },
+  "homeSwaps": {
+    "heading": "代わりに使えるもの",
+    "toggle": "代用品（{{count}}）",
+    "inYourPantry": "あなたのパントリーにあり",
+    "listLabel": "{{ingredient}}の代用品"
   },
   "pantry": {
     "unlockTitle": "あと一つの材料",

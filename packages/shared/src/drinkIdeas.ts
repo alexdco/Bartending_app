@@ -6,6 +6,39 @@ import { DEFAULT_LOCALE, type Locale } from "./locale";
 export interface MissingIngredient {
   id: string;
   name: string;
+  /**
+   * A reviewed swap for it that the caller owns, localized; null when none
+   * or on an older database (spec 0111 AC-8). A label only: never matched on.
+   */
+  ownedSwap: { readonly id: string; readonly name: string } | null;
+}
+
+/**
+ * Maps a `missing_ingredients` jsonb list. Malformed items are dropped and a
+ * missing or malformed `owned_swap` reads as null (spec 0111 invariants).
+ */
+export function toMissingIngredients(raw: unknown): MissingIngredient[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw.flatMap((item: unknown): MissingIngredient[] => {
+    if (item === null || typeof item !== "object") {
+      return [];
+    }
+    const row = item as Record<string, unknown>;
+    if (typeof row.id !== "string" || typeof row.name !== "string") {
+      return [];
+    }
+    const swap = row.owned_swap as Record<string, unknown> | null | undefined;
+    const ownedSwap =
+      swap !== null &&
+      typeof swap === "object" &&
+      typeof swap.id === "string" &&
+      typeof swap.name === "string"
+        ? { id: swap.id, name: swap.name }
+        : null;
+    return [{ id: row.id, name: row.name, ownedSwap }];
+  });
 }
 
 export interface DrinkIdeaMatch {
@@ -86,7 +119,7 @@ export async function fetchDrinkIdeaMatches(
     alcoholicStatus: row.alcoholic_status,
     baseName: row.base_name,
     missingRatio: row.missing_ratio,
-    missingIngredients: (row.missing_ingredients as MissingIngredient[] | null) ?? [],
+    missingIngredients: toMissingIngredients(row.missing_ingredients),
     missingTools: missingToolsFromRow(row),
     missingGlassFamily: (row.missing_glass_family as GlassFamily | null) ?? null,
     hiddenByGear: row.hidden_by_gear ?? 0,
@@ -115,16 +148,24 @@ export async function drinkIdeasHiddenByGear(
 
 const MISSING_INGREDIENTS_DISPLAY_CAP = 3;
 
-/** The names to show and how many more are hidden, so each app can word the rest. */
-export function splitMissingIngredients(names: readonly string[]): {
-  readonly shown: readonly string[];
-  readonly remaining: number;
-} {
-  const shown = names.slice(0, MISSING_INGREDIENTS_DISPLAY_CAP);
-  return { shown, remaining: names.length - shown.length };
+/** One shown missing ingredient: its name, and the owned swap's name for "(you have X)". */
+export interface MissingIngredientPart {
+  readonly name: string;
+  readonly ownedSwapName: string | null;
 }
 
-export function formatMissingIngredients(names: string[]): string {
-  const { shown, remaining } = splitMissingIngredients(names);
-  return remaining === 0 ? shown.join(", ") : `${shown.join(", ")} +${remaining} more`;
+/**
+ * The capped missing list for a recipe card (spec 0111 AC-9). The cap counts
+ * ingredients, so a "(you have X)" label never pushes a name into "+N more".
+ * Each app words the shown names and the remaining count itself.
+ */
+export function missingIngredientParts(items: readonly MissingIngredient[]): {
+  readonly shown: readonly MissingIngredientPart[];
+  readonly remaining: number;
+} {
+  const shown = items.slice(0, MISSING_INGREDIENTS_DISPLAY_CAP).map((item) => ({
+    name: item.name,
+    ownedSwapName: item.ownedSwap?.name ?? null,
+  }));
+  return { shown, remaining: items.length - shown.length };
 }

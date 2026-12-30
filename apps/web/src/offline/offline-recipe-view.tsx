@@ -92,6 +92,8 @@ export function OfflineRecipeView({ id, locale }: { id: string; locale: Locale }
             onPick={NO_PICK}
             unit={unit}
             onUnitChange={setUnit}
+            alcoholFree={recipe.alcoholicStatus === "non_alcoholic"}
+            homeSwaps={false}
           />
         </section>
         <section className="flex flex-col gap-two">

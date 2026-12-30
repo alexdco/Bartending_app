@@ -21,6 +21,11 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "seasonal.activeLink": ["name"],
   "seasonal.collectionMetaTitle": ["name"],
   "recipe.missingIngredients": ["names"],
+  // Spec 0111 AC-9, AC-10: ru.json phrases each as label plus value
+  // ("{missing} (есть: {swap})", "{ingredient}: замены").
+  "recipe.missingWithSwap": ["missing", "swap"],
+  "homeSwaps.listLabel": ["ingredient"],
+  "homeSwaps.toggle": ["count"],
   // Spec 0064 AC-16: the credit is label plus name in every locale.
   "recipe.submittedBy": ["name"],
   // Spec 0110 AC-1: a formatted month and year; ru.json phrases it as label

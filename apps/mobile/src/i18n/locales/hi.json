@@ -262,7 +262,11 @@
       "insufficientInfo": "अनुमान तभी दिखता है जब हर अल्कोहल वाली सामग्री की मात्रा मापी गई हो और उसकी अल्कोहल मात्रा जाँची गई हो।",
       "noEstimate": "अल्कोहल मात्रा का अनुमान नहीं: एक सामग्री की कोई तय मात्रा नहीं है",
       "noEstimateInfo": "कम से कम एक अल्कोहल वाली सामग्री की कोई तय मात्रा नहीं है, इसलिए अनुमान लगाने का कोई आधार नहीं है।"
-    }
+    },
+    "missingWithSwap": "{{missing}} (आपके पास {{swap}} है)",
+    "missingIngredients": "कमी है: {{names}}",
+    "missingIngredientsMore_one": "कमी है: {{names}} और {{count}} अन्य",
+    "missingIngredientsMore_other": "कमी है: {{names}} और {{count}} अन्य"
   },
   "batch": {
     "dash_one": "{{value}} डैश",
@@ -524,6 +528,12 @@
       "triple": "लगभग मात्रा का तिगुना",
       "quadruple": "लगभग मात्रा का 4 गुना"
     }
+  },
+  "homeSwaps": {
+    "heading": "इसकी जगह इस्तेमाल कर सकते हैं",
+    "toggle": "विकल्प ({{count}})",
+    "inYourPantry": "आपकी पैंट्री में है",
+    "listLabel": "{{ingredient}} के विकल्प"
   },
   "pantry": {
     "unlockTitle": "बस एक और सामग्री",

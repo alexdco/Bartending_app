@@ -12,6 +12,7 @@ import { isAlcoholicCategory } from "./ingredientCategory";
 import type { Locale } from "./locale";
 import { formatNumber } from "./numberFormat";
 import { formatParts } from "./parts";
+import type { HomeSwap } from "./recipes";
 import {
   CONVERTIBLE_UNITS,
   formatAmountOrRangeInUnit,
@@ -176,6 +177,110 @@ export function pickSubstitutes(input: PickSubstitutesInput): PickedSubstitutes 
       .slice(0, input.limit ?? SUBSTITUTE_DISPLAY_LIMIT)
       .map((item) => toPicked(item, entry.allergens, input.recipeIngredientIds, input.locale)),
   };
+}
+
+// Home swaps (spec 0111) --------------------------------------------------------
+
+/** One swap to list under a lacking recipe line (spec 0111 AC-2, AC-4). */
+export interface PickedHomeSwap extends PickedSubstitute {
+  /** The swap is in the reader's pantry: listed first, marked "In your pantry". */
+  readonly owned: boolean;
+}
+
+export interface PickHomeSwapsInput {
+  /** The line's reviewed swaps, ascending rank (`RecipeIngredientDetail.swaps`). */
+  readonly swaps: readonly HomeSwap[];
+  /** The reader's pantry ingredient ids; null when the pantry is unknown (loading or failed). */
+  readonly ownedIds: ReadonlySet<string> | null;
+  readonly recipeIngredientIds: readonly string[];
+  /** The alcohol rule: an alcohol free recipe, or mocktail mode on (AC-3, AC-6). */
+  readonly excludeAlcoholic: boolean;
+  /** The original line's allergens; null counts as none. */
+  readonly originalAllergens: readonly Allergen[] | null;
+  /** Defaults to 3 (AC-2). */
+  readonly limit?: number;
+}
+
+/**
+ * The swaps a recipe line lists (spec 0111 AC-2 to AC-4): the alcohol rule
+ * drops spirit, liqueur, and unclassified swaps; owned swaps come first in
+ * rank order, then the rest in rank order; at most `limit`. Never throws.
+ */
+export function pickHomeSwaps(input: PickHomeSwapsInput): readonly PickedHomeSwap[] {
+  const allowed = input.excludeAlcoholic
+    ? input.swaps.filter((swap) => !isAlcoholicCategory(swap.category))
+    : input.swaps;
+  const isOwned = (swap: HomeSwap): boolean =>
+    input.ownedIds?.has(swap.substituteIngredientId) ?? false;
+  const ordered = [...allowed.filter(isOwned), ...allowed.filter((swap) => !isOwned(swap))];
+
+  return ordered.slice(0, input.limit ?? SUBSTITUTE_DISPLAY_LIMIT).map((swap) => {
+    const allergens = addedAllergens(input.originalAllergens, swap.allergens);
+    return {
+      substituteIngredientId: swap.substituteIngredientId,
+      name: swap.name,
+      note: swap.note,
+      ratio: swap.ratio,
+      addedAllergens: allergens.added,
+      allergensUnknown: allergens.unknown,
+      alreadyInDrink: input.recipeIngredientIds.includes(swap.substituteIngredientId),
+      owned: isOwned(swap),
+    };
+  });
+}
+
+/** The pantry query as the recipe page sees it (spec 0111 AC-5). */
+export type HomeSwapPantryState = "loading" | "empty" | "failed" | "loaded";
+
+export type HomeSwapDisplay = "none" | "mocktail_picker" | "open" | "collapsed";
+
+export interface HomeSwapDisplayInput {
+  readonly isStaple: boolean;
+  /** A recipe version line (specs 0083, 0097): never shows swaps (AC-7). */
+  readonly isVersionLine: boolean;
+  /** Mocktail version on and the line is alcoholic: the 0076 picker wins (AC-6). */
+  readonly mocktailAlcoholicLine: boolean;
+  /** `pickHomeSwaps(...).length` for the line. */
+  readonly displayableCount: number;
+  readonly pantryState: HomeSwapPantryState;
+  /** The line's ingredient is in the loaded pantry. */
+  readonly inPantry: boolean;
+}
+
+/**
+ * What a recipe line shows (spec 0111 Feature design, first match wins):
+ * nothing, the existing mocktail picker, an open swap block, or a closed
+ * "Swaps (N)" toggle. Never throws.
+ */
+export function homeSwapDisplay(input: HomeSwapDisplayInput): HomeSwapDisplay {
+  if (input.isStaple || input.isVersionLine) {
+    return "none";
+  }
+  if (input.mocktailAlcoholicLine) {
+    return "mocktail_picker";
+  }
+  if (input.displayableCount === 0 || input.pantryState === "loading") {
+    return "none";
+  }
+  if (input.pantryState === "loaded") {
+    return input.inPantry ? "none" : "open";
+  }
+  return "collapsed";
+}
+
+/**
+ * Maps a pantry query to its AC-5 state. Data wins: a failed refetch over
+ * loaded items keeps the page as it was. Success with 0 items is `empty`.
+ * No data and no error (pending, or disabled before the session) is `loading`.
+ */
+export function homeSwapPantryState(query: {
+  readonly items: readonly unknown[] | undefined;
+  readonly isError: boolean;
+}): HomeSwapPantryState {
+  if (query.items !== undefined) {
+    return query.items.length > 0 ? "loaded" : "empty";
+  }
+  return query.isError ? "failed" : "loading";
 }
 
 // Amounts -----------------------------------------------------------------------

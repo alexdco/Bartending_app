@@ -1,27 +1,37 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/button";
 import { Chip } from "@/components/chip";
 import { Text } from "@/components/text";
 import {
   CONVERTIBLE_UNITS,
+  buildHomeSwapsOpenedEvent,
+  homeSwapDisplay,
+  homeSwapPantryState,
+  homeSwapsShownEventFor,
   lineAmountText,
   hasVolumeIngredient,
   mocktailLineKey,
+  pickHomeSwaps,
   unitLabel,
   type ConvertibleUnit,
+  type HomeSwapDisplay,
   type Locale,
   type MocktailLine,
   type MocktailVersion,
+  type PickedHomeSwap,
   type RecipeIngredientDetail,
   type VersionLineMark,
 } from "@bartendingapp/shared";
+import { track } from "@/analytics/posthog-client";
 import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem } from "@/pantry/use-pantry-mutations";
 import { useOfflineLock } from "@/offline/use-is-offline";
 import { useShoppingList } from "@/shopping-list/use-shopping-list";
 import { useAddShoppingListItem } from "@/shopping-list/use-shopping-list-mutations";
+import { HomeSwapBlock } from "./home-swaps";
 import { MocktailLineDetails, selectedRatio, useSwapAmountText } from "./mocktail-line-details";
 
 export interface IngredientListProps {
@@ -37,11 +47,17 @@ export interface IngredientListProps {
    * Version lines get no pantry or shopping list buttons (AC-7).
    */
   versionMarks?: readonly VersionLineMark[];
+  /** `alcoholic_status = 'non_alcoholic'`: the alcohol rule applies to every swap (spec 0111 AC-3). */
+  alcoholFree: boolean;
+  /** False for a copy that only prints: no home swaps (spec 0111 AC-7). Defaults to true. */
+  homeSwaps?: boolean;
 }
 
 interface Row {
   readonly line: RecipeIngredientDetail;
   readonly mocktail: MocktailLine | null;
+  readonly swapDisplay: HomeSwapDisplay;
+  readonly swaps: readonly PickedHomeSwap[];
 }
 
 export function IngredientList({
@@ -51,6 +67,8 @@ export function IngredientList({
   unit,
   onUnitChange,
   versionMarks,
+  alcoholFree,
+  homeSwaps = true,
 }: IngredientListProps) {
   const t = useTranslations("recipe");
   const tVersion = useTranslations("recipeVersion");
@@ -69,9 +87,68 @@ export function IngredientList({
   // Spec 0076: while the switch is on, every row is a mocktail line, so the
   // name, amount, and pantry and shopping list actions follow the selected
   // swap (AC-3, AC-10).
-  const rows: readonly Row[] = mocktail
-    ? mocktail.lines.map((line) => ({ line, mocktail: line }))
-    : ingredients.map((line) => ({ line, mocktail: null }));
+  const baseRows = mocktail
+    ? mocktail.lines.map((line) => ({ line, mocktail: line as MocktailLine | null }))
+    : ingredients.map((line) => ({ line, mocktail: null as MocktailLine | null }));
+
+  // Spec 0111: each line's home swaps, decided once by the shared rules.
+  // The pantry is the same list the "In pantry" button reads (AC-2, AC-5).
+  const pantryState = homeSwapPantryState({ items: pantry.data, isError: pantry.isError });
+  const ownedIds = pantryState === "failed" ? null : pantryIds;
+  const recipeIngredientIds = ingredients.map((line) => line.ingredientId);
+  // AC-6: mocktail mode on means every line runs under the alcohol rule.
+  const excludeAlcoholic = alcoholFree || mocktail !== null;
+  const rows: readonly Row[] = baseRows.map(({ line, mocktail: mocktailLine }) => {
+    const swaps = homeSwaps
+      ? pickHomeSwaps({
+          swaps: line.swaps,
+          ownedIds,
+          recipeIngredientIds,
+          excludeAlcoholic,
+          originalAllergens: line.allergens,
+        })
+      : [];
+    const swapDisplay = homeSwapDisplay({
+      isStaple: line.isStaple,
+      isVersionLine: isVersion || !homeSwaps,
+      // A mocktail line that is not "unchanged" is an alcoholic line (spec 0076).
+      mocktailAlcoholicLine: mocktailLine !== null && mocktailLine.kind !== "unchanged",
+      displayableCount: swaps.length,
+      pantryState,
+      inPantry: pantryIds.has(line.ingredientId),
+    });
+    return { line, mocktail: mocktailLine, swapDisplay, swaps };
+  });
+
+  // Spec 0111 AC-11: home_swaps_shown once per mounted page (the page is
+  // keyed by recipe), counts frozen at the first open block;
+  // home_swaps_opened once per line key. track() sends nothing while
+  // analytics are off.
+  const shownSent = useRef(false);
+  const openedLines = useRef(new Set<string>());
+  const shownEvent = homeSwaps
+    ? homeSwapsShownEventFor({
+        lines: rows.map((row) => ({ display: row.swapDisplay, picked: row.swaps })),
+        mocktailMode: mocktail !== null,
+        platform: "web",
+      })
+    : null;
+  useEffect(() => {
+    if (shownEvent === null || shownSent.current) {
+      return;
+    }
+    shownSent.current = true;
+    track(shownEvent.name, shownEvent.properties);
+  });
+  const onSwapsOpened = (line: RecipeIngredientDetail) => {
+    const key = mocktailLineKey(line);
+    if (openedLines.current.has(key)) {
+      return;
+    }
+    openedLines.current.add(key);
+    const event = buildHomeSwapsOpenedEvent({ ingredientId: line.ingredientId, platform: "web" });
+    track(event.name, event.properties);
+  };
 
   // A recipe written only in parts has nothing to convert, so no toggle (spec 0035 AC-4).
   const hasConvertible = hasVolumeIngredient(rows.map((row) => row.line));
@@ -93,7 +170,7 @@ export function IngredientList({
         </div>
       )}
       <ul className="flex flex-col gap-one">
-        {rows.map(({ line: ingredient, mocktail: mocktailLine }, index) => {
+        {rows.map(({ line: ingredient, mocktail: mocktailLine, swapDisplay, swaps }, index) => {
           const mark = versionMarks?.[index];
           const inPantry = pantryIds.has(ingredient.ingredientId);
           const onShoppingList = shoppingListIds.has(ingredient.ingredientId);
@@ -151,6 +228,15 @@ export function IngredientList({
                 )}
                 {mocktailLine && (
                   <MocktailLineDetails line={mocktailLine} unit={unit} onPick={onPick} />
+                )}
+                {(swapDisplay === "open" || swapDisplay === "collapsed") && (
+                  <HomeSwapBlock
+                    line={ingredient}
+                    picked={swaps}
+                    unit={unit}
+                    display={swapDisplay}
+                    onOpened={() => onSwapsOpened(ingredient)}
+                  />
                 )}
               </div>
               {/* A staple (Ice, Water) is always on hand: no pantry or shopping list actions (spec 0036, AC-10). */}

@@ -40,6 +40,7 @@ function line(
     isStaple: false,
     allergens: [],
     swapsReviewed: false,
+    swaps: [],
     naSwaps: [],
     abv: null,
     volumeRole: null,
@@ -141,6 +142,7 @@ describe("buildMocktailVersion", () => {
           amountValue: 2,
           amountMaxValue: 3,
           amountUnit: "dash",
+          swaps: [],
           naSwaps: [swap("na-gin", { ratio: 1.5 })],
         }),
       ],
@@ -171,6 +173,7 @@ describe("buildMocktailVersion", () => {
             measure: "top up",
             amountValue: null,
             amountUnit: null,
+            swaps: [],
             naSwaps: [swap("na-sparkling", { ratio })],
           }),
         ],
@@ -220,6 +223,7 @@ describe("buildMocktailVersion", () => {
   it("follows a pick, falls back on an unknown one, and lists every option (AC-5)", () => {
     const gin = line("gin", 0, {
       amountValue: 2,
+      swaps: [],
       naSwaps: [swap("na-gin-a"), swap("na-gin-b", { ratio: 0.5, note: "Lighter" })],
     });
 
@@ -270,6 +274,7 @@ describe("buildMocktailVersion", () => {
       ingredients: [
         line("gin", 0, {
           allergens: ["sulfites"],
+          swaps: [],
           naSwaps: [swap("a", { allergens: ["sulfites", "milk"] })],
         }),
         line("rum", 1, { allergens: null, naSwaps: [swap("b", { allergens: ["egg"] })] }),

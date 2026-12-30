@@ -291,7 +291,8 @@
       "insufficientInfo": "The estimate shows only when every alcoholic ingredient has a measured amount and a reviewed strength.",
       "noEstimate": "No strength estimate: an ingredient has no fixed amount",
       "noEstimateInfo": "At least one alcoholic ingredient has no fixed amount, so there is nothing to estimate from."
-    }
+    },
+    "missingWithSwap": "{missing} (you have {swap})"
   },
   "search": {
     "metaTitle": "Search recipes",
@@ -1578,6 +1579,12 @@
       "triple": "About triple the amount",
       "quadruple": "About 4 times the amount"
     }
+  },
+  "homeSwaps": {
+    "heading": "You could use instead",
+    "toggle": "Swaps ({count})",
+    "inYourPantry": "In your pantry",
+    "listLabel": "Swaps for {ingredient}"
   },
   "party": {
     "title": "Party plans",

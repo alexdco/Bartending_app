@@ -262,7 +262,11 @@
       "insufficientInfo": "La estimación solo aparece cuando cada ingrediente con alcohol tiene una cantidad medida y una graduación revisada.",
       "noEstimate": "Sin estimación de graduación: un ingrediente no tiene una cantidad fija",
       "noEstimateInfo": "Al menos un ingrediente con alcohol no tiene una cantidad fija, así que no hay nada de lo que partir para estimar."
-    }
+    },
+    "missingWithSwap": "{{missing}} (tienes {{swap}})",
+    "missingIngredients": "Falta: {{names}}",
+    "missingIngredientsMore_one": "Falta: {{names}} y {{count}} más",
+    "missingIngredientsMore_other": "Falta: {{names}} y {{count}} más"
   },
   "batch": {
     "dash_one": "{{value}} golpe",
@@ -524,6 +528,12 @@
       "triple": "Aprox. el triple de la cantidad",
       "quadruple": "Aprox. 4 veces la cantidad"
     }
+  },
+  "homeSwaps": {
+    "heading": "Puedes usar en su lugar",
+    "toggle": "Sustitutos ({{count}})",
+    "inYourPantry": "En tu despensa",
+    "listLabel": "Sustitutos de {{ingredient}}"
   },
   "pantry": {
     "unlockTitle": "Un ingrediente más",

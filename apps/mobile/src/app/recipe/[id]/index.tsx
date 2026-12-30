@@ -130,6 +130,7 @@ export default function RecipeDetailScreen() {
               method={recipe.method}
               ingredients={recipe.ingredients}
               guidedRecipe={recipe}
+              alcoholFree={recipe.alcoholicStatus === "non_alcoholic"}
             />
 
             <RecipeInstructions

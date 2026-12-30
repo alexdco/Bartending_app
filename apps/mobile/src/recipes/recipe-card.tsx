@@ -7,7 +7,8 @@ import { FavoriteToggle } from "@/favorites/favorite-toggle";
 import { useFavoriteRecipeIds } from "@/favorites/use-favorites";
 import { useToggleFavorite } from "@/favorites/use-favorite-mutations";
 import {
-  formatMissingIngredients,
+  missingIngredientParts,
+  type MissingIngredient,
   recipeImageUrl,
   type RecipeGearLabels,
   type RecipeSearchResult,
@@ -19,7 +20,8 @@ import { useOpenRecipe } from "./use-open-recipe";
 export interface RecipeCardProps {
   /** Spec 0075: the gear labels come only from search and drink ideas. */
   recipe: RecipeSearchResult & Partial<RecipeGearLabels>;
-  missingIngredientNames?: string[];
+  /** The match's missing list; owned swaps read as "{missing} (you have {swap})" (spec 0111 AC-9). */
+  missingIngredients?: readonly MissingIngredient[];
   /** Runs when the card is opened, before navigation (e.g. an analytics event). */
   onOpen?: () => void;
   /**
@@ -31,7 +33,7 @@ export interface RecipeCardProps {
 
 export function RecipeCard({
   recipe,
-  missingIngredientNames,
+  missingIngredients,
   onOpen,
   mocktailVersion = false,
 }: RecipeCardProps) {
@@ -40,6 +42,21 @@ export function RecipeCard({
   const { data: favoriteIds } = useFavoriteRecipeIds();
   const { toggle, isPending } = useToggleFavorite();
   const isFavorited = favoriteIds?.includes(recipe.id) ?? false;
+
+  // Spec 0111 AC-9: the whole line in one language, the cap counting ingredients.
+  const missingText = (items: readonly MissingIngredient[]): string => {
+    const { shown, remaining } = missingIngredientParts(items);
+    const names = shown
+      .map((part) =>
+        part.ownedSwapName === null
+          ? part.name
+          : t("recipe.missingWithSwap", { missing: part.name, swap: part.ownedSwapName }),
+      )
+      .join(", ");
+    return remaining === 0
+      ? t("recipe.missingIngredients", { names })
+      : t("recipe.missingIngredientsMore", { names, count: remaining });
+  };
 
   const open = () => {
     onOpen?.();
@@ -55,8 +72,8 @@ export function RecipeCard({
       : []),
     ...(recipe.missingTools ?? []).map((tool) => t(`gear.needs.${tool}`)),
     ...(recipe.missingGlassFamily ? [t(`gear.bestIn.${recipe.missingGlassFamily}`)] : []),
-    ...(missingIngredientNames && missingIngredientNames.length > 0
-      ? [`Missing: ${formatMissingIngredients(missingIngredientNames)}`]
+    ...(missingIngredients && missingIngredients.length > 0
+      ? [missingText(missingIngredients)]
       : []),
   ];
 

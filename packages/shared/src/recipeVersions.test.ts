@@ -42,6 +42,7 @@ const original = (
   isStaple: false,
   allergens: null,
   swapsReviewed: false,
+  swaps: [],
   naSwaps: [],
   abv: null,
   volumeRole: null,
@@ -371,6 +372,7 @@ describe("swap prefills (spec 0083 AC-11, AC-12)", () => {
               ...line,
               category: "spirit" as const,
               swapsReviewed: true,
+              swaps: [],
               naSwaps: [
                 {
                   substituteIngredientId: "na-agave",

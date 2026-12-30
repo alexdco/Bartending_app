@@ -136,7 +136,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 123 | Shared matching CTE | Slice 43 | planned |
 | 124 | Dismiss an unlock suggestion | Slice 43 | done |
 | 125 | Swap editing admin page | Slice 43 | done |
-| 126 | Swaps for home users | Slice 43 | planned |
+| 126 | Swaps for home users | Slice 43 | in-progress |
 | 127 | Party plan sharing with a co-host | Slice 43 | in-progress |
 | 128 | Per ingredient bottle sizes | Slice 43 | planned |
 | 129 | Citrus fruit count and mobile plan print | Slice 43 | planned |
@@ -1769,10 +1769,18 @@ Edit, add, and reorder ingredient swaps in the web admin instead of review files
 - [x] Test it: `/test swap editing admin page`
 Spec [0087](../specs/0087-swap-editing-admin-page/index.md) · code in `supabase/migrations`, `packages/shared/src`, `packages/shared/scripts`, `apps/web/src/admin`, `apps/web/src/app/[locale]/admin/swaps`
 
-### 126. Swaps for home users · needs a decision
+### 126. Swaps for home users · in-progress
 Show substitutes on recipe pages and in pantry drink ideas, reusing the swap table. Moved from Deferred (from spec 0065, feature 65).
 **Done when:** home users see reviewed substitutes on recipe pages and in pantry drink ideas, read from the existing swap table.
-- [ ] Design it (spec): `/architect swaps for home users`
+- [x] Design it (spec): [0111](../specs/0111-swaps-for-home-users/index.md)
+- [ ] Build it: `/develop swaps for home users`
+  - [x] Web recipe page: `fetch_recipe_detail` replacement with per line `swaps` (you run it in the SQL editor, then regenerate types), shared `toHomeSwaps`, `pickHomeSwaps`, `homeSwapDisplay`, and the open block, closed toggle, mocktail, alcohol, and print rules, satisfies AC-1 to AC-7, AC-13
+  - [x] Drink ideas labels on web: `match_recipes_to_pantry` replacement with `owned_swap` on both missing lists, the checked in parity check run before and after, `recipe-card` on `MissingIngredient` items for the drink ideas page, homepage carousel, and pantry page, satisfies AC-8, AC-9
+  - [ ] Mobile parity, strings, and analytics: recipe screen block and toggle, labels on the mobile card (its "Missing: " prefix localized), the drink ideas section and carousel, every string in 9 locales, `home_swaps_shown` and `home_swaps_opened`, plus the regression pass, satisfies AC-2 to AC-11, AC-13
+  - [ ] Seed the top 100: `--top n` on the propose script, then, after the spec 0076 mocktail seed is applied, you run `--top 100`, review, apply, and translate the notes, satisfies AC-12
+- [ ] Verify it: `/check verify swaps for home users`
+- [ ] Test it: `/test swaps for home users`
+Spec [0111](../specs/0111-swaps-for-home-users/index.md) · code in `supabase/migrations`, `packages/shared/src`, `packages/shared/scripts`, `apps/web/src/recipes`, `apps/web/src/drink-ideas`, `apps/web/src/homepage`, `apps/web/src/pantry`, `apps/mobile/src/recipes`, `apps/mobile/src/drink-ideas`, `apps/mobile/src/homepage`
 
 ### 127. Party plan sharing with a co-host · in-progress
 A read only link to a party plan, reusing the sharing pattern named collections settled (moved from Deferred, from spec 0072, features 95 and 96).
@@ -2075,6 +2083,9 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Open more shared links in the app**: learn articles, quizzes, and shared collections (`/<locale>/c/...`), if usage shows people sharing them (feature 120) · from spec 0105
 - **Reset my creator page link**: an owner action that rotates `creator_pages.public_id`, if anyone asks for it (feature 114) · from spec 0110
 - **Creator page bio or avatar**: a short bio or a photo on the creator page, each needing its own screening pipeline (feature 114) · from spec 0110
+- **Swap aware drink ideas**: count a missing ingredient as matched when you own a reviewed swap ("drinks I can make with swaps"), after the shared matching CTE (feature 123) lands, if users ask (feature 126) · needs a decision · from spec 0111
+- **Swaps on version pages and recommendations**: home swaps on recipe version pages (specs 0083, 0097) and "(you have X)" labels in taste recommendation rows (feature 126) · from spec 0111
+- **Grow the swap seed past the top 100**: run `--top` again with a larger n if `home_swaps_shown` shows people use swaps (feature 126) · from spec 0111
 
 ## Legend
 

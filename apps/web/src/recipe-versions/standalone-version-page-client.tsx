@@ -197,6 +197,8 @@ function VersionView({ version }: { version: RecipeVersionDetail }) {
           unit={toggleUnit}
           onUnitChange={setToggleUnit}
           versionMarks={marks}
+          alcoholFree={false}
+          homeSwaps={false}
         />
       </section>
 
