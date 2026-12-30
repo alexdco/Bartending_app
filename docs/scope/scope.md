@@ -1766,7 +1766,7 @@ Edit, add, and reorder ingredient swaps in the web admin instead of review files
   - [x] Swaps tab and list: nav tab, search, five filters, review state, pending and doesn't fit markers, pages of 50, satisfies AC-1, AC-2
   - [x] Scripts and strings: `propose --all` admin skip and `--include-admin`, the locking apply guard and `script` stamp, and every new admin string in all web locales, satisfies AC-10, AC-11, AC-14
 - [ ] Verify it: `/check verify swap editing admin page`
-- [ ] Test it: `/test swap editing admin page`
+- [x] Test it: `/test swap editing admin page`
 Spec [0087](../specs/0087-swap-editing-admin-page/index.md) · code in `supabase/migrations`, `packages/shared/src`, `packages/shared/scripts`, `apps/web/src/admin`, `apps/web/src/app/[locale]/admin/swaps`
 
 ### 126. Swaps for home users · needs a decision
