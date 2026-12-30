@@ -23,6 +23,7 @@ import {
 import {
   assertSameIds,
   chunk,
+  fetchAllRows,
   MAX_RETRIES,
   refuseToOverwrite,
   requireEnv,
@@ -129,18 +130,15 @@ async function main() {
 
   // Every ingredient, staples and unused ones included, so the admin list
   // never keeps a permanent "not reviewed" backlog.
-  let query = supabase.from("ingredients").select("id, name, category").order("name");
-  if (!all) {
-    query = query.is("allergens", null);
-  }
-
-  const { data, error } = await query;
-  if (error) {
-    console.error("Failed to read ingredients:", error);
-    process.exit(1);
-  }
-
-  const inputs: IngredientInput[] = data ?? [];
+  // Paged: one select stops at the 1,000 row API cap and the catalog is larger.
+  const inputs: readonly IngredientInput[] = await fetchAllRows("ingredients", (from, to) => {
+    const query = supabase
+      .from("ingredients")
+      .select("id, name, category")
+      .order("name")
+      .order("id");
+    return (all ? query : query.is("allergens", null)).range(from, to);
+  });
   console.log(
     `Proposing allergens for ${inputs.length} ingredients in batches of ${BATCH_SIZE}...`,
   );
