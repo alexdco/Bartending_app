@@ -8,9 +8,15 @@ import {
   fetchSubstituteCandidates,
   saveAdminSubstitutes,
   type AdminSubstituteListFilters,
+  type AdminSubstituteWriteResult,
   type RankedSubstitute,
 } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
+import { isBrowserOffline, OFFLINE_ERROR_MESSAGE, offlineGuarded } from "@/offline/offline-guard";
+
+// Spec 0086 AC-10: offline, a write fails at once (the editor shows the error
+// and keeps every unsaved edit) instead of pausing and replaying on reconnect.
+const offlineResult: AdminSubstituteWriteResult = { ok: false, message: OFFLINE_ERROR_MESSAGE };
 
 // Spec 0087: the Swaps list, the editor detail, and the add swap candidates.
 const ADMIN_SUBSTITUTES_KEY = ["ingredient-substitutes", "admin"] as const;
@@ -58,8 +64,11 @@ function useInvalidateAfterWrite(ingredientId: string) {
 export function useSaveAdminSubstitutes(ingredientId: string) {
   const invalidate = useInvalidateAfterWrite(ingredientId);
   return useMutation({
-    mutationFn: (swaps: readonly RankedSubstitute[]) =>
-      saveAdminSubstitutes(supabase, ingredientId, swaps),
+    ...offlineGuarded,
+    mutationFn: (swaps: readonly RankedSubstitute[]): Promise<AdminSubstituteWriteResult> =>
+      isBrowserOffline()
+        ? Promise.resolve(offlineResult)
+        : saveAdminSubstitutes(supabase, ingredientId, swaps),
     onSuccess: async (result) => {
       if (result.ok) await invalidate();
     },
@@ -70,7 +79,11 @@ export function useSaveAdminSubstitutes(ingredientId: string) {
 export function useClearAdminSubstitutesReview(ingredientId: string) {
   const invalidate = useInvalidateAfterWrite(ingredientId);
   return useMutation({
-    mutationFn: () => clearAdminSubstitutesReview(supabase, ingredientId),
+    ...offlineGuarded,
+    mutationFn: (): Promise<AdminSubstituteWriteResult> =>
+      isBrowserOffline()
+        ? Promise.resolve(offlineResult)
+        : clearAdminSubstitutesReview(supabase, ingredientId),
     onSuccess: async (result) => {
       if (result.ok) await invalidate();
     },

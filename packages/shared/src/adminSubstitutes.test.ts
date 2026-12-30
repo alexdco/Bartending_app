@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import {
   clearAdminSubstitutesReview,
+  fetchAdminSubstituteDetail,
   fetchAdminSubstituteList,
   fetchSubstituteCandidates,
   placeSubstitute,
@@ -393,5 +394,174 @@ describe("substituteCandidateBlock", () => {
     expect(block("spirit", "other", 0, 3)).toBe("na_full");
     expect(block("citrus", "other", 4)).toBeNull();
     expect(block("citrus", "other", 5)).toBe("full");
+  });
+});
+
+describe("fetchAdminSubstituteDetail", () => {
+  type Result = { data?: unknown; error?: { message: string } | null; count?: number | null };
+
+  // Each table answers with its own canned result; the chain methods record
+  // their calls and the builder resolves like a PostgREST query.
+  const detailClient = (results: Record<string, Result>) => {
+    const calls: { table: string; method: string; args: unknown[] }[] = [];
+    const builder = (table: string) => {
+      const result = { data: null, error: null, ...results[table] };
+      const chain: Record<string, unknown> = {
+        then: (resolve: (value: Result) => unknown) => Promise.resolve(result).then(resolve),
+      };
+      for (const method of ["select", "eq", "neq", "order", "maybeSingle"]) {
+        chain[method] = (...args: unknown[]) => {
+          calls.push({ table, method, args });
+          return chain;
+        };
+      }
+      return chain;
+    };
+    const from = vi.fn((table: string) => builder(table));
+    return { client: { from } as unknown as SupabaseClient<Database>, from, calls };
+  };
+
+  const ginRow = {
+    id: GIN,
+    name: "Gin",
+    category: "spirit",
+    allergens: [],
+    substitutes_reviewed_at: "2026-12-29T00:00:00Z",
+    substitutes_source: "admin",
+  };
+  const swapRow = (overrides: Record<string, unknown> = {}) => ({
+    substitute_ingredient_id: LIME,
+    rank: 6,
+    ratio: "0.75",
+    note: "Look for a juniper forward bottle",
+    note_hash: "hash-now",
+    substitute: { name: "Non alcoholic gin", category: "other", allergens: null },
+    ingredient_substitute_translations: [
+      { locale: "es", source_note_hash: "hash-now" },
+      { locale: "fr", source_note_hash: "hash-now" },
+      { locale: "ja", source_note_hash: "hash-old" },
+    ],
+    ...overrides,
+  });
+
+  // covers: AC-3, AC-4
+  it("maps the ingredient, its swaps in rank order, and the translation total", async () => {
+    const { client, calls } = detailClient({
+      ingredients: { data: ginRow },
+      ingredient_substitutes: { data: [swapRow()] },
+      supported_locales: { count: 8 },
+    });
+
+    const result = await fetchAdminSubstituteDetail(client, GIN);
+
+    expect(result).toEqual({
+      ok: true,
+      ingredient: {
+        id: GIN,
+        name: "Gin",
+        category: "spirit",
+        allergens: [],
+        reviewedAt: "2026-12-29T00:00:00Z",
+        source: "admin",
+      },
+      swaps: [
+        {
+          substituteIngredientId: LIME,
+          name: "Non alcoholic gin",
+          category: "other",
+          allergens: null,
+          rank: 6,
+          ratio: 0.75,
+          note: "Look for a juniper forward bottle",
+          noteHash: "hash-now",
+          currentTranslationCount: 2,
+        },
+      ],
+      translationLocaleCount: 8,
+    });
+    expect(calls).toContainEqual({
+      table: "ingredient_substitutes",
+      method: "order",
+      args: ["rank"],
+    });
+    expect(calls).toContainEqual({
+      table: "supported_locales",
+      method: "neq",
+      args: ["code", "en"],
+    });
+  });
+
+  // covers: AC-4 (a row with no note shows no translation status)
+  it("counts no current translations for a swap without a note", async () => {
+    const { client } = detailClient({
+      ingredients: { data: ginRow },
+      ingredient_substitutes: { data: [swapRow({ note: null, note_hash: null })] },
+      supported_locales: { count: 8 },
+    });
+
+    const result = await fetchAdminSubstituteDetail(client, GIN);
+
+    expect(result.ok && result.swaps[0]?.currentTranslationCount).toBe(0);
+  });
+
+  // covers: AC-10 (null source and review date read as not reviewed)
+  it("reads a not reviewed ingredient with a null source", async () => {
+    const { client } = detailClient({
+      ingredients: { data: { ...ginRow, substitutes_reviewed_at: null, substitutes_source: null } },
+      ingredient_substitutes: { data: [] },
+      supported_locales: { count: 8 },
+    });
+
+    const result = await fetchAdminSubstituteDetail(client, GIN);
+
+    expect(result.ok && result.ingredient).toMatchObject({ reviewedAt: null, source: null });
+    expect(result.ok && result.swaps).toEqual([]);
+  });
+
+  // covers: AC-3 (a malformed id is not found without a request)
+  it("returns not found for a malformed id without querying", async () => {
+    const { client, from } = detailClient({});
+
+    const result = await fetchAdminSubstituteDetail(client, "not-a-uuid");
+
+    expect(result).toEqual({ ok: false, reason: "not_found", message: "not found" });
+    expect(from).not.toHaveBeenCalled();
+  });
+
+  // covers: AC-3 (an unknown id is not found)
+  it("returns not found when no ingredient row exists", async () => {
+    const { client } = detailClient({
+      ingredients: { data: null },
+      ingredient_substitutes: { data: [] },
+      supported_locales: { count: 8 },
+    });
+
+    const result = await fetchAdminSubstituteDetail(client, GIN);
+
+    expect(result).toEqual({ ok: false, reason: "not_found", message: "not found" });
+  });
+
+  it("returns an error result when any of the three reads fails", async () => {
+    const { client } = detailClient({
+      ingredients: { data: ginRow },
+      ingredient_substitutes: { error: { message: "permission denied" } },
+      supported_locales: { count: 8 },
+    });
+
+    const result = await fetchAdminSubstituteDetail(client, GIN);
+
+    expect(result).toEqual({ ok: false, reason: "error", message: "permission denied" });
+  });
+
+  it("turns a thrown request into an error result instead of throwing", async () => {
+    const client = {
+      from: () => {
+        throw new Error("network down");
+      },
+    } as unknown as SupabaseClient<Database>;
+
+    const result = await fetchAdminSubstituteDetail(client, GIN);
+
+    expect(result).toMatchObject({ ok: false, reason: "error" });
   });
 });
