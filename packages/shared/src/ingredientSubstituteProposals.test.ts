@@ -5,6 +5,7 @@ import {
   sanitizeProposedSubstitutes,
   substituteProposeTarget,
   substituteRanks,
+  topUsedSubstituteTargets,
   validateSubstituteReviewFile,
   withCurrentSubstitutes,
   type SubstituteReviewEntry,
@@ -368,5 +369,71 @@ describe("withCurrentSubstitutes (spec 0087 AC-11)", () => {
     expect(result[0]?.current).toEqual(current);
     expect(result[1]).not.toHaveProperty("current");
     expect(validateSubstituteReviewFile(result, known).ok).toBe(true);
+  });
+});
+
+describe("topUsedSubstituteTargets (spec 0111 AC-12)", () => {
+  const row = (
+    id: string,
+    overrides: Partial<{
+      is_staple: boolean;
+      substitutes_reviewed_at: string | null;
+      substitutes_source: string | null;
+    }> = {},
+  ) => ({
+    id,
+    name: id,
+    is_staple: false,
+    substitutes_reviewed_at: null,
+    substitutes_source: null,
+    ...overrides,
+  });
+  const uses = (ingredient: string, ...recipes: string[]) =>
+    recipes.map((recipe) => ({ recipe_id: recipe, ingredient_id: ingredient }));
+
+  it("drops staples, reviewed, and admin edited ingredients before ranking", () => {
+    const rows = [
+      row("Ice", { is_staple: true }),
+      row("Lime", { substitutes_reviewed_at: "2026-01-01" }),
+      row("Orgeat", { substitutes_source: "admin" }),
+      row("Mint"),
+    ];
+    const usage = [
+      ...uses("Ice", "r1", "r2", "r3"),
+      ...uses("Lime", "r1", "r2", "r3"),
+      ...uses("Orgeat", "r1", "r2"),
+      ...uses("Mint", "r1"),
+    ];
+    expect(topUsedSubstituteTargets(rows, usage, 5).map((r) => r.id)).toEqual(["Mint"]);
+  });
+
+  it("ranks by distinct recipes, breaks ties by name, and keeps n", () => {
+    const rows = [
+      row("Soda"),
+      row("Bitters"),
+      row("Mint"),
+      row("Cream"),
+      row("Egg"),
+      row("Unused"),
+    ];
+    const usage = [
+      // One recipe listing Soda twice still counts once.
+      ...uses("Soda", "r1", "r1", "r2"),
+      ...uses("Bitters", "r1", "r2", "r3"),
+      ...uses("Mint", "r4", "r5"),
+      ...uses("Cream", "r6", "r7"),
+      ...uses("Egg", "r8"),
+    ];
+    expect(topUsedSubstituteTargets(rows, usage, 4).map((r) => r.id)).toEqual([
+      "Bitters",
+      "Cream",
+      "Mint",
+      "Soda",
+    ]);
+    expect(
+      topUsedSubstituteTargets(rows, usage, 10)
+        .map((r) => r.id)
+        .at(-1),
+    ).toBe("Unused");
   });
 });

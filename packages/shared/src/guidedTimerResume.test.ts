@@ -388,6 +388,7 @@ describe("guidedSourceFromRecipe with a mocktail", () => {
     isStaple: false,
     allergens: [],
     swapsReviewed: true,
+    swaps: [],
     naSwaps: [
       {
         substituteIngredientId: "na-rum",
@@ -409,6 +410,7 @@ describe("guidedSourceFromRecipe with a mocktail", () => {
     measure: "1/2 oz",
     sortOrder: 2,
     category: "liqueur",
+    swaps: [],
     naSwaps: [],
   };
   const recipe: GuidedRecipeInput = {

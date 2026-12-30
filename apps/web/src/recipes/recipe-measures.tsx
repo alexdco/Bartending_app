@@ -36,6 +36,8 @@ export interface RecipeMeasuresProps {
   ingredientsHeading: string;
   /** Rendered between the ingredient list and the batch panel, as the page lays them out. */
   instructions: ReactNode;
+  /** The recipe is alcohol free: home swaps never list alcohol (spec 0111 AC-3). */
+  alcoholFree: boolean;
   /** What guided mode reads of the recipe, so its button can find a saved place (spec 0103 AC-12). */
   guidedRecipe: GuidedRecipeInput;
 }
@@ -62,6 +64,7 @@ export function RecipeMeasures({
   ingredientsHeading,
   instructions,
   guidedRecipe,
+  alcoholFree,
 }: RecipeMeasuresProps) {
   const t = useTranslations("recipe");
   const [toggleUnit, setToggleUnit] = useState<ConvertibleUnit>("oz");
@@ -113,6 +116,8 @@ export function RecipeMeasures({
               onPick={NO_PICK}
               unit={toggleUnit}
               onUnitChange={setToggleUnit}
+              alcoholFree={alcoholFree}
+              homeSwaps={false}
             />
           </div>
         )}
@@ -134,6 +139,7 @@ export function RecipeMeasures({
             unit={toggleUnit}
             onUnitChange={setToggleUnit}
             versionMarks={diff ? diff.lines.map((line) => line.mark) : undefined}
+            alcoholFree={alcoholFree}
           />
           {diff && <RemovedLines names={diff.removed.map((line) => line.name)} />}
         </div>

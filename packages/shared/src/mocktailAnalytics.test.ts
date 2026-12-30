@@ -33,6 +33,7 @@ function line(
     isStaple: false,
     allergens: [],
     swapsReviewed: true,
+    swaps: [],
     naSwaps: [],
     abv: null,
     volumeRole: null,

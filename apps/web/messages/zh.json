@@ -291,7 +291,8 @@
       "insufficientInfo": "只有当每种含酒精配料都有测量用量和已核实的酒精度时，才会显示估算。",
       "noEstimate": "无酒精度估算：有配料没有固定用量",
       "noEstimateInfo": "至少有一种含酒精配料没有固定用量，因此无从估算。"
-    }
+    },
+    "missingWithSwap": "{missing}（你有{swap}）"
   },
   "search": {
     "metaTitle": "搜索配方",
@@ -1578,6 +1579,13 @@
       "triple": "约为用量的 3 倍",
       "quadruple": "约为用量的 4 倍"
     }
+  },
+  "homeSwaps": {
+    "heading": "可以用这些代替",
+    "toggle": "替代品（{count}）",
+    "inYourPantry": "已在你的原料柜",
+    "listLabel": "{ingredient}的替代品",
+    "toggleLabel": "替代品（{count}），{ingredient}"
   },
   "party": {
     "title": "派对计划",

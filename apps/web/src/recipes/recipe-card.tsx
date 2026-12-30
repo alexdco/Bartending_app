@@ -15,7 +15,8 @@ import {
   buildRecipeSlugPath,
   isRecipeImageBucketUrl,
   recipeImageUrl,
-  splitMissingIngredients,
+  missingIngredientParts,
+  type MissingIngredient,
   type RecipeGearLabels,
   type RecipeSearchResult,
 } from "@bartendingapp/shared";
@@ -23,7 +24,8 @@ import {
 export interface RecipeCardProps {
   /** Gear labels (spec 0075) are present only on lists fetched with gear. */
   recipe: RecipeSearchResult & Partial<RecipeGearLabels>;
-  missingIngredientNames?: string[];
+  /** The match's missing list; owned swaps read as "{missing} (you have {swap})" (spec 0111 AC-9). */
+  missingIngredients?: readonly MissingIngredient[];
   /** Runs when the card is opened, before navigation (e.g. an analytics event). */
   onOpen?: () => void;
   /**
@@ -37,7 +39,7 @@ export interface RecipeCardProps {
 
 export function RecipeCard({
   recipe,
-  missingIngredientNames,
+  missingIngredients,
   onOpen,
   mocktailVersion = false,
   footer,
@@ -50,9 +52,16 @@ export function RecipeCard({
   const { toggle, isPending } = useToggleFavorite();
   const isFavorited = favoriteIds?.includes(recipe.id) ?? false;
 
-  const missingText = (names: readonly string[]) => {
-    const { shown, remaining } = splitMissingIngredients(names);
-    return t("missingIngredients", { names: shown.join(", "), remaining });
+  const missingText = (items: readonly MissingIngredient[]) => {
+    const { shown, remaining } = missingIngredientParts(items);
+    const names = shown
+      .map((part) =>
+        part.ownedSwapName === null
+          ? part.name
+          : t("missingWithSwap", { missing: part.name, swap: part.ownedSwapName }),
+      )
+      .join(", ");
+    return t("missingIngredients", { names, remaining });
   };
 
   const cardImageUrl = recipeImageUrl(recipe.imageUrl, "card");
@@ -121,9 +130,9 @@ export function RecipeCard({
           {tGear(`bestIn.${recipe.missingGlassFamily}`)}
         </Text>
       )}
-      {missingIngredientNames && missingIngredientNames.length > 0 && (
+      {missingIngredients && missingIngredients.length > 0 && (
         <Text variant="bodySmall" muted>
-          {missingText(missingIngredientNames)}
+          {missingText(missingIngredients)}
         </Text>
       )}
       {footer}

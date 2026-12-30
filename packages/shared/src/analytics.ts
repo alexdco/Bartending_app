@@ -21,6 +21,8 @@ export const ANALYTICS_EVENT_NAMES = {
   recipeSubmissionWithdrawn: "recipe_submission_withdrawn",
   recipeSubmissionFormOpened: "recipe_submission_form_opened",
   substitutesShown: "substitutes_shown",
+  homeSwapsShown: "home_swaps_shown",
+  homeSwapsOpened: "home_swaps_opened",
   unlockIngredientAddedToList: "unlock_ingredient_added_to_list",
   unlockIngredientMarkedOwned: "unlock_ingredient_marked_owned",
   unlockIngredientDismissed: "unlock_ingredient_dismissed",
@@ -274,6 +276,66 @@ export function buildSubstitutesShownEvent(
   properties: SubstitutesShownProperties,
 ): AnalyticsEvent<SubstitutesShownProperties> {
   return { name: ANALYTICS_EVENT_NAMES.substitutesShown, properties };
+}
+
+// Spec 0111 AC-11: counts and an ingredient id only, nothing about the user or their pantry.
+export interface HomeSwapsShownProperties {
+  /** Lines rendering an open swap block when the event fires. */
+  lines_with_swaps: number;
+  /** Of those, lines listing at least one swap in the pantry. */
+  owned_swap_lines: number;
+  mocktail_mode: boolean;
+  /** The same value each app sends with substitutes_shown. */
+  platform: string;
+}
+
+export interface HomeSwapsOpenedProperties {
+  ingredient_id: string;
+  platform: string;
+}
+
+/**
+ * `home_swaps_shown` for the lines as rendered, or null when no open swap
+ * block renders yet. The caller sends it once per mounted recipe page.
+ */
+export function homeSwapsShownEventFor({
+  lines,
+  mocktailMode,
+  platform,
+}: {
+  readonly lines: readonly {
+    readonly display: string;
+    readonly picked: readonly { readonly owned: boolean }[];
+  }[];
+  readonly mocktailMode: boolean;
+  readonly platform: string;
+}): AnalyticsEvent<HomeSwapsShownProperties> | null {
+  const open = lines.filter((line) => line.display === "open");
+  if (open.length === 0) {
+    return null;
+  }
+  return {
+    name: ANALYTICS_EVENT_NAMES.homeSwapsShown,
+    properties: {
+      lines_with_swaps: open.length,
+      owned_swap_lines: open.filter((line) => line.picked.some((swap) => swap.owned)).length,
+      mocktail_mode: mocktailMode,
+      platform,
+    },
+  };
+}
+
+export function buildHomeSwapsOpenedEvent({
+  ingredientId,
+  platform,
+}: {
+  readonly ingredientId: string;
+  readonly platform: string;
+}): AnalyticsEvent<HomeSwapsOpenedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.homeSwapsOpened,
+    properties: { ingredient_id: ingredientId, platform },
+  };
 }
 
 // Spec 0071 AC-12: a recipe id, how it was shared, and the platform; nothing personal.

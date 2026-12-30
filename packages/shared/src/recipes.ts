@@ -259,6 +259,12 @@ export interface RecipeIngredientDetail {
   /** Up to 3 non alcoholic swaps, ascending rank; empty on a non alcoholic line (spec 0076). */
   naSwaps: readonly NaSwap[];
   /**
+   * Every reviewed swap for home users, ascending rank, up to 5, any category
+   * (spec 0111 AC-1). Empty for an unreviewed ingredient, a staple, a version
+   * line, or an older payload without the field (AC-13).
+   */
+  swaps: readonly HomeSwap[];
+  /**
    * Reviewed ABV of the ingredient; null = not reviewed. Read only on
    * alcoholic lines (spec 0078 AC-9).
    */
@@ -284,6 +290,69 @@ export interface NaSwap {
   readonly category: IngredientCategory;
   /** Null = not reviewed yet: the UI shows "check allergens". */
   readonly allergens: readonly Allergen[] | null;
+}
+
+/**
+ * One reviewed swap for a recipe line, as home users see it (spec 0111 AC-1).
+ * The same shape as NaSwap except the category may be alcoholic or null, so
+ * the alcohol rule is applied when picking, never when mapping.
+ */
+export interface HomeSwap {
+  readonly substituteIngredientId: string;
+  /** Localized by the RPC, English fallback. */
+  readonly name: string;
+  readonly ratio: number;
+  /** Localized when its translation is current, else English; null when none. */
+  readonly note: string | null;
+  /** Null = not classified yet, or unknown: counts as alcoholic (spec 0065 AC-6). */
+  readonly category: IngredientCategory | null;
+  /** Null = not reviewed yet: the UI shows "check allergens". */
+  readonly allergens: readonly Allergen[] | null;
+}
+
+/** The swap table's own rank check caps rows per ingredient at 5 (spec 0065). */
+export const HOME_SWAP_ROW_LIMIT = 5;
+
+/**
+ * Maps a line's `swaps` (spec 0111 API surface). Fails closed: anything
+ * malformed maps to [], a malformed item is dropped, and an unknown category
+ * maps to null so the alcohol rule treats it as alcoholic.
+ */
+export function toHomeSwaps(raw: unknown): HomeSwap[] {
+  if (!Array.isArray(raw)) {
+    return [];
+  }
+  return raw
+    .flatMap((item: unknown): HomeSwap[] => {
+      if (item === null || typeof item !== "object") {
+        return [];
+      }
+      const row = item as Record<string, unknown>;
+      const ratio = Number(row.ratio);
+      if (
+        typeof row.substitute_ingredient_id !== "string" ||
+        typeof row.name !== "string" ||
+        !Number.isFinite(ratio) ||
+        ratio <= 0
+      ) {
+        return [];
+      }
+      const category =
+        typeof row.category === "string" && isIngredientCategory(row.category)
+          ? row.category
+          : null;
+      return [
+        {
+          substituteIngredientId: row.substitute_ingredient_id,
+          name: row.name,
+          ratio,
+          note: typeof row.note === "string" ? row.note : null,
+          category,
+          allergens: toAllergenList(row.allergens),
+        },
+      ];
+    })
+    .slice(0, HOME_SWAP_ROW_LIMIT);
 }
 
 /** At most this many non alcoholic swaps per line (spec 0076 AC-5, AC-14). */
@@ -397,6 +466,7 @@ interface RecipeDetailIngredientRow {
   allergens?: unknown;
   swaps_reviewed?: unknown;
   na_swaps?: unknown;
+  swaps?: unknown;
   abv?: unknown;
   volume_role?: unknown;
   no_measure_reviewed?: unknown;
@@ -434,6 +504,8 @@ export async function fetchRecipeDetail(
       // Spec 0076: a missing field reads as false and [], so no switch shows.
       swapsReviewed: ri.swaps_reviewed === true,
       naSwaps: toNaSwaps(ri.na_swaps),
+      // Spec 0111 AC-13: an older payload without the field reads as [].
+      swaps: toHomeSwaps(ri.swaps),
       abv: toAbv(ri.abv),
       volumeRole: toVolumeRole(ri.volume_role),
       // Spec 0096 AC-4: a missing field reads as unmarked.

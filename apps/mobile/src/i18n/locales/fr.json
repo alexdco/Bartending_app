@@ -262,7 +262,11 @@
       "insufficientInfo": "L’estimation s’affiche seulement quand chaque ingrédient alcoolisé a une quantité mesurée et une teneur vérifiée.",
       "noEstimate": "Pas d’estimation de la teneur en alcool : un ingrédient n’a pas de quantité fixe",
       "noEstimateInfo": "Au moins un ingrédient alcoolisé n’a pas de quantité fixe, il n’y a donc rien sur quoi baser l’estimation."
-    }
+    },
+    "missingWithSwap": "{{missing}} (vous avez {{swap}})",
+    "missingIngredients": "Manque : {{names}}",
+    "missingIngredientsMore_one": "Manque : {{names}} et {{count}} de plus",
+    "missingIngredientsMore_other": "Manque : {{names}} et {{count}} de plus"
   },
   "batch": {
     "dash_one": "{{value}} trait",
@@ -524,6 +528,13 @@
       "triple": "Environ le triple de la quantité",
       "quadruple": "Environ 4 fois la quantité"
     }
+  },
+  "homeSwaps": {
+    "heading": "Vous pouvez utiliser à la place",
+    "toggle": "Substituts ({{count}})",
+    "inYourPantry": "Dans votre garde-manger",
+    "listLabel": "Substituts pour {{ingredient}}",
+    "toggleLabel": "Substituts ({{count}}), {{ingredient}}"
   },
   "pantry": {
     "unlockTitle": "Un ingrédient de plus",

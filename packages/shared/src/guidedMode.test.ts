@@ -435,6 +435,7 @@ describe("source adapters", () => {
     isStaple: false,
     allergens: null,
     swapsReviewed: false,
+    swaps: [],
     naSwaps: [],
     abv: null,
     volumeRole: null,

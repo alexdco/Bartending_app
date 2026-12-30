@@ -81,6 +81,7 @@ export * from "./quickBuildInstructions";
 export * from "./substitutes";
 export * from "./substitutePlacement";
 export * from "./mocktailVersion";
+export * from "./homeSwapRows";
 export * from "./mocktailVersionSearch";
 export * from "./learnArticles";
 export * from "./adminGlossary";

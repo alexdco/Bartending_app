@@ -1,7 +1,13 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it, vi } from "vitest";
 import type { Database } from "./database.types";
-import { drinkIdeasHiddenByGear, fetchDrinkIdeaMatches } from "./drinkIdeas";
+import {
+  drinkIdeasHiddenByGear,
+  fetchDrinkIdeaMatches,
+  missingIngredientParts,
+  toMissingIngredients,
+  type MissingIngredient,
+} from "./drinkIdeas";
 
 const row = {
   id: "r1",
@@ -84,4 +90,57 @@ describe("fetchDrinkIdeaMatches version (spec 0097 AC-8)", () => {
       expect(match?.version).toBe("original");
     },
   );
+});
+
+describe("toMissingIngredients (spec 0111 AC-8)", () => {
+  it("maps owned_swap, and reads a missing one as null", () => {
+    expect(
+      toMissingIngredients([
+        { id: "lime", name: "Lime Juice", owned_swap: { id: "lemon", name: "Lemon Juice" } },
+        { id: "mint", name: "Mint" },
+      ]),
+    ).toEqual([
+      { id: "lime", name: "Lime Juice", ownedSwap: { id: "lemon", name: "Lemon Juice" } },
+      { id: "mint", name: "Mint", ownedSwap: null },
+    ]);
+  });
+
+  it("fails closed on malformed input", () => {
+    expect(toMissingIngredients(null)).toEqual([]);
+    expect(
+      toMissingIngredients([
+        null,
+        { id: 1, name: "x" },
+        { id: "a", name: "A", owned_swap: { id: "b" } },
+      ]),
+    ).toEqual([{ id: "a", name: "A", ownedSwap: null }]);
+  });
+});
+
+describe("missingIngredientParts (spec 0111 AC-9)", () => {
+  const item = (name: string, swap: string | null = null): MissingIngredient => ({
+    id: name,
+    name,
+    ownedSwap: swap === null ? null : { id: swap, name: swap },
+  });
+
+  it("caps at 3 ingredients whatever the labels", () => {
+    expect(
+      missingIngredientParts([item("Lime", "Lemon"), item("Mint"), item("Soda"), item("Bitters")]),
+    ).toEqual({
+      shown: [
+        { name: "Lime", ownedSwapName: "Lemon" },
+        { name: "Mint", ownedSwapName: null },
+        { name: "Soda", ownedSwapName: null },
+      ],
+      remaining: 1,
+    });
+  });
+
+  it("shows everything under the cap", () => {
+    expect(missingIngredientParts([item("Lime")])).toEqual({
+      shown: [{ name: "Lime", ownedSwapName: null }],
+      remaining: 0,
+    });
+  });
 });

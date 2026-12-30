@@ -14,6 +14,10 @@
 //   --include-admin  with --all only: include admin edited ingredients too, listing
 //                    each one's stored swaps as "current" in its review entry
 //   --limit n        only the first n ingredients, for a thin test run
+//   --top n          the n ingredients used in the most live recipes, after dropping
+//                    staples, reviewed, and admin edited ones (spec 0111 AC-12). Not
+//                    with --all, --include-admin, or --limit. Run it only after the
+//                    spec 0076 mocktail seed is applied, so nothing is reviewed twice.
 //   --force          replace an existing review file
 import { CLAUDE_HAIKU_MODEL } from "../src/claudeModel";
 import { createClient } from "@supabase/supabase-js";
@@ -25,6 +29,7 @@ import { isAlcoholicCategory } from "../src/ingredientCategory";
 import {
   sanitizeProposedSubstitutes,
   substituteProposeTarget,
+  topUsedSubstituteTargets,
   withCurrentSubstitutes,
   type CatalogIngredientRef,
   type CurrentSubstitute,
@@ -34,6 +39,7 @@ import {
   assertSameIds,
   chunk,
   fetchAllRows,
+  flagValue,
   MAX_RETRIES,
   parseLimitFlag,
   refuseToOverwrite,
@@ -187,7 +193,32 @@ async function readCurrentSubstitutes(
   }, new Map<string, readonly CurrentSubstitute[]>());
 }
 
+/** `--top n`: a positive integer, alone (spec 0111 AC-12); undefined when not passed. */
+function parseTopFlag(): number | undefined {
+  if (!process.argv.includes("--top")) return undefined;
+  // A trailing `--top` has no value: stop rather than run the default (or `--all`) proposal.
+  const value = flagValue("--top");
+  if (value === undefined) {
+    console.error("--top needs a number, for example --top 100.");
+    process.exit(1);
+  }
+  const top = Number(value);
+  if (!Number.isInteger(top) || top < 1) {
+    console.error(`--top must be a positive integer, got "${value}".`);
+    process.exit(1);
+  }
+  const clashes = ["--all", "--include-admin", "--limit"].filter((flag) =>
+    process.argv.includes(flag),
+  );
+  if (clashes.length > 0) {
+    console.error(`--top can't be combined with ${clashes.join(", ")}.`);
+    process.exit(1);
+  }
+  return top;
+}
+
 async function main() {
+  const top = parseTopFlag();
   const all = process.argv.includes("--all");
   const includeAdmin = process.argv.includes("--include-admin");
   const force = process.argv.includes("--force");
@@ -227,7 +258,29 @@ async function main() {
   // Staples (Ice, Water) never get a banner block (AC-1), so they are not
   // asked about. Admin edits are left alone unless --include-admin (spec 0087 AC-11).
   const decisions = rows.map((row) => substituteProposeTarget(row, { all, includeAdmin }));
-  const targets = catalog.filter((_, index) => decisions[index] === "target").slice(0, limit);
+  // Spec 0111 AC-12: --top ranks by distinct live recipes, the same filter
+  // match_recipes_to_pantry uses (recipes.deleted_at is null).
+  const usage =
+    top === undefined
+      ? []
+      : await fetchAllRows("recipe_ingredients", (from, to) =>
+          supabase
+            .from("recipe_ingredients")
+            .select("recipe_id, ingredient_id, recipes!inner(deleted_at)")
+            .is("recipes.deleted_at", null)
+            .order("recipe_id")
+            .order("sort_order")
+            .order("ingredient_id")
+            .range(from, to),
+        );
+  const topIds =
+    top === undefined
+      ? null
+      : new Set(topUsedSubstituteTargets(rows, usage, top).map((row) => row.id));
+  const targets =
+    topIds === null
+      ? catalog.filter((_, index) => decisions[index] === "target").slice(0, limit)
+      : catalog.filter((ingredient) => topIds.has(ingredient.id));
   const adminSkipped = decisions.filter((decision) => decision === "admin_skipped").length;
   if (adminSkipped > 0) {
     console.log(

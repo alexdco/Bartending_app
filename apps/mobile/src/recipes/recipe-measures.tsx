@@ -36,6 +36,8 @@ export interface RecipeMeasuresProps {
   ingredients: readonly RecipeIngredientDetail[];
   /** What guided mode reads of the recipe, so its button can find a saved place (spec 0103 AC-12). */
   guidedRecipe: GuidedRecipeInput;
+  /** The recipe is alcohol free: home swaps never list alcohol (spec 0111 AC-3). */
+  alcoholFree: boolean;
 }
 
 const NO_PICK = () => undefined;
@@ -57,6 +59,7 @@ export function RecipeMeasures({
   method,
   ingredients,
   guidedRecipe,
+  alcoholFree,
 }: RecipeMeasuresProps) {
   const [toggleUnit, setToggleUnit] = useState<ConvertibleUnit>("oz");
   const [pickedBatchUnit, setPickedBatchUnit] = useState<BatchUnit | null>(null);
@@ -109,6 +112,7 @@ export function RecipeMeasures({
           unit={toggleUnit}
           onUnitChange={setToggleUnit}
           versionMarks={diff ? diff.lines.map((line) => line.mark) : undefined}
+          alcoholFree={alcoholFree}
         />
         {diff && <RemovedLines names={diff.removed.map((line) => line.name)} />}
         {!selectedVersion && <MakeMyVersionButton recipeId={recipeId} />}
