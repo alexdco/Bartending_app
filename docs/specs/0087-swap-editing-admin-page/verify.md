@@ -40,7 +40,7 @@ Sign in as an admin (test@bartendingapp.dev) on the web app unless a step says o
 - [x] `pnpm vitest run apps/web/src/i18n apps/web/src/app/route-metadata.test.ts` → the swap keys pass the plural, Chinese, Korean, and placeholder checks → AC-14
 - [x] `pnpm --filter @bartendingapp/shared propose-ingredient-substitutes --all --limit 5` → prints "Skipped N admin edited ingredients"; `--include-admin` without `--all` exits with an error → AC-11
 - [ ] With `--all --include-admin`, the review file holds `current` for admin edited entries and a warning prints → AC-11
-- [ ] Generate apply SQL, then admin save one of its ingredients, then run the SQL → it raises "apply blocked: admin edited ingredients: …" and nothing changes → AC-11
+- [x] Generate apply SQL, then admin save one of its ingredients, then run the SQL → it raises "apply blocked: admin edited ingredients: …" and nothing changes → AC-11
 - [ ] Run apply SQL in one SQL editor tab without committing, then admin save one of its ingredients → the save waits until the apply finishes → AC-11, AC-12
 - [x] Fire two saves of one ingredient at once (two tabs) → exactly one list is stored, never a mix → AC-12
 
