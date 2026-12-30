@@ -135,7 +135,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 122 | Mocktail version beyond the recipe page | Slice 43 | in-progress |
 | 123 | Shared matching CTE | Slice 43 | planned |
 | 124 | Dismiss an unlock suggestion | Slice 43 | done |
-| 125 | Swap editing admin page | Slice 43 | in-progress |
+| 125 | Swap editing admin page | Slice 43 | done |
 | 126 | Swaps for home users | Slice 43 | planned |
 | 127 | Party plan sharing with a co-host | Slice 43 | in-progress |
 | 128 | Per ingredient bottle sizes | Slice 43 | planned |
@@ -1756,7 +1756,7 @@ Let a user hide an ingredient they will never buy from the unlock ranking (moved
 - [ ] Test it: `/test dismiss an unlock suggestion` (skipped: hook tests on both apps; no component tests for the events, disabled buttons, or slim section)
 Spec [0093](../specs/0093-dismiss-unlock-suggestion/index.md) · code in `supabase/migrations`, `packages/shared/src/unlockDismissals.ts`, `apps/web/src/pantry`, `apps/mobile/src/pantry`, `apps/mobile/src/app/pantry.tsx`
 
-### 125. Swap editing admin page · in-progress
+### 125. Swap editing admin page · done
 Edit, add, and reorder ingredient swaps in the web admin instead of review files (moved from Deferred, from spec 0065, feature 65).
 **Done when:** an admin can add, edit, reorder, and remove swaps from the admin area, and changes show on the next load without a migration.
 - [x] Design it (spec): [0087](../specs/0087-swap-editing-admin-page/index.md)
@@ -1765,7 +1765,7 @@ Edit, add, and reorder ingredient swaps in the web admin instead of review files
   - [x] Full editor: add swap combobox with disabled reasons, category chips, allergen tags, translation status, empty save confirm, Mark as not reviewed, leave guard, and the "Doesn't fit anymore" handling, satisfies AC-4, AC-5, AC-6, AC-7, AC-12, AC-13
   - [x] Swaps tab and list: nav tab, search, five filters, review state, pending and doesn't fit markers, pages of 50, satisfies AC-1, AC-2
   - [x] Scripts and strings: `propose --all` admin skip and `--include-admin`, the locking apply guard and `script` stamp, and every new admin string in all web locales, satisfies AC-10, AC-11, AC-14
-- [ ] Verify it: `/check verify swap editing admin page`
+- [x] Verify it: `/check verify swap editing admin page` (2026-12-29: 31 browser and RPC checks, the SQL check 46 of 46, and the apply guard live against admin edited Lime Juice all passed. Steps 9, 26, 27, 32, and 33 were proven by the SQL check plus the browser runs and component tests rather than exactly as written; steps 42 (`--include-admin` writes `current`) and 44 (the apply lock race) rest on unit tests)
 - [x] Test it: `/test swap editing admin page`
 Spec [0087](../specs/0087-swap-editing-admin-page/index.md) · code in `supabase/migrations`, `packages/shared/src`, `packages/shared/scripts`, `apps/web/src/admin`, `apps/web/src/app/[locale]/admin/swaps`
 
