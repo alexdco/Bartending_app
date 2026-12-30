@@ -19,7 +19,7 @@ import {
   buildSubstitutesApplySql,
   validateSubstituteReviewFile,
 } from "../src/ingredientSubstituteProposals";
-import { readReviewFile, requireEnv, reviewFilePath } from "./review-file";
+import { fetchAllRows, readReviewFile, requireEnv, reviewFilePath } from "./review-file";
 
 const REVIEW_FILE_PATH = reviewFilePath("ingredient-substitutes-proposals.json");
 const SQL_FILE_PATH = reviewFilePath("ingredient-substitutes-apply.sql");
@@ -30,13 +30,12 @@ async function main() {
     auth: { persistSession: false },
   });
 
-  const { data, error } = await supabase.from("ingredients").select("id, category");
-  if (error) {
-    console.error("Failed to read ingredients:", error);
-    process.exit(1);
-  }
+  // Paged: one select stops at the 1,000 row API cap and the catalog is larger.
+  const rows = await fetchAllRows("ingredients", (from, to) =>
+    supabase.from("ingredients").select("id, category").order("id").range(from, to),
+  );
   // Categories decide each swap's rank (spec 0076: bar 1 to 5, non alcoholic 6 to 8).
-  const catalog = new Map((data ?? []).map((row) => [row.id, row.category]));
+  const catalog = new Map(rows.map((row) => [row.id, row.category]));
 
   const validation = validateSubstituteReviewFile(readReviewFile(REVIEW_FILE_PATH), catalog);
   if (!validation.ok) {

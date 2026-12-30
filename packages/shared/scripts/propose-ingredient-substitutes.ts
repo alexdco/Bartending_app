@@ -33,6 +33,7 @@ import {
 import {
   assertSameIds,
   chunk,
+  fetchAllRows,
   MAX_RETRIES,
   parseLimitFlag,
   refuseToOverwrite,
@@ -203,16 +204,15 @@ async function main() {
   });
   const anthropic = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
 
-  const { data, error } = await supabase
-    .from("ingredients")
-    .select("id, name, category, is_staple, substitutes_reviewed_at, substitutes_source")
-    .order("name");
-  if (error) {
-    console.error("Failed to read ingredients:", error);
-    process.exit(1);
-  }
-
-  const rows = data ?? [];
+  // Paged: one select stops at the 1,000 row API cap and the catalog is larger.
+  const rows = await fetchAllRows("ingredients", (from, to) =>
+    supabase
+      .from("ingredients")
+      .select("id, name, category, is_staple, substitutes_reviewed_at, substitutes_source")
+      .order("name")
+      .order("id")
+      .range(from, to),
+  );
   // Short keys keep the prompt small and mean Haiku can only answer with
   // catalog items: an unknown key is simply dropped.
   const catalog: CatalogIngredient[] = rows.map((row, index) => ({
