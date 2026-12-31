@@ -762,7 +762,16 @@
     "turnOff": "Turn off",
     "madeIt": "Made it",
     "makeCount_one": "{{value}} make",
-    "makeCount_other": "{{value}} makes"
+    "makeCount_other": "{{value}} makes",
+    "reorder": "Reorder",
+    "reorderIntro": "Press and drag a drink by its handle. Each move saves right away.",
+    "savingOrder": "Saving…",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "moveToTop": "Move to top",
+    "moved": "Moved {{drink}} to position {{position}} of {{total}}",
+    "moveFailed": "Couldn't move {{drink}}, try again",
+    "reorderHandleLabel": "Reorder {{drink}}"
   },
   "gear": {
     "title": "My gear",

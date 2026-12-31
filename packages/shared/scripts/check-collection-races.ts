@@ -17,6 +17,12 @@
 // - AC-11: with 198 drinks, five parallel adds of new drinks leave exactly 200.
 // - AC-11: two parallel creates of the same name (different case) leave one.
 // - AC-4: two parallel adds of the same drink are both a no op success.
+//
+// Spec 0112 (manual order in a collection), the AC-10 races that
+// collection_manual_order_check.sql leaves to this script:
+// - 20 parallel moves all succeed and leave positions 1 to 8 with no gaps.
+// - 6 parallel adds mixed with 6 parallel moves all land, every position unique.
+// - Moves racing removes finish with no deadlock and unique positions.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "../src/database.types";
 import {
@@ -24,6 +30,7 @@ import {
   COLLECTION_RECIPE_LIMIT,
   addRecipeToCollection,
   createCollection,
+  moveCollectionRecipe,
   type CollectionResult,
 } from "../src/collections";
 
@@ -147,6 +154,109 @@ async function raceDrinkLimit(client: Client, recipeIds: readonly string[]): Pro
   };
 }
 
+interface OrderRow {
+  readonly recipeId: string;
+  readonly position: number;
+}
+
+async function storedOrder(client: Client, collectionId: string): Promise<OrderRow[]> {
+  const { data, error } = await client
+    .from("collection_recipes")
+    .select("recipe_id, position")
+    .eq("collection_id", collectionId)
+    .order("position");
+  if (error) throw error;
+  return (data ?? []).map((row) => ({ recipeId: row.recipe_id, position: row.position }));
+}
+
+const uniquePositions = (rows: readonly OrderRow[]) =>
+  new Set(rows.map((row) => row.position)).size === rows.length;
+const positionsOf = (rows: readonly OrderRow[]) => rows.map((row) => row.position).join(",");
+
+async function removeDrink(
+  client: Client,
+  collectionId: string,
+  recipeId: string,
+): Promise<CollectionResult<null>> {
+  const { error } = await client
+    .from("collection_recipes")
+    .delete()
+    .eq("collection_id", collectionId)
+    .eq("recipe_id", recipeId);
+  return error ? { ok: false, error: "unknown", cause: error } : { ok: true, value: null };
+}
+
+async function raceOrder(client: Client, recipeIds: readonly string[]): Promise<Check[]> {
+  const [collectionId] = await insertCollections(client, ["Order race"]);
+  if (collectionId === undefined) throw new Error("Order race collection not created");
+  // One at a time, so the seed is in a known order.
+  for (const recipeId of recipeIds.slice(0, 8)) {
+    const added = await addRecipeToCollection(client, collectionId, recipeId);
+    if (!added.ok) throw new Error(`Order race seed failed: ${added.error}`);
+  }
+  const base = (await storedOrder(client, collectionId)).map((row) => row.recipeId);
+  const at = (index: number) => base[index % base.length] as string;
+
+  const moves = await Promise.all(
+    Array.from({ length: 20 }, (_, index) =>
+      moveCollectionRecipe(
+        client,
+        collectionId,
+        at(index * 3),
+        index % 4 === 0 ? null : at(index * 5 + 1),
+      ),
+    ),
+  );
+  const afterMoves = await storedOrder(client, collectionId);
+
+  const mixed = await Promise.all([
+    ...recipeIds
+      .slice(8, 14)
+      .map((recipeId) => addRecipeToCollection(client, collectionId, recipeId)),
+    ...Array.from({ length: 6 }, (_, index) =>
+      moveCollectionRecipe(client, collectionId, at(index), at(index + 2)),
+    ),
+  ]);
+  const afterMixed = await storedOrder(client, collectionId);
+
+  const pick = (index: number) => afterMixed[index]?.recipeId as string;
+  const raced = await Promise.all([
+    moveCollectionRecipe(client, collectionId, pick(13), pick(0)),
+    removeDrink(client, collectionId, pick(6)),
+    moveCollectionRecipe(client, collectionId, pick(2), null),
+    removeDrink(client, collectionId, pick(9)),
+  ]);
+  const afterRace = await storedOrder(client, collectionId);
+
+  return [
+    {
+      name: "0112 AC-10 20 parallel moves all succeed and leave positions 1 to 8",
+      pass:
+        moves.every((result) => result.ok) &&
+        afterMoves.length === 8 &&
+        afterMoves.every((row, index) => row.position === index + 1),
+      detail: `results=${summarize(moves)} positions=${positionsOf(afterMoves)}`,
+    },
+    {
+      name: "0112 AC-10 6 parallel adds mixed with 6 parallel moves all land, positions unique",
+      pass:
+        mixed.every((result) => result.ok) &&
+        afterMixed.length === 14 &&
+        uniquePositions(afterMixed),
+      detail: `results=${summarize(mixed)} positions=${positionsOf(afterMixed)}`,
+    },
+    {
+      name: "0112 AC-10 moves racing removes finish with no deadlock, 12 drinks, positions unique",
+      pass:
+        raced.every((result) => result.ok) &&
+        afterRace.length === 12 &&
+        uniquePositions(afterRace) &&
+        new Set(afterRace.map((row) => row.recipeId)).size === 12,
+      detail: `results=${summarize(raced)} positions=${positionsOf(afterRace)}`,
+    },
+  ];
+}
+
 async function main(): Promise<void> {
   const client: Client = createClient<Database>(
     requireEnv("SUPABASE_URL"),
@@ -171,7 +281,9 @@ async function main(): Promise<void> {
 
   const checks: Check[] = [];
   try {
-    // Name race first, while the guest is far from the 50 limit.
+    // Order races first, then the name race, while the guest is far from
+    // the 50 limit.
+    checks.push(...(await raceOrder(client, recipeIds)));
     checks.push(await raceDuplicateName(client));
     const { error } = await client.from("collections").delete().not("id", "is", null);
     if (error) throw error;

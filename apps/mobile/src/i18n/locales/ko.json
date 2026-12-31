@@ -736,7 +736,16 @@
     "loadMore": "더 불러오기",
     "turnOff": "끄기",
     "madeIt": "만든 기록",
-    "makeCount_other": "{{value}}번"
+    "makeCount_other": "{{value}}번",
+    "reorder": "순서 변경",
+    "reorderIntro": "손잡이를 누른 채로 끌어 순서를 바꾸세요. 이동할 때마다 바로 저장돼요.",
+    "savingOrder": "저장 중…",
+    "moveUp": "위로 이동",
+    "moveDown": "아래로 이동",
+    "moveToTop": "맨 위로 이동",
+    "moved": "{{drink}}을(를) {{total}}개 중 {{position}}번째로 옮겼어요",
+    "moveFailed": "{{drink}}을(를) 이동하지 못했어요. 다시 시도해 주세요",
+    "reorderHandleLabel": "{{drink}} 순서 변경"
   },
   "gear": {
     "title": "내 도구",

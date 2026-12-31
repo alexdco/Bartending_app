@@ -39,6 +39,7 @@ export const ANALYTICS_EVENT_NAMES = {
   collectionRecipeAdded: "collection_recipe_added",
   collectionShared: "collection_shared",
   collectionCopied: "collection_copied",
+  collectionReordered: "collection_reordered",
   shelfScanCompleted: "shelf_scan_completed",
   shelfScanItemsAdded: "shelf_scan_items_added",
   shelfScanFailed: "shelf_scan_failed",
@@ -471,6 +472,36 @@ export function buildCollectionCopiedEvent({
   recipe_count,
 }: CollectionCopiedProperties): AnalyticsEvent<CollectionCopiedProperties> {
   return { name: ANALYTICS_EVENT_NAMES.collectionCopied, properties: { recipe_count } };
+}
+
+// Spec 0112 AC-11: one event when Done ends a Reorder session that saved at
+// least one move. Counts and a method only, never a collection name, id, or
+// drink names. A web keyboard drop counts as a drag; Move buttons and mobile
+// screen reader actions count as buttons.
+
+export type CollectionReorderMethod = "drag" | "buttons" | "mixed";
+
+export interface CollectionReorderedProperties {
+  move_count: number;
+  method: CollectionReorderMethod;
+}
+
+export interface CollectionReorderMoves {
+  readonly drag: number;
+  readonly buttons: number;
+}
+
+/** Null when the session saved no move, so Done with nothing moved sends nothing. */
+export function buildCollectionReorderedEvent({
+  drag,
+  buttons,
+}: CollectionReorderMoves): AnalyticsEvent<CollectionReorderedProperties> | null {
+  const move_count = drag + buttons;
+  if (move_count <= 0) {
+    return null;
+  }
+  const method: CollectionReorderMethod = buttons === 0 ? "drag" : drag === 0 ? "buttons" : "mixed";
+  return { name: ANALYTICS_EVENT_NAMES.collectionReordered, properties: { move_count, method } };
 }
 
 // Spec 0074 AC-14: shelf scan events carry counts and a fixed reason only,

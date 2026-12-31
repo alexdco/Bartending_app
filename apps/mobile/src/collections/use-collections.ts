@@ -46,15 +46,15 @@ function collectionsQueryKey(mocktailsOnly: boolean) {
   return ["collections", "list", { mocktailsOnly }] as const;
 }
 
-function collectionQueryKey(id: string) {
+export function collectionQueryKey(id: string) {
   return ["collection", id] as const;
 }
 
-function collectionRecipesQueryKeyPrefix(id: string) {
+export function collectionRecipesQueryKeyPrefix(id: string) {
   return ["collection", id, "recipes"] as const;
 }
 
-function collectionRecipesQueryKey(id: string, locale: Locale, mocktailsOnly: boolean) {
+export function collectionRecipesQueryKey(id: string, locale: Locale, mocktailsOnly: boolean) {
   return [...collectionRecipesQueryKeyPrefix(id), locale, { mocktailsOnly }] as const;
 }
 
@@ -63,7 +63,7 @@ function recipeCollectionIdsQueryKey(recipeId: string) {
 }
 
 /** Logs an unexpected failure (no Sentry on mobile yet); expected ones are shown inline. */
-function reportUnknown<T>(result: CollectionResult<T>): CollectionResult<T> {
+export function reportUnknown<T>(result: CollectionResult<T>): CollectionResult<T> {
   if (!result.ok && result.error === "unknown") {
     console.error("Collection write failed", result.cause);
   }
@@ -102,7 +102,7 @@ export function useCollection(id: string) {
   });
 }
 
-/** AC-5, AC-6: a collection's visible drinks, newest added first, paged like Favorites. */
+/** AC-5, AC-6: a collection's visible drinks in the owner's order (spec 0112), paged like Favorites. */
 export function useCollectionRecipes(id: string) {
   const { session } = useSession();
   const locale = useActiveLocale();
@@ -173,7 +173,7 @@ export function useDeleteCollection(id: string) {
   });
 }
 
-type RecipePages = InfiniteData<RecipeSearchResult[], number>;
+export type RecipePages = InfiniteData<RecipeSearchResult[], number>;
 
 /** AC-5: optimistic remove; a failure puts the card back. */
 export function useRemoveCollectionRecipe(id: string) {

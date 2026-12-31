@@ -142,7 +142,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 129 | Citrus fruit count and mobile plan print | Slice 43 | planned |
 | 130 | AI drink idea name variety | Slice 43 | in-progress |
 | 131 | Decimal separator rule in drink idea steps | Slice 43 | planned |
-| 132 | Manual order in a collection | Slice 43 | planned |
+| 132 | Manual order in a collection | Slice 43 | in-progress |
 | 133 | Glossary admin tab | Slice 43 | in-progress |
 | 134 | More syrup kinds and Learn coverage | Slice 43 | in-progress |
 | 135 | Connected accounts section | Slice 43 | planned |
@@ -1822,10 +1822,18 @@ A per locale separator line in the idea prompt, if steps show mixed separators i
 **Done when:** drink idea steps use the locale's decimal separator consistently in every supported locale.
 - [ ] Build it: `/develop decimal separator rule in drink idea steps`
 
-### 132. Manual order in a collection · needs a decision
+### 132. Manual order in a collection · in-progress
 A `position` column and drag to reorder, if users ask for menu style lists. Moved from Deferred (from spec 0073, feature 96).
 **Done when:** you can drag recipes into your own order in a collection, and the order holds on web, mobile, and the shared view.
-- [ ] Design it (spec): `/architect manual order in a collection`
+- [x] Design it (spec): [0112](../specs/0112-collection-manual-order/index.md)
+- [x] Build it: `/develop manual order in a collection`
+  - [x] Thread: migration (position column, backfill, insert trigger, move function, five reads and copy reordered) with rollback and checks, shared `moveCollectionRecipe` and `beforeRecipeIdFor`, web Reorder mode with Move up and Move down, satisfies AC-1, AC-2, AC-3, AC-6, AC-10
+  - [x] Web drag with dnd-kit and the downstream views (Saved cover and order, shared page, copy, mocktails), satisfies AC-4, AC-5, AC-7, AC-8, AC-9
+  - [x] Mobile Reorder mode with react-native-reorderable-list and screen reader actions, satisfies AC-1, AC-3 to AC-8
+  - [x] Analytics, strings in every locale, accessible labels, and live schema checks, satisfies AC-2, AC-9, AC-10, AC-11, AC-12
+- [ ] Verify it: `/check verify manual order in a collection`
+- [x] Test it: `/test manual order in a collection`
+Spec [0112](../specs/0112-collection-manual-order/index.md) · code in `supabase/migrations`, `packages/shared/src/collections.ts`, `apps/web/src/collections`, `apps/mobile/src/collections`
 
 ### 133. Glossary admin tab · in-progress
 Edit glossary terms, definitions, and forms in the web admin (like the Articles tab from spec 0069) instead of seed migrations (moved from Deferred, from spec 0084, feature 108).
@@ -2042,6 +2050,7 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Store keyword tuning**: revisit listing keywords with App Store and Play search analytics about a month after launch (feature 60) · from spec 0057
 - **Korean, Hindi, and Russian store listings**: they see the English listing until those markets show installs (feature 60) · from spec 0057
 - **Store preview video**: an App Store preview and a Play promo video, likely reusing the screenshot Maestro flows with `record_screen`, once launch data shows it is worth it (feature 82) · from spec 0060
+- **Manual order for Favorites**: the same Reorder mode on the Favorites list, if users ask for it (feature 132) · from spec 0112
 - **Screen shared collection names**: run shared names through the spec 0068 Haiku pipeline if abusive shared names get reported (feature 96) · from spec 0073
 - **Owned swaps in other matching lists**: count owned non alcoholic swaps in "One more ingredient" (spec 0070) and taste recommendations, so they agree with drink ideas (feature 122) · from spec 0097
 - **Richer mocktail party planning**: a mocktail chip in the in plan search, split regular and mocktail servings of one drink, and stored host picks for party swaps, if hosts ask (feature 122) · from spec 0097

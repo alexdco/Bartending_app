@@ -40,6 +40,7 @@ import {
   buildCollectionCopiedEvent,
   buildCollectionCreatedEvent,
   buildCollectionRecipeAddedEvent,
+  buildCollectionReorderedEvent,
   buildCollectionSharedEvent,
   parseRecipeSubmissionFormEntry,
   buildStarterKitAddedToListEvent,
@@ -47,6 +48,43 @@ import {
   buildStarterKitSizeChangedEvent,
   buildStarterKitViewedEvent,
 } from "./analytics";
+
+describe("collection_reordered (spec 0112 AC-11)", () => {
+  it("sends nothing when no move was saved", () => {
+    expect(buildCollectionReorderedEvent({ drag: 0, buttons: 0 })).toBeNull();
+  });
+
+  it("reports drag when every saved move was a drop", () => {
+    expect(buildCollectionReorderedEvent({ drag: 3, buttons: 0 })).toEqual({
+      name: "collection_reordered",
+      properties: { move_count: 3, method: "drag" },
+    });
+  });
+
+  it("reports buttons when no saved move was a drop", () => {
+    expect(buildCollectionReorderedEvent({ drag: 0, buttons: 2 })?.properties).toEqual({
+      move_count: 2,
+      method: "buttons",
+    });
+  });
+
+  it("reports mixed when both kinds were saved", () => {
+    expect(buildCollectionReorderedEvent({ drag: 1, buttons: 4 })?.properties).toEqual({
+      move_count: 5,
+      method: "mixed",
+    });
+  });
+
+  it("carries only move_count and method, never names or ids", () => {
+    const event = buildCollectionReorderedEvent({
+      drag: 1,
+      buttons: 0,
+      collectionId: "abc",
+      name: "Tiki night",
+    } as { drag: number; buttons: number });
+    expect(Object.keys(event?.properties ?? {}).sort()).toEqual(["method", "move_count"]);
+  });
+});
 
 describe("collection events (spec 0073 AC-14)", () => {
   it("collection_created carries no properties", () => {

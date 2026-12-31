@@ -55,11 +55,11 @@ export function collectionQueryKey(id: string) {
   return ["collection", id] as const;
 }
 
-function collectionRecipesQueryKeyPrefix(id: string) {
+export function collectionRecipesQueryKeyPrefix(id: string) {
   return ["collection", id, "recipes"] as const;
 }
 
-function collectionRecipesQueryKey(id: string, locale: Locale, mocktailsOnly: boolean) {
+export function collectionRecipesQueryKey(id: string, locale: Locale, mocktailsOnly: boolean) {
   return [...collectionRecipesQueryKeyPrefix(id), locale, { mocktailsOnly }] as const;
 }
 
@@ -103,7 +103,7 @@ export function useCollection(id: string) {
   });
 }
 
-/** AC-5, AC-6: a collection's visible drinks, newest added first, paged like Favorites. */
+/** AC-5, AC-6: a collection's visible drinks in the owner's manual order (spec 0112), paged like Favorites. */
 export function useCollectionRecipes(id: string, enabled: boolean) {
   const { session } = useSession();
   const locale = useLocale() as Locale;
@@ -174,7 +174,7 @@ export function useDeleteCollection(id: string) {
   });
 }
 
-type RecipePages = InfiniteData<RecipeSearchResult[], number>;
+export type RecipePages = InfiniteData<RecipeSearchResult[], number>;
 
 /** AC-5: optimistic remove; a failure puts the card back. */
 export function useRemoveCollectionRecipe(id: string) {
@@ -325,7 +325,7 @@ export function useSharedCollection(token: string) {
   });
 }
 
-/** AC-6, AC-8: the shared drinks under the viewer's mocktails mode, newest added first. */
+/** AC-6, AC-8: the shared drinks under the viewer's mocktails mode, in the owner's manual order (spec 0112). */
 export function useSharedCollectionRecipes(token: string, enabled: boolean) {
   const { session } = useSession();
   const locale = useLocale() as Locale;

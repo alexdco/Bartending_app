@@ -127,11 +127,11 @@ begin
   select updated_at into v_before from public.collections where id = v_coll;
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
     format($q$insert into public.collection_recipes (collection_id, recipe_id)
-              values (%L, %L), (%L, %L) on conflict do nothing returning 'ok'$q$,
+              values (%L, %L), (%L, %L) on conflict (collection_id, recipe_id) do nothing returning 'ok'$q$,
       v_coll, v_safe, v_coll, v_unsafe));
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_a, false),
     format($q$insert into public.collection_recipes (collection_id, recipe_id)
-              values (%L, %L) on conflict do nothing returning 'ok'$q$, v_coll, v_safe));
+              values (%L, %L) on conflict (collection_id, recipe_id) do nothing returning 'ok'$q$, v_coll, v_safe));
   v_report := v_report || pg_temp.line(
     (select count(*) from public.collection_recipes where collection_id = v_coll) = 2
       and (select updated_at from public.collections where id = v_coll) > v_before,
@@ -282,7 +282,7 @@ begin
     'AC-11 201st drink rejected', v_res);
 
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_c, true),
-    format('insert into public.collection_recipes (collection_id, recipe_id) values (%L, %L) on conflict do nothing returning %L',
+    format('insert into public.collection_recipes (collection_id, recipe_id) values (%L, %L) on conflict (collection_id, recipe_id) do nothing returning %L',
       v_full, v_recipes[1], 'ok'));
   v_report := v_report || pg_temp.line(v_res = 'ok', 'AC-4 re adding a drink to a full collection is a no op', v_res);
 

@@ -368,17 +368,20 @@ export type Database = {
         Row: {
           added_at: string;
           collection_id: string;
+          position: number;
           recipe_id: string;
         };
         ComputedFields: never;
         Insert: {
           added_at?: string;
           collection_id: string;
+          position?: number;
           recipe_id: string;
         };
         Update: {
           added_at?: string;
           collection_id?: string;
+          position?: number;
           recipe_id?: string;
         };
         Relationships: [
@@ -4176,6 +4179,14 @@ export type Database = {
       mocktail_version_available: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
+      };
+      move_collection_recipe: {
+        Args: {
+          p_before_recipe_id?: string;
+          p_collection_id: string;
+          p_recipe_id: string;
+        };
+        Returns: undefined;
       };
       my_taste_weights: {
         Args: { mocktails_only?: boolean };
