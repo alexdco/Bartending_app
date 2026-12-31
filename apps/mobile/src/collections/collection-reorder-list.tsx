@@ -16,9 +16,14 @@ import ReorderableList, {
 } from "react-native-reorderable-list";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
-import { recipeImageUrl, type RecipeSearchResult } from "@bartendingapp/shared";
+import {
+  buildCollectionReorderedEvent,
+  recipeImageUrl,
+  type RecipeSearchResult,
+} from "@bartendingapp/shared";
 
 import { BackButton } from "@/components/back-button";
+import { track } from "@/analytics/posthog-client";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Spinner } from "@/components/spinner";
@@ -30,7 +35,6 @@ import {
   useCollectionOrder,
   useCollectionReorder,
   type ReorderMethod,
-  type SavedMoves,
 } from "./use-collection-reorder";
 
 // Spec 0112 AC-3 to AC-6: Reorder mode on mobile. Every visible drink as a
@@ -51,7 +55,7 @@ export function CollectionReorderList({
 }: {
   id: string;
   name: string;
-  onDone: (moves: SavedMoves) => void;
+  onDone: () => void;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -85,7 +89,13 @@ export function CollectionReorderList({
 
   const handleDone = () => {
     reorder.writeOrderToCardView();
-    onDone(reorder.savedMoves);
+    // AC-11: Done only, never Back, and only after a saved move. Done is
+    // disabled while a move is saving, so the counts are final here.
+    const event = buildCollectionReorderedEvent(reorder.savedMoves);
+    if (event !== null) {
+      track(event.name, event.properties);
+    }
+    onDone();
   };
 
   const header = (

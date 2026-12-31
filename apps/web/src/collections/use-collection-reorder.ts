@@ -169,10 +169,5 @@ export function useCollectionReorder(id: string) {
     });
   };
 
-  const reset = () => {
-    setSavedMoves(NO_MOVES);
-    setFailedDrink(null);
-  };
-
-  return { move, isSaving, failedDrink, savedMoves, writeOrderToCardView, reset };
+  return { move, isSaving, failedDrink, savedMoves, writeOrderToCardView };
 }
