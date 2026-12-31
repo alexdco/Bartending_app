@@ -1,7 +1,7 @@
 # 0021. Recipe ingredient unit conversion
 
 **Date**: 2026-09-14
-**Status**: In Progress
+**Status**: Accepted
 **Amended by**: [0035](../0035-batch-calculator-correctness/index.md) (parsing rules, recognized units, toggle visibility)
 
 ## Summary

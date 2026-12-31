@@ -7,7 +7,10 @@ import {
   COUNTED_UNITS,
   convertAmount,
   formatAmountInUnit,
+  formatConvertedAmount,
+  formatDecimal,
   formatOunces,
+  roundToTenth,
   isCountedUnit,
   isVolumeUnit,
   parseMeasure,
@@ -523,5 +526,150 @@ describe("parseMeasureWithRule (spec 0096 AC-3)", () => {
 
   it("gives the same parse as parseMeasure", () => {
     expect(parseMeasureWithRule("1 oz / 30 ml").parsed).toEqual(parseMeasure("1 oz / 30 ml"));
+  });
+});
+
+// Spec 0021: the unit toggle's own parse, convert, and format rules.
+describe("parseMeasure single amounts (spec 0021 AC-5)", () => {
+  const parses: readonly [string, number][] = [
+    ["2 oz", 2],
+    ["1.5 oz", 1.5],
+    ["0.75 oz", 0.75],
+    ["1 1/2 oz", 1.5],
+    ["1/2 oz", 0.5],
+    ["¾ oz", 0.75],
+  ];
+
+  it.each(parses)("parses %s as one oz amount (covers: AC-5)", (measure, value) => {
+    expect(parseMeasure(measure)).toEqual({ value, maxValue: null, unit: "oz" });
+  });
+
+  it("gives null, never throws, for text with no number (covers: AC-5)", () => {
+    expect(parseMeasure("a splash")).toBeNull();
+    expect(parseMeasure("to taste")).toBeNull();
+  });
+
+  it("never changes the measure text it reads (covers: AC-5)", () => {
+    const measure = "1 1/2 oz";
+    parseMeasure(measure);
+    expect(measure).toBe("1 1/2 oz");
+  });
+});
+
+describe("roundToTenth (spec 0021 AC-2)", () => {
+  it("rounds to the nearest tenth", () => {
+    expect(roundToTenth(29.5735)).toBe(29.6);
+    expect(roundToTenth(44.36)).toBe(44.4);
+    expect(roundToTenth(2.95735)).toBe(3);
+  });
+
+  it("rounds a half up", () => {
+    expect(roundToTenth(0.25)).toBe(0.3);
+  });
+
+  it("keeps zero and whole numbers as they are", () => {
+    expect(roundToTenth(0)).toBe(0);
+    expect(roundToTenth(30)).toBe(30);
+  });
+});
+
+describe("convertAmount between oz, ml, and cl (spec 0021 AC-2)", () => {
+  it("turns 1 1/2 oz into 44.4 ml and 4.4 cl (covers: AC-2)", () => {
+    expect(convertAmount(1.5, "oz", "ml")).toBe(44.4);
+    expect(convertAmount(1.5, "oz", "cl")).toBe(4.4);
+  });
+
+  it("turns 1 oz into 29.6 ml and 3 cl (covers: AC-2)", () => {
+    expect(convertAmount(1, "oz", "ml")).toBe(29.6);
+    expect(convertAmount(1, "oz", "cl")).toBe(3);
+  });
+
+  it("moves between metric units exactly", () => {
+    expect(convertAmount(4, "cl", "ml")).toBe(40);
+    expect(convertAmount(30, "ml", "cl")).toBe(3);
+    expect(convertAmount(30, "ml", "ml")).toBe(30);
+  });
+
+  it("leaves an oz result unrounded, for formatOunces to shape", () => {
+    expect(convertAmount(30, "ml", "oz")).toBeCloseTo(1.01442, 4);
+  });
+
+  it("converts from the stored value, so a round trip never drifts", () => {
+    const ml = convertAmount(1.5, "oz", "ml");
+    const backFromStored = formatOunces(convertAmount(1.5, "oz", "oz"));
+    expect(ml).toBe(44.4);
+    expect(backFromStored).toBe("1 1/2");
+  });
+});
+
+describe("formatOunces (spec 0021 AC-2)", () => {
+  it("writes a fraction, never a decimal (covers: AC-2)", () => {
+    expect(formatOunces(1.5)).toBe("1 1/2");
+    expect(formatOunces(0.75)).toBe("3/4");
+    expect(formatOunces(2.125)).toBe("2 1/8");
+  });
+
+  it("writes a whole number with no fraction", () => {
+    expect(formatOunces(2)).toBe("2");
+    expect(formatOunces(1.99)).toBe("2");
+  });
+
+  it("reduces the fraction to lowest terms", () => {
+    expect(formatOunces(0.25)).toBe("1/4");
+    expect(formatOunces(1.5)).not.toContain("4/8");
+  });
+
+  it("rounds to the nearest eighth", () => {
+    expect(formatOunces(1.01442)).toBe("1");
+    expect(formatOunces(0.3)).toBe("1/4");
+  });
+});
+
+describe("formatDecimal and formatConvertedAmount (spec 0021 AC-2, AC-7)", () => {
+  it("trims a trailing .0 (covers: AC-2)", () => {
+    expect(formatDecimal(3, "en")).toBe("3");
+    expect(formatDecimal(44.4, "en")).toBe("44.4");
+  });
+
+  it("shows ml and cl rounded to the nearest tenth (covers: AC-2)", () => {
+    expect(formatConvertedAmount(44.36025, "ml", "en")).toBe("44.4");
+    expect(formatConvertedAmount(4.436025, "cl", "en")).toBe("4.4");
+  });
+
+  it("shows oz as a fraction (covers: AC-2)", () => {
+    expect(formatConvertedAmount(1.5, "oz", "en")).toBe("1 1/2");
+  });
+
+  it("keeps the same number in Spanish, with only the separator localized (covers: AC-7)", () => {
+    expect(formatConvertedAmount(44.36025, "ml", "es")).toBe("44,4");
+    expect(formatConvertedAmount(1.5, "oz", "es")).toBe("1 1/2");
+  });
+});
+
+describe("formatAmountInUnit (spec 0021 AC-2, AC-3)", () => {
+  it("converts a stored oz amount into each toggle unit (covers: AC-2)", () => {
+    expect(formatAmountInUnit(1.5, "oz", "ml", "en")).toBe("44.4");
+    expect(formatAmountInUnit(1.5, "oz", "cl", "en")).toBe("4.4");
+    expect(formatAmountInUnit(1.5, "oz", "oz", "en")).toBe("1 1/2");
+  });
+
+  it("converts a stored metric amount into oz as a fraction (covers: AC-2)", () => {
+    expect(formatAmountInUnit(30, "ml", "oz", "en")).toBe("1");
+    expect(formatAmountInUnit(4.5, "cl", "oz", "en")).toBe("1 1/2");
+  });
+
+  it("gives null for an unparsed line, so it shows its measure text (covers: AC-3)", () => {
+    expect(formatAmountInUnit(null, null, "ml", "en")).toBeNull();
+    expect(formatAmountInUnit(1, null, "ml", "en")).toBeNull();
+    expect(formatAmountInUnit(null, "oz", "ml", "en")).toBeNull();
+  });
+
+  it("gives null for a non volume unit in every toggle unit (covers: AC-3)", () => {
+    for (const unit of ["oz", "ml", "cl"] as const) {
+      expect(formatAmountInUnit(2, "dash", unit, "en")).toBeNull();
+      expect(formatAmountInUnit(1, "sprig", unit, "en")).toBeNull();
+      expect(formatAmountInUnit(1, "wedge", unit, "en")).toBeNull();
+      expect(formatAmountInUnit(2, "part", unit, "en")).toBeNull();
+    }
   });
 });
