@@ -111,13 +111,27 @@ export function CollectionReorderList({ id, onDone }: { id: string; onDone: () =
     recipes.find((recipe) => recipe.id === recipeId)?.name ?? "";
   const positionOf = (recipeId: UniqueIdentifier) => ids.indexOf(String(recipeId)) + 1;
   const total = recipes.length;
+  // dnd-kit reports the row as over its own spot right after pick up, in the
+  // same batch, and its live region keeps only the last text, so announcing
+  // that would wipe out "Picked up". Speak only when the target changes;
+  // undefined leaves the region as it is.
+  const lastOverId = useRef<UniqueIdentifier | null>(null);
   const announcements: Announcements = {
-    onDragStart: ({ active }) =>
-      t("dragPickedUp", { drink: nameOf(active.id), position: positionOf(active.id), total }),
-    onDragOver: ({ active, over }) =>
-      over === null
-        ? undefined
-        : t("dragOver", { drink: nameOf(active.id), position: positionOf(over.id), total }),
+    onDragStart: ({ active }) => {
+      lastOverId.current = active.id;
+      return t("dragPickedUp", {
+        drink: nameOf(active.id),
+        position: positionOf(active.id),
+        total,
+      });
+    },
+    onDragOver: ({ active, over }) => {
+      if (over === null || over.id === lastOverId.current) {
+        return undefined;
+      }
+      lastOverId.current = over.id;
+      return t("dragOver", { drink: nameOf(active.id), position: positionOf(over.id), total });
+    },
     onDragEnd: ({ active, over }) =>
       over === null || over.id === active.id
         ? t("dragCancelled", { drink: nameOf(active.id), position: positionOf(active.id) })
