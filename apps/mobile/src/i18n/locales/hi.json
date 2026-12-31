@@ -762,7 +762,16 @@
     "turnOff": "बंद करें",
     "madeIt": "बनाए गए",
     "makeCount_one": "{{value}} बार",
-    "makeCount_other": "{{value}} बार"
+    "makeCount_other": "{{value}} बार",
+    "reorder": "क्रम बदलें",
+    "reorderIntro": "ड्रिंक के हैंडल को दबाकर खींचें। हर बदलाव तुरंत सेव होता है।",
+    "savingOrder": "सेव हो रहा है…",
+    "moveUp": "ऊपर ले जाएँ",
+    "moveDown": "नीचे ले जाएँ",
+    "moveToTop": "सबसे ऊपर ले जाएँ",
+    "moved": "{{drink}} को {{total}} में से स्थान {{position}} पर ले जाया गया",
+    "moveFailed": "{{drink}} को नहीं हिला सके, फिर से कोशिश करें",
+    "reorderHandleLabel": "{{drink}} का क्रम बदलें"
   },
   "gear": {
     "title": "मेरे उपकरण",

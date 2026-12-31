@@ -762,7 +762,16 @@
     "turnOff": "Desativar",
     "madeIt": "Preparados",
     "makeCount_one": "{{value}} vez",
-    "makeCount_other": "{{value}} vezes"
+    "makeCount_other": "{{value}} vezes",
+    "reorder": "Reordenar",
+    "reorderIntro": "Pressione e arraste uma bebida pela alça. Cada mudança é salva na hora.",
+    "savingOrder": "Salvando…",
+    "moveUp": "Subir",
+    "moveDown": "Descer",
+    "moveToTop": "Mover para o topo",
+    "moved": "{{drink}} movida para a posição {{position}} de {{total}}",
+    "moveFailed": "Não foi possível mover {{drink}}, tente de novo",
+    "reorderHandleLabel": "Reordenar {{drink}}"
   },
   "gear": {
     "title": "Meu equipamento",

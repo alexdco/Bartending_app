@@ -736,7 +736,16 @@
     "loadMore": "さらに読み込む",
     "turnOff": "オフにする",
     "madeIt": "作った記録",
-    "makeCount_other": "{{value}}回"
+    "makeCount_other": "{{value}}回",
+    "reorder": "並べ替え",
+    "reorderIntro": "ハンドルを押したままドラッグして並べ替えます。移動はすぐに保存されます。",
+    "savingOrder": "保存中…",
+    "moveUp": "上へ",
+    "moveDown": "下へ",
+    "moveToTop": "先頭へ",
+    "moved": "{{drink}}を{{total}}件中{{position}}番目に移動しました",
+    "moveFailed": "{{drink}}を移動できませんでした。もう一度お試しください",
+    "reorderHandleLabel": "{{drink}}を並べ替え"
   },
   "gear": {
     "title": "マイ道具",

@@ -15,6 +15,7 @@ import { useTheme } from "@/hooks/use-theme";
 import { goToTab } from "@/navigation/go-to-tab";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { CollectionNameForm } from "./collection-name-form";
+import { CollectionReorderList } from "./collection-reorder-list";
 import { CollectionSharing } from "./collection-sharing";
 import {
   useCollection,
@@ -24,9 +25,11 @@ import {
   useRenameCollection,
 } from "./use-collections";
 
-// Spec 0073 AC-3, AC-5, AC-7: one collection's drinks, newest added first,
-// with rename, delete, remove, and sharing for the owner. An id that isn't
-// one of the user's collections shows "not available" with a way to Saved.
+// Spec 0073 AC-3, AC-5, AC-7: one collection's drinks in the owner's order
+// (spec 0112), with rename, delete, remove, and sharing for the owner. An id
+// that isn't one of the user's collections shows "not available" with a way
+// to Saved. Spec 0112 AC-3: Reorder swaps the whole screen for Reorder mode,
+// which hides rename, delete, sharing, and Remove.
 
 export function CollectionScreen({ id }: { id: string }) {
   const { t } = useTranslation();
@@ -97,6 +100,7 @@ function CollectionView({
   const remove = useDeleteCollection(id);
   const [renaming, setRenaming] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  const [reordering, setReordering] = useState(false);
 
   const deleteNow = async () => {
     setDeleteFailed(false);
@@ -119,6 +123,10 @@ function CollectionView({
       { text: t("saved.delete"), style: "destructive", onPress: () => void deleteNow() },
     ]);
   };
+
+  if (reordering) {
+    return <CollectionReorderList id={id} name={name} onDone={() => setReordering(false)} />;
+  }
 
   return (
     <Shell>
@@ -165,12 +173,12 @@ function CollectionView({
 
       <CollectionSharing id={id} name={name} shareToken={shareToken} />
 
-      <CollectionRecipes id={id} />
+      <CollectionRecipes id={id} onReorder={() => setReordering(true)} />
     </Shell>
   );
 }
 
-function CollectionRecipes({ id }: { id: string }) {
+function CollectionRecipes({ id, onReorder }: { id: string; onReorder: () => void }) {
   const { t } = useTranslation();
   const theme = useTheme();
   const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } =
@@ -219,6 +227,13 @@ function CollectionRecipes({ id }: { id: string }) {
         <EmptyState title={t("saved.collectionEmpty")} />
       ) : (
         <>
+          {recipes.length >= 2 && (
+            <View style={styles.actions}>
+              <Button variant="secondary" onPress={onReorder}>
+                {t("saved.reorder")}
+              </Button>
+            </View>
+          )}
           <View style={styles.grid}>
             {recipes.map((recipe) => (
               <View key={recipe.id} style={styles.gridItem}>

@@ -736,7 +736,16 @@
     "loadMore": "加载更多",
     "turnOff": "关闭",
     "madeIt": "调制记录",
-    "makeCount_other": "{{value}} 次"
+    "makeCount_other": "{{value}} 次",
+    "reorder": "调整顺序",
+    "reorderIntro": "按住饮品的手柄并拖动。每次移动都会立即保存。",
+    "savingOrder": "正在保存…",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "moveToTop": "移到顶部",
+    "moved": "已将{{drink}}移到第 {{position}} 位，共 {{total}} 个",
+    "moveFailed": "无法移动{{drink}}，请重试",
+    "reorderHandleLabel": "调整{{drink}}的顺序"
   },
   "gear": {
     "title": "我的器具",

@@ -814,7 +814,16 @@
     "makeCount_one": "{{value}} раз",
     "makeCount_few": "{{value}} раза",
     "makeCount_many": "{{value}} раз",
-    "makeCount_other": "{{value}} раза"
+    "makeCount_other": "{{value}} раза",
+    "reorder": "Изменить порядок",
+    "reorderIntro": "Нажмите на ручку напитка и перетащите его. Каждое перемещение сохраняется сразу.",
+    "savingOrder": "Сохранение…",
+    "moveUp": "Выше",
+    "moveDown": "Ниже",
+    "moveToTop": "В начало",
+    "moved": "«{{drink}}» перемещено на позицию {{position}} из {{total}}",
+    "moveFailed": "Не удалось переместить «{{drink}}», попробуйте ещё раз",
+    "reorderHandleLabel": "Изменить положение «{{drink}}»"
   },
   "gear": {
     "title": "Моё оборудование",
