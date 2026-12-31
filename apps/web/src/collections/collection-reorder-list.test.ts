@@ -118,6 +118,17 @@ describe("CollectionReorderList rows", () => {
     expect(screen.getByRole("button", { name: "Move Orangeade down" })).toBeTruthy();
   });
 
+  // covers: AC-12 (dnd-kit would say "sortable" in English in every locale)
+  it("gives the drag handle a translated role description", () => {
+    renderList();
+
+    expect(
+      screen
+        .getByRole("button", { name: "Reorder Mint Mule" })
+        .getAttribute("aria-roledescription"),
+    ).toBe(en.saved.reorderRoleDescription);
+  });
+
   // covers: AC-5
   it("disables Move up on the first row and Move down on the last row", () => {
     renderList();
@@ -146,6 +157,20 @@ describe("CollectionReorderList Move buttons", () => {
     await user.click(screen.getByRole("button", { name: "Move Mint Mule down" }));
 
     expect(hooks.reorder.move).toHaveBeenCalledWith("a", 1, "buttons");
+  });
+
+  // covers: AC-4 (a moved row never waits for the cache to show its new place)
+  it("shows the new order from the move itself, before the cache data changes", async () => {
+    const user = userEvent.setup();
+    renderList();
+
+    await user.click(screen.getByRole("button", { name: "Move Mint Mule down" }));
+
+    expect(rows().map((row) => row.textContent)).toEqual([
+      expect.stringContaining("Orangeade"),
+      expect.stringContaining("Mint Mule"),
+      expect.stringContaining("The Ramble"),
+    ]);
   });
 
   // covers: AC-5
@@ -275,10 +300,18 @@ describe("CollectionReorderList states", () => {
 
     const done = screen.getByRole("button", { name: en.saved.savingOrder });
     expect(done).toHaveProperty("disabled", true);
+    expect(done.querySelector(".animate-spin")).not.toBeNull();
   });
 });
 
 describe("CollectionReorderList Done", () => {
+  // Keyboard users: the Reorder button that opened the mode is gone.
+  it("moves focus to Done when Reorder mode opens", () => {
+    renderList();
+
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: en.saved.done }));
+  });
+
   // covers: AC-3
   it("writes the order to the card view and leaves Reorder mode", async () => {
     const user = userEvent.setup();

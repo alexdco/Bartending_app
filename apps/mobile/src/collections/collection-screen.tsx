@@ -35,7 +35,10 @@ export function CollectionScreen({ id }: { id: string }) {
   const { t } = useTranslation();
   const collection = useCollection(id);
 
-  if (collection.error) {
+  // A failed background refetch (say, offline after a move) keeps the data,
+  // so Reorder mode and the card view stay up; only a first load error
+  // replaces the screen.
+  if (collection.error && collection.data === undefined) {
     return (
       <Shell>
         <EmptyState

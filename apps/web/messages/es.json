@@ -552,6 +552,7 @@
     "moveFailed": "No se pudo mover {drink}, inténtalo de nuevo",
     "moved": "{drink} movida a la posición {position} de {total}",
     "reorderHandleLabel": "Reordenar {drink}",
+    "reorderRoleDescription": "elemento reordenable",
     "dragPickedUp": "{drink} seleccionada, posición {position} de {total}",
     "dragOver": "{drink} está sobre la posición {position} de {total}",
     "dragCancelled": "Movimiento cancelado, {drink} vuelve a la posición {position}",

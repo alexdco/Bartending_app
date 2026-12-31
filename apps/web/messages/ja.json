@@ -552,6 +552,7 @@
     "moveFailed": "{drink}を移動できませんでした。もう一度お試しください",
     "moved": "{drink}を{total}件中{position}番目に移動しました",
     "reorderHandleLabel": "{drink}を並べ替え",
+    "reorderRoleDescription": "並べ替え可能な項目",
     "dragPickedUp": "{drink}を持ち上げました。{total}件中{position}番目",
     "dragOver": "{drink}は{total}件中{position}番目の位置にあります",
     "dragCancelled": "移動を取り消しました。{drink}は{position}番目に戻りました",

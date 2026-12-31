@@ -311,6 +311,26 @@ describe("useCollectionReorder: after the last move settles", () => {
     await waitFor(() => expect(ids()).toEqual(["c", "a", "b", "d"]));
   });
 
+  // covers: AC-6 (the message shows even when a later move in the same burst saves)
+  it("keeps the failure message when a later move in the same burst saves", async () => {
+    const first = deferred<{ ok: false; error: "not_found" }>();
+    shared.moveCollectionRecipe
+      .mockReturnValueOnce(first.promise)
+      .mockResolvedValue({ ok: true, value: undefined });
+    const { result } = setup();
+
+    act(() => {
+      result.current.move("d", 0, "drag");
+    });
+    act(() => {
+      result.current.move("c", 0, "drag");
+    });
+    await act(async () => first.resolve({ ok: false, error: "not_found" }));
+
+    await waitFor(() => expect(result.current.isSaving).toBe(false));
+    expect(result.current.failedDrink).toBe("Drink d");
+  });
+
   it("clears the failure message after a later move saves", async () => {
     shared.moveCollectionRecipe
       .mockResolvedValueOnce({ ok: false, error: "not_found" })

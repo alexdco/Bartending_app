@@ -9,8 +9,13 @@
 -- Errors come back as ERR:<sqlstate>:<message>.
 -- The unique position constraint is deferred to commit, and this script
 -- never commits, so it checks it with SET CONSTRAINTS ... IMMEDIATE.
--- Not covered here: truly concurrent moves and adds (one SQL editor session
--- cannot race itself); task 7 adds the live integration checks for races.
+-- Not covered here: truly concurrent moves, adds, and removes (one SQL editor
+-- session cannot race itself). Those AC-10 races run from
+-- `pnpm --filter @bartendingapp/shared check-collection-races`.
+-- Also not covered: comparing each collection's order before and after the
+-- backfill. This script runs after the migration, so it can only check that
+-- no positions repeat. The runtime verify (2026-12-30) confirmed that the
+-- 5 collections that existed before the migration kept their order.
 -- Spec: docs/specs/0112-collection-manual-order/index.md
 
 begin;

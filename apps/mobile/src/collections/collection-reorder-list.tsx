@@ -1,4 +1,4 @@
-import { memo, useMemo, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   AccessibilityInfo,
@@ -48,6 +48,11 @@ import {
 
 type RowAction = "moveUp" | "moveDown" | "moveToTop";
 
+interface HeldOrder {
+  readonly base: readonly RecipeSearchResult[] | undefined;
+  readonly list: RecipeSearchResult[];
+}
+
 export function CollectionReorderList({
   id,
   name,
@@ -61,11 +66,29 @@ export function CollectionReorderList({
   const theme = useTheme();
   const order = useCollectionOrder(id);
   const reorder = useCollectionReorder(id);
-  const recipes = useMemo(() => order.data ?? [], [order.data]);
+  // The new order is shown from the move itself, so a dropped row never
+  // waits a tick for the query cache to tell React. Once the cache data
+  // changes, it wins again.
+  const [held, setHeld] = useState<HeldOrder | null>(null);
+  const recipes = useMemo(
+    () => (held !== null && held.base === order.data ? held.list : (order.data ?? [])),
+    [held, order.data],
+  );
+
+  // AC-5, AC-6: the failure line is not a live region on native, so it is
+  // announced too.
+  useEffect(() => {
+    if (reorder.failedDrink !== null) {
+      AccessibilityInfo.announceForAccessibility(
+        t("saved.moveFailed", { drink: reorder.failedDrink }),
+      );
+    }
+  }, [reorder.failedDrink, t]);
 
   const moveTo = (recipe: RecipeSearchResult, toIndex: number, method: ReorderMethod) => {
     const next = reorder.move(recipe.id, toIndex, method);
     if (next !== null) {
+      setHeld({ base: order.data, list: [...next] });
       const position = next.findIndex((item) => item.id === recipe.id) + 1;
       AccessibilityInfo.announceForAccessibility(
         t("saved.moved", { drink: recipe.name, position, total: next.length }),
@@ -108,6 +131,7 @@ export function CollectionReorderList({
         <Text variant="bodySmall" muted style={styles.intro}>
           {t("saved.reorderIntro")}
         </Text>
+        {reorder.isSaving && <Spinner label={t("saved.savingOrder")} />}
         <Button
           onPress={handleDone}
           disabled={reorder.isSaving}

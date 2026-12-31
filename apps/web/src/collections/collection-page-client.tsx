@@ -109,6 +109,8 @@ function CollectionView({
   const [renaming, setRenaming] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
   const [reordering, setReordering] = useState(false);
+  // Done unmounts itself, so focus goes back to the Reorder button.
+  const [returnFocus, setReturnFocus] = useState(false);
 
   // Spec 0112 AC-3: Reorder mode keeps Back, the name, and errors; rename,
   // delete, and sharing are hidden until Done.
@@ -118,7 +120,13 @@ function CollectionView({
         <Text variant="display" as="h1" className="min-w-0 break-words">
           {name}
         </Text>
-        <CollectionReorderList id={id} onDone={() => setReordering(false)} />
+        <CollectionReorderList
+          id={id}
+          onDone={() => {
+            setReordering(false);
+            setReturnFocus(true);
+          }}
+        />
       </PageShell>
     );
   }
@@ -186,12 +194,27 @@ function CollectionView({
 
       <CollectionSharing id={id} name={name} shareToken={shareToken} siteOrigin={siteOrigin} />
 
-      <CollectionRecipes id={id} onReorder={() => setReordering(true)} />
+      <CollectionRecipes
+        id={id}
+        onReorder={() => setReordering(true)}
+        returnFocus={returnFocus}
+        onFocusReturned={() => setReturnFocus(false)}
+      />
     </PageShell>
   );
 }
 
-function CollectionRecipes({ id, onReorder }: { id: string; onReorder: () => void }) {
+function CollectionRecipes({
+  id,
+  onReorder,
+  returnFocus,
+  onFocusReturned,
+}: {
+  id: string;
+  onReorder: () => void;
+  returnFocus: boolean;
+  onFocusReturned: () => void;
+}) {
   const t = useTranslations("saved");
   const tCommon = useTranslations("common");
   const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } =
@@ -201,6 +224,14 @@ function CollectionRecipes({ id, onReorder }: { id: string; onReorder: () => voi
 
   const recipes = useMemo(() => data?.pages.flat() ?? [], [data]);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const reorderRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (returnFocus && reorderRef.current !== null) {
+      reorderRef.current.focus();
+      onFocusReturned();
+    }
+  }, [returnFocus, onFocusReturned, recipes.length]);
 
   useEffect(() => {
     const sentinel = sentinelRef.current;
@@ -259,7 +290,7 @@ function CollectionRecipes({ id, onReorder }: { id: string; onReorder: () => voi
           {/* Spec 0112 AC-3: the first page holds more than 2, so the loaded list decides. */}
           {recipes.length >= 2 && (
             <div className="flex justify-end">
-              <Button variant="secondary" onClick={onReorder}>
+              <Button ref={reorderRef} variant="secondary" onClick={onReorder}>
                 {t("reorder")}
               </Button>
             </div>

@@ -552,6 +552,7 @@
     "moveFailed": "Couldn't move {drink}, try again",
     "moved": "Moved {drink} to position {position} of {total}",
     "reorderHandleLabel": "Reorder {drink}",
+    "reorderRoleDescription": "reorderable item",
     "dragPickedUp": "Picked up {drink}, position {position} of {total}",
     "dragOver": "{drink} is over position {position} of {total}",
     "dragCancelled": "Move cancelled, {drink} is back at position {position}",

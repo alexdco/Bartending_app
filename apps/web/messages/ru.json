@@ -552,6 +552,7 @@
     "moveFailed": "Не удалось переместить «{drink}», попробуйте ещё раз",
     "moved": "«{drink}» перемещено на позицию {position} из {total}",
     "reorderHandleLabel": "Изменить положение «{drink}»",
+    "reorderRoleDescription": "перемещаемый элемент",
     "dragPickedUp": "«{drink}» выбрано, позиция {position} из {total}",
     "dragOver": "«{drink}» над позицией {position} из {total}",
     "dragCancelled": "Перемещение отменено, «{drink}» снова на позиции {position}",

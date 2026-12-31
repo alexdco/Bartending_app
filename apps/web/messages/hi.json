@@ -552,6 +552,7 @@
     "moveFailed": "{drink} को नहीं हिला सके, फिर से कोशिश करें",
     "moved": "{drink} को {total} में से स्थान {position} पर ले जाया गया",
     "reorderHandleLabel": "{drink} का क्रम बदलें",
+    "reorderRoleDescription": "क्रम बदलने योग्य आइटम",
     "dragPickedUp": "{drink} उठाया गया, {total} में से स्थान {position}",
     "dragOver": "{drink} {total} में से स्थान {position} पर है",
     "dragCancelled": "बदलाव रद्द, {drink} वापस स्थान {position} पर है",

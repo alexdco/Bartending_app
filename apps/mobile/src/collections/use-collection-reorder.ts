@@ -84,12 +84,16 @@ export function useCollectionReorder(id: string) {
   const orderKey = collectionOrderQueryKey(id, locale, mocktailsOnly);
   const mutationKey = moveMutationKey(id);
   const failedSinceSettle = useRef(false);
+  // A failure in the burst still saving: a later success in the same burst
+  // must not clear its message before it is seen.
+  const failedInBurst = useRef(false);
   const [failedDrink, setFailedDrink] = useState<string | null>(null);
   const [savedMoves, setSavedMoves] = useState<SavedMoves>(NO_MOVES);
   const isSaving = useIsMutating({ mutationKey }) > 0;
 
   const markFailed = (recipe: RecipeSearchResult) => {
     failedSinceSettle.current = true;
+    failedInBurst.current = true;
     setFailedDrink(recipe.name);
   };
 
@@ -102,7 +106,9 @@ export function useCollectionReorder(id: string) {
     onSuccess: (result, { recipe, method }) => {
       if (result.ok) {
         setSavedMoves((current) => ({ ...current, [method]: current[method] + 1 }));
-        setFailedDrink(null);
+        if (!failedInBurst.current) {
+          setFailedDrink(null);
+        }
       } else {
         markFailed(recipe);
       }
@@ -113,6 +119,7 @@ export function useCollectionReorder(id: string) {
       if (queryClient.isMutating({ mutationKey }) > 1) {
         return;
       }
+      failedInBurst.current = false;
       if (failedSinceSettle.current) {
         failedSinceSettle.current = false;
         queryClient.invalidateQueries({ queryKey: orderKey });

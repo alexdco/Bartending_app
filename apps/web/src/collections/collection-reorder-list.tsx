@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   closestCenter,
   DndContext,
@@ -46,6 +46,11 @@ import {
 
 type Direction = "up" | "down";
 
+interface HeldOrder {
+  readonly base: readonly RecipeSearchResult[] | undefined;
+  readonly list: readonly RecipeSearchResult[];
+}
+
 interface PendingFocus {
   readonly recipeId: string;
   readonly direction: Direction;
@@ -59,9 +64,23 @@ export function CollectionReorderList({ id, onDone }: { id: string; onDone: () =
   const [announcement, setAnnouncement] = useState("");
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const pendingFocus = useRef<PendingFocus | null>(null);
-  const recipes = useMemo(() => order.data ?? [], [order.data]);
+  // The new order is shown from the move itself, in the same render that
+  // clears the dragged row's transform. The query cache tells React a tick
+  // later, and without this the dropped row could snap back for a frame.
+  // Once the cache data changes, it wins again.
+  const [held, setHeld] = useState<HeldOrder | null>(null);
+  const recipes = useMemo(
+    () => (held !== null && held.base === order.data ? held.list : (order.data ?? [])),
+    [held, order.data],
+  );
   const ids = useMemo(() => recipes.map((recipe) => recipe.id), [recipes]);
   const dndId = useId();
+  // The Reorder button that opened this mode is gone, so focus moves to Done
+  // (it stays mounted through loading, error, and the list).
+  const doneRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    doneRef.current?.focus();
+  }, []);
   // The pointer sensor covers mouse, touch, and pen. Only the handle starts a
   // drag, and its touch-action: none keeps a touch drag from scrolling.
   const sensors = useSensors(
@@ -93,8 +112,13 @@ export function CollectionReorderList({ id, onDone }: { id: string; onDone: () =
     return t("moved", { drink: recipe.name, position, total: next.length });
   };
 
-  const moveTo = (recipe: RecipeSearchResult, toIndex: number, method: ReorderMethod) =>
-    reorder.move(recipe.id, toIndex, method);
+  const moveTo = (recipe: RecipeSearchResult, toIndex: number, method: ReorderMethod) => {
+    const next = reorder.move(recipe.id, toIndex, method);
+    if (next !== null) {
+      setHeld({ base: order.data, list: next });
+    }
+    return next;
+  };
 
   const handleButton = (recipe: RecipeSearchResult, index: number, direction: Direction) => {
     const next = moveTo(recipe, direction === "up" ? index - 1 : index + 1, "buttons");
@@ -146,7 +170,10 @@ export function CollectionReorderList({ id, onDone }: { id: string; onDone: () =
     if (over === null || over.id === active.id) {
       return;
     }
-    reorder.move(String(active.id), ids.indexOf(String(over.id)), "drag");
+    const recipe = recipes.find((item) => item.id === String(active.id));
+    if (recipe !== undefined) {
+      moveTo(recipe, ids.indexOf(String(over.id)), "drag");
+    }
   };
 
   const handleDone = () => {
@@ -165,7 +192,18 @@ export function CollectionReorderList({ id, onDone }: { id: string; onDone: () =
       <Text variant="bodySmall" muted className="min-w-0 flex-1">
         {t("reorderIntro")}
       </Text>
-      <Button onClick={handleDone} disabled={reorder.isSaving} aria-busy={reorder.isSaving}>
+      <Button
+        ref={doneRef}
+        onClick={handleDone}
+        disabled={reorder.isSaving}
+        aria-busy={reorder.isSaving}
+      >
+        {reorder.isSaving && (
+          <span
+            aria-hidden="true"
+            className="inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
+          />
+        )}
         {reorder.isSaving ? t("savingOrder") : t("done")}
       </Button>
     </div>
@@ -265,7 +303,7 @@ function ReorderRow({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: recipe.id });
+  } = useSortable({ id: recipe.id, attributes: { roleDescription: t("reorderRoleDescription") } });
   // Vertical only: the sideways part of the pointer is dropped.
   const style = {
     transform: CSS.Transform.toString(transform === null ? null : { ...transform, x: 0 }),

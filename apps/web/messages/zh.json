@@ -552,6 +552,7 @@
     "moveFailed": "无法移动{drink}，请重试",
     "moved": "已将{drink}移到第 {position} 位，共 {total} 个",
     "reorderHandleLabel": "调整{drink}的顺序",
+    "reorderRoleDescription": "可排序项",
     "dragPickedUp": "已拿起{drink}，第 {position} 位，共 {total} 个",
     "dragOver": "{drink}在第 {position} 位，共 {total} 个",
     "dragCancelled": "已取消移动，{drink}回到第 {position} 位",
