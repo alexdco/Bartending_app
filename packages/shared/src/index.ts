@@ -72,6 +72,7 @@ export * from "./guidedLoad";
 export * from "./guidedKeywords";
 export * from "./ingredientCategory";
 export * from "./batch";
+export * from "./batchCalculator";
 export * from "./strength";
 export * from "./bar";
 export * from "./bartenderSearch86";

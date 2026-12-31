@@ -232,6 +232,12 @@ export interface BatchOptions {
   partSize?: PartSize | null;
   /** Picks the decimal and thousands separators of every formatted amount (spec 0055 AC-2). */
   locale: Locale;
+  /**
+   * When true, a plain count ("each") scales whatever its category, skipping
+   * the layered shot rule (spec 0113 AC-14). Only the standalone batch
+   * calculator sets it; the recipe page leaves it unset.
+   */
+  countsAlwaysScale?: boolean;
 }
 
 export interface BatchResult {
@@ -391,9 +397,14 @@ function scaleLine(
   ingredient: BatchIngredientInput,
   servings: number,
   partSize: PartSize | null,
+  countsAlwaysScale: boolean,
 ): Scaled | null {
   const { amountValue, amountUnit } = ingredient;
-  if (amountValue === null || amountUnit === null || isShooterShare(ingredient)) {
+  if (
+    amountValue === null ||
+    amountUnit === null ||
+    (!countsAlwaysScale && isShooterShare(ingredient))
+  ) {
     return null;
   }
   const amountMax = validAmountMax(amountValue, ingredient.amountMaxValue);
@@ -451,6 +462,7 @@ export function computeBatch(
   const { servings, scope, unit, dilutionLevel, customSelectedIds, locale } = options;
   const customPercent = options.customDilutionPercent ?? null;
   const partSize = options.partSize ?? null;
+  const countsAlwaysScale = options.countsAlwaysScale ?? false;
 
   const lines: BatchLine[] = ingredients.map((ingredient) => {
     const base = {
@@ -463,7 +475,7 @@ export function computeBatch(
       amountMl: null,
       amountMlMax: null,
     };
-    const scaled = scaleLine(ingredient, servings, partSize);
+    const scaled = scaleLine(ingredient, servings, partSize, countsAlwaysScale);
 
     if (scaled === null) {
       // Always rendered, never scaled, never counted, no checkbox (spec 0035 AC-11).

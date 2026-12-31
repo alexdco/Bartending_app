@@ -290,7 +290,12 @@ const NUMBER_PATTERN = new RegExp(
     `|^(?<plain>\\d+(?:\\.\\d+)?)`, // plain integer/decimal: "2", "1.5"
 );
 
-function parseLeadingNumber(text: string): { value: number; rest: string } | null {
+/**
+ * Reads the leading number of a text (the grammar above) and the trimmed
+ * rest; null when there is none. Also read by the batch calculator amount
+ * field (spec 0113 AC-5).
+ */
+export function parseLeadingNumber(text: string): { value: number; rest: string } | null {
   const trimmed = text.trim();
   const match = NUMBER_PATTERN.exec(trimmed);
   if (!match?.groups) {
@@ -340,7 +345,7 @@ const SECOND_AMOUNT_AFTER_UNIT = new RegExp(
 );
 
 // The dash or word joining the two ends of a range: "-", "–" (en dash), "to", "or".
-const RANGE_SEPARATOR = /^(?:-|–|to\b|or\b)\s*/i;
+export const RANGE_SEPARATOR = /^(?:-|–|to\b|or\b)\s*/i;
 
 /** Reads a range separator plus the high number ("- 3 oz" gives 3 and "oz"); null without one. */
 function readRangeHigh(text: string): { value: number; rest: string } | null {
