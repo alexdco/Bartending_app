@@ -34,7 +34,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 21 | Cron job run monitoring | Slice 16 | planned |
 | 22 | Mobile friendly collapsible nav | Slice 14 | in-progress |
 | 23 | Multi language support | Slice 17 | in-progress |
-| 24 | Recipe ingredient unit conversion | Slice 18 | in-progress |
+| 24 | Recipe ingredient unit conversion | Slice 18 | done |
 | 25 | Batch cocktail conversion | Slice 19 | in-progress |
 | 26 | Bartender Mode | Slice 20 | in-progress |
 | 27 | Recipe rating | Slice 21 | in-progress |
@@ -506,7 +506,7 @@ Spec [0020](../specs/0020-multi-language-support/index.md) · code in `packages/
 
 ## Slice 18: Recipe ingredient unit conversion
 
-### 24. Recipe ingredient unit conversion
+### 24. Recipe ingredient unit conversion · done
 On the recipe detail page, add a toggle so a user can switch how ingredient measurements are displayed, between oz, ml, and cl. Converted values round to the nearest tenth.
 **Done when:** a user on a recipe detail page can toggle ingredient units between oz, ml, and cl, and every measured ingredient amount updates and rounds to the nearest tenth.
 - [x] Design it (spec): [0021](../specs/0021-recipe-ingredient-unit-conversion/index.md)
@@ -517,7 +517,7 @@ On the recipe detail page, add a toggle so a user can switch how ingredient meas
   - [x] Unit toggle UI on web and mobile ingredient lists, satisfies AC-1, AC-3, AC-4, AC-7
   - [x] Run the import job to populate existing recipes, satisfies AC-5 — run live (426 catalog recipes, 2 custom recipes; 841/1665 ingredient lines parsed)
 - [x] Verify it: `/check verify recipe ingredient unit conversion` — PASS (web). Live browser driven (toggle click, ml/cl/oz values, unparseable line stays unchanged, Spanish locale), live schema and import job evidence. Mobile UI not exercised (no simulator/device in this environment); `units.ts` has no committed test file yet (`/test` to add).
-- [ ] Test it: `/test recipe ingredient unit conversion`
+- [x] Test it: `/test recipe ingredient unit conversion`
 Spec [0021](../specs/0021-recipe-ingredient-unit-conversion/index.md) · code in `supabase/migrations`, `packages/shared`, `packages/import-job`, `apps/web`, `apps/mobile`
 
 ## Slice 19: Batch cocktail conversion

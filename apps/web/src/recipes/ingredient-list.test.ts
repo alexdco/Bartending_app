@@ -247,3 +247,114 @@ describe("IngredientList analytics (AC-11)", () => {
     expect(boundary.track).not.toHaveBeenCalled();
   });
 });
+
+// Spec 0021 on the same list: the oz / ml / cl toggle and what each line reads.
+describe("IngredientList unit toggle (spec 0021)", () => {
+  const tequila = line("tequila", "Tequila", 1, {
+    measure: "1 1/2 oz",
+    amountValue: 1.5,
+    amountUnit: "oz",
+  });
+  const cointreau = line("cointreau", "Cointreau", 2, {
+    measure: "30 ml",
+    amountValue: 30,
+    amountUnit: "ml",
+  });
+  const bitters = line("bitters", "Bitters", 3, {
+    measure: "2 Dashes",
+    amountValue: 2,
+    amountUnit: "dash",
+  });
+  const salt = line("salt", "Salt", 4, {
+    measure: "a pinch",
+    amountValue: null,
+    amountUnit: null,
+  });
+  const margarita = [tequila, cointreau, bitters, salt];
+  const toggle = () => screen.queryByRole("group", { name: "Unit" });
+  const lineText = (name: string) =>
+    screen.getAllByRole("listitem").find((item) => item.textContent?.includes(name))?.textContent;
+
+  it("shows one oz, ml, cl toggle when a line can convert (covers: AC-1)", () => {
+    render(tree({ ingredients: margarita }));
+
+    const group = toggle();
+    expect(group).not.toBeNull();
+    expect(screen.getAllByRole("group", { name: "Unit" })).toHaveLength(1);
+    expect(
+      ["oz", "ml", "cl"].map((unit) => screen.getByRole("button", { name: unit })),
+    ).toHaveLength(3);
+  });
+
+  it("marks only the selected unit as pressed", () => {
+    render(tree({ ingredients: margarita, unit: "ml" }));
+
+    const pressed = (name: string) =>
+      screen.getByRole("button", { name }).getAttribute("aria-pressed");
+
+    expect(["oz", "ml", "cl"].map(pressed)).toEqual(["false", "true", "false"]);
+  });
+
+  it("asks for the unit a reader clicks (covers: AC-1)", async () => {
+    const onUnitChange = vi.fn();
+    const user = userEvent.setup();
+    render(tree({ ingredients: margarita, onUnitChange }));
+
+    await user.click(screen.getByRole("button", { name: "cl" }));
+
+    expect(onUnitChange).toHaveBeenCalledWith("cl");
+  });
+
+  it("can be switched from the keyboard", async () => {
+    const onUnitChange = vi.fn();
+    const user = userEvent.setup();
+    render(tree({ ingredients: margarita, onUnitChange }));
+
+    screen.getByRole("button", { name: "ml" }).focus();
+    await user.keyboard("{Enter}");
+
+    expect(onUnitChange).toHaveBeenCalledWith("ml");
+  });
+
+  it("shows every convertible line in ml, rounded to a tenth (covers: AC-1, AC-2)", () => {
+    render(tree({ ingredients: margarita, unit: "ml" }));
+
+    expect(lineText("Tequila")).toContain("44.4 ml Tequila");
+    expect(lineText("Cointreau")).toContain("30 ml Cointreau");
+  });
+
+  it("shows every convertible line in cl (covers: AC-1, AC-2)", () => {
+    render(tree({ ingredients: margarita, unit: "cl" }));
+
+    expect(lineText("Tequila")).toContain("4.4 cl Tequila");
+    expect(lineText("Cointreau")).toContain("3 cl Cointreau");
+  });
+
+  it("shows an oz line's own measure text in oz (covers: AC-2)", () => {
+    render(tree({ ingredients: margarita, unit: "oz" }));
+
+    expect(lineText("Tequila")).toContain("1 1/2 oz Tequila");
+    expect(lineText("Cointreau")).toContain("1 oz Cointreau");
+  });
+
+  it("never changes a dash or unparsed line, whatever the unit (covers: AC-3)", () => {
+    const shown = (["oz", "ml", "cl"] as const).map((unit) => {
+      const { unmount } = render(tree({ ingredients: margarita, unit }));
+      const texts = [lineText("Bitters"), lineText("Salt")];
+      unmount();
+      return texts;
+    });
+
+    for (const [bittersText, saltText] of shown) {
+      expect(bittersText).toContain("2 Dashes Bitters");
+      expect(saltText).toContain("a pinch Salt");
+    }
+  });
+
+  it("shows no toggle when no line can convert (covers: AC-1, AC-3)", () => {
+    render(tree({ ingredients: [bitters, salt] }));
+
+    expect(toggle()).toBeNull();
+    expect(lineText("Bitters")).toContain("2 Dashes Bitters");
+  });
+});
