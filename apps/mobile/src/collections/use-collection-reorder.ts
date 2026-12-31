@@ -143,6 +143,12 @@ export function useCollectionReorder(id: string) {
     if (plan.kind === "none" || recipe === undefined) {
       return null;
     }
+    // Cancelling a failure reload still in flight puts back the list it was
+    // replacing, so the reload is owed again.
+    const orderState = queryClient.getQueryState(orderKey);
+    if (orderState?.fetchStatus !== "idle" || orderState.isInvalidated) {
+      failedSinceSettle.current = true;
+    }
     void queryClient.cancelQueries({ queryKey: orderKey });
     const next = moveListItem(current, from, toIndex);
     queryClient.setQueryData<RecipeSearchResult[]>(orderKey, [...next]);

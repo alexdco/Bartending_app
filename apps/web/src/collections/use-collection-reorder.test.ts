@@ -276,6 +276,41 @@ describe("useCollectionReorder: after the last move settles", () => {
     expect(shared.moveCollectionRecipe).not.toHaveBeenCalled();
   });
 
+  // covers: AC-6 (a move made while the failure reload is running must not cancel it for good)
+  it("still reloads the list when a move lands during the failure reload", async () => {
+    const reload = deferred<RecipeSearchResult[]>();
+    shared.fetchCollectionRecipes
+      .mockResolvedValueOnce([A, B, C, D])
+      .mockReturnValueOnce(reload.promise)
+      .mockResolvedValue([C, A, B, D]);
+    shared.moveCollectionRecipe
+      .mockResolvedValueOnce({ ok: false, error: "not_found" })
+      .mockResolvedValue({ ok: true, value: undefined });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client: queryClient }, children);
+    const { result } = renderHook(
+      () => ({ order: useCollectionOrder(ID), reorder: useCollectionReorder(ID) }),
+      { wrapper },
+    );
+    const ids = () => (result.current.order.data ?? []).map((r) => r.id);
+    await waitFor(() => expect(ids()).toEqual(["a", "b", "c", "d"]));
+
+    act(() => {
+      result.current.reorder.move("d", 0, "drag");
+    });
+    await waitFor(() => expect(shared.fetchCollectionRecipes).toHaveBeenCalledTimes(2));
+
+    act(() => {
+      result.current.reorder.move("c", 0, "drag");
+    });
+
+    await waitFor(() => expect(result.current.reorder.isSaving).toBe(false));
+    await waitFor(() => expect(ids()).toEqual(["c", "a", "b", "d"]));
+  });
+
   it("clears the failure message after a later move saves", async () => {
     shared.moveCollectionRecipe
       .mockResolvedValueOnce({ ok: false, error: "not_found" })
