@@ -1,7 +1,25 @@
 "use client";
 
 import Image from "next/image";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type Announcements,
+  type DragEndEvent,
+  type UniqueIdentifier,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { useTranslations } from "next-intl";
 import {
   isRecipeImageBucketUrl,
@@ -19,9 +37,11 @@ import {
   type SavedMoves,
 } from "./use-collection-reorder";
 
-// Spec 0112 AC-3, AC-5, AC-6: Reorder mode. Every visible drink as a compact
-// row with Move up and Move down; each move saves right away and is
-// announced once. Rows are not links, and Remove is hidden here.
+// Spec 0112 AC-3 to AC-6: Reorder mode. Every visible drink as a compact row
+// with a drag handle (pointer and keyboard, through dnd-kit) plus Move up and
+// Move down; each move saves right away and is announced once. A drop speaks
+// through dnd-kit's own live region, a button move through ours. Rows are not
+// links, and Remove is hidden here.
 
 type Direction = "up" | "down";
 
@@ -45,6 +65,14 @@ export function CollectionReorderList({
   const buttons = useRef(new Map<string, HTMLButtonElement>());
   const pendingFocus = useRef<PendingFocus | null>(null);
   const recipes = useMemo(() => order.data ?? [], [order.data]);
+  const ids = useMemo(() => recipes.map((recipe) => recipe.id), [recipes]);
+  const dndId = useId();
+  // The pointer sensor covers mouse, touch, and pen. Only the handle starts a
+  // drag, and its touch-action: none keeps a touch drag from scrolling.
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
 
   // After a button move the row is re rendered in its new place: keep focus
   // on the pressed button, or on the row's other button when the pressed one
@@ -79,6 +107,37 @@ export function CollectionReorderList({
       pendingFocus.current = { recipeId: recipe.id, direction };
       setAnnouncement(announceMove(recipe, next));
     }
+  };
+
+  // Every number here counts visible drinks only (AC-5). A drop is announced
+  // from the list as it was before the move, where the target row's index is
+  // the index the dropped drink ends at.
+  const nameOf = (recipeId: UniqueIdentifier) =>
+    recipes.find((recipe) => recipe.id === recipeId)?.name ?? "";
+  const positionOf = (recipeId: UniqueIdentifier) => ids.indexOf(String(recipeId)) + 1;
+  const total = recipes.length;
+  const announcements: Announcements = {
+    onDragStart: ({ active }) =>
+      t("dragPickedUp", { drink: nameOf(active.id), position: positionOf(active.id), total }),
+    onDragOver: ({ active, over }) =>
+      over === null
+        ? undefined
+        : t("dragOver", { drink: nameOf(active.id), position: positionOf(over.id), total }),
+    onDragEnd: ({ active, over }) =>
+      over === null || over.id === active.id
+        ? t("dragCancelled", { drink: nameOf(active.id), position: positionOf(active.id) })
+        : t("moved", { drink: nameOf(active.id), position: positionOf(over.id), total }),
+    onDragCancel: ({ active }) =>
+      t("dragCancelled", { drink: nameOf(active.id), position: positionOf(active.id) }),
+  };
+
+  // Dropping a row back where it started sends nothing (AC-4): move returns
+  // null without a write.
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (over === null || over.id === active.id) {
+      return;
+    }
+    reorder.move(String(active.id), ids.indexOf(String(over.id)), "drag");
   };
 
   const handleDone = () => {
@@ -132,25 +191,38 @@ export function CollectionReorderList({
       <p className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </p>
-      <ol className="flex flex-col gap-two">
-        {recipes.map((recipe, index) => (
-          <ReorderRow
-            key={recipe.id}
-            recipe={recipe}
-            isFirst={index === 0}
-            isLast={index === recipes.length - 1}
-            registerButton={(direction, element) => {
-              const key = `${recipe.id}:${direction}`;
-              if (element === null) {
-                buttons.current.delete(key);
-              } else {
-                buttons.current.set(key, element);
-              }
-            }}
-            onMove={(direction) => handleButton(recipe, index, direction)}
-          />
-        ))}
-      </ol>
+      <DndContext
+        id={dndId}
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={handleDragEnd}
+        accessibility={{
+          announcements,
+          screenReaderInstructions: { draggable: t("dragInstructions") },
+        }}
+      >
+        <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+          <ol className="flex flex-col gap-two">
+            {recipes.map((recipe, index) => (
+              <ReorderRow
+                key={recipe.id}
+                recipe={recipe}
+                isFirst={index === 0}
+                isLast={index === recipes.length - 1}
+                registerButton={(direction, element) => {
+                  const key = `${recipe.id}:${direction}`;
+                  if (element === null) {
+                    buttons.current.delete(key);
+                  } else {
+                    buttons.current.set(key, element);
+                  }
+                }}
+                onMove={(direction) => handleButton(recipe, index, direction)}
+              />
+            ))}
+          </ol>
+        </SortableContext>
+      </DndContext>
     </>
   );
 }
@@ -170,8 +242,38 @@ function ReorderRow({
 }) {
   const t = useTranslations("saved");
   const cardImageUrl = recipeImageUrl(recipe.imageUrl, "card");
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: recipe.id });
+  // Vertical only: the sideways part of the pointer is dropped.
+  const style = {
+    transform: CSS.Transform.toString(transform === null ? null : { ...transform, x: 0 }),
+    transition,
+  };
   return (
-    <li className="flex items-center gap-three rounded-medium border border-border bg-surface px-three py-two">
+    <li
+      ref={setNodeRef}
+      style={style}
+      className={`relative flex flex-wrap items-center gap-x-three gap-y-two rounded-medium border border-border bg-surface px-three py-two${
+        isDragging ? " z-10 shadow-lg" : ""
+      }`}
+    >
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        {...attributes}
+        {...listeners}
+        aria-label={t("reorderHandleLabel", { drink: recipe.name })}
+        className="flex size-11 shrink-0 cursor-grab touch-none items-center justify-center rounded-small text-text-muted hover:bg-surface-selected active:cursor-grabbing"
+      >
+        <GripIcon />
+      </button>
       <span className="relative size-12 shrink-0 overflow-hidden rounded-small">
         <Image
           src={cardImageUrl ?? "/recipe-placeholder.svg"}
@@ -185,10 +287,11 @@ function ReorderRow({
       <Text variant="body" as="span" className="min-w-0 flex-1 truncate">
         {recipe.name}
       </Text>
-      <div className="flex shrink-0 gap-two">
+      <div className="flex w-full shrink-0 justify-end gap-two sm:w-auto">
         <Button
           ref={(element) => registerButton("up", element)}
           variant="secondary"
+          className="whitespace-nowrap"
           aria-label={t("moveUpLabel", { drink: recipe.name })}
           disabled={isFirst}
           onClick={() => onMove("up")}
@@ -198,6 +301,7 @@ function ReorderRow({
         <Button
           ref={(element) => registerButton("down", element)}
           variant="secondary"
+          className="whitespace-nowrap"
           aria-label={t("moveDownLabel", { drink: recipe.name })}
           disabled={isLast}
           onClick={() => onMove("down")}
@@ -206,5 +310,18 @@ function ReorderRow({
         </Button>
       </div>
     </li>
+  );
+}
+
+function GripIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <circle cx="7" cy="5" r="1.5" />
+      <circle cx="13" cy="5" r="1.5" />
+      <circle cx="7" cy="10" r="1.5" />
+      <circle cx="13" cy="10" r="1.5" />
+      <circle cx="7" cy="15" r="1.5" />
+      <circle cx="13" cy="15" r="1.5" />
+    </svg>
   );
 }

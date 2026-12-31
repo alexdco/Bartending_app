@@ -1828,7 +1828,7 @@ A `position` column and drag to reorder, if users ask for menu style lists. Move
 - [x] Design it (spec): [0112](../specs/0112-collection-manual-order/index.md)
 - [ ] Build it: `/develop manual order in a collection`
   - [x] Thread: migration (position column, backfill, insert trigger, move function, five reads and copy reordered) with rollback and checks, shared `moveCollectionRecipe` and `beforeRecipeIdFor`, web Reorder mode with Move up and Move down, satisfies AC-1, AC-2, AC-3, AC-6, AC-10
-  - [ ] Web drag with dnd-kit and the downstream views (Saved cover and order, shared page, copy, mocktails), satisfies AC-4, AC-5, AC-7, AC-8, AC-9
+  - [x] Web drag with dnd-kit and the downstream views (Saved cover and order, shared page, copy, mocktails), satisfies AC-4, AC-5, AC-7, AC-8, AC-9
   - [ ] Mobile Reorder mode with react-native-reorderable-list and screen reader actions, satisfies AC-1, AC-3 to AC-8
   - [ ] Analytics, strings in every locale, accessible labels, and live schema checks, satisfies AC-2, AC-9, AC-10, AC-11, AC-12
 - [ ] Verify it: `/check verify manual order in a collection`
