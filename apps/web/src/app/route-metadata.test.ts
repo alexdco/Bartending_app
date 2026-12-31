@@ -88,6 +88,8 @@ const ROUTES: Record<string, RouteMeta> = {
   },
   "party/page.tsx": { title: ["party", "title"], description: null },
   "party/[id]/page.tsx": { title: ["party", "planMetaTitle"], description: null },
+  // Spec 0113: a device local tool, not indexed.
+  "batch/page.tsx": { title: ["batchCalculator", "title"], description: null },
   "saved/page.tsx": { title: ["saved", "title"], description: null },
   // Spec 0073 AC-8: titled by the collection's name; no description, since
   // drink counts depend on the viewer's mocktails mode.

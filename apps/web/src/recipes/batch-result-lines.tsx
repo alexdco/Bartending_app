@@ -2,49 +2,18 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Text } from "@/components/text";
-import {
-  batchCountPluralValue,
-  batchCountText,
-  localizeDecimalText,
-  type BatchCount,
-  type BatchLine,
-  type BatchResult,
-  type Locale,
-} from "@bartendingapp/shared";
-import { COUNT_KEYS } from "./count-keys";
+import type { BatchLine, BatchResult, Locale } from "@bartendingapp/shared";
+import { batchLineAmount } from "./batch-line-text";
 
 // A computed batch's lines, water line, and total, shared by the recipe
-// page's batch panel and the party planner's drink cards (spec 0072 AC-6), so
-// both show a batch exactly the same way.
+// page's batch panel, the party planner's drink cards (spec 0072 AC-6), and
+// the standalone batch calculator (spec 0113 AC-7), so all show a batch
+// exactly the same way.
 
 export function BatchResultLines({ result }: { result: BatchResult }) {
   const t = useTranslations("batch");
   const locale = useLocale() as Locale;
-
-  // A count reads with its plural word; a plain count ("each") is the number
-  // alone. A dash or splash adds its "≈" volume once it reaches 1/4 oz
-  // (spec 0054 AC-4).
-  // A range shows both ends with the word once, chosen by the high end
-  // ("2–3 dashes", spec 0054 AC-5).
-  const countText = (count: BatchCount) =>
-    count.unit === "each"
-      ? batchCountText(count, locale)
-      : t(COUNT_KEYS[count.unit], {
-          count: batchCountPluralValue(count),
-          value: batchCountText(count, locale),
-        });
-
-  const lineAmount = (line: BatchLine) => {
-    // Stored measure text, with only its decimal separator localized (spec 0055 AC-4).
-    if (line.state === "unscaled") {
-      return line.measure === null ? null : localizeDecimalText(line.measure, locale);
-    }
-    if (line.count === null) return line.displayAmount;
-    const count = countText(line.count);
-    return line.approxAmount === null
-      ? count
-      : `${count} ${t("approx", { amount: line.approxAmount })}`;
-  };
+  const lineAmount = (line: BatchLine) => batchLineAmount(line, t, locale);
 
   return (
     <div className="flex flex-col gap-two border-t border-border pt-three">

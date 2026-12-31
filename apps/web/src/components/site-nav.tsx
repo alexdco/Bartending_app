@@ -427,6 +427,8 @@ const pantrySubLinks = [
   { href: "/pantry", key: "pantry" },
   { href: "/shopping-list", key: "shoppingList" },
   { href: "/party", key: "partyPlans" },
+  // Spec 0113 AC-1.
+  { href: "/batch", key: "batchCalculator" },
 ] as const;
 
 const learnSubLinks = [
