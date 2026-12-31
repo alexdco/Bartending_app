@@ -1832,7 +1832,7 @@ A `position` column and drag to reorder, if users ask for menu style lists. Move
   - [x] Mobile Reorder mode with react-native-reorderable-list and screen reader actions, satisfies AC-1, AC-3 to AC-8
   - [x] Analytics, strings in every locale, accessible labels, and live schema checks, satisfies AC-2, AC-9, AC-10, AC-11, AC-12
 - [ ] Verify it: `/check verify manual order in a collection`
-- [ ] Test it: `/test manual order in a collection`
+- [x] Test it: `/test manual order in a collection`
 Spec [0112](../specs/0112-collection-manual-order/index.md) · code in `supabase/migrations`, `packages/shared/src/collections.ts`, `apps/web/src/collections`, `apps/mobile/src/collections`
 
 ### 133. Glossary admin tab · in-progress
