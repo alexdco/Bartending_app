@@ -101,6 +101,42 @@ export function isCollectionId(value: string): boolean {
   return UUID_PATTERN.test(value);
 }
 
+/** Spec 0112 AC-3: Reorder mode loads the whole collection in one call. */
+export const COLLECTION_ORDER_PAGE_LIMIT = COLLECTION_RECIPE_LIMIT;
+
+/** Spec 0112: a new list with the item at `from` taken out and put back at `to`. */
+export function moveListItem<T>(items: readonly T[], from: number, to: number): readonly T[] {
+  if (from < 0 || from >= items.length || to < 0 || to >= items.length || from === to) {
+    return items;
+  }
+  const item = items[from] as T;
+  const without = [...items.slice(0, from), ...items.slice(from + 1)];
+  return [...without.slice(0, to), item, ...without.slice(to)];
+}
+
+export type CollectionMove =
+  { readonly kind: "none" } | { readonly kind: "move"; readonly beforeRecipeId: string | null };
+
+/**
+ * Spec 0112 (Value sourcing): what to send for a move. `visibleIds` is the
+ * visible list before the move; `toIndex` is the drink's index in the list
+ * after it is taken out and put back. The neighbor is the visible drink right
+ * after it in that new list, or null when it is last. A move to where it
+ * already is (or an unknown drink or index) sends nothing.
+ */
+export function beforeRecipeIdFor(
+  visibleIds: readonly string[],
+  recipeId: string,
+  toIndex: number,
+): CollectionMove {
+  const from = visibleIds.indexOf(recipeId);
+  if (from < 0 || toIndex < 0 || toIndex >= visibleIds.length || toIndex === from) {
+    return { kind: "none" };
+  }
+  const moved = moveListItem(visibleIds, from, toIndex);
+  return { kind: "move", beforeRecipeId: moved[toIndex + 1] ?? null };
+}
+
 /** AC-7: `{site origin}/{locale}/c/{token}`. */
 export function buildCollectionShareUrl(origin: string, locale: Locale, token: string): string {
   return buildShareUrl(origin, locale, "c", token);
@@ -402,6 +438,30 @@ export async function removeRecipeFromCollection(
     .eq("collection_id", collectionId)
     .eq("recipe_id", recipeId);
   return error ? failure(error) : { ok: true, value: null };
+}
+
+/**
+ * Spec 0112 AC-4 to AC-6, AC-10: puts a drink right before `beforeRecipeId`
+ * (null puts it last). Only `not_found` is an expected failure; everything
+ * else, including a 23505 or a 40P01 deadlock, is `unknown`. It does not
+ * reuse collectionErrorFromPostgres, which reads 23505 as a duplicate name.
+ */
+export async function moveCollectionRecipe(
+  client: Client,
+  collectionId: string,
+  recipeId: string,
+  beforeRecipeId: string | null,
+): Promise<CollectionResult<null>> {
+  const { error } = await client.rpc("move_collection_recipe", {
+    p_collection_id: collectionId,
+    p_recipe_id: recipeId,
+    ...(beforeRecipeId === null ? {} : { p_before_recipe_id: beforeRecipeId }),
+  });
+  if (!error) {
+    return { ok: true, value: null };
+  }
+  const notFound = error.code === "P0001" && error.message.trim() === "not_found";
+  return { ok: false, error: notFound ? "not_found" : "unknown", cause: error };
 }
 
 /** AC-7: the live token after the change (null after disable). */

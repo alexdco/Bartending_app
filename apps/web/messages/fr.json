@@ -541,7 +541,21 @@
     "manageCollection": "Gérer cette collection",
     "sharedEmpty": "Aucune boisson dans cette collection pour l’instant.",
     "madeIt": "Préparés",
-    "makeCount": "{count, plural, one {# fois} other {# fois}}"
+    "makeCount": "{count, plural, one {# fois} other {# fois}}",
+    "reorder": "Réorganiser",
+    "reorderIntro": "Faites glisser une boisson par sa poignée, ou utilisez Monter et Descendre. Chaque déplacement est enregistré aussitôt.",
+    "savingOrder": "Enregistrement…",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "moveUpLabel": "Monter {drink}",
+    "moveDownLabel": "Descendre {drink}",
+    "moveFailed": "Impossible de déplacer {drink}, réessayez",
+    "moved": "{drink} déplacé en position {position} sur {total}",
+    "reorderHandleLabel": "Réorganiser {drink}",
+    "dragPickedUp": "{drink} saisi, position {position} sur {total}",
+    "dragOver": "{drink} est au-dessus de la position {position} sur {total}",
+    "dragCancelled": "Déplacement annulé, {drink} est revenu en position {position}",
+    "dragInstructions": "Appuyez sur Espace ou Entrée pour saisir. Utilisez les flèches pour déplacer, Espace ou Entrée pour déposer, Échap pour annuler."
   },
   "learn": {
     "title": "Apprendre",

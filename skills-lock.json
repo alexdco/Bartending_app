@@ -1,123 +1,130 @@
 {
-  "version": 2,
   "skills": {
     "architect": {
-      "source": "jsmastery-pro/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/architect/SKILL.md",
-      "computedHash": ""
+      "source": "jsmastery-pro/skills",
+      "sourceType": "github"
     },
     "audit": {
-      "source": "jsmastery-pro/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/audit/SKILL.md",
-      "computedHash": ""
+      "source": "jsmastery-pro/skills",
+      "sourceType": "github"
     },
     "check": {
-      "source": "jsmastery-pro/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/check/SKILL.md",
-      "computedHash": ""
+      "source": "jsmastery-pro/skills",
+      "sourceType": "github"
     },
     "debug": {
-      "source": "jsmastery-pro/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/debug/SKILL.md",
-      "computedHash": ""
+      "source": "jsmastery-pro/skills",
+      "sourceType": "github"
     },
     "develop": {
-      "source": "jsmastery-pro/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/develop/SKILL.md",
-      "computedHash": ""
+      "source": "jsmastery-pro/skills",
+      "sourceType": "github"
     },
     "document": {
-      "source": "jsmastery-pro/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/document/SKILL.md",
-      "computedHash": ""
+      "source": "jsmastery-pro/skills",
+      "sourceType": "github"
     },
     "eas-workflows": {
-      "source": "expo/skills",
       "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
-      "sourceType": "github",
-      "skillPath": "plugins/expo/skills/eas-workflows/SKILL.md",
+      "computedHash": "ecd2bfd95f4057414cf7bae1e2a1d81757b1906e49dd6386ff0a32ab9c2892f1",
       "installMode": "copy",
-      "computedHash": "ecd2bfd95f4057414cf7bae1e2a1d81757b1906e49dd6386ff0a32ab9c2892f1"
+      "skillPath": "plugins/expo/skills/eas-workflows/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
     },
     "i18next-localization": {
-      "source": "i18next/i18next-cli",
-      "sourceType": "github",
+      "computedHash": "0ce595a4d91a0a94183d8af13ec2de6d81ae4e6bf0f82e9f90f019e1ee9f92cb",
       "skillPath": "skills/i18next-localization/SKILL.md",
-      "computedHash": "0ce595a4d91a0a94183d8af13ec2de6d81ae4e6bf0f82e9f90f019e1ee9f92cb"
+      "source": "i18next/i18next-cli",
+      "sourceType": "github"
     },
     "nextjs-app-router-patterns": {
-      "source": "wshobson/agents",
-      "sourceType": "github",
+      "computedHash": "39b84480d3a62355fd1199173dc70b97efe1daf6dbfae560cc7b85e127934a98",
       "skillPath": "plugins/frontend-mobile-development/skills/nextjs-app-router-patterns/SKILL.md",
-      "computedHash": "39b84480d3a62355fd1199173dc70b97efe1daf6dbfae560cc7b85e127934a98"
+      "source": "wshobson/agents",
+      "sourceType": "github"
     },
     "playwright-best-practices": {
-      "source": "currents-dev/playwright-best-practices-skill",
       "commit": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
-      "sourceType": "github",
-      "skillPath": "playwright-best-practices/SKILL.md",
+      "computedHash": "111e9d3e9d63dea34814120fb6583c0b28ee45371662801d8e8d8bdf4b05dcb0",
       "installMode": "copy",
-      "computedHash": "111e9d3e9d63dea34814120fb6583c0b28ee45371662801d8e8d8bdf4b05dcb0"
+      "skillPath": "playwright-best-practices/SKILL.md",
+      "source": "currents-dev/playwright-best-practices-skill",
+      "sourceType": "github"
     },
     "posthog-instrumentation": {
-      "source": "posthog/posthog-for-claude",
-      "sourceType": "github",
+      "computedHash": "b5cd0a9913c6cb0ddfe0a954fa1b1061dd81dd7d44fedb53db46ba8b14437368",
       "skillPath": "skills/posthog-instrumentation/SKILL.md",
-      "computedHash": "b5cd0a9913c6cb0ddfe0a954fa1b1061dd81dd7d44fedb53db46ba8b14437368"
+      "source": "posthog/posthog-for-claude",
+      "sourceType": "github"
     },
     "react-native-best-practices": {
-      "source": "callstackincubator/agent-skills",
-      "sourceType": "github",
+      "computedHash": "03a527a04426ca72763396170997a51d6d07600100a549f09915a6b4e8dc10c1",
       "skillPath": "skills/react-native-best-practices/SKILL.md",
-      "computedHash": "03a527a04426ca72763396170997a51d6d07600100a549f09915a6b4e8dc10c1"
+      "source": "callstackincubator/agent-skills",
+      "sourceType": "github"
     },
     "scope": {
-      "source": "jsmastery-pro/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/scope/SKILL.md",
-      "computedHash": ""
+      "source": "jsmastery-pro/skills",
+      "sourceType": "github"
     },
     "sentry-get-started": {
-      "source": "getsentry/sentry-for-ai",
-      "sourceType": "github",
+      "computedHash": "480462882d198073fbec4aea0f245186ce39cc17ef03db98851b7893bd2fb1cb",
       "skillPath": "src/skills/sentry-get-started/SKILL.md",
-      "computedHash": "480462882d198073fbec4aea0f245186ce39cc17ef03db98851b7893bd2fb1cb"
+      "source": "getsentry/sentry-for-ai",
+      "sourceType": "github"
     },
     "supabase-postgres-best-practices": {
-      "source": "supabase/agent-skills",
-      "sourceType": "github",
+      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505",
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
-      "computedHash": "3eb972c2d7c818e544e35cc33ea8d7147d4d78ae08142ef40037b0fbac7a2505"
+      "source": "supabase/agent-skills",
+      "sourceType": "github"
     },
     "sync": {
-      "source": "jsmastery-pro/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/sync/SKILL.md",
-      "computedHash": ""
+      "source": "jsmastery-pro/skills",
+      "sourceType": "github"
     },
     "tailwind-4-docs": {
-      "source": "lombiq/tailwind-agent-skills",
-      "sourceType": "github",
+      "computedHash": "263961b82698e3defdb26dd6a1b7328044517e67a3bbe91c1b33bb2a4273f4ee",
       "skillPath": "skills/tailwind-4-docs/SKILL.md",
-      "computedHash": "263961b82698e3defdb26dd6a1b7328044517e67a3bbe91c1b33bb2a4273f4ee"
+      "source": "lombiq/tailwind-agent-skills",
+      "sourceType": "github"
     },
     "test": {
-      "source": "jsmastery-pro/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/test/SKILL.md",
-      "computedHash": ""
+      "source": "jsmastery-pro/skills",
+      "sourceType": "github"
     },
     "vitest": {
-      "source": "antfu/skills",
-      "sourceType": "github",
+      "computedHash": "f9125ac2bc936894e78858037d05ba83d5b211dfa90a6717a3f710586d963a18",
       "skillPath": "skills/vitest/SKILL.md",
-      "computedHash": "f9125ac2bc936894e78858037d05ba83d5b211dfa90a6717a3f710586d963a18"
+      "source": "antfu/skills",
+      "sourceType": "github"
+    },
+    "web-dnd-dnd-kit": {
+      "commit": "845a1f2833eedc494bb82e3172710c06cab547a1",
+      "computedHash": "5e0acb8ee7ffc1c53acbabd773375313e7050d4c5d895ffacd4fbee59080c4aa",
+      "skillPath": "src/skills/web-dnd-dnd-kit/SKILL.md",
+      "source": "agents-inc/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

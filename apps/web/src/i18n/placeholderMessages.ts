@@ -215,6 +215,16 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "saved.deleteFailed": ["name"],
   "saved.removeLabel": ["drink"],
   "saved.removeFailed": ["drink"],
+  // Spec 0112 AC-5, AC-6, AC-12: Reorder mode labels, the failed move, and
+  // the screen reader announcements (positions count visible drinks only).
+  "saved.moveUpLabel": ["drink"],
+  "saved.moveDownLabel": ["drink"],
+  "saved.moveFailed": ["drink"],
+  "saved.moved": ["drink", "position", "total"],
+  "saved.reorderHandleLabel": ["drink"],
+  "saved.dragPickedUp": ["drink", "position", "total"],
+  "saved.dragOver": ["drink", "position", "total"],
+  "saved.dragCancelled": ["drink", "position"],
   // Spec 0073 AC-4 and AC-15: the chooser's label and messages; ru.json phrases
   // the label as label plus name and quotes the collection name in «».
   "saved.saveToCollectionLabel": ["name"],

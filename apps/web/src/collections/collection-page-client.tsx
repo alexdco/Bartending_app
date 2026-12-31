@@ -12,6 +12,7 @@ import { Text } from "@/components/text";
 import { Link, useRouter } from "@/i18n/navigation";
 import { RecipeCard } from "@/recipes/recipe-card";
 import { CollectionNameForm } from "./collection-name-form";
+import { CollectionReorderList } from "./collection-reorder-list";
 import { CollectionSharing } from "./collection-sharing";
 import {
   useCollection,
@@ -21,8 +22,8 @@ import {
   useRenameCollection,
 } from "./use-collections";
 
-// Spec 0073 AC-3 and AC-5: one collection's drinks, newest added first, with
-// rename, delete, and remove for the owner. An id that isn't one of the
+// Spec 0073 AC-3 and AC-5: one collection's drinks, in the owner's manual
+// order (spec 0112), with rename, delete, remove, and Reorder for the owner. An id that isn't one of the
 // user's collections shows "not available" in the page (no HTTP 404).
 
 export function CollectionPageClient({ id, siteOrigin }: { id: string; siteOrigin: string }) {
@@ -107,6 +108,20 @@ function CollectionView({
   const remove = useDeleteCollection(id);
   const [renaming, setRenaming] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
+  const [reordering, setReordering] = useState(false);
+
+  // Spec 0112 AC-3: Reorder mode keeps Back, the name, and errors; rename,
+  // delete, and sharing are hidden until Done.
+  if (reordering) {
+    return (
+      <PageShell>
+        <Text variant="display" as="h1" className="min-w-0 break-words">
+          {name}
+        </Text>
+        <CollectionReorderList id={id} onDone={() => setReordering(false)} />
+      </PageShell>
+    );
+  }
 
   const handleDelete = async () => {
     if (!window.confirm(t("confirmDelete", { name }))) {
@@ -171,12 +186,12 @@ function CollectionView({
 
       <CollectionSharing id={id} name={name} shareToken={shareToken} siteOrigin={siteOrigin} />
 
-      <CollectionRecipes id={id} />
+      <CollectionRecipes id={id} onReorder={() => setReordering(true)} />
     </PageShell>
   );
 }
 
-function CollectionRecipes({ id }: { id: string }) {
+function CollectionRecipes({ id, onReorder }: { id: string; onReorder: () => void }) {
   const t = useTranslations("saved");
   const tCommon = useTranslations("common");
   const { data, error, isPending, isFetchingNextPage, hasNextPage, fetchNextPage, refetch } =
@@ -241,6 +256,14 @@ function CollectionRecipes({ id }: { id: string }) {
         <EmptyState title={t("collectionEmpty")} />
       ) : (
         <>
+          {/* Spec 0112 AC-3: the first page holds more than 2, so the loaded list decides. */}
+          {recipes.length >= 2 && (
+            <div className="flex justify-end">
+              <Button variant="secondary" onClick={onReorder}>
+                {t("reorder")}
+              </Button>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-three sm:grid-cols-3 md:grid-cols-4">
             {recipes.map((recipe) => (
               <div key={recipe.id} className="flex flex-col gap-one">

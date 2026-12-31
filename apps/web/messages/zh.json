@@ -541,7 +541,21 @@
     "manageCollection": "管理此合集",
     "sharedEmpty": "此合集中还没有饮品。",
     "madeIt": "调制记录",
-    "makeCount": "{count, plural, other {# 次}}"
+    "makeCount": "{count, plural, other {# 次}}",
+    "reorder": "调整顺序",
+    "reorderIntro": "拖动饮品的手柄，或使用“上移”和“下移”。每次移动都会立即保存。",
+    "savingOrder": "正在保存…",
+    "moveUp": "上移",
+    "moveDown": "下移",
+    "moveUpLabel": "上移{drink}",
+    "moveDownLabel": "下移{drink}",
+    "moveFailed": "无法移动{drink}，请重试",
+    "moved": "已将{drink}移到第 {position} 位，共 {total} 个",
+    "reorderHandleLabel": "调整{drink}的顺序",
+    "dragPickedUp": "已拿起{drink}，第 {position} 位，共 {total} 个",
+    "dragOver": "{drink}在第 {position} 位，共 {total} 个",
+    "dragCancelled": "已取消移动，{drink}回到第 {position} 位",
+    "dragInstructions": "按空格键或回车键拿起，用方向键移动，按空格键或回车键放下，按Esc取消。"
   },
   "learn": {
     "title": "学习",

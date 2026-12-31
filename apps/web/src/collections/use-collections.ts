@@ -55,11 +55,11 @@ export function collectionQueryKey(id: string) {
   return ["collection", id] as const;
 }
 
-function collectionRecipesQueryKeyPrefix(id: string) {
+export function collectionRecipesQueryKeyPrefix(id: string) {
   return ["collection", id, "recipes"] as const;
 }
 
-function collectionRecipesQueryKey(id: string, locale: Locale, mocktailsOnly: boolean) {
+export function collectionRecipesQueryKey(id: string, locale: Locale, mocktailsOnly: boolean) {
   return [...collectionRecipesQueryKeyPrefix(id), locale, { mocktailsOnly }] as const;
 }
 
@@ -174,7 +174,7 @@ export function useDeleteCollection(id: string) {
   });
 }
 
-type RecipePages = InfiniteData<RecipeSearchResult[], number>;
+export type RecipePages = InfiniteData<RecipeSearchResult[], number>;
 
 /** AC-5: optimistic remove; a failure puts the card back. */
 export function useRemoveCollectionRecipe(id: string) {

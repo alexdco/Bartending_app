@@ -541,7 +541,21 @@
     "manageCollection": "Manage this collection",
     "sharedEmpty": "No drinks in this collection yet.",
     "madeIt": "Made it",
-    "makeCount": "{count, plural, one {# make} other {# makes}}"
+    "makeCount": "{count, plural, one {# make} other {# makes}}",
+    "reorder": "Reorder",
+    "reorderIntro": "Drag a drink by its handle, or use Move up and Move down. Each move saves right away.",
+    "savingOrder": "Saving…",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "moveUpLabel": "Move {drink} up",
+    "moveDownLabel": "Move {drink} down",
+    "moveFailed": "Couldn't move {drink}, try again",
+    "moved": "Moved {drink} to position {position} of {total}",
+    "reorderHandleLabel": "Reorder {drink}",
+    "dragPickedUp": "Picked up {drink}, position {position} of {total}",
+    "dragOver": "{drink} is over position {position} of {total}",
+    "dragCancelled": "Move cancelled, {drink} is back at position {position}",
+    "dragInstructions": "Press Space or Enter to pick up. Use the arrow keys to move, Space or Enter to drop, Escape to cancel."
   },
   "learn": {
     "title": "Learn",

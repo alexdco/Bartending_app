@@ -1,8 +1,10 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode;
   variant?: "primary" | "secondary";
+  /** React 19 passes ref as a prop; it reaches the button through `rest`. */
+  ref?: Ref<HTMLButtonElement>;
 }
 
 export function Button({ children, variant = "primary", className = "", ...rest }: ButtonProps) {
