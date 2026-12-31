@@ -556,6 +556,7 @@
     "dragPickedUp": "{drink}を持ち上げました。{total}件中{position}番目",
     "dragOver": "{drink}は{total}件中{position}番目の位置にあります",
     "dragCancelled": "移動を取り消しました。{drink}は{position}番目に戻りました",
+    "dragDroppedInPlace": "{drink}を元の位置に置きました。{position}番目",
     "dragInstructions": "スペースまたはEnterで持ち上げ、矢印キーで移動、スペースまたはEnterで置き、Escapeで取り消します。"
   },
   "learn": {

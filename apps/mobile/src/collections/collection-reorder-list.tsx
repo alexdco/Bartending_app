@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   AccessibilityInfo,
@@ -206,7 +206,7 @@ function StaticBody({ header, children }: { header: ReactNode; children: ReactNo
   );
 }
 
-const ReorderRow = memo(function ReorderRow({
+function ReorderRow({
   recipe,
   index,
   total,
@@ -267,7 +267,7 @@ const ReorderRow = memo(function ReorderRow({
       </Text>
     </View>
   );
-});
+}
 
 const styles = StyleSheet.create({
   container: {

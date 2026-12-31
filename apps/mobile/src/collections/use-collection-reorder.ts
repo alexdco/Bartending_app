@@ -35,7 +35,8 @@ import {
 export type ReorderMethod = "drag" | "buttons";
 
 export function collectionOrderQueryKey(id: string, locale: Locale, mocktailsOnly: boolean) {
-  return ["collection", id, "order", locale, { mocktailsOnly }] as const;
+  // Its own root, so invalidating ["collection", id] never reloads it mid Reorder.
+  return ["collection-order", id, locale, { mocktailsOnly }] as const;
 }
 
 function moveMutationKey(id: string) {
@@ -55,11 +56,17 @@ export interface SavedMoves {
 
 const NO_MOVES: SavedMoves = { drag: 0, buttons: 0 };
 
-/** AC-3, AC-6: the whole visible list, fresh on every entry, never refetched in the background. */
+/**
+ * AC-3, AC-6: the whole visible list, fresh on every entry, never refetched
+ * in the background. It waits while moves are still saving (say, after Back
+ * and straight back in), so it never loads an order they are about to change;
+ * staleTime keeps that wait from refetching after every saved move.
+ */
 export function useCollectionOrder(id: string) {
   const { session } = useSession();
   const locale = useActiveLocale();
   const { mocktailsOnly, ready } = useMocktailsQuery();
+  const isSaving = useIsMutating({ mutationKey: moveMutationKey(id) }) > 0;
   return useQuery({
     queryKey: collectionOrderQueryKey(id, locale, mocktailsOnly),
     queryFn: () =>
@@ -69,7 +76,8 @@ export function useCollectionOrder(id: string) {
         locale,
         mocktailsOnly,
       }),
-    enabled: session !== null && ready,
+    enabled: session !== null && ready && !isSaving,
+    staleTime: Infinity,
     refetchOnMount: "always",
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,

@@ -249,6 +249,23 @@ describe("CollectionReorderList keyboard drag announcements", () => {
     expect(hooks.reorder.move).not.toHaveBeenCalled();
   });
 
+  // covers: AC-5 (a drop on its own spot is not a cancel)
+  it("announces a keyboard drop where the drink started as dropped in place", async () => {
+    const user = userEvent.setup();
+    renderList();
+
+    // jsdom rows have no size, so the drop lands on the first row: pick that one.
+    screen.getByRole("button", { name: "Reorder Mint Mule" }).focus();
+    await user.keyboard(" ");
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    await user.keyboard(" ");
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    const region = document.querySelector('[id^="DndLiveRegion"]');
+    expect(region?.textContent).toBe("Dropped Mint Mule where it was, position 1");
+    expect(hooks.reorder.move).not.toHaveBeenCalled();
+  });
+
   // covers: AC-12
   it("gives the handle translated keyboard instructions", () => {
     renderList();

@@ -556,6 +556,7 @@
     "dragPickedUp": "{drink} saisi, position {position} sur {total}",
     "dragOver": "{drink} est au-dessus de la position {position} sur {total}",
     "dragCancelled": "Déplacement annulé, {drink} est revenu en position {position}",
+    "dragDroppedInPlace": "{drink} déposé à sa place, position {position}",
     "dragInstructions": "Appuyez sur Espace ou Entrée pour saisir. Utilisez les flèches pour déplacer, Espace ou Entrée pour déposer, Échap pour annuler."
   },
   "learn": {

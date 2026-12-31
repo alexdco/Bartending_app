@@ -556,6 +556,7 @@
     "dragPickedUp": "已拿起{drink}，第 {position} 位，共 {total} 个",
     "dragOver": "{drink}在第 {position} 位，共 {total} 个",
     "dragCancelled": "已取消移动，{drink}回到第 {position} 位",
+    "dragDroppedInPlace": "已将{drink}放回原位，第 {position} 位",
     "dragInstructions": "按空格键或回车键拿起，用方向键移动，按空格键或回车键放下，按Esc取消。"
   },
   "learn": {

@@ -556,6 +556,7 @@
     "dragPickedUp": "{drink} selecionada, posição {position} de {total}",
     "dragOver": "{drink} está sobre a posição {position} de {total}",
     "dragCancelled": "Movimento cancelado, {drink} voltou à posição {position}",
+    "dragDroppedInPlace": "{drink} solta onde estava, posição {position}",
     "dragInstructions": "Pressione Espaço ou Enter para pegar. Use as setas para mover, Espaço ou Enter para soltar e Esc para cancelar."
   },
   "learn": {

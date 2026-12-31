@@ -556,6 +556,7 @@
     "dragPickedUp": "«{drink}» выбрано, позиция {position} из {total}",
     "dragOver": "«{drink}» над позицией {position} из {total}",
     "dragCancelled": "Перемещение отменено, «{drink}» снова на позиции {position}",
+    "dragDroppedInPlace": "«{drink}» осталось на месте, позиция {position}",
     "dragInstructions": "Нажмите Пробел или Enter, чтобы взять. Стрелки перемещают, Пробел или Enter отпускают, Escape отменяет."
   },
   "learn": {

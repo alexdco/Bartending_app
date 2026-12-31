@@ -43,7 +43,7 @@ export interface CollectionSummary {
   readonly name: string;
   /** Drinks shown under the current mocktails mode (AC-1, AC-6). */
   readonly visibleCount: number;
-  /** The newest visible drink's photo; null shows the placeholder glass. */
+  /** The first visible drink's photo in the manual order (spec 0112 AC-7); null shows the placeholder glass. */
   readonly coverImageUrl: string | null;
   readonly shareToken: string | null;
   readonly updatedAt: string;
@@ -67,7 +67,7 @@ export interface SharedCollection {
   readonly ownerDisplayName: string | null;
   /** Set only when the viewer owns it (AC-10: Manage instead of Save a copy). */
   readonly ownedCollectionId: string | null;
-  /** The newest stored drink, for og:image (AC-8); null when empty. */
+  /** The first stored drink in the manual order, for og:image (AC-8, spec 0112 AC-7); null when empty. */
   readonly cover: { readonly id: string; readonly name: string; readonly baseName: string } | null;
 }
 
@@ -259,7 +259,7 @@ export interface FetchCollectionRecipesParams {
   readonly mocktailsOnly?: boolean;
 }
 
-/** AC-5, AC-6: a collection's visible drinks, newest added first. */
+/** AC-5, AC-6: a collection's visible drinks in the owner's manual order (spec 0112). */
 export async function fetchCollectionRecipes(
   client: Client,
   collectionId: string,

@@ -157,9 +157,11 @@ export function CollectionReorderList({ id, onDone }: { id: string; onDone: () =
       return t("dragOver", { drink: nameOf(active.id), position: positionOf(over.id), total });
     },
     onDragEnd: ({ active, over }) =>
-      over === null || over.id === active.id
+      over === null
         ? t("dragCancelled", { drink: nameOf(active.id), position: positionOf(active.id) })
-        : t("moved", { drink: nameOf(active.id), position: positionOf(over.id), total }),
+        : over.id === active.id
+          ? t("dragDroppedInPlace", { drink: nameOf(active.id), position: positionOf(active.id) })
+          : t("moved", { drink: nameOf(active.id), position: positionOf(over.id), total }),
     onDragCancel: ({ active }) =>
       t("dragCancelled", { drink: nameOf(active.id), position: positionOf(active.id) }),
   };

@@ -225,6 +225,7 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "saved.dragPickedUp": ["drink", "position", "total"],
   "saved.dragOver": ["drink", "position", "total"],
   "saved.dragCancelled": ["drink", "position"],
+  "saved.dragDroppedInPlace": ["drink", "position"],
   // Spec 0073 AC-4 and AC-15: the chooser's label and messages; ru.json phrases
   // the label as label plus name and quotes the collection name in «».
   "saved.saveToCollectionLabel": ["name"],

@@ -411,4 +411,27 @@ describe("useCollectionOrder", () => {
       mocktailsOnly: false,
     });
   });
+
+  // covers: AC-3 (Back and straight back in while moves still save)
+  it("waits for moves still saving before it loads the order", async () => {
+    const pending = deferred<{ ok: true; value: undefined }>();
+    shared.moveCollectionRecipe.mockReturnValue(pending.promise);
+    const { result, queryClient } = setup();
+    act(() => {
+      result.current.move("d", 0, "drag");
+    });
+    await waitFor(() => expect(result.current.isSaving).toBe(true));
+
+    // Back unmounts the list, and gcTime 0 drops its cached order.
+    queryClient.removeQueries({ queryKey: ORDER_KEY });
+    const wrapper = ({ children }: { children: ReactNode }) =>
+      createElement(QueryClientProvider, { client: queryClient }, children);
+    renderHook(() => useCollectionOrder(ID), { wrapper });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+    expect(shared.fetchCollectionRecipes).not.toHaveBeenCalled();
+
+    await act(async () => pending.resolve({ ok: true, value: undefined }));
+
+    await waitFor(() => expect(shared.fetchCollectionRecipes).toHaveBeenCalledTimes(1));
+  });
 });

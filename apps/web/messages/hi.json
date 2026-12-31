@@ -556,6 +556,7 @@
     "dragPickedUp": "{drink} उठाया गया, {total} में से स्थान {position}",
     "dragOver": "{drink} {total} में से स्थान {position} पर है",
     "dragCancelled": "बदलाव रद्द, {drink} वापस स्थान {position} पर है",
+    "dragDroppedInPlace": "{drink} अपनी जगह पर छोड़ा गया, स्थान {position}",
     "dragInstructions": "उठाने के लिए Space या Enter दबाएँ। हिलाने के लिए तीर कुंजियाँ, छोड़ने के लिए Space या Enter, रद्द करने के लिए Escape दबाएँ।"
   },
   "learn": {
