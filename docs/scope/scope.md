@@ -37,7 +37,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 24 | Recipe ingredient unit conversion | Slice 18 | done |
 | 25 | Batch cocktail conversion | Slice 19 | in-progress |
 | 26 | Bartender Mode | Slice 20 | in-progress |
-| 27 | Recipe rating | Slice 21 | in-progress |
+| 27 | Recipe rating | Slice 21 | done |
 | 28 | Learn section | Slice 22 | done |
 | 29 | Learn quizzes | Slice 23 | in-progress |
 | 30 | Recipe comments | Slice 24 | done |
@@ -569,8 +569,8 @@ A signed in user can rate any recipe from 1 to 5 stars on its detail page, chang
   - [x] `recipe_rating_summary` function (average + count, excludes soft deleted recipes), satisfies AC-4, AC-5, AC-8 — applied via `supabase/migrations/20260917120100_recipe_rating_summary_function.sql`; verified live (`{average: null, count: 0}` for an unrated recipe)
   - [x] `recommend_recipes` extended with the rating weighted signal (5 star = 1.0, 4 star = 0.6) and rated-recipe exclusion, satisfies AC-6, AC-7, AC-8 — applied via `supabase/migrations/20260917120200_recommend_recipes_ratings_signal.sql` (full function replace, favorites/pantry/recent signals unchanged)
   - [x] Shared `ratings.ts` helpers plus the star rating UI (web and mobile): average/count display, neutral zero state, session gated picker, recommendations query invalidation on rate, satisfies AC-1 through AC-5 — `packages/shared/src/ratings.ts` (+ `ratings.test.ts`), both apps' `ratings/{use-ratings.ts,use-rating-mutations.ts,star-rating.tsx,recipe-rating.tsx}`, wired into `recipe-detail-header.tsx` on both platforms
-- [ ] Verify it: `/check verify recipe rating`
-- [ ] Test it: `/test recipe rating`
+- [x] Verify it: `/check verify recipe rating`
+- [x] Test it: `/test recipe rating`
 Spec [0024](../specs/0024-recipe-rating/index.md) · code in `supabase/migrations`, `packages/shared`, `apps/web`, `apps/mobile`
 
 ## Slice 22: Learn section
