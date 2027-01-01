@@ -1,7 +1,7 @@
 # 0024. Recipe rating
 
 **Date**: 2026-09-16
-**Status**: In Progress
+**Status**: Accepted
 **Amended**: 2027-01-01, the AC-8 write gate (Build plan step 8)
 
 ## Summary

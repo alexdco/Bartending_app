@@ -37,7 +37,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 24 | Recipe ingredient unit conversion | Slice 18 | done |
 | 25 | Batch cocktail conversion | Slice 19 | in-progress |
 | 26 | Bartender Mode | Slice 20 | in-progress |
-| 27 | Recipe rating | Slice 21 | in-progress |
+| 27 | Recipe rating | Slice 21 | done |
 | 28 | Learn section | Slice 22 | done |
 | 29 | Learn quizzes | Slice 23 | in-progress |
 | 30 | Recipe comments | Slice 24 | done |
