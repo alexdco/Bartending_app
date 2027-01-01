@@ -2,6 +2,7 @@
 
 **Date**: 2026-09-16
 **Status**: Accepted
+**Amended**: 2027-01-01, the AC-8 write gate (Build plan step 8)
 
 ## Summary
 
@@ -64,6 +65,7 @@ Primary key: `(user_id, recipe_id)`, matching the `pantry_items`/`favorites` pat
 |---|---|---|
 | Submit a rating | The rating owner | `auth.uid()` inside the RLS policy, never a client supplied `user_id` (same pattern as `pantry_items`/`favorites`) |
 | Submit a rating | Whether the session may write at all | `(select auth.jwt() ->> 'is_anonymous') = 'false'`, the same non anonymous gate `bar_members` already uses (spec 0023) |
+| Submit or change a rating | Whether the recipe may be rated | `exists (select 1 from public.recipes r where r.id = recipe_id and r.deleted_at is null)` inside the insert and update `with check`, the same gate `comments_insert`/`comments_update` use (AC-8) |
 | Show average + count | The average and count values | `recipe_rating_summary(recipe_id)`, computed from `public.ratings` filtered to that `recipe_id`, joined to `public.recipes` to exclude a `deleted_at` recipe's ratings (AC-8) |
 | Show average + count | The "no ratings yet" neutral state | Client renders it when `recipe_rating_summary` returns `count = 0` (AC-5); no new column needed |
 | Show the user's own rating in the star picker | The pre filled score | A client side fetch of the signed in user's own row from `public.ratings` for `(auth.uid(), recipe_id)`, allowed by the existing owner scoped RLS select policy |
@@ -74,11 +76,13 @@ Primary key: `(user_id, recipe_id)`, matching the `pantry_items`/`favorites` pat
 - Exactly one `ratings` row per `(user_id, recipe_id)` pair (primary key enforced), so AC-2's overwrite semantics hold without an explicit delete step.
 - `score` is always an integer 1 to 5, enforced by a check constraint, never validated only in application code (AC-9).
 - A rating on a since soft deleted recipe never contributes to `recipe_rating_summary`'s average/count or to `recommend_recipes`'s scoring (AC-8); both queries join through `public.recipes` with `deleted_at is null`.
+- No `ratings` row can be inserted, or changed, for a soft deleted recipe; RLS refuses the write with `42501` (AC-8). Rows that already exist when a recipe is soft deleted stay in place, hidden from every read path, and count again if the recipe is restored (the catalog import clears `deleted_at`).
+- `recommend_recipes` skips soft deleted recipes in every weighted signal (favorites, recent and ratings each join `public.recipes` on `deleted_at is null`), so a recipe that is gone never steers anyone's recommendations.
 - Only a non anonymous, signed in session may insert or update a `ratings` row; RLS enforces this at the database layer regardless of what the client UI allows (AC-3).
 - `recommend_recipes`'s total order (`score desc, name asc, id asc` when scoring, `name asc, id asc` for the fallback) is unchanged; the new rating signal only changes which candidates score above zero and how they compare, never the tie breaking or pagination shape.
 
 **Security model**:
-`ratings` follows the exact RLS shape of `bar_members`'s non anonymous gate combined with `favorites`'s ownership shape: select is open to the row's own `user_id` (`auth.uid() = user_id`) so the client can pre fill the star picker; insert and update both require `auth.uid() = user_id` and `(select auth.jwt() ->> 'is_anonymous') = 'false'`; delete is not exposed (no requirement to delete a rating, only to overwrite it, per AC-2). `recipe_rating_summary` is `security invoker` but requires no session, matching the existing public read policy on `recipes`. `recommend_recipes` keeps its existing `security invoker`, session required behavior; the new rating read inside it is scoped to `auth.uid()` exactly like the existing pantry and favorites reads, so a client can never see or influence another user's ratings through it.
+`ratings` follows the exact RLS shape of `bar_members`'s non anonymous gate combined with `favorites`'s ownership shape: select is open to the row's own `user_id` (`auth.uid() = user_id`) so the client can pre fill the star picker; insert and update both require `auth.uid() = user_id`, `(select auth.jwt() ->> 'is_anonymous') = 'false'`, and a live recipe (`exists` on `public.recipes` with `deleted_at is null`, matching `comments`); delete is not exposed (no requirement to delete a rating, only to overwrite it, per AC-2). `recipe_rating_summary` is `security invoker` but requires no session, matching the existing public read policy on `recipes`. `recommend_recipes` keeps its existing `security invoker`, session required behavior; the new rating read inside it is scoped to `auth.uid()` exactly like the existing pantry and favorites reads, so a client can never see or influence another user's ratings through it.
 
 **Configuration required**: none, no new environment variables or credentials.
 
@@ -91,6 +95,8 @@ Primary key: `(user_id, recipe_id)`, matching the `pantry_items`/`favorites` pat
 - Neutral rating: a user with only 1 to 3 star ratings sees no scoring change from those ratings versus having none at all, verifies **AC-6**
 - Self exclusion: a recipe the user rated (any score) never appears in their own recommendations, verifies **AC-7**
 - Soft delete: a rating on a since soft deleted recipe is excluded from both the average rating and `recommend_recipes` scoring, verifies **AC-8**
+- Deleted recipe blocked: a signed in user's insert, and a change to an existing rating, on a soft deleted recipe are both rejected with `42501`, and the existing row is left untouched, verifies **AC-8**
+- Favorites on a deleted recipe: a favorited recipe that gets soft deleted adds no weight to `recommend_recipes`, verifies the favorites invariant above
 - Invalid input: an upsert attempt with `score = 0` or `score = 6` is rejected with a constraint violation, verifies **AC-9**
 
 ## Build plan
@@ -102,6 +108,7 @@ Primary key: `(user_id, recipe_id)`, matching the `pantry_items`/`favorites` pat
 5. Build the star rating UI on the recipe detail page (web and mobile): the average + count display with the neutral zero state, and the interactive picker gated on session (disabled/hidden with a sign in prompt for a guest, pre filled with the user's own rating when signed in and already rated), satisfies **AC-1**, **AC-3**, **AC-4**, **AC-5**
 6. Wire the rating mutation to invalidate the existing recommendations query key (spec 0009's pattern, alongside the pantry and favorites mutations), so a new rating updates "You may also like" without a manual refresh
 7. Cross platform parity check: confirm both apps share the same query keys, validation, and gating behavior for the rating UI, satisfies **AC-1** through **AC-9**
+8. (Amendment, 2027-01-01) One migration, with a rollback: recreate `ratings_insert` and `ratings_update` with the live recipe `exists` clause in `with check`, and `create or replace` `recommend_recipes` adding `join public.recipes ... and deleted_at is null` to the favorites branch (pantry has no recipe, and recent is already filtered through `capped_recent_ids`). Extend the soft delete check script `supabase/tests/recipe_rating_soft_delete_check.sql` with the insert and update refusals and the favorites case, then run the security advisor. No client change: the detail page of a deleted recipe never renders the picker. Satisfies **AC-8**
 
 ## Consequences
 
@@ -116,6 +123,8 @@ Primary key: `(user_id, recipe_id)`, matching the `pantry_items`/`favorites` pat
 - Ratings of 1 to 3 stars are collected but contribute nothing to scoring yet; if usage shows most ratings cluster at 3 and below, revisit whether a neutral floor still makes sense in Follow-up.
 
 **Neutral**:
+- Ratings on a soft deleted recipe are kept, not deleted: they are already invisible, and keeping them means a restored recipe gets its ratings back. Deleting them would need a trigger on `recipes` and lose data for no user benefit.
+- The favorites fix in step 8 goes past this spec's own rating signal. It rides along because it is the same function and the same one line join, and a separate spec would cost more than it saves.
 - No changes to `recipes`, `pantry_items`, or `favorites`; this is purely additive (`ratings` table) plus one function replace (`recommend_recipes`), which keeps blast radius small and fully revertable by rolling back the migrations.
 
 ## Follow-up

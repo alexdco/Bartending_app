@@ -27,3 +27,10 @@ _Steps derived from spec 0024 acceptance criteria. `/check verify` runs these; `
 - AC-7 (rated recipes excluded from own recommendations) … covered by UI step 8
 - AC-8 (soft deleted recipe never scored or ratable) … covered by command step 4
 - AC-9 (invalid score rejected) … covered by command step 2
+
+## Amendment, 2027-01-01: AC-8 write gate (Build plan step 8)
+### Commands
+- [x] Run `supabase/tests/recipe_rating_soft_delete_check.sql` in the SQL editor → 12 PASS lines, including a new rating and a changed rating on a soft deleted recipe refused with `42501`, the existing row left at its score, and a soft deleted favorite adding no weight → AC-8 (12/12 PASS live, 2027-01-01)
+- [x] Value sourcing "whether the recipe may be rated": the same check writes against a live recipe (accepted) and a soft deleted one (refused) → AC-8
+### UI / manual
+- [ ] Signed in as the test account, change a live recipe's rating → it saves and the average updates, so the new gate does not block live recipes → AC-1, AC-2 (regression)
