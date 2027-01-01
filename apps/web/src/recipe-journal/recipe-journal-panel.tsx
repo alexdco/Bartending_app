@@ -226,8 +226,11 @@ function MadeItSection({ recipeId, drinkName, makeCount, lastMadeOn, latest }: M
   return (
     <div className="flex flex-col gap-two">
       <div className="flex flex-wrap items-center gap-three">
-        <Button onClick={log} aria-label={t("madeThisLabel", { drink: drinkName })}>
+        {/* WCAG 2.5.3: the accessible name starts with the visible text, and the
+            hidden drink name keeps the context for screen readers (spec 0058). */}
+        <Button onClick={log}>
           {t("madeThis")}
+          <span className="sr-only"> ({drinkName})</span>
         </Button>
         {makeCount === 0 || lastMadeOn === null ? (
           <Text variant="body" muted>

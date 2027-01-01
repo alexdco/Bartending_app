@@ -1896,7 +1896,6 @@
     "counter": "{remaining, plural, one {# character left} other {# characters left}}",
     "noteSaveFailed": "Couldn't save your note, try again",
     "madeThis": "I made this",
-    "madeThisLabel": "Log that you made {drink}",
     "notMadeYet": "You haven't logged this drink yet",
     "madeCount": "{count, plural, one {Made it # time} other {Made it # times}}, last on {date}",
     "logFailed": "Couldn't log {drink}, try again",

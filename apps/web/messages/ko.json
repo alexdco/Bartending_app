@@ -1896,7 +1896,6 @@
     "counter": "{remaining, plural, other {#자 남음}}",
     "noteSaveFailed": "메모를 저장하지 못했어요. 다시 시도해 주세요",
     "madeThis": "만들었어요",
-    "madeThisLabel": "{drink}을(를) 만들었다고 기록",
     "notMadeYet": "아직 이 음료를 기록하지 않았어요",
     "madeCount": "{count, plural, other {#번 만들었어요}}, 마지막: {date}",
     "logFailed": "{drink}을(를) 기록하지 못했어요. 다시 시도해 주세요",

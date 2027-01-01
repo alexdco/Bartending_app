@@ -1896,7 +1896,6 @@
     "counter": "{remaining, plural, one {# अक्षर बाकी} other {# अक्षर बाकी}}",
     "noteSaveFailed": "आपका नोट सेव नहीं हो सका, फिर से कोशिश करें",
     "madeThis": "मैंने बनाया",
-    "madeThisLabel": "दर्ज करें कि आपने {drink} बनाया",
     "notMadeYet": "आपने यह ड्रिंक अभी तक दर्ज नहीं किया है",
     "madeCount": "{count, plural, one {# बार बनाया} other {# बार बनाया}}, आख़िरी बार {date}",
     "logFailed": "{drink} दर्ज नहीं हो सका, फिर से कोशिश करें",

@@ -1896,7 +1896,6 @@
     "counter": "{remaining, plural, other {还可输入 # 个字}}",
     "noteSaveFailed": "无法保存你的笔记，请重试",
     "madeThis": "我做过了",
-    "madeThisLabel": "记录你做过{drink}",
     "notMadeYet": "你还没有记录过这款饮品",
     "madeCount": "{count, plural, other {做过 # 次}}，最近一次：{date}",
     "logFailed": "无法记录{drink}，请重试",

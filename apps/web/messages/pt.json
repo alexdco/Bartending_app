@@ -1896,7 +1896,6 @@
     "counter": "{remaining, plural, one {Resta # caractere} other {Restam # caracteres}}",
     "noteSaveFailed": "Não foi possível salvar sua nota, tente de novo",
     "madeThis": "Eu preparei",
-    "madeThisLabel": "Registrar que você preparou {drink}",
     "notMadeYet": "Você ainda não registrou este drink",
     "madeCount": "{count, plural, one {Preparado # vez} other {Preparado # vezes}}, a última em {date}",
     "logFailed": "Não foi possível registrar {drink}, tente de novo",

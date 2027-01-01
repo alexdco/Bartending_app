@@ -245,7 +245,6 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "party.sharedBy": ["name"],
   // Spec 0079 personal notes and made it log: a drink name or an entry date;
   // ru.json quotes the drink in «» or phrases it as label plus value.
-  "recipeJournal.madeThisLabel": ["drink"],
   "recipeJournal.madeCount": ["date"],
   "recipeJournal.logFailed": ["drink"],
   "recipeJournal.logLimit": ["drink"],
