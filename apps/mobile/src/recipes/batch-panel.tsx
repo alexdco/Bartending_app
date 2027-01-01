@@ -6,6 +6,7 @@ import { Card } from "@/components/card";
 import { Chip } from "@/components/chip";
 import { Input } from "@/components/input";
 import { Text } from "@/components/text";
+import { dilutionLabel, METHOD_HINT_KEYS, SCOPE_KEYS } from "@/recipes/batch-labels";
 import { BatchResultLines } from "@/recipes/batch-result-lines";
 import { Spacing } from "@/constants/theme";
 import {
@@ -33,8 +34,6 @@ import {
   validateServings,
   type BatchScope,
   type BatchUnit,
-  type DilutionHintMethod,
-  type DilutionLevel,
   type PartSizeUnit,
   type RecipeIngredientDetail,
   type RecipeMethod,
@@ -56,28 +55,6 @@ export interface BatchPanelProps {
   servingsInput?: string;
   onServingsInputChange?: (value: string) => void;
 }
-
-const SCOPE_LABELS: Record<BatchScope, string> = {
-  everything: "Everything",
-  alcohol_only: "Alcohol only",
-  except_citrus: "Everything except citrus",
-  custom: "Custom selection",
-};
-
-const DILUTION_LABELS: Record<DilutionLevel, string> = {
-  none: "None",
-  "15": "15%",
-  "20": "20%",
-  "25": "25%",
-  custom: "Custom",
-};
-
-const METHOD_HINT_KEYS = {
-  stir: "batch.methodHintStir",
-  shake: "batch.methodHintShake",
-  build: "batch.methodHintBuild",
-  blend: "batch.methodHintBlend",
-} as const satisfies Record<DilutionHintMethod, string>;
 
 export function BatchPanel({
   recipeId,
@@ -224,19 +201,19 @@ export function BatchPanel({
 
   return (
     <Card style={styles.card}>
-      <Text variant="heading">Batch this recipe</Text>
+      <Text variant="heading">{t("batch.title")}</Text>
 
       <Input
-        label="Servings"
+        label={t("batch.servings")}
         keyboardType="numeric"
         value={servingsInput}
         onChangeText={setServingsInput}
         error={servingsError}
-        placeholder="e.g. 50"
+        placeholder={t("batch.servingsPlaceholder")}
       />
 
       <View style={styles.group}>
-        <Text variant="label">Scope</Text>
+        <Text variant="label">{t("batch.scope")}</Text>
         <View style={styles.chipRow}>
           {BATCH_SCOPES.map((candidate) => (
             <Chip
@@ -244,7 +221,7 @@ export function BatchPanel({
               selected={scope === candidate}
               onSelectedChange={() => handleScopeChange(candidate)}
             >
-              {SCOPE_LABELS[candidate]}
+              {t(SCOPE_KEYS[candidate])}
             </Chip>
           ))}
         </View>
@@ -252,7 +229,7 @@ export function BatchPanel({
 
       {scope === "custom" && (
         <View style={styles.group}>
-          <Text variant="label">Include</Text>
+          <Text variant="label">{t("batch.include")}</Text>
           {ingredients.filter(isBatchableIngredient).map((ingredient) => (
             <Chip
               key={mocktailLineKey(ingredient)}
@@ -266,7 +243,7 @@ export function BatchPanel({
       )}
 
       <View style={styles.group}>
-        <Text variant="label">Unit</Text>
+        <Text variant="label">{t("batch.unit")}</Text>
         <View style={styles.chipRow}>
           {BATCH_UNITS.map((candidate) => (
             <Chip
@@ -282,7 +259,7 @@ export function BatchPanel({
 
       {hasParts && (
         <Input
-          label={`Size of 1 part (${partSize.unit})`}
+          label={t("batch.partSize", { unit: partSize.unit })}
           keyboardType="decimal-pad"
           value={partSize.input}
           onChangeText={(input) => setPartSize({ input, unit: partSize.unit })}
@@ -291,7 +268,7 @@ export function BatchPanel({
       )}
 
       <View style={styles.group}>
-        <Text variant="label">Dilution</Text>
+        <Text variant="label">{t("batch.dilution")}</Text>
         <View style={styles.chipRow}>
           {DILUTION_LEVELS.map((candidate) => (
             <Chip
@@ -299,7 +276,7 @@ export function BatchPanel({
               selected={dilutionLevel === candidate}
               onSelectedChange={() => setDilution(pickDilution(syncedDilution, candidate))}
             >
-              {DILUTION_LABELS[candidate]}
+              {dilutionLabel(t, candidate)}
             </Chip>
           ))}
         </View>
@@ -310,12 +287,12 @@ export function BatchPanel({
         )}
         {dilutionLevel === "custom" && (
           <Input
-            label="Custom dilution percent"
+            label={t("batch.customDilutionLabel")}
             keyboardType="decimal-pad"
             value={customDilutionInput}
             onChangeText={setCustomDilutionInput}
             error={customDilutionError}
-            placeholder="e.g. 18"
+            placeholder={t("batch.customDilutionPlaceholder")}
           />
         )}
       </View>

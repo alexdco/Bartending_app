@@ -13,6 +13,16 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "drinkIdeas.optionalGarnish": ["name"],
   // A batch amount in parentheses, label free in every locale (spec 0054 AC-13).
   "batch.approx": ["amount"],
+  // Spec 0113: the batch labels moved into i18next (reviewed on web already)
+  // and the standalone batch calculator. The new ones owe the native reviewer pass.
+  "batch.partSize": ["unit"],
+  "batch.percent": ["value"],
+  "batch.copyLine": ["amount", "name"],
+  "batchCalculator.removeRow": ["name"],
+  "batchCalculator.removeEmptyRow": ["number"],
+  "batchCalculator.maxRows": ["max"],
+  "batchCalculator.copyHeader": ["dilution"],
+  "batchCalculator.copyDilution": ["percent"],
   // Spec 0078 AC-4, AC-6: the strength estimate. Each value is an already
   // formatted number or range; ru.json keeps every one standing alone after
   // its label.

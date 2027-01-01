@@ -101,6 +101,13 @@ export const REVIEWED_PLACEHOLDER_MESSAGES: Readonly<Record<string, readonly str
   "batch.countSprig": ["value"],
   "batch.countWheel": ["value"],
   "batch.approx": ["amount"],
+  // Spec 0113: the standalone batch calculator. Owes the native reviewer pass.
+  "batch.copyLine": ["amount", "name"],
+  "batchCalculator.removeRow": ["name"],
+  "batchCalculator.removeEmptyRow": ["number"],
+  "batchCalculator.maxRows": ["max"],
+  "batchCalculator.copyHeader": ["dilution"],
+  "batchCalculator.copyDilution": ["percent"],
   "drinkIdeas.quotaExceededUntil": ["time"],
   // The AI idea's garnish, label plus value in every locale (spec 0059 AC-2).
   "drinkIdeas.garnish": ["name"],

@@ -3,6 +3,7 @@
 
 export type MenuItemId =
   | "party"
+  | "batch"
   | "shopping"
   | "scan"
   | "starterKit"
@@ -30,7 +31,7 @@ export interface MenuAudience {
 }
 
 const GROUPS: readonly MenuGroup[] = [
-  { id: "plan", items: ["party", "shopping", "scan", "starterKit"] },
+  { id: "plan", items: ["party", "batch", "shopping", "scan", "starterKit"] },
   { id: "discover", items: ["popular", "taste", "learn", "quizzes"] },
   { id: "create", items: ["invent", "myRecipes", "submit", "service"] },
 ];

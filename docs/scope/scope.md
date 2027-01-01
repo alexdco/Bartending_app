@@ -170,6 +170,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 157 | Fuzzy search on translated names | Slice 43 | planned |
 | 158 | Mobile ingredient list strings to i18next | Slice 43 | planned |
 | 159 | Offline recipe reading on mobile | Slice 43 | planned |
+| 160 | Standalone batch calculator | Slice 44 | done |
 
 ## Foundations
 
@@ -2045,8 +2046,25 @@ Keep recently opened recipes readable with no signal: persist the recipe detail 
 **Done when:** a recipe opened once still opens and reads with no network after an app restart, within a lifetime the spec sets, with its glossary terms linked.
 - [ ] Design it (spec): `/architect offline recipe reading on mobile`
 
+## Slice 44: Standalone batch calculator
+
+### 160. Standalone batch calculator · done
+A batch calculator with no recipe: you add ingredient rows (catalog search or a custom name), an amount, and one of the 23 DB units, and get the same batch result as the recipe page (servings, output unit, dilution with a method picker, scope). Opens from the mobile Menu (Plan group) and the web pantry dropdown, works for guests, keeps a draft on the device, and copies the result as text.
+**Done when:** a guest can build a batch from typed rows on web and mobile, see it match the recipe page math for the same lines, leave and come back to the same draft, and copy the result.
+- [x] Design it (spec): [0113](../specs/0113-standalone-batch-calculator/index.md)
+- [x] Build it: `/develop standalone batch calculator` (built in `13d93df`, `ccef5f3`, `6d3ffc7` on `feat/standalone-batch-calculator`)
+  - [x] Shared core: draft model, row helpers, `parseBatchAmount`, `toBatchInputs`, draft reading, and `countsAlwaysScale` in `computeBatch`, satisfies AC-2, AC-5, AC-9, AC-10, AC-14
+  - [x] Thin thread on web and mobile: `/batch` route, the pantry dropdown entry, the Menu item and icon, one row through to a live result, the mobile batch strings moved to i18next, satisfies AC-1, AC-4, AC-5, AC-7, AC-13
+  - [x] Rows, search, and full controls: add, remove, clear all, search linking, category lookup, custom type picker, dilution and method, scope, part size, blocked hints, mocktails only rules, satisfies AC-2, AC-3, AC-6, AC-7, AC-8, AC-9, AC-11
+  - [x] Draft, copy, and strings: device draft on both apps, copy result, every key in nine locales, satisfies AC-4, AC-10, AC-12, AC-13
+- [x] Verify it: `/check verify standalone batch calculator` (verified 2026-12-31 on web and the Android emulator; all 14 ACs met)
+- [x] Test it: `/test standalone batch calculator` (2026-12-31: hook, copy, and label unit tests plus a web smoke test, all passing)
+Spec [0113](../specs/0113-standalone-batch-calculator/index.md) · code in `packages/shared`, `apps/web`, `apps/mobile`
+
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
+- **Batch calculator from a recipe**: copy a recipe's lines into the standalone calculator to edit (feature 160) · from spec 0113
+- **Batch calculator usage event**: a `batch_calculator_used` PostHog event with the row count and unit only, if usage matters (feature 160) · from spec 0113
 - **Store keyword tuning**: revisit listing keywords with App Store and Play search analytics about a month after launch (feature 60) · from spec 0057
 - **Korean, Hindi, and Russian store listings**: they see the English listing until those markets show installs (feature 60) · from spec 0057
 - **Store preview video**: an App Store preview and a Play promo video, likely reusing the screenshot Maestro flows with `record_screen`, once launch data shows it is worth it (feature 82) · from spec 0060

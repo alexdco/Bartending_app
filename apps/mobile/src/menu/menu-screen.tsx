@@ -31,6 +31,11 @@ const ITEMS: Readonly<Record<MenuItemId, MenuItem>> = {
     labelKey: "party.title",
     icon: { ios: "party.popper", android: "celebration", web: "celebration" },
   },
+  // Spec 0113 AC-1.
+  batch: {
+    labelKey: "batchCalculator.title",
+    icon: { ios: "flask", android: "science", web: "science" },
+  },
   shopping: {
     labelKey: "nav.shoppingList",
     icon: { ios: "checklist", android: "checklist", web: "checklist" },
@@ -90,6 +95,7 @@ export function MenuScreen() {
 
   const open: Readonly<Record<MenuItemId, () => void>> = {
     party: () => router.push("/party"),
+    batch: () => router.push("/batch"),
     shopping: () => goToTab({ pathname: "/my-bar", params: { section: "shopping" } }),
     scan: () => router.push("/pantry-scan"),
     starterKit: () => router.push("/starter-kit"),

@@ -8,6 +8,7 @@ describe("menuGroups (spec 0108 AC-4, AC-6)", () => {
   it("lists every feature for a signed in bartender", () => {
     expect(itemsFor({ mocktailsOnly: false, bartender: true })).toEqual([
       "party",
+      "batch",
       "shopping",
       "scan",
       "starterKit",
@@ -33,6 +34,7 @@ describe("menuGroups (spec 0108 AC-4, AC-6)", () => {
     const items = itemsFor({ mocktailsOnly: true, bartender: true });
     expect(items).toEqual([
       "party",
+      "batch",
       "shopping",
       "scan",
       "starterKit",
