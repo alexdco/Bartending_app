@@ -997,12 +997,12 @@ Playwright plus `@axe-core/playwright` on key web pages, run in CI, plus a look 
 - [x] Design it (spec): `/architect automated accessibility checks`
 - [ ] Build it: `/develop automated accessibility checks`
   - [ ] Thin thread: gate on feature 48's `ci.yml`, Playwright plus axe with one shared anonymous session scanning the `en` home page locally, then the parallel `a11y` CI job green, proven red, and guarded against missing variables, satisfies AC-1, AC-4, AC-5, AC-8, AC-9, AC-10, AC-12, AC-13, AC-14
-  - [ ] Variants and overlays: desktop and phone in light and dark, plus the age gate and consent banner scan, with their fixes, satisfies AC-2, AC-3
-  - [ ] Every fixture page and locale with its fixes (including the empty pantry, favorites, and shopping list), the render guard, and the exceptions guard, turning on with an empty exceptions list, satisfies AC-1, AC-6, AC-7, AC-11
+  - [x] Variants and overlays: desktop and phone in light and dark, plus the age gate and consent banner scan, with their fixes, satisfies AC-2, AC-3
+  - [x] Every fixture page and locale with its fixes (including the empty pantry, favorites, and shopping list), the render guard, and the exceptions guard, turning on with an empty exceptions list, satisfies AC-1, AC-6, AC-7, AC-11
   - [ ] Mobile no lint note and `/sync` handoff, satisfies AC-15
 - [ ] Verify it: `/check verify automated accessibility checks`
 - [ ] Test it: `/test automated accessibility checks`
-Spec [0058](../specs/0058-automated-accessibility-checks/index.md) · code in `apps/web/e2e`, `apps/web/playwright.config.ts`, `.github/workflows/ci.yml`, `packages/shared/src/tokens.ts`, `apps/web/src/favorites`
+Spec [0058](../specs/0058-automated-accessibility-checks/index.md) · code in `apps/web/e2e`, `apps/web/playwright.config.ts`, `.github/workflows/ci.yml`, `packages/shared/src/tokens.ts`, `apps/web/src/favorites`, `apps/web/src/recipe-journal`
 
 ### 81. Drink idea names and garnish · in-progress
 The shared drink idea prompt lets an idea's name claim a mixer the recipe lacks (soda, tonic) or borrow a cocktail name (Margarita, Mojito), and lets the steps add a garnish the pantry does not hold, in every language. Found by the Opus review of live Chinese ideas (spec 0052, feature 74), which judged it not language specific.

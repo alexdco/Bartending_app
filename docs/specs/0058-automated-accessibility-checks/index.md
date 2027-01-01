@@ -1,7 +1,7 @@
 # 0058. Automated accessibility checks with Playwright and axe in CI
 
 **Date**: 2026-11-15
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
