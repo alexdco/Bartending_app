@@ -1,5 +1,6 @@
-# Lint, typecheck, and test on every push and every PR into main (spec 0039).
-# Uses no secrets: no check reads env vars.
+# Lint, typecheck, and test on every push and every PR into main (spec 0039),
+# plus the accessibility scans (spec 0058). Uses no secrets: the a11y job reads
+# only public repository variables.
 name: CI
 
 on:
@@ -35,3 +36,38 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+
+  # Accessibility scans with Playwright and axe, in parallel to `check`
+  # (spec 0058). Builds and serves the web app against the live Supabase
+  # project, using only its public URL and publishable key.
+  a11y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Require Supabase variables
+        run: |
+          for v in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Missing repository variable $v (Settings, Secrets and variables, Actions, Variables)"; exit 1; fi
+          done
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      # Build web directly: turbo's strict env mode would strip NEXT_PUBLIC_*.
+      - run: pnpm --filter web build
+      - run: pnpm --filter web test:a11y
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          retention-days: 14
