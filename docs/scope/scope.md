@@ -2057,7 +2057,7 @@ A batch calculator with no recipe: you add ingredient rows (catalog search or a 
   - [x] Thin thread on web and mobile: `/batch` route, the pantry dropdown entry, the Menu item and icon, one row through to a live result, the mobile batch strings moved to i18next, satisfies AC-1, AC-4, AC-5, AC-7, AC-13
   - [x] Rows, search, and full controls: add, remove, clear all, search linking, category lookup, custom type picker, dilution and method, scope, part size, blocked hints, mocktails only rules, satisfies AC-2, AC-3, AC-6, AC-7, AC-8, AC-9, AC-11
   - [x] Draft, copy, and strings: device draft on both apps, copy result, every key in nine locales, satisfies AC-4, AC-10, AC-12, AC-13
-- [ ] Verify it: `/check verify standalone batch calculator`
+- [x] Verify it: `/check verify standalone batch calculator` (verified 2026-12-31 on web and the Android emulator; all 14 ACs met)
 - [ ] Test it: `/test standalone batch calculator`
 Spec [0113](../specs/0113-standalone-batch-calculator/index.md) · code in `packages/shared`, `apps/web`, `apps/mobile`
 
