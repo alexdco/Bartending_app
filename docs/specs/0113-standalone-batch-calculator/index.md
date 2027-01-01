@@ -1,7 +1,7 @@
 # 0113. Standalone batch calculator
 
 **Date**: 2026-12-31
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

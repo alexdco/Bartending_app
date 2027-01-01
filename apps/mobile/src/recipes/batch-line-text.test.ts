@@ -103,4 +103,34 @@ describe("batchCopyText on mobile (spec 0113 AC-12)", () => {
     const undiluted = { ...draft, dilutionLevel: "none" as const, dilutionPicked: true };
     expect(copyFor("en", undiluted).split("\n")[0]).toBe("Batch for 10 servings, no dilution");
   });
+
+  it("uses the singular for one serving", () => {
+    const one = { ...draft, servings: "1" };
+    expect(copyFor("en", one).split("\n")[0]).toBe("Batch for 1 serving, 20% dilution");
+  });
+
+  it("picks the Russian few form for two to four servings", () => {
+    const three = { ...draft, servings: "3" };
+    expect(copyFor("ru", three).split("\n")[0]).toBe("Батч на 3 порции, разбавление 20%");
+  });
+
+  it("writes a decimal custom dilution in the locale's format", () => {
+    const custom = {
+      ...draft,
+      dilutionLevel: "custom" as const,
+      dilutionPicked: true,
+      customDilution: "17.5",
+    };
+    expect(copyFor("en", custom).split("\n")[0]).toBe("Batch for 10 servings, 17.5% dilution");
+    expect(copyFor("fr", custom).split("\n")[0]).toBe(
+      "Batch pour 10 portions, 17,5\u202F% de dilution",
+    );
+  });
+
+  it("copies only the ingredients the scope includes", () => {
+    const noCitrus = { ...draft, scope: "except_citrus" as const };
+    const lines = copyFor("en", noCitrus).split("\n");
+    expect(lines.some((line) => line.startsWith("Lemon"))).toBe(false);
+    expect(lines.some((line) => line.startsWith("Gin:"))).toBe(true);
+  });
 });

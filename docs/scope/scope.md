@@ -170,7 +170,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 157 | Fuzzy search on translated names | Slice 43 | planned |
 | 158 | Mobile ingredient list strings to i18next | Slice 43 | planned |
 | 159 | Offline recipe reading on mobile | Slice 43 | planned |
-| 160 | Standalone batch calculator | Slice 44 | in-progress |
+| 160 | Standalone batch calculator | Slice 44 | done |
 
 ## Foundations
 
@@ -2048,7 +2048,7 @@ Keep recently opened recipes readable with no signal: persist the recipe detail 
 
 ## Slice 44: Standalone batch calculator
 
-### 160. Standalone batch calculator · in-progress
+### 160. Standalone batch calculator · done
 A batch calculator with no recipe: you add ingredient rows (catalog search or a custom name), an amount, and one of the 23 DB units, and get the same batch result as the recipe page (servings, output unit, dilution with a method picker, scope). Opens from the mobile Menu (Plan group) and the web pantry dropdown, works for guests, keeps a draft on the device, and copies the result as text.
 **Done when:** a guest can build a batch from typed rows on web and mobile, see it match the recipe page math for the same lines, leave and come back to the same draft, and copy the result.
 - [x] Design it (spec): [0113](../specs/0113-standalone-batch-calculator/index.md)
@@ -2058,7 +2058,7 @@ A batch calculator with no recipe: you add ingredient rows (catalog search or a 
   - [x] Rows, search, and full controls: add, remove, clear all, search linking, category lookup, custom type picker, dilution and method, scope, part size, blocked hints, mocktails only rules, satisfies AC-2, AC-3, AC-6, AC-7, AC-8, AC-9, AC-11
   - [x] Draft, copy, and strings: device draft on both apps, copy result, every key in nine locales, satisfies AC-4, AC-10, AC-12, AC-13
 - [x] Verify it: `/check verify standalone batch calculator` (verified 2026-12-31 on web and the Android emulator; all 14 ACs met)
-- [ ] Test it: `/test standalone batch calculator`
+- [x] Test it: `/test standalone batch calculator` (2026-12-31: hook, copy, and label unit tests plus a web smoke test, all passing)
 Spec [0113](../specs/0113-standalone-batch-calculator/index.md) · code in `packages/shared`, `apps/web`, `apps/mobile`
 
 ## Deferred
