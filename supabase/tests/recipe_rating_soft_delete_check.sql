@@ -1,6 +1,8 @@
 -- Hand run database checks for spec 0024 AC-8 (a soft deleted recipe's
--- ratings never count). Paste into the Supabase SQL editor after applying
--- 20261231120000_recommend_recipes_skip_deleted_rated.sql.
+-- ratings never count, and it can never be rated). Paste into the Supabase
+-- SQL editor after applying
+-- 20261231120000_recommend_recipes_skip_deleted_rated.sql and
+-- 20270101120000_ratings_live_recipe_gate.sql.
 --
 -- Runs inside begin ... rollback. The DO block always ends by raising an
 -- exception, so the seeded user, rating, and soft delete are rolled back.
@@ -65,6 +67,8 @@ declare
   v_user uuid := gen_random_uuid();
   v_rated uuid;
   v_other uuid;
+  v_fav_user uuid := gen_random_uuid();
+  v_fav uuid;
   v_res text;
 begin
   insert into auth.users (id, aud, role, is_anonymous, created_at, updated_at)
@@ -103,14 +107,38 @@ begin
     format($q$select count(*)::text from public.recommend_recipes(page_limit => 50) where id = %L$q$, v_rated));
   v_report := v_report || pg_temp.line(v_res = '0', 'AC-8 a soft deleted recipe is never recommended', v_res);
 
-  -- AC-8 "can never be rated": the spec's design gates this in the UI only
-  -- (no deleted_at check in the ratings policies), so this line reports
-  -- today's database behavior instead of passing or failing. Such a rating
-  -- is still excluded from the average, the count, and scoring (above).
+  -- AC-8 "can never be rated": the insert and update policies require a
+  -- live recipe (20270101120000_ratings_live_recipe_gate.sql).
   update public.recipes set deleted_at = now() where id = v_other;
   v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_user),
     format($q$insert into public.ratings (user_id, recipe_id, score) values (%L, %L, 4) returning 'ok'$q$, v_user, v_other));
-  v_report := v_report || format(E'\nINFO a direct insert of a rating on a soft deleted recipe returns: %s', v_res);
+  v_report := v_report || pg_temp.line(v_res like 'ERR:42501:%', 'AC-8 a new rating on a soft deleted recipe is refused by RLS', v_res);
+
+  v_res := pg_temp.run_as('authenticated', pg_temp.claims(v_user),
+    format($q$update public.ratings set score = 2 where user_id = %L and recipe_id = %L returning 'ok'$q$, v_user, v_rated));
+  v_report := v_report || pg_temp.line(v_res like 'ERR:42501:%', 'AC-8 changing an existing rating on a soft deleted recipe is refused by RLS', v_res);
+
+  v_res := (select format('rows=%s score=%s', count(*), max(ra.score)) from public.ratings ra where ra.user_id = v_user and ra.recipe_id = v_rated);
+  v_report := v_report || pg_temp.line(v_res = 'rows=1 score=5', 'AC-8 the existing rating is kept untouched', v_res);
+
+  v_res := (select format('rows=%s', count(*)) from public.ratings ra where ra.user_id = v_user and ra.recipe_id = v_other);
+  v_report := v_report || pg_temp.line(v_res = 'rows=0', 'AC-8 no rating row was stored for the soft deleted recipe', v_res);
+
+  -- Favorites branch: a second user whose only signal is one favorite.
+  insert into auth.users (id, aud, role, is_anonymous, created_at, updated_at)
+  values (v_fav_user, 'authenticated', 'authenticated', false, now(), now());
+  select r.id into v_fav from public.recipes r
+  where r.deleted_at is null
+    and exists (select 1 from public.recipe_ingredients ri where ri.recipe_id = r.id)
+  order by r.id limit 1;
+  insert into public.favorites (user_id, recipe_id) values (v_fav_user, v_fav);
+
+  v_res := pg_temp.recs_shape(v_fav_user);
+  v_report := v_report || pg_temp.line(v_res not like 'scored=0 %', 'setup: a live favorite produces scored rows', v_res);
+
+  update public.recipes set deleted_at = now() where id = v_fav;
+  v_res := pg_temp.recs_shape(v_fav_user);
+  v_report := v_report || pg_temp.line(v_res like 'scored=0 %', 'a soft deleted favorite no longer weights recommendations', v_res);
 
   raise exception 'recipe rating soft delete check (rolled back):%', v_report;
 end;
