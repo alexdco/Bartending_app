@@ -14,7 +14,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p tsconfig.sw.json",
     "build-sw": "tsx ./scripts/build-sw.mjs",
-    "test:e2e": "playwright test --project=smoke"
+    "test:e2e": "playwright test --project=smoke",
+    "test:a11y": "playwright test --project=desktop-light --project=desktop-dark --project=phone-light --project=phone-dark"
   },
   "dependencies": {
     "@bartendingapp/shared": "workspace:*",
@@ -40,6 +41,7 @@
     "tailwindcss": "^4.3.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@formatjs/icu-messageformat-parser": "^3.5.23",
     "@playwright/test": "^1.66.1",
     "@types/mdast": "^4.0.4",

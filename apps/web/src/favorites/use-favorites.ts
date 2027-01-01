@@ -8,6 +8,7 @@ import {
   fetchFavoriteRecipes,
   type Locale,
 } from "@bartendingapp/shared";
+import { useSession } from "@/auth/use-session";
 import { supabase } from "@/lib/supabase";
 import { useMocktailsQuery } from "@/mocktails/use-mocktails-query";
 
@@ -49,9 +50,12 @@ export function useFavoriteRecipes() {
   const locale = useLocale() as Locale;
   // Spec 0063 AC-5: unsafe favorites stay stored but are not returned.
   const { mocktailsOnly, ready } = useMocktailsQuery();
+  // Wait for the guest session like usePantry does, so a first visit never
+  // queries before the session exists (spec 0058).
+  const { session } = useSession();
 
   return useInfiniteQuery({
     ...favoriteRecipesQueryOptions(locale, mocktailsOnly),
-    enabled: ready,
+    enabled: session !== null && ready,
   });
 }

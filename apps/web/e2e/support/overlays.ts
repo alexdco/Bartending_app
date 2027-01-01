@@ -17,13 +17,18 @@ export async function seedConsentDismissed(page: Page): Promise<void> {
   ] as const);
 }
 
-/** Dismisses the age gate (as a confirmed adult) and the consent banner. */
-export async function seedOverlaysDismissed(page: Page): Promise<void> {
-  await seedConsentDismissed(page);
+/** Confirms the age gate only, so the consent banner shows (spec 0037 AC-15). */
+export async function seedAgeConfirmed(page: Page): Promise<void> {
   await page.addInitScript(([key, value]) => window.localStorage.setItem(key, value), [
     AGE_CONFIRMED_KEY,
     AGE_GATE_VERSION,
   ] as const);
+}
+
+/** Dismisses the age gate (as a confirmed adult) and the consent banner. */
+export async function seedOverlaysDismissed(page: Page): Promise<void> {
+  await seedConsentDismissed(page);
+  await seedAgeConfirmed(page);
 }
 
 /** Fails if the age gate or the consent banner shows after load (spec 0101 AC-9). */
