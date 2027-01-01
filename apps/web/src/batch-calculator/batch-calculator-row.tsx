@@ -116,8 +116,9 @@ export function BatchCalculatorRow({
           ref={nameAreaRef}
           className="relative col-span-2 sm:col-span-1"
           onBlur={(event) => {
-            // A tap on a suggestion moves focus into the list: the pick wins
-            // over the blur it causes (AC-3).
+            // Tabbing into the list moves focus there and must not close it.
+            // A mouse or tap press keeps focus in the field instead (the
+            // suggestion's onMouseDown), so the pick wins over the blur (AC-3).
             if (nameAreaRef.current?.contains(event.relatedTarget as Node | null)) return;
             setFocused(false);
             onNameCommit();
@@ -134,7 +135,12 @@ export function BatchCalculatorRow({
             aria-controls={listId}
             aria-autocomplete="list"
             onFocus={() => setFocused(true)}
-            onChange={(event) => onNameChange(event.target.value)}
+            onChange={(event) => {
+              // A pick keeps focus in the field, so typing again must reopen
+              // the search without a blur and refocus first.
+              setFocused(true);
+              onNameChange(event.target.value);
+            }}
             onKeyDown={(event) => {
               if (event.key === "Escape") setFocused(false);
             }}
@@ -159,6 +165,11 @@ export function BatchCalculatorRow({
                       <button
                         type="button"
                         className="block w-full px-three py-two text-left text-body text-text hover:bg-surface-selected focus-visible:bg-surface-selected focus-visible:outline-none"
+                        // Keep focus in the name field so its blur can't close
+                        // the list before the click lands. Safari never focuses
+                        // a button on click, so the relatedTarget check alone
+                        // would lose the pick there (AC-3).
+                        onMouseDown={(event) => event.preventDefault()}
                         onClick={() => {
                           onPick(ingredient);
                           setFocused(false);

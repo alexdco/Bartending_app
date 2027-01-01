@@ -25,14 +25,22 @@ const result = (page: Page) => page.getByRole("region", { name: t.resultHeading,
 const chip = (page: Page, group: string, name: string) =>
   page.getByRole("group", { name: group, exact: true }).getByRole("button", { name, exact: true });
 
+// Presses and releases the mouse in two steps. Between them, focus must still
+// be in the name field and the list still open: Safari never focuses a button
+// on click, so a pick that relied on the button taking focus would lose the
+// list to the blur before the click lands (AC-3).
 async function pickFromCatalog(page: Page, index: number, name: string): Promise<void> {
-  await nameField(page, index).fill(name);
-  await page
-    .getByRole("listbox", { name: t.nameLabel, exact: true })
-    .getByRole("option", { name, exact: true })
-    .getByRole("button")
-    .click();
-  await expect(nameField(page, index)).toHaveValue(name);
+  const field = nameField(page, index);
+  await field.fill(name);
+  const listbox = page.getByRole("listbox", { name: t.nameLabel, exact: true });
+  const suggestion = listbox.getByRole("option", { name, exact: true }).getByRole("button");
+  await suggestion.hover();
+  await page.mouse.down();
+  await expect(field).toBeFocused();
+  await expect(suggestion).toBeVisible();
+  await page.mouse.up();
+  await expect(field).toHaveValue(name);
+  await expect(listbox).toHaveCount(0);
 }
 
 test("batch calculator: build, copy, and restore a draft", async ({ page }) => {
@@ -130,6 +138,28 @@ test("batch calculator: build, copy, and restore a draft", async ({ page }) => {
   await expect(page.getByRole("combobox", { name: t.nameLabel, exact: true })).toHaveCount(1);
   await expect(nameField(page, 0)).toHaveValue("");
   await expect(result(page)).toContainText(t.hintServings);
+});
+
+test("batch calculator: editing a picked name unlinks it and searches again at once", async ({
+  page,
+}) => {
+  await seedOverlaysDismissed(page);
+  await gotoOk(page, batchPath);
+  await expect(nameField(page, 0)).toBeEditable();
+
+  await pickFromCatalog(page, 0, campari);
+  await expect(page.getByText(t.catalogBadge, { exact: true })).toBeVisible();
+
+  // Focus is still in the field after the pick, so typing needs no refocus.
+  await page.keyboard.press("Backspace");
+
+  await expect(nameField(page, 0)).toHaveValue(campari.slice(0, -1));
+  await expect(page.getByText(t.catalogBadge, { exact: true })).toHaveCount(0);
+  await expect(
+    page
+      .getByRole("listbox", { name: t.nameLabel, exact: true })
+      .getByRole("option", { name: campari, exact: true }),
+  ).toBeVisible();
 });
 
 test("batch calculator: a corrupt draft opens an empty calculator", async ({ page }) => {

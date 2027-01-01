@@ -393,6 +393,52 @@ describe("mocktails only mode (AC-11)", () => {
     expect([...evaluation.mocktailBlockedRowIds]).toEqual(["typed", "catalog"]);
     expect(evaluation.result?.lines.map((line) => line.ingredientId)).toEqual(["lime"]);
   });
+
+  it("holds a catalog row out while its category isn't known yet (loading, offline, or a failed read)", () => {
+    const rows = [
+      row("catalog", { name: "Gin", amount: "2", ingredientId: "gin-id" }),
+      row("lime", { name: "Lime", amount: "1", customCategory: "citrus" }),
+    ];
+    const evaluation = evaluate(draftWith(rows, { servings: "2" }), NO_CATEGORIES, true);
+    expect([...evaluation.mocktailBlockedRowIds]).toEqual(["catalog"]);
+    expect(evaluation.result?.lines.map((line) => line.ingredientId)).toEqual(["lime"]);
+  });
+
+  it("gives no result at all while the only row is a catalog row with an unknown category", () => {
+    const rows = [row("catalog", { name: "Gin", amount: "2", ingredientId: "gin-id" })];
+    const evaluation = evaluate(draftWith(rows, { servings: "2" }), NO_CATEGORIES, true);
+    expect(evaluation.result).toBeNull();
+    expect(evaluation.block).toBe("rows");
+  });
+
+  it("lets a catalog row in once its category is known not to be alcoholic", () => {
+    const rows = [row("lime", { name: "Lime", amount: "1", ingredientId: "lime-id" })];
+    const evaluation = evaluate(
+      draftWith(rows, { servings: "2" }),
+      new Map([["lime-id", "citrus"]]),
+      true,
+    );
+    expect(evaluation.mocktailBlockedRowIds.size).toBe(0);
+    expect(evaluation.result?.lines.map((line) => line.ingredientId)).toEqual(["lime"]);
+  });
+
+  it("lets a catalog row in when the catalog has no category for it (known null, not unknown)", () => {
+    const rows = [row("syrup", { name: "Syrup", amount: "1", ingredientId: "syrup-id" })];
+    const evaluation = evaluate(
+      draftWith(rows, { servings: "2" }),
+      new Map([["syrup-id", null]]),
+      true,
+    );
+    expect(evaluation.mocktailBlockedRowIds.size).toBe(0);
+    expect(evaluation.result?.lines).toHaveLength(1);
+  });
+
+  it("keeps an unknown category row in the result outside mocktails mode (AC-8 uncategorized)", () => {
+    const rows = [row("catalog", { name: "Gin", amount: "2", ingredientId: "gin-id" })];
+    const evaluation = evaluate(draftWith(rows, { servings: "2" }), NO_CATEGORIES, false);
+    expect(evaluation.mocktailBlockedRowIds.size).toBe(0);
+    expect(evaluation.result?.lines).toHaveLength(1);
+  });
 });
 
 describe("readBatchCalculatorDraft (AC-10)", () => {

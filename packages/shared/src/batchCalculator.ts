@@ -362,15 +362,18 @@ export function rowCategory(
 export interface BatchCalculatorInputs {
   /** Complete, valid rows; each ingredientId is its rowId, so duplicates never collide (AC-9). */
   readonly inputs: readonly BatchIngredientInput[];
-  /** Alcoholic rows left out in mocktails only mode, for the row note (AC-11). */
+  /**
+   * Rows left out in mocktails only mode, for the row note (AC-11): alcoholic
+   * rows, and catalog rows whose category isn't known yet.
+   */
   readonly mocktailBlockedRowIds: ReadonlySet<string>;
 }
 
 /**
  * Turns rows into computeBatch inputs. Rows with an empty name, an empty
  * amount, or an invalid amount are dropped. In mocktails only mode a row
- * whose category is alcoholic (by catalog or picked type) is dropped and
- * reported back.
+ * whose category is alcoholic (by catalog or picked type), or a catalog row
+ * whose category isn't known yet, is dropped and reported back.
  */
 export function toBatchInputs(
   rows: readonly BatchCalculatorRow[],
@@ -388,12 +391,18 @@ export function toBatchInputs(
     ...entry,
     category: rowCategory(entry.row, categories),
   }));
-  const isBlocked = (category: IngredientCategory | null) =>
-    mocktailsOnly && category !== null && isAlcoholicCategory(category);
+  // The under age mode fails closed: a catalog row whose category isn't known
+  // yet (still loading, offline, or the read failed) stays out until the read
+  // says it isn't alcoholic. A catalog row whose category is known to be null
+  // is in the map, so it is not held back.
+  const isBlocked = ({ row, category }: (typeof withCategory)[number]) =>
+    mocktailsOnly &&
+    ((category !== null && isAlcoholicCategory(category)) ||
+      (row.ingredientId !== null && !categories.has(row.ingredientId)));
 
   return {
     inputs: withCategory
-      .filter((entry) => !isBlocked(entry.category))
+      .filter((entry) => !isBlocked(entry))
       .map(({ row, name, value, maxValue, category }) => ({
         ingredientId: row.rowId,
         name,
@@ -405,7 +414,7 @@ export function toBatchInputs(
         category,
       })),
     mocktailBlockedRowIds: new Set(
-      withCategory.filter((entry) => isBlocked(entry.category)).map((entry) => entry.row.rowId),
+      withCategory.filter((entry) => isBlocked(entry)).map((entry) => entry.row.rowId),
     ),
   };
 }
