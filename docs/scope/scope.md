@@ -2052,11 +2052,11 @@ Keep recently opened recipes readable with no signal: persist the recipe detail 
 A batch calculator with no recipe: you add ingredient rows (catalog search or a custom name), an amount, and one of the 23 DB units, and get the same batch result as the recipe page (servings, output unit, dilution with a method picker, scope). Opens from the mobile Menu (Plan group) and the web pantry dropdown, works for guests, keeps a draft on the device, and copies the result as text.
 **Done when:** a guest can build a batch from typed rows on web and mobile, see it match the recipe page math for the same lines, leave and come back to the same draft, and copy the result.
 - [x] Design it (spec): [0113](../specs/0113-standalone-batch-calculator/index.md)
-- [ ] Build it: `/develop standalone batch calculator`
+- [x] Build it: `/develop standalone batch calculator` (built in `13d93df`, `ccef5f3`, `6d3ffc7` on `feat/standalone-batch-calculator`)
   - [x] Shared core: draft model, row helpers, `parseBatchAmount`, `toBatchInputs`, draft reading, and `countsAlwaysScale` in `computeBatch`, satisfies AC-2, AC-5, AC-9, AC-10, AC-14
-  - [ ] Thin thread on web and mobile: `/batch` route, the pantry dropdown entry, the Menu item and icon, one row through to a live result, the mobile batch strings moved to i18next, satisfies AC-1, AC-4, AC-5, AC-7, AC-13
-  - [ ] Rows, search, and full controls: add, remove, clear all, search linking, category lookup, custom type picker, dilution and method, scope, part size, blocked hints, mocktails only rules, satisfies AC-2, AC-3, AC-6, AC-7, AC-8, AC-9, AC-11
-  - [ ] Draft, copy, and strings: device draft on both apps, copy result, every key in nine locales, satisfies AC-4, AC-10, AC-12, AC-13
+  - [x] Thin thread on web and mobile: `/batch` route, the pantry dropdown entry, the Menu item and icon, one row through to a live result, the mobile batch strings moved to i18next, satisfies AC-1, AC-4, AC-5, AC-7, AC-13
+  - [x] Rows, search, and full controls: add, remove, clear all, search linking, category lookup, custom type picker, dilution and method, scope, part size, blocked hints, mocktails only rules, satisfies AC-2, AC-3, AC-6, AC-7, AC-8, AC-9, AC-11
+  - [x] Draft, copy, and strings: device draft on both apps, copy result, every key in nine locales, satisfies AC-4, AC-10, AC-12, AC-13
 - [ ] Verify it: `/check verify standalone batch calculator`
 - [ ] Test it: `/test standalone batch calculator`
 Spec [0113](../specs/0113-standalone-batch-calculator/index.md) · code in `packages/shared`, `apps/web`, `apps/mobile`
