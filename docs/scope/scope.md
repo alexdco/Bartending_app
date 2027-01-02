@@ -2052,7 +2052,7 @@ Keep recently opened recipes readable with no signal: persist the recipe detail 
   - [x] Offline recipe screen and Home saved list: hidden live sections, disabled edits with mutation guards, heart sync, Not available offline, locale fallback, Saved for offline section, satisfies AC-8, AC-9, AC-10, AC-11, AC-12
   - [x] Favorites prefetch, analytics, and strings: daily run with the 7 day refresh, glossary and photo prefetch, `offline_recipe_opened`, nine locales, satisfies AC-5, AC-15, AC-16
 - [ ] Verify it: `/check verify offline recipe reading on mobile`
-- [ ] Test it: `/test offline recipe reading on mobile`
+- [x] Test it: `/test offline recipe reading on mobile` (2027-01-02: 90 tests across 9 new files in `apps/mobile/src/{offline,recipes,favorites}/`, all passing; hook scheduling, screens, and live PostHog stay with `/check verify`)
 Spec [0114](../specs/0114-offline-recipe-reading-mobile/index.md) · code in `apps/mobile/src/offline`, `apps/mobile/src/recipes`, `packages/shared/src/offlineCache.ts`, `packages/shared/src/guidedLoad.ts`, `apps/web/src/offline`
 
 ## Slice 44: Standalone batch calculator
