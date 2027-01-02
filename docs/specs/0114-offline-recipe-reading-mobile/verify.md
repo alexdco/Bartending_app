@@ -1,5 +1,5 @@
 # Verify: Offline recipe reading on mobile · spec 0114 · updated 2027-01-01
-_Steps derived from spec 0114 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones. Milestone 1 (thin thread) so far; later milestones append here._
+_Steps derived from spec 0114 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones. Milestones 1 (thin thread) and 2 (keep set and owner stamp) so far; later milestones append here._
 
 ## UI / manual (Android emulator, Expo Go, then a dev client build)
 - [ ] Online, open a recipe by deep link (`exp://127.0.0.1:8081/--/recipe/<id>`) → it renders, no offline banner → AC-1, AC-7
@@ -26,6 +26,19 @@ _Steps derived from spec 0114 acceptance criteria. `/check verify` runs these; `
 - [ ] Storage failure: mock `AsyncStorage.setItem` to throw → the app keeps working online and `[offline] persist-write failed` logs once per session → AC-14
 - [ ] After an upgrade from the old build, the `bartenderModeQueryCache` entry is gone and `offlineQueryCache` exists → AC-14
 
+## Milestone 2: keep set and owner stamp
+- [ ] Open 25 recipes online, then inspect `offlineQueryCache` → only the 20 most recent recipe details stay (plus favorites once milestone 4 writes `offlineFavorites`) → AC-4
+- [ ] Open a recipe in Spanish, switch to English and open it again → the entry holds only the English copy of that ID → AC-4
+- [ ] Open a recipe and kill the app at once (`am force-stop`), reopen offline → it is still saved and renders → AC-4
+- [ ] Cold start with slow storage → no saved detail is pruned before both the recently viewed and `offlineFavorites` lists have loaded → AC-4
+- [ ] User A saves recipes, then signs out while a throttled write is pending → no A recipe detail is in memory or in `offlineQueryCache`, and `offlineFavorites:<A>` is gone → AC-13
+- [ ] User A saves recipes, the app is closed, the stored session is switched to user B, reopen → the A details are dropped before Home renders → AC-13
+- [ ] A null `INITIAL_SESSION` (no readable session) → saved details stay, the stored `userId` is not overwritten with `null` → AC-13
+- [ ] A guest upgrades to an account (same user ID) → nothing is removed → AC-13
+- [ ] Restart offline with an expired token → saved copies show at once, no wait of about 30 seconds for a token refresh → AC-13
+- [ ] Owner source: `readStoredUserId()` returns the user ID from `sb-<ref>-auth-token` (unit tests for `supabaseAuthStorageKey` and `userIdFromStoredSession` in `packages/shared/src/offlineCache.test.ts`) → AC-13
+- [ ] `pnpm exec vitest run packages/shared/src/offlineCache.test.ts` → the `keepNewestLocalePerRecipe`, `ownerChange`, and `parseOfflineFavorites` tests pass → AC-4, AC-13
+
 ## Acceptance-criteria coverage
-- AC-1: deep link restart steps · AC-2: expiry unit test and value sourcing step · AC-3: refetch and guided steps · AC-6: never opened, captive portal, other screens, unit test · AC-7: banner, screen reader, locale steps · AC-14: storage failure and old key steps · AC-17: web tests and typechecks
-- Still owed by later milestones: AC-4, AC-5, AC-8 to AC-13, AC-15, AC-16
+- AC-1: deep link restart steps · AC-2: expiry unit test and value sourcing step · AC-3: refetch and guided steps · AC-6: never opened, captive portal, other screens, unit test · AC-7: banner, screen reader, locale steps · AC-4: milestone 2 pruning, locale, and kill steps · AC-13: milestone 2 sign out, switch, null session, upgrade, and expired token steps · AC-14: storage failure and old key steps · AC-17: web tests and typechecks
+- Still owed by later milestones: AC-5, AC-8 to AC-12, AC-15, AC-16
