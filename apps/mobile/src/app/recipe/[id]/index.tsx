@@ -27,6 +27,7 @@ import { SimilarRecipesSection } from "@/recipe-recommendations/similar-recipes-
 import { useMocktailsOnly } from "@/mocktails/mocktails-context";
 import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
 import { AddToParty } from "@/party/add-to-party";
+import { OfflineBanner } from "@/offline/offline-banner";
 import { RecipeVersionProvider } from "@/recipe-versions/recipe-version-context";
 
 // Spec 0111 AC-11: the swap analytics state sits above the loading branch, so
@@ -84,7 +85,10 @@ function RecipeDetailContent() {
     );
   }
 
-  if (error || redirect.error) {
+  // Spec 0114 AC-3: a recipe already held (on screen, or restored from the
+  // offline cache) wins over a failed refetch, so the error state shows only
+  // when there is no recipe data at all.
+  if ((error && recipe === undefined) || redirect.error) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
         <BackButton />
@@ -129,6 +133,8 @@ function RecipeDetailContent() {
         <RecipeVersionProvider recipeId={recipe.id} ingredients={recipe.ingredients}>
           <ScrollView contentContainerStyle={styles.content}>
             <BackButton />
+            {/* Spec 0114 AC-7. */}
+            <OfflineBanner />
             <RecipeDetailHeader recipe={recipe} />
 
             {/* Spec 0072 AC-4. */}

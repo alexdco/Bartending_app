@@ -1,7 +1,7 @@
 export const RECENTLY_VIEWED_CAP = 20;
 
 export function appendRecentlyViewed(
-  list: string[],
+  list: readonly string[],
   id: string,
   cap: number = RECENTLY_VIEWED_CAP,
 ): string[] {

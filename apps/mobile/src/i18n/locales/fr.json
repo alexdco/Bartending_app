@@ -1280,5 +1280,8 @@
       "hidden": "Votre page est masquée. Vous seul pouvez la voir.",
       "live": "Votre page est publique."
     }
+  },
+  "offline": {
+    "banner": "Vous êtes hors ligne. Affichage des copies enregistrées."
   }
 }

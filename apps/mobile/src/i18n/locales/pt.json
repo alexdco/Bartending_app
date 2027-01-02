@@ -1278,5 +1278,8 @@
       "hidden": "Sua página está oculta. Só você pode vê-la.",
       "live": "Sua página é pública."
     }
+  },
+  "offline": {
+    "banner": "Você está offline. Mostrando cópias salvas."
   }
 }
