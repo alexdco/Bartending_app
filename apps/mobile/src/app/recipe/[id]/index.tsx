@@ -28,6 +28,7 @@ import { useMocktailsOnly } from "@/mocktails/mocktails-context";
 import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
 import { AddToParty } from "@/party/add-to-party";
 import { OfflineBanner } from "@/offline/offline-banner";
+import { LiveSection } from "@/offline/live-section";
 import { OfflineNotAvailable } from "@/offline/offline-not-available";
 import { useOfflineRecipeOpened } from "@/offline/use-offline-recipe-opened";
 import { RecipeVersionProvider } from "@/recipe-versions/recipe-version-context";
@@ -180,8 +181,11 @@ function RecipeDetailContent() {
               instructionsLocale={recipe.instructionsLocale}
             />
 
-            {/* Spec 0079: private notes and made it log. */}
-            {online && <RecipeJournalPanel recipeId={recipe.id} drinkName={recipe.name} />}
+            {/* Spec 0079: private notes and made it log. Spec 0114 AC-8: hidden
+                offline, kept mounted so a typed note survives a signal drop. */}
+            <LiveSection online={online}>
+              <RecipeJournalPanel recipeId={recipe.id} drinkName={recipe.name} />
+            </LiveSection>
 
             <RecipeNotesSections recipe={recipe} />
 
@@ -196,10 +200,13 @@ function RecipeDetailContent() {
                 <SimilarRecipesSection recipeId={recipe.id} />
 
                 <RecommendationsSection recipeId={recipe.id} />
-
-                <CommentSection recipeId={recipe.id} />
               </>
             )}
+
+            {/* Kept mounted offline so a comment draft and picked photos survive. */}
+            <LiveSection online={online}>
+              <CommentSection recipeId={recipe.id} />
+            </LiveSection>
           </ScrollView>
         </RecipeVersionProvider>
       </MocktailProvider>

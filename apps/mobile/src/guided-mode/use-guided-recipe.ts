@@ -40,12 +40,15 @@ export function useGuidedRecipe(recipeId: string, requested: GuidedParams): Guid
   // Spec 0114 AC-3, AC-10, AC-11: the recipe screen's offline read, so a
   // saved copy opens guided mode offline.
   const query = useRecipeDetailRead(recipeId);
-  // AC-8: versions need the network, so offline the base recipe opens.
+  const versionQuery = useRecipeVersion(requested.versionId);
+  // AC-8: versions aren't saved for offline, so offline with no copy of the
+  // version the base recipe opens. AC-3: a version already held keeps
+  // rendering, so a running session never swaps recipes when the signal drops.
+  const versionHeld = versionQuery.data !== undefined;
   const params = useMemo(
-    () => (query.online ? requested : { ...requested, versionId: null }),
-    [query.online, requested],
+    () => (query.online || versionHeld ? requested : { ...requested, versionId: null }),
+    [query.online, versionHeld, requested],
   );
-  const versionQuery = useRecipeVersion(params.versionId);
   const mocktailsOnly = useMocktailsOnly();
 
   const state = useMemo(
