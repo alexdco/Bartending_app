@@ -1,10 +1,13 @@
-import { QueryClient } from "@tanstack/react-query";
+// @vitest-environment jsdom
+import type { ReactNode } from "react";
+import { onlineManager, QueryClient } from "@tanstack/react-query";
 import { offlineFavoritesKey } from "@bartendingapp/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// Spec 0114 AC-5: one favorites prefetch run. Supabase reads, AsyncStorage,
-// and expo-image are the mocked boundaries; the query cache, keep set, and
-// the shared prefetch rules are real.
+// Spec 0114 AC-5: the favorites prefetch, one run and the rules that start
+// it. Supabase reads, AsyncStorage, expo-image, AppState, and the NetInfo
+// reading are the mocked boundaries; the query cache, keep set, onlineManager,
+// and the shared prefetch rules are real.
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.parse("2027-01-10T12:00:00Z");
@@ -37,10 +40,28 @@ vi.mock("@bartendingapp/shared", async (importOriginal) => ({
 vi.mock("expo-image", () => ({
   Image: { prefetch: (urls: string[], policy: string) => net.prefetchImages(urls, policy) },
 }));
-vi.mock("react-native", () => ({ AppState: { addEventListener: vi.fn() } }));
+const appState = vi.hoisted(() => ({ listeners: [] as ((state: string) => void)[] }));
+vi.mock("react-native", () => ({
+  AppState: {
+    addEventListener: (_event: string, listener: (state: string) => void) => {
+      appState.listeners.push(listener);
+      return {
+        remove: () => {
+          appState.listeners = appState.listeners.filter((other) => other !== listener);
+        },
+      };
+    },
+  },
+}));
 vi.mock("@/lib/supabase", () => ({ supabase: {} }));
 vi.mock("@/i18n", () => ({ useActiveLocale: () => "en" }));
-vi.mock("@/auth/use-session", () => ({ useSession: () => ({ session: null }) }));
+const auth = vi.hoisted(() => ({ session: null as { user: { id: string } } | null }));
+vi.mock("@/auth/use-session", () => ({ useSession: () => ({ session: auth.session }) }));
+const netInfo = vi.hoisted(() => ({ hasReading: true }));
+vi.mock("./netinfo-source", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./netinfo-source")>()),
+  hasNetInfoReading: () => netInfo.hasReading,
+}));
 vi.mock("@react-native-community/netinfo", () => ({ default: { addEventListener: vi.fn() } }));
 const reports = vi.hoisted(() => ({ calls: [] as [string, unknown][] }));
 vi.mock("./report-offline-error", () => ({
@@ -294,5 +315,180 @@ describe("runFavoritesPrefetch: zero favorites and ownership (spec 0114 AC-5, AC
     await run(() => owner);
 
     expect(entry()?.fetchedAt).toBeNull();
+  });
+});
+
+describe("useOfflinePrefetch: what starts a run (spec 0114 AC-5)", () => {
+  interface Root {
+    render(node: ReactNode): void;
+    unmount(): void;
+  }
+  type Rendered = { rerender: (restoring: boolean) => void; unmount: () => void };
+  let rendered: Rendered[] = [];
+
+  /**
+   * Mounts the hook the way `_layout.tsx` does. React and TanStack are loaded
+   * after `vi.resetModules()`, the same copies the hook under test got.
+   */
+  async function mountPrefetch({ restoring = false } = {}): Promise<Rendered> {
+    const { act, createElement } = await import("react");
+    // @ts-expect-error mobile ships react-dom without @types/react-dom; Root is typed above.
+    const { createRoot } = (await import("react-dom/client")) as {
+      createRoot: (container: Element) => Root;
+    };
+    const tanstack = await import("@tanstack/react-query");
+    const { useOfflinePrefetch } = await import("./use-offline-prefetch");
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    const owner = () => "user-a";
+    const Probe = () => {
+      useOfflinePrefetch(owner);
+      return null;
+    };
+    const root = createRoot(document.createElement("div"));
+    const render = (isRestoring: boolean) =>
+      act(() =>
+        root.render(
+          createElement(
+            tanstack.QueryClientProvider,
+            { client: queryClient },
+            createElement(
+              tanstack.IsRestoringProvider,
+              { value: isRestoring },
+              createElement(Probe),
+            ),
+          ),
+        ),
+      );
+    render(restoring);
+    const handle = { rerender: render, unmount: () => act(() => root.unmount()) };
+    rendered.push(handle);
+    return handle;
+  }
+  const advance = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+  const foreground = (state = "active") =>
+    appState.listeners.forEach((listener) => listener(state));
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+    appState.listeners = [];
+    auth.session = { user: { id: "user-a" } };
+    netInfo.hasReading = true;
+    const tanstack = await import("@tanstack/react-query");
+    tanstack.onlineManager.setOnline(true);
+    queryClient = new tanstack.QueryClient();
+    net.favoriteIds.mockResolvedValue([]);
+  });
+
+  afterEach(async () => {
+    rendered.forEach((handle) => handle.unmount());
+    rendered = [];
+    (await import("@tanstack/react-query")).onlineManager.setOnline(true);
+    onlineManager.setOnline(true);
+  });
+
+  it("starts a run 3 seconds after the app opens", async () => {
+    await mountPrefetch();
+
+    await advance(2999);
+    expect(net.favoriteIds).not.toHaveBeenCalled();
+
+    await advance(1);
+    expect(net.favoriteIds).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits until the saved cache has restored", async () => {
+    const screen = await mountPrefetch({ restoring: true });
+    await advance(5000);
+    expect(net.favoriteIds).not.toHaveBeenCalled();
+
+    screen.rerender(false);
+    await advance(3000);
+
+    expect(net.favoriteIds).toHaveBeenCalledTimes(1);
+  });
+
+  it("starts nothing before NetInfo has reported once", async () => {
+    netInfo.hasReading = false;
+    await mountPrefetch();
+
+    await advance(5000);
+
+    expect(net.favoriteIds).not.toHaveBeenCalled();
+  });
+
+  it("starts nothing offline", async () => {
+    (await import("@tanstack/react-query")).onlineManager.setOnline(false);
+    await mountPrefetch();
+
+    await advance(5000);
+
+    expect(net.favoriteIds).not.toHaveBeenCalled();
+  });
+
+  it("starts nothing without a session", async () => {
+    auth.session = null;
+    await mountPrefetch();
+
+    await advance(5000);
+
+    expect(net.favoriteIds).not.toHaveBeenCalled();
+  });
+
+  it("starts nothing when the app closes before the 3 seconds pass", async () => {
+    const screen = await mountPrefetch();
+
+    await advance(1000);
+    screen.unmount();
+    rendered = [];
+    await advance(5000);
+
+    expect(net.favoriteIds).not.toHaveBeenCalled();
+  });
+
+  it("runs again 3 seconds after a return to the foreground", async () => {
+    // A failed run writes no fetchedAt, so the next one is still due.
+    net.favoriteIds.mockRejectedValue(new TypeError("Network request failed"));
+    await mountPrefetch();
+    await advance(3000);
+
+    foreground("background");
+    await advance(5000);
+    expect(net.favoriteIds).toHaveBeenCalledTimes(1);
+
+    foreground();
+    await advance(3000);
+    expect(net.favoriteIds).toHaveBeenCalledTimes(2);
+  });
+
+  it("starts nothing on a second foreground while a run is going", async () => {
+    net.favoriteIds.mockReturnValue(new Promise<string[]>(() => {}));
+    await mountPrefetch();
+    await advance(3000);
+
+    foreground();
+    await advance(3000);
+
+    expect(net.favoriteIds).toHaveBeenCalledTimes(1);
+  });
+
+  it("reports a failed run once as a prefetch failure (AC-14)", async () => {
+    const failure = new TypeError("Network request failed");
+    net.favoriteIds.mockRejectedValue(failure);
+    await mountPrefetch();
+
+    await advance(3000);
+
+    expect(reports.calls).toEqual([["prefetch", failure]]);
+  });
+
+  it("starts no second run once a run has finished today", async () => {
+    await mountPrefetch();
+    await advance(3000);
+
+    foreground();
+    await advance(3000);
+
+    expect(net.favoriteIds).toHaveBeenCalledTimes(1);
   });
 });
