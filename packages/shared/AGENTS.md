@@ -15,6 +15,7 @@ Non UI logic shared between `apps/web` and `apps/mobile`: the Supabase client, g
 | `src/tokens.ts` | Design token values, source of truth for web theme CSS and mobile theme |
 | `src/recipeImages.ts` | Recipe image bucket constants, path and card URL helpers, upload and set calls (spec 0041); also the `@bartendingapp/shared/recipe-images` subpath |
 | `src/<feature>.ts` (e.g. `shoppingList.ts`, `comments.ts`) | Per feature data access: functions take a `SupabaseClient<Database>` as their first argument |
+| `src/offlineCache.ts` | Pure offline cache rules both apps use (spec 0114): persisted key paths, keep set, owner stamp restore filter, saved copy picking, prefetch batching, and the offline error and guard |
 | `src/claudeModel.ts` | `CLAUDE_HAIKU_MODEL`, the one Claude model ID every module and script calls (`@bartendingapp/shared/claude-model`); `supabase/functions/_shared/claude-model.ts` is its Deno hand copy |
 | `scripts/` | One off catalog and content jobs (classification, translation, Learn articles, quizzes) run with `tsx` |
 

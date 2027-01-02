@@ -75,6 +75,7 @@ Skills live in one tracked place, `.claude/skills/<name>/`, pinned by `skills-lo
 - [supabase-postgres-best-practices](.claude/skills/supabase-postgres-best-practices/): `supabase/agent-skills`, Postgres/Supabase schema, RLS, migrations, and query conventions
 - [react-native-best-practices](.claude/skills/react-native-best-practices/): `callstackincubator/agent-skills`, React Native/Expo performance and native module conventions
 - [nextjs-app-router-patterns](.claude/skills/nextjs-app-router-patterns/): `wshobson/agents`, Next.js App Router SSR/streaming/data fetching conventions
+- [tanstack-query](.claude/skills/tanstack-query/): `tanstack-skills/tanstack-skills`, TanStack Query caching, persistence, and network mode conventions (web and mobile)
 - [vitest](.claude/skills/vitest/): `antfu/skills`, Vitest testing conventions (mocking, coverage, fixtures)
 - [sentry-get-started](.claude/skills/sentry-get-started/): `getsentry/sentry-for-ai`, guided Sentry setup across React Native, Next.js, and Supabase Edge Functions
 - [posthog-instrumentation](.claude/skills/posthog-instrumentation/): `posthog/posthog-for-claude`, PostHog event tracking and feature flag instrumentation (web and mobile)
