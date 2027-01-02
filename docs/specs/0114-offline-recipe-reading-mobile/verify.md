@@ -1,5 +1,5 @@
 # Verify: Offline recipe reading on mobile · spec 0114 · updated 2027-01-01
-_Steps derived from spec 0114 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones. Milestones 1 (thin thread) and 2 (keep set and owner stamp) so far; later milestones append here._
+_Steps derived from spec 0114 acceptance criteria. `/check verify` runs these; `/test` locks the durable ones. Milestones 1 (thin thread), 2 (keep set and owner stamp), and 3 (offline recipe screen and Home saved list) so far; later milestones append here._
 
 ## UI / manual (Android emulator, Expo Go, then a dev client build)
 - [ ] Online, open a recipe by deep link (`exp://127.0.0.1:8081/--/recipe/<id>`) → it renders, no offline banner → AC-1, AC-7
@@ -39,6 +39,25 @@ _Steps derived from spec 0114 acceptance criteria. `/check verify` runs these; `
 - [ ] Owner source: `readStoredUserId()` returns the user ID from `sb-<ref>-auth-token` (unit tests for `supabaseAuthStorageKey` and `userIdFromStoredSession` in `packages/shared/src/offlineCache.test.ts`) → AC-13
 - [ ] `pnpm exec vitest run packages/shared/src/offlineCache.test.ts` → the `keepNewestLocalePerRecipe`, `ownerChange`, and `parseOfflineFavorites` tests pass → AC-4, AC-13
 
+## Milestone 3: offline recipe screen and Home saved list
+- [ ] Offline, open a saved recipe → photo, name, glass, credit, strength line, TheCocktailDB credit, ingredients with unit and batch controls, mocktail swaps, method, instructions with glossary links, Make it, flavor profile, notes, food pairings, allergens, and Share all show → AC-8
+- [ ] Same screen offline → Add to party, the journal panel, rating, similar recipes, recommendations, comments, the version picker, Make my version, and Save as version are gone; the creator line and the "based on" line are plain text, not tappable → AC-8
+- [ ] Offline, tap the heart, Save to collection, Add to pantry, and Add to list → nothing happens; TalkBack (or VoiceOver) reads "Unavailable offline" for each; the pantry and list buttons show disabled whether or not the item is owned → AC-9
+- [ ] Offline, a direct `mutate` on the favorite, pantry, shopping list, or collection toggle hook → rejects with the shared offline error and the optimistic change rolls back; nothing runs when the network returns → AC-9
+- [ ] Favorite a recipe on web, then reconnect the phone with that recipe open → the heart updates from the refetched `isFavorited` → AC-9
+- [ ] Offline, deep link to a recipe never opened on this phone → "Not available offline" with "Open this recipe once with a connection to save it." and a button that lands on Home, no spinner → AC-10
+- [ ] Offline, deep link to `/recipe/<never opened id>/make` → the same Not available offline state in guided mode; `/recipe/<saved id>/make` opens guided mode from the saved copy → AC-10
+- [ ] Offline, a hidden duplicate whose current locale copy is `null` → Not available offline, no redirect lookup and no error state → AC-10
+- [ ] Online, a failed load (airplane mode off, server blocked) → today's error state with Retry, never another locale's copy → AC-10, AC-11
+- [ ] Save a recipe in Spanish, switch the app to English, go offline, open it → the Spanish copy shows with the banner, and glossary links follow Spanish (its `instructionsLocale`) → AC-11
+- [ ] Locale source: a recipe saved only in French, app in Japanese → the French copy; saved in English and French → the English copy (unit tests for `pickSavedDetail` in `packages/shared/src/offlineCache.test.ts`) → AC-11
+- [ ] Offline, open Home → the banner, then "Saved for offline" right under the top panel: recently viewed first, then favorites, each with its photo or the glyph; tapping one opens it → AC-7, AC-12
+- [ ] Offline in mocktails only mode → recipes whose `mocktailSafe` is false are left out of the list → AC-12
+- [ ] Offline on a fresh install with nothing saved → "Nothing saved yet. Recipes you open with a connection are saved here." → AC-12
+- [ ] Online → the Saved for offline section and the banner are gone; Home's other sections behave as before → AC-12
+- [ ] Order source: `savedRecipeList` unit tests (recent, then favorites, then other saved, once each; locale fallback; mocktails filter) pass → AC-12
+- [ ] Switch the app to each of the nine languages → the new offline strings (unavailable, not available title and body, the button, the heading, the empty state) read in that language, and the key coverage test passes → AC-16 (strings for this milestone)
+
 ## Acceptance-criteria coverage
-- AC-1: deep link restart steps · AC-2: expiry unit test and value sourcing step · AC-3: refetch and guided steps · AC-6: never opened, captive portal, other screens, unit test · AC-7: banner, screen reader, locale steps · AC-4: milestone 2 pruning, locale, and kill steps · AC-13: milestone 2 sign out, switch, null session, upgrade, and expired token steps · AC-14: storage failure and old key steps · AC-17: web tests and typechecks
-- Still owed by later milestones: AC-5, AC-8 to AC-12, AC-15, AC-16
+- AC-1: deep link restart steps · AC-2: expiry unit test and value sourcing step · AC-3: refetch and guided steps · AC-6: never opened, captive portal, other screens, unit test · AC-7: banner, screen reader, locale steps · AC-4: milestone 2 pruning, locale, and kill steps · AC-13: milestone 2 sign out, switch, null session, upgrade, and expired token steps · AC-8: milestone 3 shown and hidden sections steps · AC-9: milestone 3 disabled controls, mutation guard, and heart sync steps · AC-10: milestone 3 not available, guided, redirect, and online error steps · AC-11: milestone 3 locale fallback steps · AC-12: milestone 3 Home list, mocktails, empty, and online steps · AC-14: storage failure and old key steps · AC-17: web tests and typechecks
+- Still owed by later milestones: AC-5, AC-15, AC-16 (the prefetch and analytics strings)
