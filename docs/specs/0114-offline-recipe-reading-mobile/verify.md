@@ -58,6 +58,22 @@ _Steps derived from spec 0114 acceptance criteria. `/check verify` runs these; `
 - [ ] Order source: `savedRecipeList` unit tests (recent, then favorites, then other saved, once each; locale fallback; mocktails filter) pass → AC-12
 - [ ] Switch the app to each of the nine languages → the new offline strings (unavailable, not available title and body, the button, the heading, the empty state) read in that language, and the key coverage test passes → AC-16 (strings for this milestone)
 
+## Milestone 4: favorites prefetch and analytics
+- [ ] Sign in as an account with 60 favorites, none opened on this phone; open the app online and wait about 10 seconds; kill it, airplane mode, reopen → the 50 newest favorites are under Saved for offline and open with photos and glossary links; the older 10 are not → AC-5
+- [ ] After a run, read `offlineFavorites:<userId>` in AsyncStorage → 50 IDs newest first and a `fetchedAt` timestamp → AC-5
+- [ ] With `fetchedAt` under 24 hours old, background and foreground the app → no `fetch_recipe_detail` requests → AC-5
+- [ ] Foreground twice within 3 seconds, or while a run is going → only one run happens → AC-5
+- [ ] Cut the network partway through a run → no `fetchedAt` written, `[offline] prefetch failed` logged once, the next eligible foreground runs again → AC-5, AC-14
+- [ ] Hide a favorited recipe on the server, set `fetchedAt` back 25 hours, let a run happen → that recipe leaves the cache and Saved for offline → AC-5
+- [ ] A saved favorite 8 days old and one 1 day old, then a run → only the 8 day old one is fetched again (also the `idsDueForPrefetch` unit test in `packages/shared/src/offlineCache.test.ts`) → AC-5
+- [ ] A guest session with favorites → the prefetch runs for the guest too → AC-5
+- [ ] Switch the app language, then the next due run → the new language's copies replace the old ones → AC-5, AC-4
+- [ ] A user with zero favorites → one run writes `{ ids: [], fetchedAt }` and fetches no details → AC-5
+- [ ] Offline, open a saved recipe from recently viewed → after reconnecting, PostHog has one `offline_recipe_opened` with `source: "recent"`, `locale_fallback: false`, `platform: "android"` → AC-15
+- [ ] Offline, open a recipe saved only by the prefetch → `source: "favorite"`; one opened through the locale fallback → `locale_fallback: true` → AC-15
+- [ ] Open a recipe online, then go offline while it is on screen → no event → AC-15
+- [ ] `pnpm exec vitest run apps/mobile/src/i18n packages/shared/src/analytics.test.ts` → the key coverage test and the `offline_recipe_opened` builder tests pass → AC-15, AC-16
+
 ## Acceptance-criteria coverage
 - AC-1: deep link restart steps · AC-2: expiry unit test and value sourcing step · AC-3: refetch and guided steps · AC-6: never opened, captive portal, other screens, unit test · AC-7: banner, screen reader, locale steps · AC-4: milestone 2 pruning, locale, and kill steps · AC-13: milestone 2 sign out, switch, null session, upgrade, and expired token steps · AC-8: milestone 3 shown and hidden sections steps · AC-9: milestone 3 disabled controls, mutation guard, and heart sync steps · AC-10: milestone 3 not available, guided, redirect, and online error steps · AC-11: milestone 3 locale fallback steps · AC-12: milestone 3 Home list, mocktails, empty, and online steps · AC-14: storage failure and old key steps · AC-17: web tests and typechecks
-- Still owed by later milestones: AC-5, AC-15, AC-16 (the prefetch and analytics strings)
+- AC-5: milestone 4 prefetch, interval, one run, failure, removal, 7 day refresh, guest, locale, and zero favorites steps · AC-15: milestone 4 recent, favorite, fallback, and already open steps · AC-16: milestone 3 nine languages step and milestone 4 key coverage test
