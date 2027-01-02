@@ -17,12 +17,17 @@ export function recipeDetailQueryKey(id: string, locale: Locale) {
   return ["recipes", "detail", id, locale] as const;
 }
 
+/** The recipe detail query's key and fetch, shared by the screen and the favorites prefetch. */
+export const recipeDetailQueryOptions = (id: string, locale: Locale) => ({
+  queryKey: recipeDetailQueryKey(id, locale),
+  queryFn: () => fetchRecipeDetail(supabase, id, locale),
+});
+
 export function useRecipeDetail(id: string, { enabled = true }: { enabled?: boolean } = {}) {
   const locale = useActiveLocale();
 
   return useQuery({
-    queryKey: recipeDetailQueryKey(id, locale),
-    queryFn: () => fetchRecipeDetail(supabase, id, locale),
+    ...recipeDetailQueryOptions(id, locale),
     enabled,
     // Spec 0114 AC-6: offline, a recipe with no saved copy fails at once
     // instead of after the default retries.

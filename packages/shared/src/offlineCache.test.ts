@@ -2,7 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   createPersistFilter,
   dropExpiredRecipeDetails,
+  FAVORITE_REFRESH_AGE_MS,
+  idsDueForPrefetch,
   isDataHoldingQuery,
+  settledInBatches,
   isSuccessfulQuery,
   keepNewestLocalePerRecipe,
   ownerChange,
@@ -252,5 +255,48 @@ describe("savedRecipeList (spec 0114 AC-12)", () => {
     expect(savedRecipeList(entries, ["a", "b"], [], "en", true).map((item) => item.id)).toEqual([
       "b",
     ]);
+  });
+});
+
+describe("idsDueForPrefetch (spec 0114 AC-5)", () => {
+  const now = Date.parse("2027-01-01T00:00:00Z");
+  const saved: Record<string, number> = {
+    fresh: now - 1000,
+    old: now - FAVORITE_REFRESH_AGE_MS,
+    future: now + 60_000,
+  };
+
+  it("keeps unsaved and 7 day old copies, in order, and skips fresh ones", () => {
+    expect(
+      idsDueForPrefetch(["missing", "fresh", "old", "future"], (id) => saved[id], now),
+    ).toEqual(["missing", "old"]);
+  });
+});
+
+describe("settledInBatches", () => {
+  it("attempts every item, at most size at a time, and keeps the order", async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const outcomes = await settledInBatches([1, 2, 3, 4, 5], 2, async (n) => {
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await Promise.resolve();
+      inFlight -= 1;
+      if (n === 2) throw new Error("two");
+      return n * 10;
+    });
+    expect(peak).toBe(2);
+    expect(outcomes.map((outcome) => outcome.status)).toEqual([
+      "fulfilled",
+      "rejected",
+      "fulfilled",
+      "fulfilled",
+      "fulfilled",
+    ]);
+    expect(outcomes[4]).toEqual({ status: "fulfilled", value: 50 });
+  });
+
+  it("resolves empty for no items", async () => {
+    expect(await settledInBatches([], 4, async () => 1)).toEqual([]);
   });
 });

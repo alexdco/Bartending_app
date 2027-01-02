@@ -29,6 +29,7 @@ import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
 import { AddToParty } from "@/party/add-to-party";
 import { OfflineBanner } from "@/offline/offline-banner";
 import { OfflineNotAvailable } from "@/offline/offline-not-available";
+import { useOfflineRecipeOpened } from "@/offline/use-offline-recipe-opened";
 import { RecipeVersionProvider } from "@/recipe-versions/recipe-version-context";
 
 // Spec 0111 AC-11: the swap analytics state sits above the loading branch, so
@@ -59,8 +60,11 @@ function RecipeDetailContent() {
     isPending,
     refetch,
     online,
+    localeFallback,
     unavailableOffline,
   } = useRecipeDetailRead(id);
+  // Spec 0114 AC-15. The route id keys this screen, so each open decides once.
+  useOfflineRecipeOpened({ recipeId: id, hasRecipe: Boolean(recipe), online, localeFallback });
   // A hidden duplicate opens its kept recipe instead (spec 0036, AC-2). One
   // hop: the target is live, so its own lookup never redirects again.
   // Offline the lookup can't run, so a null recipe is not available (spec 0114 AC-10).

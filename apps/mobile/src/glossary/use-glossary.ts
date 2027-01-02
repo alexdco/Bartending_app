@@ -20,17 +20,22 @@ const NO_TERMS: readonly GlossaryTerm[] = [];
  * and no message, so the text renders exactly as before (AC-10); terms
  * already loaded are kept.
  */
+/** The glossary query, shared with the offline favorites prefetch (spec 0114 AC-5). */
+export const glossaryQueryOptions = (locale: Locale) => ({
+  queryKey: glossaryQueryKey(locale),
+  queryFn: async (): Promise<readonly GlossaryTerm[]> => {
+    const result = await fetchGlossary(supabase, locale);
+    if (!result.ok) {
+      throw result.cause ?? new Error("fetch_glossary failed");
+    }
+    return result.value;
+  },
+  staleTime: DAY_MS,
+});
+
 export function useGlossary(locale: Locale): readonly GlossaryTerm[] {
   const { data, error } = useQuery({
-    queryKey: glossaryQueryKey(locale),
-    queryFn: async () => {
-      const result = await fetchGlossary(supabase, locale);
-      if (!result.ok) {
-        throw result.cause ?? new Error("fetch_glossary failed");
-      }
-      return result.value;
-    },
-    staleTime: DAY_MS,
+    ...glossaryQueryOptions(locale),
     gcTime: DAY_MS,
   });
 

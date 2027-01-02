@@ -33,6 +33,7 @@ import { sweepGuidedResume } from "@/guided-mode/guided-resume-storage";
 import { MODAL_ROUTES } from "@/navigation/modal-routes";
 import { currentKeepSet } from "@/offline/keep-set";
 import { startOnlineStatus } from "@/offline/netinfo-source";
+import { useOfflinePrefetch } from "@/offline/use-offline-prefetch";
 import {
   createOwnedAsyncStoragePersister,
   OFFLINE_CACHE_MAX_AGE_MS,
@@ -116,6 +117,13 @@ function BarRemovalEvictionRunner() {
   return null;
 }
 
+// Spec 0114 AC-5: the daily favorites prefetch, for the user who owns the
+// offline cache only.
+function OfflinePrefetchRunner() {
+  useOfflinePrefetch(offlineCache.owner);
+  return null;
+}
+
 // Applies the account page's theme choice (System / Light / Dark) app wide.
 function ThemePreferenceRunner() {
   useApplyThemePreference();
@@ -196,6 +204,7 @@ export default function RootLayout() {
         onError={offlineCache.markRestored}
       >
         <BarRemovalEvictionRunner />
+        <OfflinePrefetchRunner />
         <ThemePreferenceRunner />
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
           <MocktailsOnlyProvider mocktailsOnly={isMocktailsOnly(ageGate.state)}>

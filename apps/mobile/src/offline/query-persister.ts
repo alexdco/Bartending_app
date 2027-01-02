@@ -53,6 +53,8 @@ export interface OwnedPersister {
   readonly handleAuthEvent: (event: string, userId: string | null) => void;
   /** Call once the provider has hydrated the restored cache (its onSuccess and onError). */
   readonly markRestored: () => void;
+  /** The user whose data the cache holds, or null while unknown (the prefetch writes only for them). */
+  readonly owner: () => string | null;
 }
 
 interface AuthEvent {
@@ -272,5 +274,6 @@ export function createOwnedAsyncStoragePersister({
       buffered = [];
       late.forEach(applyLive);
     },
+    owner: () => stamp,
   };
 }

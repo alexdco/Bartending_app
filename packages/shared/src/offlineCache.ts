@@ -381,6 +381,42 @@ export const idsMissingDetail = (
   isSaved: (id: string) => boolean,
 ): readonly string[] => ids.filter((id) => !isSaved(id));
 
+/** Spec 0114 AC-5: a saved favorite older than this is fetched again by the daily run. */
+export const FAVORITE_REFRESH_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * Spec 0114 AC-5: the favorites the prefetch fetches, in order: those with no
+ * saved copy (`savedAt` undefined) and those whose copy is at least 7 days
+ * old. A copy stamped in the future (a clock moved back) counts as fresh.
+ */
+export const idsDueForPrefetch = (
+  ids: readonly string[],
+  savedAt: (id: string) => number | undefined,
+  now: number,
+): readonly string[] =>
+  ids.filter((id) => {
+    const at = savedAt(id);
+    return at === undefined || now - at >= FAVORITE_REFRESH_AGE_MS;
+  });
+
+/**
+ * Runs `task` over `items`, at most `size` at a time, attempting every item
+ * whatever fails, and resolves with each outcome in order.
+ */
+export async function settledInBatches<T, R>(
+  items: readonly T[],
+  size: number,
+  task: (item: T) => Promise<R>,
+): Promise<readonly PromiseSettledResult<R>[]> {
+  const batches = Array.from({ length: Math.ceil(items.length / size) }, (_, index) =>
+    items.slice(index * size, (index + 1) * size),
+  );
+  return batches.reduce<Promise<readonly PromiseSettledResult<R>[]>>(
+    async (done, batch) => [...(await done), ...(await Promise.allSettled(batch.map(task)))],
+    Promise.resolve([]),
+  );
+}
+
 /** Runs `task` over `items`, at most `size` at a time; the first failure rejects. */
 export async function inBatches<T>(
   items: readonly T[],

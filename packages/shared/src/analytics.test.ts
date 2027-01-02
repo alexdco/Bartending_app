@@ -3,9 +3,11 @@ import {
   buildGuidedModeCompletedEvent,
   buildGuidedModeOpenedEvent,
   buildGuidedTimerStartedEvent,
+  buildOfflineRecipeOpenedEvent,
   buildSignedInEvent,
   guidedModeKind,
   guidedSecondsTaken,
+  offlineRecipeSource,
 } from "./analytics";
 import { describe, expect, it } from "vitest";
 import {
@@ -585,5 +587,32 @@ describe("guided make it mode events (spec 0103 AC-17)", () => {
       name: "guided_timer_started",
       properties: { method: "stir", seconds: 30 },
     });
+  });
+});
+
+describe("offline recipe opened event (spec 0114 AC-15)", () => {
+  it("builds offline_recipe_opened with only its four properties", () => {
+    expect(
+      buildOfflineRecipeOpenedEvent({
+        recipe_id: "r1",
+        source: "favorite",
+        locale_fallback: true,
+        platform: "android",
+        ...{ name: "x" },
+      }),
+    ).toEqual({
+      name: "offline_recipe_opened",
+      properties: {
+        recipe_id: "r1",
+        source: "favorite",
+        locale_fallback: true,
+        platform: "android",
+      },
+    });
+  });
+
+  it("reads recent when the id is recently viewed, else favorite", () => {
+    expect(offlineRecipeSource("a", ["b", "a"])).toBe("recent");
+    expect(offlineRecipeSource("c", ["b", "a"])).toBe("favorite");
   });
 });
