@@ -4,7 +4,12 @@ import {
   dropExpiredRecipeDetails,
   isDataHoldingQuery,
   isSuccessfulQuery,
+  keepNewestLocalePerRecipe,
+  ownerChange,
+  parseOfflineFavorites,
   restorableClient,
+  supabaseAuthStorageKey,
+  userIdFromStoredSession,
   type KeyPath,
   type PersistableQuery,
 } from "./offlineCache";
@@ -98,5 +103,78 @@ describe("restorableClient (spec 0086 AC-16, spec 0114 AC-13)", () => {
     expect(
       restorableClient(stored, null, USER_PATHS, { dropWhenUnknown: true }).clientState.queries,
     ).toHaveLength(1);
+  });
+});
+
+describe("keepNewestLocalePerRecipe (spec 0114 AC-4)", () => {
+  const detail = (id: string, locale: string, dataUpdatedAt: number) =>
+    query(["recipes", "detail", id, locale], { status: "success", data: {}, dataUpdatedAt });
+
+  it("keeps only the newest locale copy of each recipe", () => {
+    const kept = keepNewestLocalePerRecipe(
+      client(detail("a", "es", 1), detail("a", "en", 5), detail("b", "fr", 2), query(["glossary"])),
+    ).clientState.queries.map((q) => q.queryKey);
+    expect(kept).toEqual([
+      ["recipes", "detail", "a", "en"],
+      ["recipes", "detail", "b", "fr"],
+      ["glossary"],
+    ]);
+  });
+
+  it("keeps the first copy on a tie", () => {
+    const kept = keepNewestLocalePerRecipe(client(detail("a", "es", 3), detail("a", "en", 3)));
+    expect(kept.clientState.queries.map((q) => q.queryKey[3])).toEqual(["es"]);
+  });
+});
+
+describe("stored session user (spec 0114 AC-13)", () => {
+  it("names the key supabase-js stores its session under", () => {
+    expect(supabaseAuthStorageKey("https://abcd.supabase.co")).toBe("sb-abcd-auth-token");
+    expect(supabaseAuthStorageKey("not a url")).toBeNull();
+  });
+
+  it("reads the user ID with no refresh, and null when it can't", () => {
+    expect(userIdFromStoredSession(JSON.stringify({ access_token: "x", user: { id: "u1" } }))).toBe(
+      "u1",
+    );
+    expect(
+      userIdFromStoredSession(JSON.stringify({ currentSession: { user: { id: "u2" } } })),
+    ).toBe("u2");
+    expect(userIdFromStoredSession(null)).toBeNull();
+    expect(userIdFromStoredSession("{broken")).toBeNull();
+    expect(userIdFromStoredSession(JSON.stringify({ user: {} }))).toBeNull();
+  });
+});
+
+describe("ownerChange (spec 0114 AC-13)", () => {
+  it("clears on SIGNED_OUT and on a different non null user", () => {
+    expect(ownerChange("a", "SIGNED_OUT", null)).toEqual({ kind: "clear", nextOwner: null });
+    expect(ownerChange("a", "SIGNED_IN", "b")).toEqual({ kind: "clear", nextOwner: "b" });
+  });
+
+  it("changes nothing for a null user or the same user (a guest upgrade keeps its ID)", () => {
+    expect(ownerChange("a", "INITIAL_SESSION", null)).toEqual({ kind: "none" });
+    expect(ownerChange("a", "USER_UPDATED", "a")).toEqual({ kind: "none" });
+  });
+
+  it("adopts the first known user when there is no stamp", () => {
+    expect(ownerChange(null, "INITIAL_SESSION", "a")).toEqual({ kind: "adopt", owner: "a" });
+  });
+});
+
+describe("parseOfflineFavorites (spec 0114 AC-5)", () => {
+  it("reads a stored entry and caps it at 50 IDs", () => {
+    const ids = Array.from({ length: 60 }, (_, i) => String(i));
+    const parsed = parseOfflineFavorites(
+      JSON.stringify({ ids, fetchedAt: "2027-01-01T00:00:00Z" }),
+    );
+    expect(parsed?.ids).toHaveLength(50);
+    expect(parsed?.fetchedAt).toBe("2027-01-01T00:00:00Z");
+  });
+
+  it("is null when missing or malformed", () => {
+    expect(parseOfflineFavorites(null)).toBeNull();
+    expect(parseOfflineFavorites(JSON.stringify({ ids: [1] }))).toBeNull();
+    expect(parseOfflineFavorites("nope")).toBeNull();
   });
 });

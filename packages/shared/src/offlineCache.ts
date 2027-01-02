@@ -145,6 +145,124 @@ export const dropExpiredRecipeDetails = <C extends ClientWithQueries>(
       !isRecipeDetailKey(query.queryKey) || now - (query.state.dataUpdatedAt ?? 0) <= maxAgeMs,
   );
 
+const detailId = (query: PersistableQuery): string | null => {
+  const id = query.queryKey[2];
+  return isRecipeDetailKey(query.queryKey) && typeof id === "string" ? id : null;
+};
+
+/**
+ * Spec 0114 AC-4: one locale per saved recipe. Of the detail copies sharing
+ * an ID, only the one with the newest `dataUpdatedAt` is kept (the first on a
+ * tie). Other queries pass through untouched.
+ */
+export function keepNewestLocalePerRecipe<C extends ClientWithQueries>(client: C): C {
+  const queries = client.clientState.queries;
+  const updatedAt = (query: PersistableQuery): number => query.state.dataUpdatedAt ?? 0;
+  return filterQueries(client, (query) => {
+    const id = detailId(query);
+    if (id === null) return true;
+    const index = queries.indexOf(query);
+    return queries.every((other, otherIndex) => {
+      if (other === query || detailId(other) !== id) return true;
+      return otherIndex > index
+        ? updatedAt(other) <= updatedAt(query)
+        : updatedAt(other) < updatedAt(query);
+    });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Owner stamp (spec 0114 AC-13)
+
+/**
+ * The AsyncStorage key supabase-js keeps its session under when no
+ * `storageKey` is passed: `sb-<project ref>-auth-token`. Null for a URL that
+ * can't be parsed.
+ */
+export function supabaseAuthStorageKey(supabaseUrl: string): string | null {
+  try {
+    return `sb-${new URL(supabaseUrl).hostname.split(".")[0]}-auth-token`;
+  } catch {
+    return null;
+  }
+}
+
+const stringAt = (value: unknown, ...path: readonly string[]): string | null => {
+  const found = path.reduce<unknown>(
+    (node, segment) =>
+      typeof node === "object" && node !== null
+        ? (node as Record<string, unknown>)[segment]
+        : undefined,
+    value,
+  );
+  return typeof found === "string" && found !== "" ? found : null;
+};
+
+/**
+ * The user ID inside a stored Supabase session entry, read with no token
+ * refresh, so it works offline and with an expired token. Null when there is
+ * no entry or it can't be read. Tolerates the older `currentSession` wrapper.
+ */
+export function userIdFromStoredSession(raw: string | null): string | null {
+  if (raw === null) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return stringAt(parsed, "user", "id") ?? stringAt(parsed, "currentSession", "user", "id");
+  } catch {
+    return null;
+  }
+}
+
+export type OwnerChange =
+  | { readonly kind: "none" }
+  | { readonly kind: "adopt"; readonly owner: string }
+  | { readonly kind: "clear"; readonly nextOwner: string | null };
+
+/**
+ * What an auth event does to the saved, user owned entries. Only
+ * `SIGNED_OUT`, or a non null user that differs from the stamp, clears. A
+ * null user (such as a null `INITIAL_SESSION`) changes nothing. With no stamp
+ * yet, the first known user becomes the owner and nothing is removed.
+ */
+export function ownerChange(
+  stamp: string | null,
+  event: string,
+  userId: string | null,
+): OwnerChange {
+  if (event === "SIGNED_OUT") return { kind: "clear", nextOwner: null };
+  if (userId === null || userId === stamp) return { kind: "none" };
+  return stamp === null ? { kind: "adopt", owner: userId } : { kind: "clear", nextOwner: userId };
+}
+
+/** The stored `offlineFavorites:<userId>` entry (spec 0114 AC-5). */
+export interface OfflineFavorites {
+  /** Up to 50 favorite IDs, newest first. */
+  readonly ids: readonly string[];
+  /** When the last prefetch run finished, or null before the first. */
+  readonly fetchedAt: string | null;
+}
+
+export const offlineFavoritesKey = (userId: string): string => `offlineFavorites:${userId}`;
+
+/** A stored `offlineFavorites` entry, or null when it is missing or malformed. */
+export function parseOfflineFavorites(raw: string | null): OfflineFavorites | null {
+  if (raw === null) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== "object" || parsed === null) return null;
+    const { ids, fetchedAt } = parsed as { ids?: unknown; fetchedAt?: unknown };
+    if (!Array.isArray(ids) || !ids.every((id): id is string => typeof id === "string")) {
+      return null;
+    }
+    return {
+      ids: ids.slice(0, OFFLINE_FAVORITES_LIMIT),
+      fetchedAt: typeof fetchedAt === "string" ? fetchedAt : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Favorites prefetch
 

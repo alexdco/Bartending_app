@@ -87,11 +87,12 @@ PERSISTED_KEY_PATHS.forEach((queryKey) =>
   queryClient.setQueryDefaults(queryKey, { gcTime: Infinity }),
 );
 
-// The user whose data the cache holds, stamped on every write (AC-13).
-let persistOwner: string | null = null;
+// Stamps every write with the user whose data the cache holds, and removes
+// saved recipe details on a sign out or user change (spec 0114 AC-13).
+const offlineCache = createOwnedAsyncStoragePersister({ queryClient });
 
 const PERSIST_OPTIONS = {
-  persister: createOwnedAsyncStoragePersister({ getOwner: () => persistOwner }),
+  persister: offlineCache.persister,
   // Bump this when a persisted query's shape changes incompatibly, so a
   // stale shape from a previous build is never deserialized.
   buster: "offline-cache-v1",
@@ -150,12 +151,6 @@ export default function RootLayout() {
     }
   }, [ageConfirmed, session?.user.id]);
 
-  // Spec 0114 AC-13: the persister stamps writes with this user. While it is
-  // unknown (null), the persister keeps the stamp it already has.
-  useEffect(() => {
-    persistOwner = session?.user.id ?? null;
-  }, [session?.user.id]);
-
   useEffect(() => {
     ensureAnonymousSession(supabase).catch((error) => {
       console.error("Failed to establish a guest session", error);
@@ -164,6 +159,9 @@ export default function RootLayout() {
     let sawLinkedSession = false;
 
     const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+      // Spec 0114 AC-13: a sign out or a different user clears saved recipes.
+      offlineCache.handleAuthEvent(event, session?.user.id ?? null);
+
       if (event === "TOKEN_REFRESHED" && session?.user && !session.user.is_anonymous) {
         sawLinkedSession = true;
       }
@@ -191,7 +189,12 @@ export default function RootLayout() {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <PersistQueryClientProvider client={queryClient} persistOptions={PERSIST_OPTIONS}>
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={PERSIST_OPTIONS}
+        onSuccess={offlineCache.markRestored}
+        onError={offlineCache.markRestored}
+      >
         <BarRemovalEvictionRunner />
         <ThemePreferenceRunner />
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
