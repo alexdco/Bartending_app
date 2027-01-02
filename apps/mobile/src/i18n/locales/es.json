@@ -1278,5 +1278,14 @@
       "hidden": "Tu página está oculta. Solo tú puedes verla.",
       "live": "Tu página es pública."
     }
+  },
+  "offline": {
+    "banner": "Sin conexión. Mostrando copias guardadas.",
+    "unavailable": "No disponible sin conexión",
+    "notAvailableTitle": "No disponible sin conexión",
+    "notAvailableBody": "Abre esta receta una vez con conexión para guardarla.",
+    "openSaved": "Ver todo lo guardado",
+    "savedHeading": "Guardado sin conexión",
+    "savedEmpty": "Aún no hay nada guardado. Las recetas que abras con conexión se guardan aquí."
   }
 }

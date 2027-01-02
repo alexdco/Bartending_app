@@ -73,6 +73,7 @@ export const ANALYTICS_EVENT_NAMES = {
   guidedModeOpened: "guided_mode_opened",
   guidedModeCompleted: "guided_mode_completed",
   guidedTimerStarted: "guided_timer_started",
+  offlineRecipeOpened: "offline_recipe_opened",
   accountLinked: "account_linked",
   signedIn: "signed_in",
 } as const;
@@ -1284,4 +1285,34 @@ export function buildSignedInEvent({
   method,
 }: AuthMethodProperties): AnalyticsEvent<AuthMethodProperties> {
   return { name: ANALYTICS_EVENT_NAMES.signedIn, properties: { method } };
+}
+
+/** Spec 0114 AC-15: why an offline recipe was saved on the phone. */
+export type OfflineRecipeSource = "recent" | "favorite";
+
+/** `recent` when the recipe is in recently viewed, else `favorite` (the keep set's other half). */
+export const offlineRecipeSource = (
+  recipeId: string,
+  recentIds: readonly string[],
+): OfflineRecipeSource => (recentIds.includes(recipeId) ? "recent" : "favorite");
+
+/** Spec 0114 AC-15: a recipe screen that first showed its recipe while offline. Ids and flags only. */
+export interface OfflineRecipeOpenedProperties {
+  recipe_id: string;
+  source: OfflineRecipeSource;
+  /** True when the copy shown is a saved one in another locale (AC-11). */
+  locale_fallback: boolean;
+  platform: "ios" | "android";
+}
+
+export function buildOfflineRecipeOpenedEvent({
+  recipe_id,
+  source,
+  locale_fallback,
+  platform,
+}: OfflineRecipeOpenedProperties): AnalyticsEvent<OfflineRecipeOpenedProperties> {
+  return {
+    name: ANALYTICS_EVENT_NAMES.offlineRecipeOpened,
+    properties: { recipe_id, source, locale_fallback, platform },
+  };
 }

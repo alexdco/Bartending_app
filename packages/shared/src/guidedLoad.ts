@@ -56,6 +56,17 @@ export type GuidedLoadState =
 
 const NO_PICKS: MocktailPicks = {};
 
+/**
+ * Spec 0114 AC-3: a read that still holds data counts as loaded, even when a
+ * refetch failed (an offline refetch flips a query holding data to "error"),
+ * so a failed refetch never replaces a drink already on screen.
+ */
+const isFailed = <T>(read: GuidedQueryRead<T>): boolean =>
+  read.status === "error" && read.data === undefined;
+
+const isWaiting = <T>(read: GuidedQueryRead<T>): boolean =>
+  read.status === "pending" && read.data === undefined;
+
 export interface GuidedRecipeLoadInput {
   /** Null when the route's slug holds no recipe id. */
   readonly recipeId: string | null;
@@ -88,13 +99,13 @@ export function resolveGuidedRecipeLoad({
   if (recipeId === null) return { status: "not_found" };
 
   if (params.versionId !== null) {
-    if (version.status === "error") return { status: "error", failed: "version" };
-    if (version.status === "pending") return { status: "loading" };
+    if (isFailed(version)) return { status: "error", failed: "version" };
+    if (isWaiting(version)) return { status: "loading" };
     const detail = version.data ?? null;
     if (detail !== null) {
       // Wait for the original's read, but open without it when it fails (AC-14).
-      if (recipe.status === "pending") return { status: "loading" };
-      const original = recipe.status === "error" ? null : (recipe.data ?? null);
+      if (isWaiting(recipe)) return { status: "loading" };
+      const original = recipe.data ?? null;
       return {
         status: "ready",
         recipe: original,
@@ -107,8 +118,8 @@ export function resolveGuidedRecipeLoad({
     }
   }
 
-  if (recipe.status === "error") return { status: "error", failed: "recipe" };
-  if (recipe.status === "pending") return { status: "loading" };
+  if (isFailed(recipe)) return { status: "error", failed: "recipe" };
+  if (isWaiting(recipe)) return { status: "loading" };
   const detail = recipe.data ?? null;
   if (detail === null) return { status: "not_found" };
   if (!detail.mocktailSafe) {
@@ -154,8 +165,8 @@ export function resolveGuidedSubmissionLoad({
 }: GuidedSubmissionLoadInput): GuidedLoadState {
   if (sessionLoading) return { status: "loading" };
   if (!isLinked) return { status: "not_found" };
-  if (submission.status === "error") return { status: "error", failed: "submission" };
-  if (submission.status === "pending") return { status: "loading" };
+  if (isFailed(submission)) return { status: "error", failed: "submission" };
+  if (isWaiting(submission)) return { status: "loading" };
   const detail = submission.data ?? null;
   if (detail === null) return { status: "not_found" };
   return {

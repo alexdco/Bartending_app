@@ -38,9 +38,12 @@ interface ChooserRow {
 export function SaveToCollection({
   recipeId,
   recipeName,
+  disabled = false,
 }: {
   recipeId: string;
   recipeName: string;
+  /** Spec 0114 AC-9: offline the icon is disabled and named "Unavailable offline". */
+  disabled?: boolean;
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
@@ -128,12 +131,21 @@ export function SaveToCollection({
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t("saved.saveToCollectionLabel", { name: recipeName })}
+        accessibilityLabel={
+          disabled
+            ? t("offline.unavailable")
+            : t("saved.saveToCollectionLabel", { name: recipeName })
+        }
+        accessibilityState={{ disabled }}
+        disabled={disabled}
         hitSlop={8}
         onPress={openChooser}
         style={(state) => [
           styles.iconButton,
-          { backgroundColor: theme.surface, opacity: state.pressed ? 0.85 : 1 },
+          {
+            backgroundColor: theme.surface,
+            opacity: disabled ? 0.5 : state.pressed ? 0.85 : 1,
+          },
         ]}
       >
         <SymbolView

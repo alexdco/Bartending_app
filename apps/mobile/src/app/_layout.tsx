@@ -1,8 +1,13 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { ensureAnonymousSession, isMocktailsOnly } from "@bartendingapp/shared";
+import {
+  createPersistFilter,
+  ensureAnonymousSession,
+  isDataHoldingQuery,
+  isMocktailsOnly,
+  RECIPE_DETAIL_PATH,
+  type KeyPath,
+} from "@bartendingapp/shared";
 import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useSegments } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -26,6 +31,13 @@ import { useApplyThemePreference } from "@/appearance/use-apply-theme-preference
 import { SearchSortProvider } from "@/recipes/search-sort-context";
 import { sweepGuidedResume } from "@/guided-mode/guided-resume-storage";
 import { MODAL_ROUTES } from "@/navigation/modal-routes";
+import { currentKeepSet } from "@/offline/keep-set";
+import { startOnlineStatus } from "@/offline/netinfo-source";
+import { useOfflinePrefetch } from "@/offline/use-offline-prefetch";
+import {
+  createOwnedAsyncStoragePersister,
+  OFFLINE_CACHE_MAX_AGE_MS,
+} from "@/offline/query-persister";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -40,55 +52,75 @@ const MODAL_SCREEN_OPTIONS = {
   ...Platform.select({ android: { animation: "slide_from_bottom" } as const, default: {} }),
 } as const;
 
-const queryClient = new QueryClient();
+// Spec 0114 AC-6: NetInfo feeds onlineManager. `networkMode: "always"` keeps
+// every query and mutation running offline exactly as before (it fails and
+// shows its error state; nothing is paused or queued); the online signal only
+// drives the offline UI, the detail query's retry rule, and mutation guards.
+startOnlineStatus();
 
-// Bartender Mode's offline requirement (spec 0023-quick-build-mode.md,
-// AC-6): a bartender's already opened recipes must render with no network
-// connection even after the app is fully closed and reopened, which an in
-// memory QueryClient alone can't do. Only the query keys Quick Build Mode
-// and the Service screen actually need offline are persisted (see
-// shouldDehydrateQuery below); everything else in the app keeps the plain
-// in memory cache behavior it already has.
-const asyncStoragePersister = createAsyncStoragePersister({
-  storage: AsyncStorage,
-  key: "bartenderModeQueryCache",
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { networkMode: "always" },
+    mutations: { networkMode: "always" },
+  },
 });
 
-// "glossary": spec 0084 AC-9, so the glossary is read at most once per locale
-// per 24 hours and survives a relaunch within `maxAge` (it can't make a recipe
-// readable offline on its own).
+// The query keys saved to the phone so they render with no network, even
+// after the app is fully closed and reopened. Everything else in the app
+// keeps the plain in memory cache.
+// "recipes","detail": spec 0114, recently viewed and favorite recipes.
+// "bar-service-data", "quick-build-recipe": Bartender Mode (spec 0023 AC-6).
+// "glossary": spec 0084 AC-9, read at most once per locale per 24 hours.
 // "preferences": the stored theme, so a relaunch opens in it without a flash.
-const PERSISTED_QUERY_KEY_PREFIXES = [
-  "bar-service-data",
-  "quick-build-recipe",
-  "glossary",
-  "preferences",
+const PERSISTED_KEY_PATHS: readonly KeyPath[] = [
+  RECIPE_DETAIL_PATH,
+  ["bar-service-data"],
+  ["quick-build-recipe"],
+  ["glossary"],
+  ["preferences"],
 ];
 
-// Only a query holding data is saved, so a pending or failed first read is
-// never persisted. Not `status === "success"` (TanStack's default): with no
-// onlineManager, an offline refetch fails and flips a query that still holds
-// its data to "error", and the strict rule would then drop a saved Quick
-// Build recipe from storage (spec 0023 AC-6).
-const shouldDehydrateQuery = (query: { queryKey: readonly unknown[]; state: { data: unknown } }) =>
-  query.state.data !== undefined &&
-  typeof query.queryKey[0] === "string" &&
-  PERSISTED_QUERY_KEY_PREFIXES.includes(query.queryKey[0]);
+// Spec 0114 AC-2: a restored entry must outlive the default 5 minute gcTime,
+// or an unwatched one is dropped from memory, and then from storage. Infinity,
+// not 30 days: a timer past about 24.8 days overflows and fires at once.
+// Expiry is the persister's maxAge plus its per recipe filter at restore.
+PERSISTED_KEY_PATHS.forEach((queryKey) =>
+  queryClient.setQueryDefaults(queryKey, { gcTime: Infinity }),
+);
+
+// Stamps every write with the user whose data the cache holds, and removes
+// saved recipe details on a sign out or user change (spec 0114 AC-13).
+const offlineCache = createOwnedAsyncStoragePersister({ queryClient });
 
 const PERSIST_OPTIONS = {
-  persister: asyncStoragePersister,
+  persister: offlineCache.persister,
   // Bump this when a persisted query's shape changes incompatibly, so a
-  // stale shape from a previous build is never deserialized (per this
-  // spec's "buster key tied to the app version" requirement).
-  buster: "bartender-mode-v3",
-  maxAge: 24 * 60 * 60 * 1000,
-  dehydrateOptions: { shouldDehydrateQuery },
+  // stale shape from a previous build is never deserialized.
+  buster: "offline-cache-v1",
+  maxAge: OFFLINE_CACHE_MAX_AGE_MS,
+  dehydrateOptions: {
+    // Only a query holding data is saved (an offline refetch flips a query
+    // that still holds data to "error"), a recipe detail only while its ID
+    // is in the keep set, and never a recipe that came back null (AC-4).
+    shouldDehydrateQuery: createPersistFilter(
+      PERSISTED_KEY_PATHS,
+      currentKeepSet,
+      isDataHoldingQuery,
+    ),
+  },
 };
 
 // Mounted inside PersistQueryClientProvider so it can call useQueryClient();
 // runs on mount and on every foreground while a linked session exists.
 function BarRemovalEvictionRunner() {
   useBarRemovalEviction();
+  return null;
+}
+
+// Spec 0114 AC-5: the daily favorites prefetch, for the user who owns the
+// offline cache only.
+function OfflinePrefetchRunner() {
+  useOfflinePrefetch(offlineCache.owner);
   return null;
 }
 
@@ -135,6 +167,9 @@ export default function RootLayout() {
     let sawLinkedSession = false;
 
     const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+      // Spec 0114 AC-13: a sign out or a different user clears saved recipes.
+      offlineCache.handleAuthEvent(event, session?.user.id ?? null);
+
       if (event === "TOKEN_REFRESHED" && session?.user && !session.user.is_anonymous) {
         sawLinkedSession = true;
       }
@@ -162,8 +197,14 @@ export default function RootLayout() {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <PersistQueryClientProvider client={queryClient} persistOptions={PERSIST_OPTIONS}>
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={PERSIST_OPTIONS}
+        onSuccess={offlineCache.markRestored}
+        onError={offlineCache.markRestored}
+      >
         <BarRemovalEvictionRunner />
+        <OfflinePrefetchRunner />
         <ThemePreferenceRunner />
         <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
           <MocktailsOnlyProvider mocktailsOnly={isMocktailsOnly(ageGate.state)}>

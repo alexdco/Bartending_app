@@ -11,6 +11,7 @@ import {
 } from "@bartendingapp/shared";
 
 import { useMocktail } from "@/recipes/mocktail-context";
+import { useIsOnline } from "@/offline/online-status";
 import { useRecipeVersions } from "./use-recipe-versions";
 
 // Spec 0083 AC-6: the recipe screen's version selection, matching web's
@@ -55,9 +56,11 @@ export function RecipeVersionProvider({
   const selectedId = parseVersionQuery(version);
   const mocktail = useMocktail();
   const query = useRecipeVersions(recipeId);
+  // Spec 0114 AC-8: offline the version picker is hidden and the base recipe shows.
+  const online = useIsOnline();
 
   const versions = useMemo(() => query.data ?? [], [query.data]);
-  const selected = selectVersion(query.data, selectedId);
+  const selected = online ? selectVersion(query.data, selectedId) : null;
   const selectedLines = useMemo(
     () => (selected ? selected.lines.map(versionLineToDetail) : null),
     [selected],

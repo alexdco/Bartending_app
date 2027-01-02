@@ -9,6 +9,8 @@ export interface FavoriteToggleProps {
   isFavorited: boolean;
   onToggle: () => void;
   disabled?: boolean;
+  /** Spec 0114 AC-9: replaces the accessible name while the control can't be used offline. */
+  unavailableLabel?: string;
   /** No disc behind the heart: for a heart beside text, not over a photo. */
   plain?: boolean;
 }
@@ -18,6 +20,7 @@ export function FavoriteToggle({
   isFavorited,
   onToggle,
   disabled,
+  unavailableLabel,
   plain = false,
 }: FavoriteToggleProps) {
   const theme = useTheme();
@@ -28,7 +31,7 @@ export function FavoriteToggle({
       accessibilityRole="togglebutton"
       // Fixed name; the on/off state lives only in checked (spec 0038 AC-10).
       accessibilityState={{ checked: isFavorited, disabled }}
-      accessibilityLabel={t("favorites.toggleLabel", { name: recipeName })}
+      accessibilityLabel={unavailableLabel ?? t("favorites.toggleLabel", { name: recipeName })}
       disabled={disabled}
       hitSlop={8}
       onPress={onToggle}

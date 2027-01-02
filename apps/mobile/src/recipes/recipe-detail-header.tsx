@@ -17,6 +17,7 @@ import {
 } from "@bartendingapp/shared";
 import { track } from "@/analytics/posthog-client";
 import { ExternalLink } from "@/components/external-link";
+import { useIsOnline } from "@/offline/online-status";
 import { alcoholicStatusLabel } from "./format";
 import { RecipeImage } from "./recipe-image";
 import { RecipeShareButton } from "./recipe-share-button";
@@ -31,6 +32,14 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
   const addFavorite = useAddFavorite();
   const removeFavorite = useRemoveFavorite();
   const [isFavorited, setIsFavorited] = useState(recipe.isFavorited);
+  // Spec 0114 AC-9: a refetch (such as the one on reconnect) corrects the
+  // heart (state adjusted while rendering, so no extra effect pass).
+  const [syncedFrom, setSyncedFrom] = useState(recipe.isFavorited);
+  if (syncedFrom !== recipe.isFavorited) {
+    setSyncedFrom(recipe.isFavorited);
+    setIsFavorited(recipe.isFavorited);
+  }
+  const online = useIsOnline();
   const router = useRouter();
   const basedOn = recipe.basedOn;
   const creatorPublicId = recipe.creatorPublicId;
@@ -50,11 +59,13 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
         <View style={styles.toggleOverlay}>
           <RecipeShareButton recipe={recipe} />
           {/* Spec 0073 AC-4: beside the favorite heart and Share. */}
-          <SaveToCollection recipeId={recipe.id} recipeName={recipe.name} />
+          <SaveToCollection recipeId={recipe.id} recipeName={recipe.name} disabled={!online} />
+          {/* Spec 0114 AC-9: offline it shows the saved state, disabled. */}
           <FavoriteToggle
             recipeName={recipe.name}
             isFavorited={isFavorited}
-            disabled={addFavorite.isPending || removeFavorite.isPending}
+            disabled={!online || addFavorite.isPending || removeFavorite.isPending}
+            unavailableLabel={online ? undefined : t("offline.unavailable")}
             onToggle={handleToggle}
           />
         </View>
@@ -67,12 +78,14 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
             Keyed by recipe so its info panel closes when the recipe changes (AC-6). */}
         <StrengthLine key={recipe.id} recipe={recipe} />
       </View>
-      <RecipeRating recipeId={recipe.id} />
+      {/* Spec 0114 AC-8: rating needs the network, hidden offline. */}
+      {online && <RecipeRating recipeId={recipe.id} />}
       {/* Spec 0064 AC-16: the name is read live from the author's profile.
           Spec 0110 AC-4, AC-11: it opens their creator page while that page is
-          shown to this reader (the detail is fetched with their session). */}
+          shown to this reader (the detail is fetched with their session).
+          Spec 0114 AC-8: plain text offline. */}
       {recipe.credit &&
-        (recipe.credit.kind === "named" && creatorPublicId ? (
+        (recipe.credit.kind === "named" && creatorPublicId && online ? (
           <Text
             variant="bodySmall"
             muted
@@ -100,17 +113,22 @@ export function RecipeDetailHeader({ recipe }: RecipeDetailHeaderProps) {
           </Text>
         ))}
       {/* Spec 0083 AC-17: present only while the original is visible to this reader. */}
-      {basedOn && (
-        <Text
-          variant="bodySmall"
-          muted
-          accessibilityRole="link"
-          style={styles.credit}
-          onPress={() => router.push({ pathname: "/recipe/[id]", params: { id: basedOn.id } })}
-        >
-          {t("recipe.riffOn", { recipe: basedOn.name })}
-        </Text>
-      )}
+      {basedOn &&
+        (online ? (
+          <Text
+            variant="bodySmall"
+            muted
+            accessibilityRole="link"
+            style={styles.credit}
+            onPress={() => router.push({ pathname: "/recipe/[id]", params: { id: basedOn.id } })}
+          >
+            {t("recipe.riffOn", { recipe: basedOn.name })}
+          </Text>
+        ) : (
+          <Text variant="bodySmall" muted>
+            {t("recipe.riffOn", { recipe: basedOn.name })}
+          </Text>
+        ))}
       {recipe.isCocktailDbRecipe && (
         <ExternalLink href={THECOCKTAILDB_CREDIT_URL} accessibilityRole="link">
           <Text variant="bodySmall" muted style={styles.credit}>

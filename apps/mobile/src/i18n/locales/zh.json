@@ -1230,5 +1230,14 @@
       "hidden": "你的页面已隐藏，只有你能看到。",
       "live": "你的页面是公开的。"
     }
+  },
+  "offline": {
+    "banner": "你已离线。正在显示已保存的副本。",
+    "unavailable": "离线时不可用",
+    "notAvailableTitle": "离线时不可用",
+    "notAvailableBody": "请在联网时打开一次此配方以保存它。",
+    "openSaved": "查看所有已保存内容",
+    "savedHeading": "已保存供离线使用",
+    "savedEmpty": "还没有保存任何内容。联网时打开的配方会保存在这里。"
   }
 }

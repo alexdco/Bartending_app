@@ -36,6 +36,7 @@ import { Radii, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useActiveLocale } from "@/i18n";
 import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
+import { OfflineNotAvailable } from "@/offline/offline-not-available";
 import { newEntryForToday, useLogMake } from "@/recipe-journal/use-recipe-journal";
 import { MocktailHeader } from "@/recipes/mocktail-controls";
 import { clearGuidedResume, loadGuidedResume, saveGuidedResume } from "./guided-resume-storage";
@@ -128,6 +129,8 @@ export function GuidedModeScreen({ load, resumeId, params, wayBack }: GuidedMode
       ) : (
         <GuidedBody>
           {load.status === "loading" && <ChecklistSkeleton />}
+          {/* Spec 0114 AC-10: a guided deep link offline with no saved copy. */}
+          {load.status === "unavailable_offline" && <OfflineNotAvailable />}
           {load.status === "not_found" && (
             <View style={styles.message}>
               <Text variant="heading" accessibilityRole="header">

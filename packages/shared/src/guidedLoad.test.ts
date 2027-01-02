@@ -102,6 +102,11 @@ describe("resolveGuidedRecipeLoad (spec 0103 AC-14, AC-15)", () => {
     });
   });
 
+  it("keeps a recipe it holds when a refetch fails (spec 0114 AC-3)", () => {
+    const heldAfterFailure = { status: "error", data: virginMojito } as const;
+    expect(resolveGuidedRecipeLoad(input({ recipe: heldAfterFailure })).status).toBe("ready");
+  });
+
   it("refuses an alcoholic recipe in mocktails only mode, as the recipe page does", () => {
     expect(resolveGuidedRecipeLoad(input({ mocktailsOnly: true })).status).toBe("unavailable");
     expect(resolveGuidedRecipeLoad(input({ mocktailsOnly: "unknown" })).status).toBe("loading");

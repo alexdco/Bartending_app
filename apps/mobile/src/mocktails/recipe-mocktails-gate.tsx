@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { BackButton } from "@/components/back-button";
 import { Spinner } from "@/components/spinner";
 import { useTheme } from "@/hooks/use-theme";
-import { useRecipeDetail } from "@/recipes/use-recipe-detail";
+import { useRecipeDetailRead } from "@/recipes/use-recipe-detail";
 import { useMocktailsOnly } from "./mocktails-context";
 import { MocktailsUnavailable } from "./mocktails-unavailable";
 
@@ -30,7 +30,8 @@ export function RecipeMocktailsGate({
 
 function SafeCheck({ recipeId, children }: { recipeId: string; children: ReactNode }) {
   const theme = useTheme();
-  const { data: recipe, isPending } = useRecipeDetail(recipeId);
+  // Spec 0114: offline it reads the saved copy, like the recipe screen.
+  const { data: recipe, isPending } = useRecipeDetailRead(recipeId);
 
   if (isPending) {
     return (

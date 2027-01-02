@@ -1280,5 +1280,14 @@
       "hidden": "Votre page est masquée. Vous seul pouvez la voir.",
       "live": "Votre page est publique."
     }
+  },
+  "offline": {
+    "banner": "Vous êtes hors ligne. Affichage des copies enregistrées.",
+    "unavailable": "Indisponible hors ligne",
+    "notAvailableTitle": "Indisponible hors ligne",
+    "notAvailableBody": "Ouvrez cette recette une fois avec une connexion pour l'enregistrer.",
+    "openSaved": "Voir tout ce qui est enregistré",
+    "savedHeading": "Enregistré hors ligne",
+    "savedEmpty": "Rien d'enregistré pour l'instant. Les recettes que vous ouvrez avec une connexion sont enregistrées ici."
   }
 }

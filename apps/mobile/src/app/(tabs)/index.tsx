@@ -18,6 +18,7 @@ import { PopularByRegionCarousel } from "@/homepage/popular-by-region-carousel";
 import { useHomePopularRegions } from "@/homepage/use-homepage-data";
 import { MocktailsBadge } from "@/mocktails/mocktails-badge";
 import { TasteQuizCard } from "@/taste-profile/taste-quiz-card";
+import { SavedForOfflineSection } from "@/offline/saved-for-offline-section";
 
 export default function HomeScreen() {
   const theme = useTheme();
@@ -38,6 +39,9 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={[styles.list, { paddingBottom: tabBarSpace }]}>
         {/* Spec 0106 AC-6, spec 0080 AC-1: the daily drink opens the page. */}
         <DrinkOfTheDayHero localDate={localDate} />
+
+        {/* Spec 0114 AC-7, AC-12: offline only, the first section under the panel. */}
+        <SavedForOfflineSection />
 
         {/* Spec 0063 AC-15: plain text pill, only in mocktails only mode. */}
         <MocktailsBadge />

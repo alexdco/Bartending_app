@@ -69,6 +69,7 @@ export * from "./units";
 export * from "./lineAmount";
 export * from "./guidedMode";
 export * from "./guidedLoad";
+export * from "./offlineCache";
 export * from "./guidedKeywords";
 export * from "./ingredientCategory";
 export * from "./batch";

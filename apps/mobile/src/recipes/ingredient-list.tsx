@@ -27,6 +27,7 @@ import { usePantry } from "@/pantry/use-pantry";
 import { useAddPantryItem } from "@/pantry/use-pantry-mutations";
 import { useShoppingList } from "@/shopping-list/use-shopping-list";
 import { useAddShoppingListItem } from "@/shopping-list/use-shopping-list-mutations";
+import { useIsOnline } from "@/offline/online-status";
 import { useHomeSwapAnalytics } from "./home-swap-analytics";
 import { HomeSwapBlock } from "./home-swaps";
 import { MocktailLineDetails, selectedRatio, useSwapAmountText } from "./mocktail-line-details";
@@ -71,6 +72,10 @@ export function IngredientList({
   const shoppingList = useShoppingList();
   const addShoppingListItem = useAddShoppingListItem();
   const shoppingListIds = new Set((shoppingList.data ?? []).map((item) => item.ingredientId));
+  // Spec 0114 AC-9: pantry and list data aren't saved, so offline both
+  // buttons show, disabled, whether or not the item is owned.
+  const online = useIsOnline();
+  const unavailableLabel = online ? undefined : t("offline.unavailable");
 
   // Spec 0076 and 0111: each row is a mocktail line while the switch is on,
   // with its home swaps decided once by the shared rules. The pantry is the
@@ -196,7 +201,8 @@ export function IngredientList({
               <View style={styles.actions}>
                 <Button
                   variant={inPantry ? "secondary" : "primary"}
-                  disabled={inPantry}
+                  disabled={inPantry || !online}
+                  accessibilityLabel={unavailableLabel}
                   onPress={() =>
                     addPantryItem.mutate({
                       ingredientId: ingredient.ingredientId,
@@ -206,10 +212,11 @@ export function IngredientList({
                 >
                   {inPantry ? "In pantry" : "Add to pantry"}
                 </Button>
-                {!inPantry && (
+                {(!inPantry || !online) && (
                   <Button
                     variant="secondary"
-                    disabled={onShoppingList}
+                    disabled={onShoppingList || !online}
+                    accessibilityLabel={unavailableLabel}
                     onPress={() =>
                       addShoppingListItem.mutate({
                         ingredientId: ingredient.ingredientId,

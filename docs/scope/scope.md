@@ -169,7 +169,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 156 | Store keyword tuning | Slice 43 | planned |
 | 157 | Fuzzy search on translated names | Slice 43 | planned |
 | 158 | Mobile ingredient list strings to i18next | Slice 43 | planned |
-| 159 | Offline recipe reading on mobile | Slice 43 | planned |
+| 159 | Offline recipe reading on mobile | Slice 43 | done |
 | 160 | Standalone batch calculator | Slice 44 | done |
 
 ## Foundations
@@ -2042,10 +2042,18 @@ The mobile recipe ingredient list still has hardcoded English: the "Add to pantr
 - [ ] Build it: `/develop mobile ingredient list strings to i18next`
 - code in `apps/mobile/src/recipes/ingredient-list.tsx` and `apps/mobile/src/i18n/locales/`
 
-### 159. Offline recipe reading on mobile · needs a decision
+### 159. Offline recipe reading on mobile · done
 Keep recently opened recipes readable with no signal: persist the recipe detail query (`["recipes", "detail", id, locale]`) across restarts and show the saved recipe when a refetch fails. The mobile side of feature 110. Glossary terms then link offline with no extra work, within the persister's `maxAge` (from spec 0084, feature 108).
 **Done when:** a recipe opened once still opens and reads with no network after an app restart, within a lifetime the spec sets, with its glossary terms linked.
-- [ ] Design it (spec): `/architect offline recipe reading on mobile`
+- [x] Design it (spec): [0114](../specs/0114-offline-recipe-reading-mobile/index.md)
+- [x] Build it: `/develop offline recipe reading on mobile`
+  - [x] Thin thread: shared offline rules moved from web, NetInfo with onlineManager, the owned `offlineQueryCache` persister (30 day expiry, `gcTime: Infinity`), data before error on the recipe screen and guided mode, banner, proven by an emulator restart in airplane mode, satisfies AC-1, AC-2, AC-3, AC-6, AC-7, AC-14, AC-17
+  - [x] Keep set and owner stamp: recently viewed plus favorites, one locale per recipe, restore filter with no token refresh, clearing on sign out and user change, satisfies AC-4, AC-13
+  - [x] Offline recipe screen and Home saved list: hidden live sections, disabled edits with mutation guards, heart sync, Not available offline, locale fallback, Saved for offline section, satisfies AC-8, AC-9, AC-10, AC-11, AC-12
+  - [x] Favorites prefetch, analytics, and strings: daily run with the 7 day refresh, glossary and photo prefetch, `offline_recipe_opened`, nine locales, satisfies AC-5, AC-15, AC-16
+- [ ] Verify it: `/check verify offline recipe reading on mobile`
+- [x] Test it: `/test offline recipe reading on mobile` (2027-01-02: 90 tests across 9 new files in `apps/mobile/src/{offline,recipes,favorites}/`, all passing; hook scheduling, screens, and live PostHog stay with `/check verify`)
+Spec [0114](../specs/0114-offline-recipe-reading-mobile/index.md) · code in `apps/mobile/src/offline`, `apps/mobile/src/recipes`, `packages/shared/src/offlineCache.ts`, `packages/shared/src/guidedLoad.ts`, `apps/web/src/offline`
 
 ## Slice 44: Standalone batch calculator
 

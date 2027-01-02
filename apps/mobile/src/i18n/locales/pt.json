@@ -1278,5 +1278,14 @@
       "hidden": "Sua página está oculta. Só você pode vê-la.",
       "live": "Sua página é pública."
     }
+  },
+  "offline": {
+    "banner": "Você está offline. Mostrando cópias salvas.",
+    "unavailable": "Indisponível offline",
+    "notAvailableTitle": "Indisponível offline",
+    "notAvailableBody": "Abra esta receita uma vez com conexão para salvá-la.",
+    "openSaved": "Ver tudo o que foi salvo",
+    "savedHeading": "Salvo para offline",
+    "savedEmpty": "Nada salvo ainda. As receitas que você abrir com conexão ficam salvas aqui."
   }
 }

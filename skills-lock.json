@@ -44,6 +44,13 @@
       "source": "expo/skills",
       "sourceType": "github"
     },
+    "expo-data-fetching": {
+      "commit": "759923e0f388dbdab41d014a47fbf87a74bf6621",
+      "computedHash": "bda9f3549d963b6c518f1c34646b55cc1ec751ed69c128356b7ecb2f371d6c94",
+      "skillPath": "plugins/expo/skills/expo-data-fetching/SKILL.md",
+      "source": "expo/skills",
+      "sourceType": "github"
+    },
     "i18next-localization": {
       "computedHash": "0ce595a4d91a0a94183d8af13ec2de6d81ae4e6bf0f82e9f90f019e1ee9f92cb",
       "skillPath": "skills/i18next-localization/SKILL.md",
@@ -104,6 +111,13 @@
       "computedHash": "263961b82698e3defdb26dd6a1b7328044517e67a3bbe91c1b33bb2a4273f4ee",
       "skillPath": "skills/tailwind-4-docs/SKILL.md",
       "source": "lombiq/tailwind-agent-skills",
+      "sourceType": "github"
+    },
+    "tanstack-query": {
+      "commit": "6f5521ecbdfbfa3d54d335eba6c8b4df0b804c03",
+      "computedHash": "b27696896a18acff7cb9099d753effb74bdf4b4339881f941fea4cca56abb1fa",
+      "skillPath": "plugins/tanstack-query/skills/tanstack-query/SKILL.md",
+      "source": "tanstack-skills/tanstack-skills",
       "sourceType": "github"
     },
     "test": {
