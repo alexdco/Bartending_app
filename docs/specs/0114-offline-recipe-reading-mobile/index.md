@@ -1,7 +1,7 @@
 # 0114. Offline recipe reading on mobile
 
 **Date**: 2027-01-01
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

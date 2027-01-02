@@ -169,7 +169,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 156 | Store keyword tuning | Slice 43 | planned |
 | 157 | Fuzzy search on translated names | Slice 43 | planned |
 | 158 | Mobile ingredient list strings to i18next | Slice 43 | planned |
-| 159 | Offline recipe reading on mobile | Slice 43 | in-progress |
+| 159 | Offline recipe reading on mobile | Slice 43 | done |
 | 160 | Standalone batch calculator | Slice 44 | done |
 
 ## Foundations
@@ -2042,7 +2042,7 @@ The mobile recipe ingredient list still has hardcoded English: the "Add to pantr
 - [ ] Build it: `/develop mobile ingredient list strings to i18next`
 - code in `apps/mobile/src/recipes/ingredient-list.tsx` and `apps/mobile/src/i18n/locales/`
 
-### 159. Offline recipe reading on mobile · in-progress
+### 159. Offline recipe reading on mobile · done
 Keep recently opened recipes readable with no signal: persist the recipe detail query (`["recipes", "detail", id, locale]`) across restarts and show the saved recipe when a refetch fails. The mobile side of feature 110. Glossary terms then link offline with no extra work, within the persister's `maxAge` (from spec 0084, feature 108).
 **Done when:** a recipe opened once still opens and reads with no network after an app restart, within a lifetime the spec sets, with its glossary terms linked.
 - [x] Design it (spec): [0114](../specs/0114-offline-recipe-reading-mobile/index.md)

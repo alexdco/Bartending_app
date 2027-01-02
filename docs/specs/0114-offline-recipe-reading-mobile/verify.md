@@ -6,7 +6,7 @@ _Steps derived from spec 0114 acceptance criteria. `/check verify` runs these; `
 - [x] Wait about 5 seconds, press Home, `am force-stop host.exp.exponent`, `cmd connectivity airplane-mode enable`, open the same deep link → the recipe renders from saved data with "You're offline. Showing saved copies." above it, and no spinner → AC-1, AC-7 (proven 2027-01-01 with the Negroni)
 - [x] Offline, a recipe ID never opened on this phone → fails at once (today's error state until milestone 3 adds Not available offline), no long retry wait → AC-6
 - [x] With a recipe on screen, turn on airplane mode and pull to refetch or background and foreground the app → the recipe stays on screen, the banner appears; turn airplane mode off → the banner goes and the recipe refetches → AC-3, AC-6, AC-7
-- [ ] Open Make it mode on a saved recipe, go offline, force a refetch → guided mode keeps the recipe, no error state → AC-3
+- [x] Open Make it mode on a saved recipe, go offline, force a refetch → guided mode keeps the recipe, no error state → AC-3
 - [ ] Captive portal case: Wi-Fi connected but `isInternetReachable` false → the banner shows → AC-6
 - [ ] iOS: with VoiceOver on, going offline on the recipe screen announces the banner text once; Android TalkBack reads it through the polite live region → AC-7
 - [ ] Switch the app to another language and go offline → the banner reads in that language (all nine locales) → AC-7
