@@ -32,7 +32,7 @@ import { SearchSortProvider } from "@/recipes/search-sort-context";
 import { sweepGuidedResume } from "@/guided-mode/guided-resume-storage";
 import { MODAL_ROUTES } from "@/navigation/modal-routes";
 import { currentKeepSet } from "@/offline/keep-set";
-import { startOnlineStatus } from "@/offline/online-status";
+import { startOnlineStatus } from "@/offline/netinfo-source";
 import {
   createOwnedAsyncStoragePersister,
   OFFLINE_CACHE_MAX_AGE_MS,

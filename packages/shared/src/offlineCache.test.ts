@@ -7,6 +7,9 @@ import {
   keepNewestLocalePerRecipe,
   ownerChange,
   parseOfflineFavorites,
+  pickSavedDetail,
+  savedDetailEntry,
+  savedRecipeList,
   restorableClient,
   supabaseAuthStorageKey,
   userIdFromStoredSession,
@@ -176,5 +179,78 @@ describe("parseOfflineFavorites (spec 0114 AC-5)", () => {
     expect(parseOfflineFavorites(null)).toBeNull();
     expect(parseOfflineFavorites(JSON.stringify({ ids: [1] }))).toBeNull();
     expect(parseOfflineFavorites("nope")).toBeNull();
+  });
+});
+
+describe("pickSavedDetail (spec 0114 AC-11)", () => {
+  it("prefers the current locale, then English, then any saved locale", () => {
+    const es = { locale: "es", detail: "es copy" };
+    const en = { locale: "en", detail: "en copy" };
+    const fr = { locale: "fr", detail: "fr copy" };
+    expect(pickSavedDetail([en, es], "es")).toEqual({ detail: "es copy", locale: "es" });
+    expect(pickSavedDetail([fr, en], "ja")).toEqual({ detail: "en copy", locale: "en" });
+    expect(pickSavedDetail([fr], "ja")).toEqual({ detail: "fr copy", locale: "fr" });
+  });
+
+  it("never picks a copy with no data or null data", () => {
+    expect(
+      pickSavedDetail(
+        [
+          { locale: "es", detail: null },
+          { locale: "en", detail: undefined },
+        ],
+        "es",
+      ),
+    ).toBeNull();
+  });
+});
+
+describe("savedDetailEntry", () => {
+  it("reads the ID and locale from a recipe detail key only", () => {
+    expect(savedDetailEntry(["recipes", "detail", "a", "en"], 1)).toEqual({
+      id: "a",
+      locale: "en",
+      detail: 1,
+    });
+    expect(savedDetailEntry(["recipes", "search", "a", "en"], 1)).toBeNull();
+  });
+});
+
+describe("savedRecipeList (spec 0114 AC-12)", () => {
+  const recipe = (id: string, name: string, mocktailSafe = true) => ({
+    id,
+    name,
+    imageUrl: null,
+    mocktailSafe,
+  });
+  const entry = (id: string, locale: string, name: string, mocktailSafe = true) => ({
+    id,
+    locale,
+    detail: recipe(id, name, mocktailSafe),
+  });
+
+  it("lists recently viewed first, then favorites, then any other saved recipe, once each", () => {
+    const entries = [
+      entry("c", "en", "C"),
+      entry("b", "en", "B"),
+      entry("a", "en", "A"),
+      entry("a", "es", "A es"),
+    ];
+    expect(
+      savedRecipeList(entries, ["a"], ["b", "a"], "en", false).map((item) => item.name),
+    ).toEqual(["A", "B", "C"]);
+  });
+
+  it("skips IDs with no saved copy and uses the locale fallback", () => {
+    expect(savedRecipeList([entry("a", "es", "A es")], ["x", "a"], [], "en", false)).toEqual([
+      { id: "a", name: "A es", imageUrl: null },
+    ]);
+  });
+
+  it("leaves out recipes that aren't mocktail safe in mocktails only mode", () => {
+    const entries = [entry("a", "en", "A", false), entry("b", "en", "B")];
+    expect(savedRecipeList(entries, ["a", "b"], [], "en", true).map((item) => item.id)).toEqual([
+      "b",
+    ]);
   });
 });

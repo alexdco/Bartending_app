@@ -1,37 +1,20 @@
-// Spec 0114 AC-6: NetInfo drives TanStack's onlineManager, so the app has one
-// online signal. The QueryClient keeps `networkMode: "always"`, so this
-// signal pauses nothing: it only feeds the offline UI, the detail query's
-// retry rule, and the mutation guards.
-import NetInfo, { type NetInfoState } from "@react-native-community/netinfo";
+// Spec 0114 AC-6: the app's one online signal, TanStack's onlineManager, fed
+// by NetInfo (`netinfo-source.ts`). The QueryClient keeps `networkMode:
+// "always"`, so this signal pauses nothing: it only feeds the offline UI, the
+// detail query's retry rule, and the mutation guards.
 import { onlineManager } from "@tanstack/react-query";
+import { whenOnline } from "@bartendingapp/shared";
 import { useSyncExternalStore } from "react";
 
-type Reachability = Pick<NetInfoState, "isConnected" | "isInternetReachable">;
+export const isOnlineNow = (): boolean => onlineManager.isOnline();
 
 /**
- * Offline when NetInfo says there is no connection, or a connection with no
- * internet behind it (bar Wi-Fi behind a captive portal). A `null` reading
- * (not known yet) counts as online, today's behavior.
+ * Spec 0114 AC-9: the guard at the start of a `mutationFn`. Offline it
+ * rejects with the shared offline error, so an optimistic change rolls back
+ * and nothing runs or queues.
  */
-export const isOnlineReading = ({ isConnected, isInternetReachable }: Reachability): boolean =>
-  isConnected !== false && isInternetReachable !== false;
-
-let hasReading = false;
-
-/** True once NetInfo has reported at least once (the prefetch waits for it, AC-5). */
-export const hasNetInfoReading = (): boolean => hasReading;
-
-/** Wires NetInfo into onlineManager. Call once, at module load of the root layout. */
-export function startOnlineStatus(): void {
-  onlineManager.setEventListener((setOnline) =>
-    NetInfo.addEventListener((state) => {
-      hasReading = true;
-      setOnline(isOnlineReading(state));
-    }),
-  );
-}
-
-export const isOnlineNow = (): boolean => onlineManager.isOnline();
+export const onlineOnly = <TResult>(run: () => Promise<TResult>): Promise<TResult> =>
+  whenOnline(run, isOnlineNow);
 
 const subscribe = (onChange: () => void): (() => void) => onlineManager.subscribe(onChange);
 

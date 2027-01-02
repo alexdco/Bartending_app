@@ -8,6 +8,7 @@ import {
 } from "@bartendingapp/shared";
 import { useActiveLocale } from "@/i18n";
 import { supabase } from "@/lib/supabase";
+import { onlineOnly } from "@/offline/online-status";
 import { pantryQueryKeyPrefix } from "@/pantry/use-pantry";
 import { unlockIngredientsQueryKeyPrefix } from "@/pantry/use-unlock-ingredients";
 import { shoppingListQueryKey, shoppingListQueryKeyPrefix } from "./use-shopping-list";
@@ -23,8 +24,9 @@ export function useAddShoppingListItem() {
   const queryKey = shoppingListQueryKey(locale, useMocktailsQuery().mocktailsOnly);
 
   return useMutation({
+    // Spec 0114 AC-9: refused offline, so the optimistic add rolls back.
     mutationFn: ({ ingredientId }: { ingredientId: string; name: string }) =>
-      addShoppingListItem(supabase, ingredientId),
+      onlineOnly(() => addShoppingListItem(supabase, ingredientId)),
     onMutate: async ({ ingredientId, name }): Promise<MutationContext> => {
       await queryClient.cancelQueries({ queryKey });
       const previousItems = queryClient.getQueryData<ShoppingListItem[]>(queryKey);

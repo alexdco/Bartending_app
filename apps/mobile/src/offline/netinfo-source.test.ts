@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@react-native-community/netinfo", () => ({ default: { addEventListener: vi.fn() } }));
 
-const { isOnlineReading } = await import("./online-status");
+const { isOnlineReading } = await import("./netinfo-source");
 
 describe("isOnlineReading (spec 0114 AC-6)", () => {
   it("is offline with no connection, or a connection with no internet behind it", () => {

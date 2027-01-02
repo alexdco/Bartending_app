@@ -1280,6 +1280,12 @@
     }
   },
   "offline": {
-    "banner": "You're offline. Showing saved copies."
+    "banner": "You're offline. Showing saved copies.",
+    "unavailable": "Unavailable offline",
+    "notAvailableTitle": "Not available offline",
+    "notAvailableBody": "Open this recipe once with a connection to save it.",
+    "openSaved": "See everything saved",
+    "savedHeading": "Saved for offline",
+    "savedEmpty": "Nothing saved yet. Recipes you open with a connection are saved here."
   }
 }

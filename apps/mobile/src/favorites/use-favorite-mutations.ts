@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { addFavorite, buildRecipeFavoritedEvent, removeFavorite } from "@bartendingapp/shared";
 import { supabase } from "@/lib/supabase";
 import { track } from "@/analytics/posthog-client";
+import { onlineOnly } from "@/offline/online-status";
 import { favoriteRecipeIdsQueryKey } from "./use-favorites";
 
 const favoritesQueryKeyPrefix = ["favorites"] as const;
@@ -20,7 +21,9 @@ export function useAddFavorite() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ recipeId }: { recipeId: string }) => addFavorite(supabase, recipeId),
+    // Spec 0114 AC-9: refused offline, so the optimistic heart rolls back.
+    mutationFn: ({ recipeId }: { recipeId: string }) =>
+      onlineOnly(() => addFavorite(supabase, recipeId)),
     onMutate: async ({ recipeId }): Promise<MutationContext> => {
       await queryClient.cancelQueries({ queryKey: favoriteRecipeIdsQueryKey });
       const previousIds = queryClient.getQueryData<string[]>(favoriteRecipeIdsQueryKey);
@@ -49,7 +52,8 @@ export function useRemoveFavorite() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ recipeId }: { recipeId: string }) => removeFavorite(supabase, recipeId),
+    mutationFn: ({ recipeId }: { recipeId: string }) =>
+      onlineOnly(() => removeFavorite(supabase, recipeId)),
     onMutate: async ({ recipeId }): Promise<MutationContext> => {
       await queryClient.cancelQueries({ queryKey: favoriteRecipeIdsQueryKey });
       const previousIds = queryClient.getQueryData<string[]>(favoriteRecipeIdsQueryKey);

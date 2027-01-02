@@ -32,6 +32,7 @@ import { track } from "@/analytics/posthog-client";
 import { useSession } from "@/auth/use-session";
 import { useActiveLocale } from "@/i18n";
 import { supabase } from "@/lib/supabase";
+import { onlineOnly } from "@/offline/online-status";
 import { useMocktailsQuery } from "@/mocktails/mocktails-context";
 
 // Spec 0073: mirrors the web hooks so both apps behave the same. Every
@@ -127,7 +128,9 @@ export function useCollectionRecipes(id: string) {
 export function useCreateCollection() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (name: string) => reportUnknown(await createCollection(supabase, name)),
+    // Spec 0114 AC-9: refused offline.
+    mutationFn: (name: string) =>
+      onlineOnly(async () => reportUnknown(await createCollection(supabase, name))),
     onSuccess: (result) => {
       if (result.ok) {
         const event = buildCollectionCreatedEvent();
@@ -246,11 +249,14 @@ export function useToggleCollectionRecipe(recipeId: string) {
     );
 
   return useMutation({
-    mutationFn: async ({ collectionId, add }: ToggleCollectionRecipeInput) =>
-      reportUnknown(
-        add
-          ? await addRecipeToCollection(supabase, collectionId, recipeId)
-          : await removeRecipeFromCollection(supabase, collectionId, recipeId),
+    // Spec 0114 AC-9: refused offline, so the optimistic tick rolls back.
+    mutationFn: ({ collectionId, add }: ToggleCollectionRecipeInput) =>
+      onlineOnly(async () =>
+        reportUnknown(
+          add
+            ? await addRecipeToCollection(supabase, collectionId, recipeId)
+            : await removeRecipeFromCollection(supabase, collectionId, recipeId),
+        ),
       ),
     onMutate: async ({ collectionId, add }) => {
       await queryClient.cancelQueries({ queryKey: key });

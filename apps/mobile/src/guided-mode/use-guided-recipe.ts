@@ -11,7 +11,7 @@ import { useSession } from "@/auth/use-session";
 import { useActiveLocale } from "@/i18n";
 import { useMocktailsOnly } from "@/mocktails/mocktails-context";
 import { useRecipeVersion } from "@/recipe-versions/use-recipe-versions";
-import { useRecipeDetail } from "@/recipes/use-recipe-detail";
+import { useRecipeDetailRead } from "@/recipes/use-recipe-detail";
 import { useMyRecipeSubmission } from "@/submissions/use-submissions";
 
 export type GuidedReady = GuidedReadyState;
@@ -19,7 +19,9 @@ export type GuidedReady = GuidedReadyState;
 /** The shared load state, with Retry attached to the read that failed. */
 export type GuidedLoad =
   | Exclude<GuidedLoadState, { readonly status: "error" }>
-  | { readonly status: "error"; readonly retry: () => void };
+  | { readonly status: "error"; readonly retry: () => void }
+  /** Spec 0114 AC-10: offline with no saved copy of the recipe. */
+  | { readonly status: "unavailable_offline" };
 
 function withRetry(state: GuidedLoadState, retry: () => void): GuidedLoad {
   return state.status === "error" ? { status: "error", retry } : state;
@@ -33,9 +35,16 @@ function withRetry(state: GuidedLoadState, retry: () => void): GuidedLoad {
  * fetch. Memoized, so the steps and the resume fingerprint stay stable
  * across renders.
  */
-export function useGuidedRecipe(recipeId: string, params: GuidedParams): GuidedLoad {
+export function useGuidedRecipe(recipeId: string, requested: GuidedParams): GuidedLoad {
   const locale = useActiveLocale();
-  const query = useRecipeDetail(recipeId);
+  // Spec 0114 AC-3, AC-10, AC-11: the recipe screen's offline read, so a
+  // saved copy opens guided mode offline.
+  const query = useRecipeDetailRead(recipeId);
+  // AC-8: versions need the network, so offline the base recipe opens.
+  const params = useMemo(
+    () => (query.online ? requested : { ...requested, versionId: null }),
+    [query.online, requested],
+  );
   const versionQuery = useRecipeVersion(params.versionId);
   const mocktailsOnly = useMocktailsOnly();
 
@@ -60,6 +69,8 @@ export function useGuidedRecipe(recipeId: string, params: GuidedParams): GuidedL
       mocktailsOnly,
     ],
   );
+
+  if (query.unavailableOffline) return { status: "unavailable_offline" };
 
   return withRetry(
     state,

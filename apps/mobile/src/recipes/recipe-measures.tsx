@@ -26,6 +26,7 @@ import {
 import { GlossaryText } from "@/glossary/glossary-text";
 import { useGlossary } from "@/glossary/use-glossary";
 import { MakeItButton } from "@/guided-mode/make-it-button";
+import { useIsOnline } from "@/offline/online-status";
 import { useMocktail } from "./mocktail-context";
 import { MocktailHeader, MocktailInstructionsNote, MocktailSwitch } from "./mocktail-controls";
 
@@ -71,6 +72,9 @@ export function RecipeMeasures({
   const versionLines = versionState?.selectedLines ?? null;
   const diff = versionState?.diff ?? null;
   const mocktailVersion = selectedVersion ? null : (mocktail?.version ?? null);
+  // Spec 0114 AC-8: offline the version picker and the controls that open
+  // the version editor are hidden (versions need the network).
+  const online = useIsOnline();
 
   return (
     <>
@@ -78,7 +82,7 @@ export function RecipeMeasures({
         <Text variant="heading" accessibilityRole="header">
           Ingredients
         </Text>
-        <VersionSwitcher recipeName={recipeName} />
+        {online && <VersionSwitcher recipeName={recipeName} />}
         {selectedVersion ? (
           <VersionHeader version={selectedVersion} recipeId={recipeId} recipeName={recipeName} />
         ) : (
@@ -87,7 +91,7 @@ export function RecipeMeasures({
               <MocktailSwitch enabled={mocktail.enabled} onChange={mocktail.setEnabled} />
               <MocktailHeader version={mocktailVersion} />
               {/* Spec 0083 AC-11: keep the mocktail as shown as a version. */}
-              {mocktail.enabled && (
+              {mocktail.enabled && online && (
                 <SaveAsVersionButton
                   recipeId={recipeId}
                   start={{ kind: "mocktail", picks: mocktail.picks }}
@@ -115,7 +119,7 @@ export function RecipeMeasures({
           alcoholFree={alcoholFree}
         />
         {diff && <RemovedLines names={diff.removed.map((line) => line.name)} />}
-        {!selectedVersion && <MakeMyVersionButton recipeId={recipeId} />}
+        {!selectedVersion && online && <MakeMyVersionButton recipeId={recipeId} />}
       </View>
 
       <BatchPanel

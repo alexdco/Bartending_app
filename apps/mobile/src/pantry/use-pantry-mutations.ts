@@ -7,6 +7,7 @@ import {
 } from "@bartendingapp/shared";
 import { useActiveLocale } from "@/i18n";
 import { supabase } from "@/lib/supabase";
+import { onlineOnly } from "@/offline/online-status";
 import { track } from "@/analytics/posthog-client";
 import { drinkIdeasQueryKeyPrefix } from "@/drink-ideas/use-drink-ideas";
 import { pantryQueryKey, pantryQueryKeyPrefix } from "./use-pantry";
@@ -25,8 +26,9 @@ export function useAddPantryItem() {
   const queryKey = pantryQueryKey(locale, useMocktailsQuery().mocktailsOnly);
 
   return useMutation({
+    // Spec 0114 AC-9: refused offline, so the optimistic add rolls back.
     mutationFn: ({ ingredientId }: { ingredientId: string; name: string }) =>
-      addPantryItem(supabase, ingredientId),
+      onlineOnly(() => addPantryItem(supabase, ingredientId)),
     onMutate: async ({ ingredientId, name }): Promise<MutationContext> => {
       await queryClient.cancelQueries({ queryKey });
       const previousItems = queryClient.getQueryData<PantryItem[]>(queryKey);

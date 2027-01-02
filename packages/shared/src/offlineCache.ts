@@ -172,6 +172,97 @@ export function keepNewestLocalePerRecipe<C extends ClientWithQueries>(client: C
 }
 
 // ---------------------------------------------------------------------------
+// Reading saved copies offline (spec 0114 AC-11, AC-12)
+
+/** One cached recipe detail copy: its ID and locale (from the query key) and its data. */
+export interface SavedDetailEntry<T> {
+  readonly id: string;
+  readonly locale: string;
+  readonly detail: T | null | undefined;
+}
+
+/** The copy to show, and the locale it is in. */
+export interface PickedDetail<T> {
+  readonly detail: T;
+  readonly locale: string;
+}
+
+const FALLBACK_LOCALE = "en";
+
+/**
+ * AC-11: the best saved copy of one recipe: the current locale, else English,
+ * else the first other saved locale. Copies with no data, or `null` data
+ * (recipe not found), are never picked.
+ */
+export function pickSavedDetail<T>(
+  entries: readonly Omit<SavedDetailEntry<T>, "id">[],
+  locale: string,
+): PickedDetail<T> | null {
+  const held = entries.flatMap((entry) =>
+    entry.detail === null || entry.detail === undefined
+      ? []
+      : [{ detail: entry.detail, locale: entry.locale }],
+  );
+  return (
+    held.find((entry) => entry.locale === locale) ??
+    held.find((entry) => entry.locale === FALLBACK_LOCALE) ??
+    held[0] ??
+    null
+  );
+}
+
+/** Turns a cached `["recipes","detail",id,locale]` key and its data into an entry, or null. */
+export function savedDetailEntry<T>(
+  queryKey: readonly unknown[],
+  detail: T | null | undefined,
+): SavedDetailEntry<T> | null {
+  const [, , id, locale] = queryKey;
+  return isRecipeDetailKey(queryKey) && typeof id === "string" && typeof locale === "string"
+    ? { id, locale, detail }
+    : null;
+}
+
+/** The fields the saved list reads from a recipe detail. */
+export interface SavedRecipeFields {
+  readonly id: string;
+  readonly name: string;
+  readonly imageUrl: string | null;
+  readonly mocktailSafe: boolean;
+}
+
+export interface SavedRecipeListItem {
+  readonly id: string;
+  readonly name: string;
+  readonly imageUrl: string | null;
+}
+
+/**
+ * AC-12: one item per saved recipe, its copy picked by `pickSavedDetail`, in
+ * recently viewed order first, then favorites order, then any other saved
+ * recipe. In mocktails only mode a recipe whose `mocktailSafe` is false is
+ * left out.
+ */
+export function savedRecipeList<T extends SavedRecipeFields>(
+  entries: readonly SavedDetailEntry<T>[],
+  recentIds: readonly string[],
+  favoriteIds: readonly string[],
+  locale: string,
+  mocktailsOnly: boolean,
+): readonly SavedRecipeListItem[] {
+  const savedIds = [...new Set(entries.map((entry) => entry.id))];
+  const ordered = [...new Set([...recentIds, ...favoriteIds, ...savedIds])];
+  return ordered.flatMap((id) => {
+    const picked = pickSavedDetail(
+      entries.filter((entry) => entry.id === id),
+      locale,
+    );
+    if (picked === null || (mocktailsOnly && !picked.detail.mocktailSafe)) return [];
+    const { name, imageUrl } = picked.detail;
+    return [{ id, name, imageUrl }];
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Owner stamp (spec 0114 AC-13)
 
 /**

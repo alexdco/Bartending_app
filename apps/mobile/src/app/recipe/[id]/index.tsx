@@ -20,7 +20,7 @@ import { AllergenSection } from "@/recipes/allergen-section";
 import { FoodPairingsSection } from "@/recipes/food-pairings-section";
 import { HomeSwapAnalyticsProvider } from "@/recipes/home-swap-analytics";
 import { isMocktailParam, MocktailProvider } from "@/recipes/mocktail-provider";
-import { useRecipeDetail } from "@/recipes/use-recipe-detail";
+import { useRecipeDetailRead } from "@/recipes/use-recipe-detail";
 import { useRecipeRedirect } from "@/recipes/use-recipe-redirect";
 import { RecommendationsSection } from "@/recipe-recommendations/recommendations-section";
 import { SimilarRecipesSection } from "@/recipe-recommendations/similar-recipes-section";
@@ -28,6 +28,7 @@ import { useMocktailsOnly } from "@/mocktails/mocktails-context";
 import { MocktailsUnavailable } from "@/mocktails/mocktails-unavailable";
 import { AddToParty } from "@/party/add-to-party";
 import { OfflineBanner } from "@/offline/offline-banner";
+import { OfflineNotAvailable } from "@/offline/offline-not-available";
 import { RecipeVersionProvider } from "@/recipe-versions/recipe-version-context";
 
 // Spec 0111 AC-11: the swap analytics state sits above the loading branch, so
@@ -52,10 +53,18 @@ function RecipeDetailContent() {
   const theme = useTheme();
   const router = useRouter();
   const mocktailsOnly = useMocktailsOnly();
-  const { data: recipe, error, isPending, refetch } = useRecipeDetail(id);
+  const {
+    data: recipe,
+    error,
+    isPending,
+    refetch,
+    online,
+    unavailableOffline,
+  } = useRecipeDetailRead(id);
   // A hidden duplicate opens its kept recipe instead (spec 0036, AC-2). One
   // hop: the target is live, so its own lookup never redirects again.
-  const redirect = useRecipeRedirect(id, recipe === null);
+  // Offline the lookup can't run, so a null recipe is not available (spec 0114 AC-10).
+  const redirect = useRecipeRedirect(id, recipe === null && online);
   const redirectTarget = redirect.data ?? null;
 
   useEffect(() => {
@@ -73,6 +82,16 @@ function RecipeDetailContent() {
       });
     }
   }, [redirectTarget, router, keepMocktail, version]);
+
+  // Spec 0114 AC-10: offline with no saved copy, never a spinner.
+  if (unavailableOffline) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
+        <BackButton />
+        <OfflineNotAvailable />
+      </SafeAreaView>
+    );
+  }
 
   if (isPending || (recipe === null && (redirect.isPending || redirectTarget))) {
     return (
@@ -137,8 +156,8 @@ function RecipeDetailContent() {
             <OfflineBanner />
             <RecipeDetailHeader recipe={recipe} />
 
-            {/* Spec 0072 AC-4. */}
-            <AddToParty recipeId={recipe.id} />
+            {/* Spec 0072 AC-4. Spec 0114 AC-8: hidden offline, with the other live sections. */}
+            {online && <AddToParty recipeId={recipe.id} />}
 
             <FlavorProfileSection flavors={recipe.flavorProfile} />
 
@@ -158,7 +177,7 @@ function RecipeDetailContent() {
             />
 
             {/* Spec 0079: private notes and made it log. */}
-            <RecipeJournalPanel recipeId={recipe.id} drinkName={recipe.name} />
+            {online && <RecipeJournalPanel recipeId={recipe.id} drinkName={recipe.name} />}
 
             <RecipeNotesSections recipe={recipe} />
 
@@ -168,11 +187,15 @@ function RecipeDetailContent() {
             <AllergenSection ingredients={recipe.ingredients} />
 
             {/* Spec 0081 AC-17: similar drinks, directly above "You may also like". */}
-            <SimilarRecipesSection recipeId={recipe.id} />
+            {online && (
+              <>
+                <SimilarRecipesSection recipeId={recipe.id} />
 
-            <RecommendationsSection recipeId={recipe.id} />
+                <RecommendationsSection recipeId={recipe.id} />
 
-            <CommentSection recipeId={recipe.id} />
+                <CommentSection recipeId={recipe.id} />
+              </>
+            )}
           </ScrollView>
         </RecipeVersionProvider>
       </MocktailProvider>

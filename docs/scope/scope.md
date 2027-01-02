@@ -2049,7 +2049,7 @@ Keep recently opened recipes readable with no signal: persist the recipe detail 
 - [ ] Build it: `/develop offline recipe reading on mobile`
   - [x] Thin thread: shared offline rules moved from web, NetInfo with onlineManager, the owned `offlineQueryCache` persister (30 day expiry, `gcTime: Infinity`), data before error on the recipe screen and guided mode, banner, proven by an emulator restart in airplane mode, satisfies AC-1, AC-2, AC-3, AC-6, AC-7, AC-14, AC-17
   - [x] Keep set and owner stamp: recently viewed plus favorites, one locale per recipe, restore filter with no token refresh, clearing on sign out and user change, satisfies AC-4, AC-13
-  - [ ] Offline recipe screen and Home saved list: hidden live sections, disabled edits with mutation guards, heart sync, Not available offline, locale fallback, Saved for offline section, satisfies AC-8, AC-9, AC-10, AC-11, AC-12
+  - [x] Offline recipe screen and Home saved list: hidden live sections, disabled edits with mutation guards, heart sync, Not available offline, locale fallback, Saved for offline section, satisfies AC-8, AC-9, AC-10, AC-11, AC-12
   - [ ] Favorites prefetch, analytics, and strings: daily run with the 7 day refresh, glossary and photo prefetch, `offline_recipe_opened`, nine locales, satisfies AC-5, AC-15, AC-16
 - [ ] Verify it: `/check verify offline recipe reading on mobile`
 - [ ] Test it: `/test offline recipe reading on mobile`
